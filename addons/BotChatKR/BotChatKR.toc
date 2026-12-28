@@ -1,0 +1,12 @@
+## Interface: 50400
+## Title: Bot Chat KR
+## Title-koKR: 봇 공개창 대화
+## Notes-koKR: 공개창 봇 대화와 채널 이름 한글화 (EmuCoach 8.1)
+## Author: 취미연구가
+## Version: 5.1.1
+## X-EmuCoach: 8.1
+## X-Build: 18414
+## SavedVariables: BotChatKRDB
+## DefaultState: Enabled
+Lines.lua
+BotChatKR.lua

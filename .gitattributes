@@ -1,0 +1,7 @@
+* -text
+*.md text eol=lf
+*.dbc binary
+*.r1 binary
+*.png binary
+*.jpg binary
+*.ico binary

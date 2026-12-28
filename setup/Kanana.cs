@@ -1,0 +1,90 @@
+﻿using System;
+using System.IO;
+using System.Net;
+using System.Text.RegularExpressions;
+using System.Threading;
+
+static class Kanana {
+  internal static string Target(string root) { return Path.Combine(root,@"Repack\ai_models",Core.Model); }
+  internal static bool Valid(string file,WorkReport w) {
+    if(!Package.Model.Size(file))return false;
+    using(var s=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.Read,1<<20,FileOptions.SequentialScan))
+      return w.Hash(s,"KANANA  ·  SHA-256 검사")==Package.Model.Digest;
+  }
+  // An incomplete download has its own extension and can never be selected as a server model.
+  internal static string Prepare(string root,string local,WorkReport w) {
+    string dest=Target(root);
+    SafeFiles.NoLinks(root,dest);
+    if(Valid(dest,w))return dest;
+    var cache=Path.Combine(root,@"KO_Patch\cache");
+    string part=Path.Combine(cache,Core.Model+".part");
+    SafeFiles.NoLinks(root,part);
+    Directory.CreateDirectory(cache);
+    if(!string.IsNullOrEmpty(local)&&!ServerFiles.SamePath(local,dest)) {
+      if(ServerFiles.SamePath(local,part))throw new InvalidDataException("완료된 .gguf 파일을 선택하세요.");
+      SafeFiles.Space(root,Package.Model.Bytes);
+      using(var input=Package.Model.Open(local,w)){
+        var temporary=part+"."+Guid.NewGuid().ToString("N").Substring(0,8);
+        try{
+          using(var output=new FileStream(temporary,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+            w.Pump(input,output,"KANANA  ·  보유 파일 준비",0,input.Length,input.Length);
+          if(File.Exists(part))File.Replace(temporary,part,null);else File.Move(temporary,part);
+        } finally { if(File.Exists(temporary))File.Delete(temporary); }
+      }
+    }
+    if(Valid(part,w))return part;
+    if(File.Exists(part) && new FileInfo(part).Length>=Package.Model.Bytes)File.Delete(part);
+    ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
+    for(int attempt=0;attempt<3;attempt++) {
+      w.Check();
+      long pos=File.Exists(part)?new FileInfo(part).Length:0L;
+      SafeFiles.Space(root,Package.Model.Bytes-pos);
+      try {
+        w.Send("KANANA  ·  "+(pos>0?"이어받기":"다운로드 연결 중")+(attempt>0?"    재시도 "+attempt:""),-1);
+        Download(part,pos,w);
+        if(Valid(part,w))return part;
+        if(File.Exists(part))File.Delete(part);
+        if(pos==0)throw new InvalidDataException("KANANA 확인값이 다릅니다. 기존 모델과 설정은 유지했습니다.");
+      }catch(WebException) {
+        if(attempt==2)throw new IOException("KANANA 다운로드에 연결할 수 없습니다. 인터넷을 확인해 다시 누르거나 모델 페이지에서 받은 Q4_K_M 파일을 선택하세요.");
+      }catch(IOException) {
+        if(attempt==2)throw new IOException("모델을 끝까지 받지 못했습니다. 네트워크와 저장 공간을 확인한 뒤 이어받으세요.");
+      }
+      for(int i=0;i<10;i++){w.Check();Thread.Sleep(150);}
+    }
+    throw new InvalidDataException("보유한 모델 파일을 다시 확인하세요.");
+  }
+  static void Download(string part,long pos,WorkReport w) {
+    Uri uri=new Uri(Core.Url);
+    for(int redirects=0;redirects<=8;redirects++) {
+      if(uri.Scheme!=Uri.UriSchemeHttps)throw new InvalidDataException("모델 다운로드 주소가 올바르지 않습니다.");
+      var request=(HttpWebRequest)WebRequest.Create(uri);
+      request.AllowAutoRedirect=false;
+      request.Timeout=25000;request.ReadWriteTimeout=30000;
+      request.UserAgent="PandariaLauncher/"+LauncherUpdate.Current;
+      if(pos>0)request.AddRange(pos);
+      using(var response=(HttpWebResponse)request.GetResponse()) {
+        int code=(int)response.StatusCode;
+        if(code>=300&&code<400){
+          string location=response.Headers["Location"];
+          if(string.IsNullOrEmpty(location))throw new InvalidDataException("모델 다운로드 위치를 확인할 수 없습니다.");
+          uri=new Uri(uri,location);continue;
+        }
+        if(code==200)pos=0;
+        else if(code==206) {
+          string range=response.Headers["Content-Range"]??"";
+          if(!Regex.IsMatch(range,@"^bytes "+pos+@"-\d+/"+Package.Model.Bytes+"$"))throw new InvalidDataException("모델 이어받기 범위가 다릅니다.");
+        }else throw new WebException("모델 다운로드 상태 오류");
+        long size=Package.Model.Bytes;
+        if(response.ContentLength>=0 && response.ContentLength!=size-pos)throw new InvalidDataException("모델 크기가 지정한 버전과 다릅니다.");
+        using(var input=response.GetResponseStream())using(var output=new FileStream(part,pos>0?FileMode.Append:FileMode.Create,FileAccess.Write,FileShare.None)){
+          if(output.Length!=pos)throw new IOException("임시 파일의 크기가 변경되었습니다.");
+          w.Pump(input,output,"KANANA  ·  다운로드",pos,size,size-pos);
+          output.Flush(true);
+        }
+        return;
+      }
+    }
+    throw new InvalidDataException("모델 제공 사이트의 다운로드 주소를 다시 확인하세요.");
+  }
+}

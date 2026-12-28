@@ -1,0 +1,283 @@
+﻿// .NET Framework C# 5. 지정한 실제 서버는 읽기만 하고 모의 파일은 첫 번째 인수 안에만 만든다.
+// 기존 DB 또는 서버를 시작하거나 종료하지 않는다. 임시 TCP 수신은 127.0.0.1의 임의 빈 포트를 사용한다.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Text;
+
+static class LauncherTests {
+  static int count;
+  static void Test(bool pass, string description) {
+    if (!pass) throw new Exception("FAIL  " + description);
+    Console.WriteLine("PASS  " + description);
+    count++;
+  }
+  static byte[] Embedded(Assembly a, string name) {
+    using (var input = a.GetManifestResourceStream(name + ".gz"))
+    using (var z = new GZipStream(input,CompressionMode.Decompress))
+    using (var data = new MemoryStream()) { z.CopyTo(data); return data.ToArray(); }
+  }
+  static int Main(string[] arg) {
+    if (arg.Length == 1 && arg[0] == "--exit-probe") {
+      // Exit after the parent closes the pipe. No dependence on the console's UTF-8 or Korean code page.
+      using(var input=Console.OpenStandardInput())while(input.ReadByte()!=-1){}
+      return 37;
+    }
+    try {
+      if (arg.Length != 3 && arg.Length != 4) throw new Exception("LauncherTests.exe <새 테스트 폴더> <MOPPREMIUM> <완성 폴더>");
+      string path = Path.GetFullPath(arg[0]), root = Path.GetFullPath(arg[1]), build = Path.GetFullPath(arg[2]);
+      if (Directory.Exists(path) || File.Exists(path)) throw new Exception("비어 있는 새 경로가 필요합니다.");
+      Directory.CreateDirectory(path);
+      var psi = new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--exit-probe") {
+        UseShellExecute=false, CreateNoWindow=true, RedirectStandardInput=true
+      };
+      Process watcher = null;
+      try {
+        using (var child = Process.Start(psi)) {
+          var probe = new Service("probe",psi.FileName,path,0) { Pid=child.Id, Since=child.StartTime };
+          watcher = probe.WatchExit();
+          child.StandardInput.Close();
+          Test(watcher != null && child.WaitForExit(10000),"observe exact process by start time before it exits");
+        }
+        Test(Service.ReadExit(watcher)==37,"retain nonzero exit code after original handle is closed");
+      } finally { if (watcher != null) watcher.Dispose(); }
+      string ini = Path.Combine(path,"launcher.ini");
+      File.WriteAllText(ini,"# keep\r\nclient=게임=한글.exe\r\nbackground=그림.jpg\r\nserver=worldserver.exe\r\nserver=old\r\nextra=1\r\n",new UTF8Encoding(true));
+      ServerFiles.SaveIni(ini,null);
+      var values = ServerFiles.Settings(ini);
+      Test(values["server"] == ServerFiles.World && File.ReadAllLines(ini).Count(line=>line.StartsWith("server=")) == 1,"legacy and duplicate server keys");
+      Test(values["client"] == "게임=한글.exe" && values["background"] == "그림.jpg" && values["extra"]=="1" && File.ReadAllText(ini).Contains("# keep"),"preserve client, background, comments and unknown settings");
+      string sha = ServerFiles.Hash(ini);
+      ServerFiles.SaveIni(ini,null);
+      Test(sha == ServerFiles.Hash(ini),"repeated INI update is stable");
+      ServerFiles.SaveIni(ini,@"D:\게임 폴더\Wow-64.exe");
+      values = ServerFiles.Settings(ini);
+      Test(values["client"] == @"D:\게임 폴더\Wow-64.exe" && values["background"] == "그림.jpg" && values["server"] == ServerFiles.World,"changing client preserves other settings");
+      string rep = Path.Combine(path,"Repack");
+      Directory.CreateDirectory(rep);
+      File.WriteAllText(Path.Combine(rep,"worldserver.exe"),"placeholder");
+      Test(ServerFiles.CheckWorld(rep)!=null,"missing patched file blocks startup despite original name");
+      string fake = Path.Combine(rep,ServerFiles.World);
+      File.WriteAllText(fake,"incorrect file");
+      Test(ServerFiles.CheckWorld(rep)!=null,"different SHA-256 rejected");
+      Test(!ServerFiles.KnownMapBuild(fake,"C20B0AD6"+new string('0',56)),"map rejects a matching prefix without a full digest match");
+      Test(!ServerFiles.KnownMapBuild(Path.Combine(rep,"worldserver.exe"),ServerFiles.PatchedHash),"map rejects a renamed build");
+      Test(!ServerFiles.KnownMapBuild(fake,ServerFiles.BeforeShutdownFix),"map requires the repaired build for patched file");
+      Test(ServerFiles.PatchedHash=="C20B0AD6FCF63C1A05463C241F000FDBF89333BAF7CCF0E5E5CDC60F7E5C59B8","exact repaired world file identifier");
+      var db = new ServerRuntime(root);
+      Test(db.Problem==null && db.WorldProblem==null,"target files and local DB settings");
+      Test(db.World.PathName==Path.Combine(root,"Repack",ServerFiles.World),"exact world target and working directory");
+      Test(ServerFiles.KnownMapBuild(db.World.PathName,ServerFiles.Hash(db.World.PathName)),"known live map build");
+      Test(!ServerFiles.SamePath(rep,rep+"-old") && ServerFiles.SamePath(rep,rep.ToLowerInvariant()),"directory comparison excludes similar path prefixes");
+      var l = new TcpListener(IPAddress.Loopback,0);
+      l.Start();
+      try {
+        int port = ((IPEndPoint)l.LocalEndpoint).Port;
+        var listeners = TcpOwners.Listeners();
+        int pid = Process.GetCurrentProcess().Id;
+        Test(listeners.ContainsKey(port) && listeners[port].Contains(pid),"IPv4 listener ownership");
+        var service = new Service("test",db.World.PathName,rep,port);
+        service.Match(listeners);
+        Test(service.Blocked && !service.Ready && service.Other==pid,"foreign port is a conflict");
+        service.Reset();
+        service.Pid = pid;
+        service.Match(listeners);
+        Test(service.Ready,"matching owner is ready");
+        Test(service.Current()==null,"refuse a PID that does not match executable and start time");
+        service.Reset();
+        service.Pid=pid;
+        service.Match(new Dictionary<int,HashSet<int>>());
+        Test(service.State==ServiceState.Starting,"process without listener is still starting");
+        db.World.Port=port;
+        db.Poll();
+        Test(db.World.Blocked && db.Conflict && !db.Ready,"full scan rejects foreign world port");
+        bool rejected = false;
+        try { db.Start(db.World); } catch (InvalidOperationException) { rejected = true; }
+        Test(rejected,"start blocked before launching when another PID owns port");
+      } finally { l.Stop(); }
+      if (Socket.OSSupportsIPv6) {
+        l = new TcpListener(IPAddress.IPv6Loopback,0); l.Start();
+        try {
+          int port = ((IPEndPoint)l.LocalEndpoint).Port;
+          Test(TcpOwners.Listeners()[port].Contains(Process.GetCurrentProcess().Id),"IPv6 listener ownership");
+        } finally { l.Stop(); }
+      }
+      File.WriteAllText(Path.Combine(rep,"authserver.conf"),"RealmServerPort = 13724\nLoginDatabaseInfo=\"127.0.0.1;13306;test;;auth\"\n");
+      string conf = Path.Combine(rep,"worldserver.conf");
+      File.WriteAllText(conf,"  # worldserver test\n LoginDatabaseInfo = \"127.0.0.1;13306;test;;auth\" # example\nWorldServerPort=18085 # note\n");
+      string m = Path.Combine(path,"Database","_Server","mysql");
+      Directory.CreateDirectory(Path.Combine(m,"data","mysql"));
+      Directory.CreateDirectory(Path.Combine(m,"bin"));
+      foreach (string name in new[]{"mysqld.exe","mysql.exe","mysqladmin.exe"}) File.WriteAllText(Path.Combine(m,"bin",name),"test");
+      File.WriteAllText(Path.Combine(rep,"authserver.exe"),"test");
+      var test = new ServerRuntime(path);
+      Test(test.Problem==null && test.Sql.Port==13306 && test.Auth.Port==13724 && test.World.Port==18085,"configured ports, whitespace and inline comments");
+      Test(test.Issue!=null && test.WorldProblem!=null,"invalid local build has an actionable error");
+      File.AppendAllText(conf,"WorldServerPort=13306\n");
+      test.Reload(false);
+      Test(test.Problem!=null,"duplicate service port rejected");
+      File.AppendAllText(conf,"WorldServerPort=18085\nLoginDatabaseInfo=\"remote.invalid;13306;test;;auth\"\n");
+      test.Reload(false);
+      Test(test.Problem!=null && test.DbInfo==null,"non-local DB rejected without opening a connection");
+      DateTime now = DateTime.UtcNow;
+      Test(test.WorldExitProblem(now,0)!=null,"missing completion marker never counts as success");
+      var logPath=Path.Combine(rep,"Server.log");
+      File.WriteAllText(logPath,"Halting process...\r\n");
+      Test(test.WorldExitProblem(now,0)==null,"clean shutdown with log marker and zero exit code");
+      Test(test.WorldExitProblem(now,1)!=null,"nonzero exit code rejected");
+      Test(test.WorldExitProblem(now,null)!=null,"missing exit status is never proof of clean shutdown");
+      Test(test.WorldExitProblem(now,unchecked((int)0xC0000374)).Contains("0xC0000374"),"heap failure after Halting remains visible");
+      Test(File.ReadAllText(test.ExitLog).Contains("0xC0000374"),"persist native exit status in hexadecimal");
+      File.WriteAllText(logPath,"Unit 26125 is in controlled list of 0 when removed from world\r\nIn funtion: Unit::RemoveFromWorld\r\nHalting process...\r\n");
+      Test(test.WorldExitProblem(now,0)!=null,"detect pet assertion even without a dump");
+      File.WriteAllText(logPath,"Halting process...\r\n");
+      string crashDir=Path.Combine(rep,"Crashes");
+      Directory.CreateDirectory(crashDir);
+      string crashFile=Path.Combine(crashDir,"rev_worldserver_patched.exe_[test].txt");
+      File.WriteAllText(crashFile,"test");
+      File.SetLastWriteTimeUtc(crashFile,now.AddMinutes(-3));
+      Test(test.WorldExitProblem(now,0)==null,"stale crash files do not affect new session");
+      var crashLog=Path.ChangeExtension(crashFile,".server.log");
+      File.WriteAllText(crashLog,"crash marker");
+      File.SetLastWriteTimeUtc(crashLog,now.AddSeconds(1));
+      Test(test.WorldExitProblem(now,0)!=null,"crash server log alone must be reported");
+      File.SetLastWriteTimeUtc(crashLog,now.AddMinutes(-3));
+      File.SetLastWriteTimeUtc(crashFile,now.AddSeconds(1));
+      File.AppendAllText(logPath,"Unrelated content\r\nUnit 416 is in controlled list of 0 when removed from world\r\nIn funtion: Unit::RemoveFromWorld\r\n");
+      Test(test.WorldExitProblem(now,0)!=null,"new crash detected even with zero code and normal log marker");
+      Test(File.Exists(test.ExitLog) && File.ReadAllText(test.ExitLog).Contains(Path.GetFileName(crashFile)),"persist crash reference across restarts");
+      Test(!File.ReadAllText(test.ExitLog).Contains("Unrelated content") && File.ReadAllText(test.ExitLog).Contains("Unit::RemoveFromWorld"),"persist only shutdown diagnostics");
+      File.WriteAllText(logPath,"new session");
+      Test(File.ReadAllText(test.ExitLog).Contains("Unit 416"),"preserve previous error even if Server.log is overwritten");
+      string launcher=Path.Combine(build,"판다리아 통합 런처.exe");
+      var a=Assembly.Load(File.ReadAllBytes(launcher));
+      Test(a.GetName().Version.ToString()=="3.1.0.0","integrated launcher version");
+      foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
+        Test(Embedded(a,f).Length>0,"embedded "+f);
+      var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');
+      Test(entries.Any(x=>x.Contains("/BotChatKR.toc|")) && entries.Any(x=>x.Contains("/GMminibar-LoA.toc|")),"both addon descriptors embedded");
+      Test(entries.All(x=>!x.StartsWith("R/")),"no secondary legacy launcher");
+      Test(a.GetManifestResourceNames().Any(x=>x=="Shutdown81.r1") && a.GetManifestResourceNames().Any(x=>x=="koKR.list"),"patch and koKR list available");
+      Test(!a.GetManifestResourceNames().Any(x=>new[]{".gguf",".mpq",".exe",".7z",".zip"}.Contains(Path.GetExtension(x).ToLowerInvariant())),"no model, game or server packages inside");
+      BindingFlags flags=BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
+      var opt=a.GetType("WorldOptions",true);
+      var lang=a.GetType("Language",true);
+      var discover=a.GetType("Discovery",true);
+      var core=a.GetType("Core",true);
+      var zip=a.GetType("Install").GetMethod("ExtractZip",flags);
+      var work=Activator.CreateInstance(a.GetType("WorkReport"),true);
+      var c=Activator.CreateInstance(core,true);
+      BindingFlags inst=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+      var selected=(HashSet<string>)core.GetField("On",inst).GetValue(c);
+      var newconf=core.GetMethod("NewConf",inst);
+      string t="# my comment\r\n[worldserver]\r\n  GameType   = 1   # pvp\r\nPlayerBots.PlayerbotAmount = 411\r\nDBC.Locale = 0\r\nRealmZone = 1\r\n";
+      string r=(string)newconf.Invoke(c,new object[]{"worldserver",t});
+      Test(r==t,"unselected changes preserve comments and every value");
+      selected.Add("ai");r=(string)newconf.Invoke(c,new object[]{"worldserver",t});
+      Test(r==t,"never activate AI before model verification");
+      core.GetField("ModelVerified",inst).SetValue(c,true);
+      r=(string)newconf.Invoke(c,new object[]{"worldserver",t});
+      Test(r.StartsWith(t)&&r.Contains("PlayerBots.AI.Enabled = 1")&&r.Contains("kanana-1.5-2.1b-instruct-Q4_K_M.gguf"),"AI-only change preserves locale and realm");
+      Test((string)newconf.Invoke(c,new object[]{"worldserver",r})==r,"repeating AI merge is stable");
+      selected.Clear();selected.Add("ko");
+      r=(string)newconf.Invoke(c,new object[]{"worldserver",t});
+      Test(r==t.Replace("DBC.Locale = 0","DBC.Locale = 1").Replace("RealmZone = 1","RealmZone = 6"),"Korean patch preserves personal settings and comments");
+      string sample="SET locale \"enUS\"\r\nSET realmlist \"example.invalid\"\r\nSET gxWindow \"1\"\r\n";
+      var cfg=lang.GetMethod("Config",flags);
+      string output=(string)cfg.Invoke(null,new object[]{sample,true,true,3724});
+      Test(output==sample.Replace("enUS","koKR").Replace("example.invalid","127.0.0.1"),"game language and local realmlist only");
+      Test((string)cfg.Invoke(null,new object[]{output,true,true,3724})==output,"repeating the client update is stable");
+      Test((string)cfg.Invoke(null,new object[]{sample,false,false,3724})==sample,"client keeps all unselected settings");
+      Test(((string)cfg.Invoke(null,new object[]{sample,false,true,13724})).Contains("127.0.0.1:13724"),"nonstandard login port retained");
+      var itemType=lang.GetNestedType("Item",BindingFlags.NonPublic);
+      var item=Activator.CreateInstance(itemType,true);
+      var example=Path.Combine(path,"locale-read-test.bin");
+      File.WriteAllText(example,"shared file",new UTF8Encoding(false));
+      itemType.GetField("Name",inst).SetValue(item,Path.GetFileName(example));
+      itemType.GetField("Size",inst).SetValue(item,new FileInfo(example).Length);
+      itemType.GetField("Hash",inst).SetValue(item,ServerFiles.Hash(example));
+      using(var hold=new FileStream(example,FileMode.Open,FileAccess.ReadWrite,FileShare.Read)) {
+        Test((bool)lang.GetMethod("Matches",flags).Invoke(null,new object[]{path,item,true}),"read-only audit respects an open game data file");
+        bool blockedWrite=false;
+        try{lang.GetMethod("Matches",flags).Invoke(null,new object[]{path,item,false});}catch(TargetInvocationException x){blockedWrite=x.InnerException is IOException;}
+        Test(blockedWrite,"exclusive verification still refuses active write handles");
+      }
+      string wf=Path.Combine(path,"Config.wtf");
+      foreach(bool bom in new[]{false,true}){
+        File.WriteAllText(wf,sample,new UTF8Encoding(bom));
+        var b=(byte[])opt.GetMethod("Bytes",flags).Invoke(null,new object[]{wf,output});
+        Test(Encoding.UTF8.GetString(b)==(bom?"\uFEFF":"")+output,"preserve first character and UTF-8 BOM "+bom);
+      }
+      var change=opt.GetMethod("Change",flags);
+      var edits=new Dictionary<string,string>{{"GameType","0"}};
+      Test((string)change.Invoke(null,new object[]{t,edits})==t.Replace("= 1   #","= 0   #"),"config values preserve inline comments and spacing");
+      foreach(var entry in new[]{new[]{"GameType","9"},new[]{"GameType","1\nWorldServerPort=1234"},new[]{"LoginDatabaseInfo","1"},new[]{"Rate.XP.Quest","-1"},new[]{"Rate.Drop.Money","104"},new[]{"MaxPlayerLevel","91"},new[]{"PlayerBots.PlayerbotAmount","8.4"},new[]{"PlayerBots.AI.Enabled","1"}}){
+        edits.Clear();edits.Add(entry[0],entry[1]);bool blocked=false;
+        try{change.Invoke(null,new object[]{t,edits});}catch(TargetInvocationException e){blocked=e.InnerException is InvalidDataException;}
+        Test(blocked,"reject invalid value for "+entry[0]);
+      }
+      edits.Clear();edits.Add("StartPlayerLevel","70");edits.Add("MaxPlayerLevel","60");
+      bool denied=false;
+      try{change.Invoke(null,new object[]{t,edits});}catch(TargetInvocationException e){denied=e.InnerException is InvalidDataException;}
+      Test(denied,"reject start level above maximum");
+      string dataPath=Path.Combine(path,"한글 경로","공백","data");
+      foreach(var cp in new[]{Encoding.UTF8,Encoding.GetEncoding(949)}) {
+        string hex=BitConverter.ToString(cp.GetBytes(dataPath+"\\")).Replace("-","");
+        var matches=core.GetMethod("MatchesData",flags);
+        Test((bool)matches.Invoke(null,new object[]{hex,dataPath}),"verify Korean MySQL folder in "+cp.CodePage);
+        Test(!(bool)matches.Invoke(null,new object[]{hex,dataPath+"-extra"}),"reject a nearby database in "+cp.CodePage);
+      }
+      Test((bool)discover.GetMethod("IsServer",flags).Invoke(null,new object[]{root}),"discover target server");
+      Test((string)discover.GetMethod("Normalize",flags).Invoke(null,new object[]{Path.Combine(root,"Repack")})==root,"select repack subfolder");
+      Test(!(bool)discover.GetMethod("ValidExe",flags).Invoke(null,new object[]{launcher}),"unrelated executable not accepted as a game");
+      foreach(var unsafeName in new[]{"../oops.txt","/absolute.txt","file:stream","CON.txt","bad. /dir.txt",@"..\outside.txt"}){
+        var target=Path.Combine(path,Guid.NewGuid().ToString("N"));Directory.CreateDirectory(target);
+        bool prevented=false;
+        using(var data=new MemoryStream()){
+          using(var archive=new ZipArchive(data,ZipArchiveMode.Create,true))archive.CreateEntry(unsafeName);
+          data.Position=0;
+          try{zip.Invoke(null,new object[]{data,target,work});}catch(TargetInvocationException e){prevented=e.InnerException is InvalidDataException;}
+        }
+        Test(prevented,"reject unsafe ZIP entry "+unsafeName);
+      }
+      var dest=Path.Combine(path,"게임 ZIP 검사");Directory.CreateDirectory(dest);
+      using(var data=new MemoryStream()){
+        using(var archive=new ZipArchive(data,ZipArchiveMode.Create,true)){
+          var e=archive.CreateEntry("Client/Data/한글.txt");using(var stream=e.Open())stream.WriteByte(42);
+        }
+        data.Position=0;zip.Invoke(null,new object[]{data,dest,work});
+        Test(File.ReadAllBytes(Path.Combine(dest,"Client","Data","한글.txt"))[0]==42,"ZIP unpack and Korean paths");
+      }
+      var undo=Activator.CreateInstance(a.GetType("Snapshot"),inst,null,new object[]{path,null},null);
+      string sampleFile=Path.Combine(path,"example.conf");File.WriteAllText(sampleFile,"before");
+      var replace=undo.GetType().GetMethod("Replace",inst);
+      replace.Invoke(undo,new object[]{sampleFile,Encoding.UTF8.GetBytes("after")});
+      string restore=(string)undo.GetType().GetField("Where",inst).GetValue(undo);
+      Test(File.ReadAllText(sampleFile)=="after"&&File.ReadAllText(Path.Combine(restore,"MOPPREMIUM","example.conf"))=="before","snapshot precedes atomic write");
+      Test(!File.Exists(Path.Combine(path,"oops.txt"))&&!File.Exists(Path.Combine(path,"outside.txt")),"no test archive escapes staging folder");
+      if(arg.Length==4){
+        foreach(string name in new[]{"worldserver","authserver"}){
+          string orig=File.ReadAllText(Path.Combine(arg[3],name+".conf"));
+          bool stock=(bool)opt.GetMethod("IsStock",flags).Invoke(null,new object[]{name,orig});
+          Test(stock,"stock config recognized for "+name);
+          string kr=(string)newconf.Invoke(c,new object[]{name,orig});
+          Test(kr.Contains("판다리아")||kr.Contains("서버"),"Korean configuration headings for "+name);
+          Test(!kr.Contains("preserve-local-installation"),"replace all template credentials from original file");
+          string temp=Path.Combine(path,name+".converted");File.WriteAllText(temp,kr);
+          var oldSet=ServerFiles.Settings(Path.Combine(arg[3],name+".conf"));
+          var newSet=ServerFiles.Settings(temp);
+          Test(oldSet.All(kv=>kv.Key=="DBC.Locale"||kv.Key=="RealmZone"||newSet.ContainsKey(kv.Key)&&newSet[kv.Key]==kv.Value),"stock transformation retains all unrelated settings");
+          Test((string)newconf.Invoke(c,new object[]{name,kr})==kr,"stock upgrade can be repeated");
+        }
+      }
+      Console.WriteLine("PASS  " + count + " checks");
+      return 0;
+    } catch (Exception x) { Console.Error.WriteLine(x); return 1; }
+  }
+}

@@ -1,0 +1,231 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+using System.Runtime.InteropServices;
+
+static class Discovery {
+  internal static string Root;
+  internal static string AppBase {get{return SafeFiles.Full(AppDomain.CurrentDomain.BaseDirectory);}}
+  internal static bool IsServer(string p) {
+    if(string.IsNullOrWhiteSpace(p))return false;
+    return File.Exists(Path.Combine(p,"Repack","worldserver.conf")) && File.Exists(Path.Combine(p,"Repack","authserver.exe")) &&
+      File.Exists(Path.Combine(p,"Repack","authserver.conf")) && File.Exists(Path.Combine(p,@"Database\_Server\mysql\bin\mysqld.exe")) &&
+      Directory.Exists(Path.Combine(p,@"Database\_Server\mysql\data\mysql"));
+  }
+  internal static string Normalize(string p) {
+    if(string.IsNullOrWhiteSpace(p))return null;
+    p=SafeFiles.Full(File.Exists(p)?Path.GetDirectoryName(p):p);
+    foreach(var x in new[]{p,Path.Combine(p,"MOPPREMIUM"),Path.GetDirectoryName(p)})
+      if(IsServer(x))return x;
+    return null;
+  }
+  internal static bool ValidExe(string path) {
+    try {
+      if(!File.Exists(path) || !new[]{"Wow-64.exe","Wow.exe","Mists of Pandaria.exe"}.Contains(Path.GetFileName(path),StringComparer.OrdinalIgnoreCase))return false;
+      var f=FileVersionInfo.GetVersionInfo(path);
+      return f.FileMajorPart==5 && f.FileMinorPart==4 && f.FileBuildPart==8 && f.FilePrivatePart==18414 &&
+             Directory.Exists(Path.Combine(Path.GetDirectoryName(path),"Data"));
+    }catch{return false;}
+  }
+  internal static string ClientAt(string folder) {
+    if(string.IsNullOrWhiteSpace(folder))return null;
+    if(File.Exists(folder))return ValidExe(folder)?folder:null;
+    if(!Directory.Exists(Path.Combine(folder,"Data")))return null;
+    return new[]{"Wow-64.exe","Wow.exe","Mists of Pandaria.exe"}.Select(n=>Path.Combine(folder,n)).FirstOrDefault(ValidExe);
+  }
+  static readonly Regex skip=new Regex(@"^(?:backup.*|백업.*|.*백업|(?:KO_Patch|System Volume Information|Windows|Program Files.*|AppData|Users|ProgramData|PerfLogs|\.git|node_modules|\.pandaria-.*|work|test|old|__MACOSX|data|database|repack|interface|cache|maps|mmaps|vmaps|dbc|addons|logs|bin|boot|crashes))$",RegexOptions.IgnoreCase);
+  static readonly Regex relevant=new Regex(@"(wow|판다리아|팬더리아|pandaria|emucoach|mop|18414|5[._]4[._]8|클라이언트|서버|client|server|game|게임|블리자드|warcraft|^다운로드|downloads)",RegexOptions.IgnoreCase);
+  internal static IEnumerable<string> Children(string dir,bool focused) {
+    try {
+      return new DirectoryInfo(dir).EnumerateDirectories()
+        .Where(x=>(x.Attributes&(FileAttributes.ReparsePoint|FileAttributes.Hidden|FileAttributes.System))==0 && !skip.IsMatch(x.Name) &&
+              (!focused || relevant.IsMatch(x.Name))).OrderByDescending(x=>relevant.IsMatch(x.Name))
+        .ThenBy(x=>x.Name).Take(focused?100:250).Select(x=>x.FullName).ToArray();
+    }catch{return new string[0];}
+  }
+  internal static IEnumerable<string> Folders(string dir,int depth,int max,bool focused) {
+    if(!Directory.Exists(dir))yield break;
+    var q=new Queue<KeyValuePair<string,int>>();
+    q.Enqueue(new KeyValuePair<string,int>(dir,0));
+    while(q.Count>0 && max-->0) {
+      var a=q.Dequeue();
+      yield return a.Key;
+      if(a.Value>=depth)continue;
+      foreach(var d in Children(a.Key,focused))q.Enqueue(new KeyValuePair<string,int>(d,a.Value+1));
+    }
+  }
+  static int Score(string c) {
+    int value=c.IndexOf("EmuCoach",StringComparison.OrdinalIgnoreCase)>=0?50:0;
+    if(Language.Installed(Path.GetDirectoryName(c)))value+=100;
+    if(Path.GetFileName(c).Equals("Wow-64.exe",SafeFiles.Ci))value+=5;
+    return value;
+  }
+  internal static string FindIn(string dir,int depth) {
+    return Folders(dir,depth,480,false).Select(ClientAt).Where(x=>x!=null).OrderByDescending(Score).FirstOrDefault();
+  }
+  internal static string Game(string root) {
+    try {
+      var bases=new List<string>();
+      var d=new DirectoryInfo(root);
+      for(int i=0;i<5 && d!=null;i++,d=d.Parent){
+        if(i<2) {
+          if(ClientAt(d.FullName)!=null)bases.Add(d.FullName);
+          bases.AddRange(Children(d.FullName,true).Where(x=>!IsServer(x)));
+        }
+        foreach(var n in new[]{"02_클라이언트","클라이언트","Client","Pandaria-18414","MOP-5.4.8.18414-enUS-Repack-v4"})
+          bases.Add(Path.Combine(d.FullName,n));
+      }
+      var games=bases.Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists)
+        .SelectMany(p=>Folders(p,2,45,false)).Distinct(StringComparer.OrdinalIgnoreCase)
+        .Select(ClientAt).Where(x=>x!=null);
+      return games.OrderByDescending(Score).FirstOrDefault();
+    } catch{return null;}
+  }
+  [DllImport("shell32.dll")] static extern int SHGetKnownFolderPath(ref Guid id,uint flags,IntPtr token,out IntPtr path);
+  internal static string Downloads {
+    get{
+      IntPtr p=IntPtr.Zero;
+      try {
+        var id=new Guid("374DE290-123F-4565-9164-39C4925E467B");
+        if(SHGetKnownFolderPath(ref id,0,IntPtr.Zero,out p)==0)return Marshal.PtrToStringUni(p);
+      }catch{}finally{if(p!=IntPtr.Zero)Marshal.FreeCoTaskMem(p);}
+      return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"Downloads");
+    }
+  }
+  internal static IEnumerable<string> MainDirs(string root) {
+    var dirs=new List<string>();
+    if(!string.IsNullOrEmpty(root)) {
+      dirs.Add(root);
+      var up=Path.GetDirectoryName(root);
+      if(!string.IsNullOrEmpty(up))dirs.Add(up);
+      dirs.Add(Path.Combine(root,@"Repack\ai_models"));
+    }
+    dirs.Add(AppBase);dirs.Add(Path.GetDirectoryName(AppBase));dirs.Add(Downloads);
+    foreach(var d in dirs.Where(x=>!string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase)){
+      if(!Directory.Exists(d))continue;
+      yield return d;
+      foreach(var c in Children(d,true).Take(18))yield return c;
+    }
+  }
+  internal static string Archive(Package pkg,string root) {
+    foreach(var d in MainDirs(root)) {
+      string f=Path.Combine(d,pkg.Name);
+      if(pkg.Size(f))return f;
+      if(pkg==Package.Model) {
+        f=Path.Combine(d,"kakaocorp.kanana-1.5-2.1b-instruct-2505.Q4_K_M.gguf");
+        if(pkg.Size(f))return f;
+      }
+      try {
+        var p=Directory.EnumerateFiles(d,Path.GetFileNameWithoutExtension(pkg.Name)+" (*)"+Path.GetExtension(pkg.Name)).FirstOrDefault(pkg.Size);
+        if(p!=null)return p;
+      }catch(IOException){}catch(UnauthorizedAccessException){}
+    }
+    return null;
+  }
+  internal static string WorldSource(string root) {
+    string current=Path.Combine(root,"Repack",ServerFiles.World);
+    if(File.Exists(current))return current;
+    var z=Archive(Package.World,root);
+    if(z!=null)return z;
+    return MainDirs(root).Select(d=>Path.Combine(d,ServerFiles.World)).FirstOrDefault(File.Exists);
+  }
+  internal static IEnumerable<string> InUse() {
+    var r=new List<string>();
+    foreach(var p in Process.GetProcessesByName("worldserver_patched"))using(p){
+      try {string path=Normalize(Path.GetDirectoryName(p.MainModule.FileName));if(path!=null)r.Add(path);}catch{}
+    }
+    return r;
+  }
+  internal static string[] Scan(bool games,string selected,WorkReport w) {
+    var list=new List<string>();
+    var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    if(!games)list.AddRange(InUse());
+    var dirs=new List<string>();
+    if(!string.IsNullOrEmpty(selected))dirs.Add(selected);
+    else{
+      dirs.AddRange(MainDirs(null));
+      foreach(var drive in DriveInfo.GetDrives().Where(d=>d.DriveType==DriveType.Fixed && d.IsReady))
+        dirs.Add(drive.RootDirectory.FullName);
+    }
+    foreach(var dir in dirs.Distinct(StringComparer.OrdinalIgnoreCase)) {
+      foreach(var d in Folders(dir,selected!=null?8:7,selected!=null?6000:1500,selected==null)) {
+        w.Check();
+        if(!seen.Add(d))continue;
+        if(games) {var c=ClientAt(d);if(c!=null)list.Add(c);}
+        else if(IsServer(d)){
+          try {ServerFiles.RequireBase(d,false);list.Add(d);}catch(IOException){}catch(InvalidDataException){}catch(UnauthorizedAccessException){}
+        }
+      }
+    }
+    list=list.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    return games?list.OrderByDescending(Score).ToArray():list.ToArray();
+  }
+}
+static class Language {
+  internal class Item { internal string Name,Hash;internal long Size;}
+  internal static readonly Item[] Items=ReadList();
+  static Item[] ReadList() {
+    var items=new List<Item>();
+    using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("koKR.list"))using(var r=new StreamReader(s,Encoding.UTF8)) {
+      while(!r.EndOfStream){var line=r.ReadLine();if(string.IsNullOrWhiteSpace(line))continue;
+        string[] v=line.Split('|'); items.Add(new Item{Name=v[0],Size=long.Parse(v[1]),Hash=v[2].Trim()});}
+    }
+    if(items.Count!=24)throw new InvalidDataException("한글 자료 목록이 손상되었습니다.");
+    return items.ToArray();
+  }
+  internal static string Folder(string client){return Path.Combine(client,"Data","koKR");}
+  internal static bool CorrectSize(string folder,Item i) {
+    try{var f=new FileInfo(Path.Combine(folder,i.Name));return f.Exists&&f.Length==i.Size;}catch{return false;}
+  }
+  internal static bool Complete(string folder) {return Directory.Exists(folder)&&Items.All(i=>CorrectSize(folder,i));}
+  // A running game can keep MPQs open for writing. Share its handle during a read-only audit.
+  // Commit and copy operations still require the game to be closed.
+  internal static bool Matches(string folder,Item item,bool audit) {
+    if(!CorrectSize(folder,item))return false;
+    string file=Path.Combine(folder,item.Name);
+    if(!audit)return ServerFiles.Hash(file)==item.Hash;
+    DateTime stamp=File.GetLastWriteTimeUtc(file);
+    using(var s=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete,1<<20,FileOptions.SequentialScan)){
+      if(s.Length!=item.Size)return false;
+      bool same=ServerFiles.Hash(s)==item.Hash;
+      if(File.GetLastWriteTimeUtc(file)!=stamp||s.Length!=item.Size)
+        throw new IOException("점검 중 게임 자료가 바뀌었습니다. 게임을 종료한 뒤 다시 확인하세요.");
+      return same;
+    }
+  }
+  internal static bool Installed(string dir){return !string.IsNullOrEmpty(dir)&&Complete(Folder(dir));}
+  internal static string Source(string dir) {
+    if(string.IsNullOrEmpty(dir))return null;
+    return new[]{Folder(dir),Path.Combine(dir,"koKR"),dir}.FirstOrDefault(Complete);
+  }
+  internal static string Setting(string text,string name) {
+    var matches=Regex.Matches(text,"(?im)^[ \\t]*SET[ \\t]+"+Regex.Escape(name)+"[ \\t]+\"?([^\"\\s]+)");
+    return matches.Count==0 ? "" : matches[matches.Count-1].Groups[1].Value;
+  }
+  internal static string Set(string text,string name,string value) {
+    string nl=text.Contains("\r\n") || !text.Contains("\n")?"\r\n":"\n";
+    var re=new Regex("(?im)^([ \\t]*SET[ \\t]+"+Regex.Escape(name)+"[ \\t]+)(?:\"[^\"\\r\\n]*\"|[^\\s]+)");
+    if(!re.IsMatch(text)) return text+(text.Length==0 || text.EndsWith("\n")?"":nl)+"SET "+name+" \""+value+"\""+nl;
+    return re.Replace(text,m=>m.Groups[1].Value+"\""+value+"\"");
+  }
+  internal static string Config(string current,bool ko,bool local,int auth) {
+    if(ko)current=Set(current,"locale","koKR");
+    if(local)current=Set(current,"realmlist",auth==3724?"127.0.0.1":"127.0.0.1:"+auth);
+    return current;
+  }
+  internal static bool Running(string folder) {
+    if(string.IsNullOrWhiteSpace(folder))return false;
+    foreach(string n in new[]{"Wow","Wow-64","Mists of Pandaria"})
+      foreach(var p in Process.GetProcessesByName(n))using(p){
+        try{if(ServerFiles.SamePath(Path.GetDirectoryName(p.MainModule.FileName),folder))return true;}
+        catch(InvalidOperationException){}catch {return true;}
+      }
+    return false;
+  }
+}
