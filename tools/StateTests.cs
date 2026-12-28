@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+
+partial class ReleaseTests {
+  static bool IoBlocked(Action fn){
+    try{fn();return false;}
+    catch(InvalidDataException){return true;}catch(IOException){return true;}
+  }
+  static void HomeAndSetup(string basePath){
+    var st=new InstallState{Server=Present.Yes,Game=Present.Yes,Korean=Present.Yes,Model=Present.No};
+    var data=E81Channel.All.Select(c=>new ReleaseStatus{Channel=c,Installed=c.Floor,Info=new E81Info{Channel=c,Version=c.Floor},Confirmed=true}).ToArray();
+    Func<EasyPlan> next=()=>EasyPlan.Check(st,data);
+    var chat=data.Single(x=>x.Channel.Id=="chat");
+    var ko=data.Single(x=>x.Channel.Id=="ko");
+    Test(next().CanRun,"off does not require an AI model");
+    st.FreshAI=true;Test(next().Items.SequenceEqual(new[]{"ai"}),"first stock installation requires a model");
+    st.FreshAI=false;st.EnabledAI=true;Test(!next().CanRun,"enabled AI needs a validated model");
+    st.EnabledAI=false;
+    st.Game=Present.No;chat.Confirmed=false;Test(next().CanRun,"empty client is not required for standalone server");
+    st.Game=Present.Yes;Test(next().Problem!=null,"unverified addon blocks integrated action");
+    chat.Confirmed=true;chat.Modified=true;
+    Test(IoBlocked(()=>next().ValidateSelection(new HashSet<string>(),false)),"user edits need explicit repair");
+    chat.Modified=false;chat.Missing=true;Test(next().Items.SequenceEqual(new[]{"chat"}),"isolated missing file repair");
+    Test(IoBlocked(()=>next().ValidateSelection(new HashSet<string>{"chat"},true)),"deselection never triggers silent install");
+    chat.Missing=false;ko.Info.Version=new Version(7,0,0);
+    Test(IoBlocked(()=>next().ValidateSelection(new HashSet<string>{"ko"},true)),"respect unselected Korean upgrade");
+    st.Korean=Present.No;
+    Test(!IoBlocked(()=>next().ValidateSelection(new HashSet<string>{"ko"},true))&&next().Items.Contains("ko"),"required missing Korean data is always installed");
+    st.Korean=Present.Failed;Test(next().Problem!=null,"failed Korean data inspection is not missing");
+    st.Korean=Present.Yes;ko.Confirmed=false;Test(next().Problem!=null,"unconfirmed release is not current");
+    st.Server=Present.Checking;Test(next().Problem.Contains("확인 중"),"checking differs from failed");
+    foreach(ModelState model in Enum.GetValues(typeof(ModelState))){
+      var line=new Health(new LoadSample{Model=model}).ModelLine;
+      Test(line.Contains("로컬 AI")&&!line.Contains("카나나"),"dashboard local AI "+model);
+    }
+    Test(global::Main.HomeNotice("KANANA  ·  카나나  "+Core.Model)=="로컬 AI  ·  로컬 AI  로컬 AI 모델","dashboard model progress uses the same label");
+    bool cancelled=false;
+    try{ReleaseStatus.Check(basePath,null,new WorkReport{Cancel=true},true);}catch(OperationCanceledException){cancelled=true;}
+    Test(cancelled,"cancelled checks make no network request");
+    string folder=Path.Combine(basePath,"fixtures-"+Guid.NewGuid().ToString("N"));
+    var rep=Path.Combine(folder,"Repack");var conf=Path.Combine(rep,"worldserver.conf");
+    var dbc=Path.Combine(rep,"test","dbc");Directory.CreateDirectory(dbc);
+    string source="# GameType = 0\r\nDataDir = \"test\"\r\nGameType = 1\r\nRate.XP.Kill = 1.5\r\nAllowTwoSide.Interaction.Group = 0\r\nWorldDatabaseInfo = \"hidden-test\"\r\nCustom.Other = 1\r\n";
+    File.WriteAllText(conf,source,new UTF8Encoding(true));
+    var doc=WorldDocument.Open(conf);
+    Test(ReferenceEquals(doc,WorldDocument.ReadCurrent(conf,doc)),"unchanged bytes reuse the parsed file");
+    Test(doc.Rows.Count==6&&!doc.Single["GameType"].Rule.Switch,"all assignments, no boolean guess");
+    Test(doc.Single["AllowTwoSide.Interaction.Group"].Rule.Switch&&doc.Single["Rate.XP.Kill"].Rule.Real,"verified field types");
+    Test(doc.Single["WorldDatabaseInfo"].Hidden&&!doc.Single["WorldDatabaseInfo"].Editable&&!doc.Single["WorldDatabaseInfo"].Saved.Contains("hidden-test"),"database value is redacted");
+    Test(!doc.Single["Custom.Other"].Resettable&&!doc.Single["Custom.Other"].Rule.Switch,"unknown defaults stay unknown");
+    Test(doc.Single["Rate.XP.Kill"].Default=="1"&&WorldReload.Can("Rate.XP.Kill")&&!WorldReload.Can("GameType"),"stock default and reload eligibility");
+    var changes=new Dictionary<string,string>{{"Rate.XP.Kill","2.25"}};
+    var result=doc.Render(changes,false);
+    Test(result==source.Replace("1.5","2.25")&&File.ReadAllText(conf)==source,"preview preserves comments, secrets, line endings and disk");
+    Test(Reject(()=>doc.Render(new Dictionary<string,string>{{"Rate.XP.Kill","NaN"}},false)),"reject invalid number");
+    var dup=new WorldDocument(source+"Rate.XP.KILL = 2\r\n",null);
+    Test(dup.Rows.Count(x=>x.Duplicate)==2&&Reject(()=>dup.Render(changes,false)),"ambiguous option locked");
+    var area=Path.Combine(dbc,"AreaTable.dbc");
+    Test(IoBlocked(()=>ServerDbc.Target(folder,"AreaTable.dbc")),"reject a missing server data anchor");
+    var good=Enumerable.Repeat((byte)42,32).ToArray();
+    var old=Enumerable.Repeat((byte)37,64).ToArray();
+    File.WriteAllBytes(Path.Combine(dbc,"Map.dbc"),old);
+    Test(ServerFiles.SamePath(ServerDbc.Target(folder,"AreaTable.dbc"),area),"use server DataDir for root repair");
+    var locales=Path.Combine(dbc,"koKR");Directory.CreateDirectory(locales);
+    string locale=Path.Combine(locales,"AreaTable.dbc");
+    File.WriteAllBytes(locale,old);
+    var files=new[]{new[]{"CreatureFamily.dbc","first"},new[]{"AreaTable.dbc","second"}};
+    ServerDbc.Install(folder,new Snapshot(folder,null),files,k=>good);
+    Test(File.ReadAllBytes(area).SequenceEqual(good)&&File.ReadAllBytes(locale).SequenceEqual(old),"repair only server root");
+    var unchanged=File.GetLastWriteTimeUtc(area);
+    ServerDbc.Install(folder,new Snapshot(folder,null),files,k=>good);
+    Test(unchanged==File.GetLastWriteTimeUtc(area),"no rewrite for verified data");
+    var family=Path.Combine(dbc,"CreatureFamily.dbc");
+    File.WriteAllBytes(family,old);File.WriteAllBytes(area,old);
+    using(File.Open(area,FileMode.Open,FileAccess.Read,FileShare.Read)){
+      Test(IoBlocked(()=>ServerDbc.Install(folder,new Snapshot(folder,null),files,k=>good)),"failure after first write");
+    }
+    Test(File.ReadAllBytes(family).SequenceEqual(old)&&File.ReadAllBytes(area).SequenceEqual(old),"rollback both server data destinations");
+    File.AppendAllText(conf,"DataDir = .\r\n");
+    Test(!ReferenceEquals(doc,WorldDocument.ReadCurrent(conf,doc)),"edited bytes require a fresh parse");
+    Test(IoBlocked(()=>doc.EnsureSame(conf))&&IoBlocked(()=>ServerDbc.Target(folder,"AreaTable.dbc")),"external edits and duplicate roots rejected");
+  }
+  static void States(string path){
+    HomeAndSetup(path);
+    var v=new InstallState{Server=Present.Yes,Game=Present.Yes,Korean=Present.Yes,Model=Present.Yes,EnabledAI=true,Ai=true};
+    var r=E81Channel.All.Select(c=>new ReleaseStatus{Channel=c,Info=new E81Info{Channel=c,Version=c.Floor},Installed=c.Floor,Confirmed=true}).ToArray();
+    Func<bool,BeforeStart> gate=game=>LaunchCheck.Inspect(v,r,game,true).Result;
+    Test(gate(true)==BeforeStart.Ready&&gate(false)==BeforeStart.Ready,"guard allows completed installs");
+    v.Server=Present.No;Test(gate(false)==BeforeStart.MissingServer,"missing server route");
+    v.Server=Present.Failed;Test(gate(false)==BeforeStart.Failed,"failed install check never becomes missing");
+    v.Server=Present.Checking;Test(gate(false)==BeforeStart.Checking,"checking is not installed");
+    v.Server=Present.Yes;v.Korean=Present.No;Test(gate(false)==BeforeStart.MissingKo,"mandatory Korean");
+    v.Korean=Present.Failed;Test(gate(false)==BeforeStart.Failed,"Korean data unreadable");
+    v.Korean=Present.Yes;v.Game=Present.No;Test(gate(true)==BeforeStart.MissingGame&&gate(false)==BeforeStart.Ready,"server and game are independent");
+    v.Game=Present.Yes;v.Ai=false;v.Model=Present.No;v.EnabledAI=false;
+    Test(gate(true)==BeforeStart.Ready,"off is never changed by game start");
+    v.EnabledAI=true;Test(LaunchCheck.Inspect(v,r,true,true).Required.SequenceEqual(new[]{"ai"}),"AI on with missing model");
+    Test(gate(false)==BeforeStart.InstallModel,"server needs the configured AI model");
+    v.Model=Present.Failed;Test(gate(true)==BeforeStart.Failed&&gate(false)==BeforeStart.Failed,"failed AI check");
+    v.Model=Present.Yes;v.Ai=true;
+    r[1].Installed=null;r[2].Missing=true;
+    Test(LaunchCheck.Inspect(v,r,true,true).Required.SequenceEqual(new[]{"gm","chat"}),"both addon packages requested, no extras");
+    r[1].Installed=r[1].Info.Version;r[2].Missing=false;r[2].Modified=true;
+    Test(gate(true)==BeforeStart.Install&&!r[2].Pending,"changed file needs consent, never silently replaced");
+    r[2].Modified=false;r[1].Confirmed=false;
+    Test(gate(false)==BeforeStart.Offline&&gate(true)==BeforeStart.Failed,"offline cannot masquerade as latest");
+    Test(ReleaseNotice.Describe(r,false,false,false,"").Text.Contains("실패"),"cached manifest is not confirmed");
+    r[1].Confirmed=true;
+    Test(ReleaseNotice.Describe(r,false,false,false,"").Text.Contains("없습니다"),"no update on verified results");
+    Test(ReleaseNotice.Describe(r,true,false,false,"").Text.Contains("확인 중"),"checking badge");
+    Test(ReleaseNotice.Describe(r,false,true,false,"").Caution,"failure badge");
+    r[1].Installed=new Version(0,9,0);
+    Test(gate(false)==BeforeStart.Update&&gate(true)==BeforeStart.Install,"server routes to updates and game asks for consent");
+    Test(ReleaseNotice.Describe(r,false,false,false,"").Text.Contains("게시일 확인 실패"),"no fabricated date");
+    string meta="{\"tag_name\":\"test\",\"draft\":false,\"prerelease\":false,\"published_at\":\"2025-05-06T09:01:02Z\"}";
+    Func<string,DateTimeOffset?> parse=t=>ReleaseDates.Parse(new MemoryStream(Encoding.UTF8.GetBytes(t)),"test");
+    Test(!parse(meta.Replace("false","true")).HasValue&&!parse(meta.Replace("test","else")).HasValue&&
+         !parse(meta.Replace("2025","XXXX")).HasValue&&!parse("{}").HasValue,"reject preview, wrong tag or missing date");
+    r[1].Published=parse(meta);
+    Test(r[1].Published.HasValue&&ReleaseNotice.Describe(r,false,false,false,"").Text.Contains(ReleaseDates.LocalDay(r[1].Published.Value)),"date from verified release tag");
+    Test(!ArchiveSource.Allowed(new Uri("https://drive.google.com.example.invalid/"))&&!ArchiveSource.Allowed(new Uri("http://drive.google.com/"))&&
+         ArchiveSource.Allowed(new Uri("https://drive.usercontent.google.com/download")),"pinned Drive destination");
+    Test(ArchiveSource.ValidRange(206,"bytes 30-99/100",70,30,100)&&!ArchiveSource.ValidRange(200,null,70,30,100)&&
+         !ArchiveSource.ValidRange(206,"bytes 31-99/100",69,30,100),"reject mismatched resume");
+    Test(InstallState.CheckServer(path)==Present.No&&InstallState.CheckGame(null)==Present.No,"empty location not installed");
+    Test(!InstallState.Text(Present.Failed).Contains("설치")&&!InstallState.Text(Present.Checking).Contains("설치"),"no checkmark during failure or checking");
+    var snap=new Snap{Ok=true};
+    Test(global::Main.PlayerText(false,snap,snap.At)=="접속자 0명","zero confirmed");
+    Test(global::Main.PlayerText(true,snap,snap.At)=="서버 꺼짐"&&Roster.State(new Snap{Off=true})=="서버 꺼짐","stopped is not zero");
+    Test(global::Main.PlayerText(false,snap,snap.At.AddSeconds(7))=="조회 실패"&&Roster.State(new Snap())=="조회 실패","stale and failure never count");
+    Test(global::Main.PlayerText(false,null,snap.At)=="접속 확인 중","pending roster");
+    snap.All.Add(new Ent{Name="하늘",Map=36,Team=469,InWorld=true});
+    snap.All.Add(new Ent{Name="대지",Map=36,Team=67,InWorld=true});
+    snap.All.Add(new Ent{Name="돌",Map=36,Bot=true,InWorld=true});
+    snap.All.Add(new Ent{Name="옮김",Map=36,InWorld=false});
+    snap.All.Add(new Ent{Name="대륙",Map=870,Bot=true,InWorld=true});
+    var groups=Roster.Groups(snap,true);
+    Test(snap.Players==3&&global::Main.PlayerText(false,snap,snap.At)=="접속자 3명","exclude bots, include connected players in transit");
+    Test(groups.Count(g=>!g.Head)==1&&groups[0].A.Contains("죽음의 폐광")&&groups[0].B=="유저 2명   ·   봇 1명","same map totals without guessing instance ID");
+    Test(Roster.Groups(snap,false).Any(g=>g.A=="판다리아"&&g.B.Contains("봇 1명")),"continent still present");
+    Test(Roster.Matches(snap.All[0],"얼라이언스")&&Roster.Matches(snap.All[0],"하늘")&&Roster.Matches(snap.All[2],"죽음의 폐광"),"find by faction, name and place");
+    Test(Roster.Faction(snap.All[1])=="호드"&&Roster.Faction(snap.All[2]).Contains("확인 불가")&&Roster.Place(snap.All[3]).Contains("확인 중"),"unknown faction and in-transit location");
+    Test(!Roster.Groups(new Snap{Off=true},true)[0].B.Contains("0명")&&!Roster.Groups(new Snap(),true)[0].B.Contains("0명")&&
+         Roster.Groups(new Snap{Ok=true},true)[0].B.Contains("유저 0명"),"other maps distinguish stopped, failed, empty");
+    var world=new ServerRuntime(path);
+    world.World.State=ServiceState.Ready;world.World.Pid=123;world.WorldProblem=null;
+    var id=new LiveWorld(world);
+    Func<int,LoadSample> sample=i=>new LoadSample{World=id,At=i,Cpu=10,Ram=40,Gpu=2,Vram=12,WorldCpu=3,WorldRam=16,Model=ModelState.Loaded};
+    var chart=new LoadHistory();
+    var h=chart.Add(sample(0));
+    Test(h.Pc==Level.Checking&&h.Server==Level.Checking,"warmup");
+    for(int i=2;i<=12;i+=2)h=chart.Add(sample(i));
+    Test(h.Overall==Level.Good&&h.Bot==Level.Good&&h.AI==Level.Good,"healthy only with full observations");
+    var burst=sample(14);burst.Cpu=99;
+    Test(chart.Add(burst).Pc==Level.Checking,"one CPU burst does not alarm");
+    for(int i=16;i<=56;i+=2){var s=sample(i);if(i%4==0)s.Cpu=95;else s.Gpu=100;h=chart.Add(s);}
+    Test(h.Pc!=Level.High&&h.Server!=Level.High,"independent spikes do not accumulate");
+    for(int i=58;i<=76;i+=2){var s=sample(i);s.Vram=96;h=chart.Add(s);}
+    Test(h.Pc==Level.Medium&&h.AI==Level.Medium&&h.Bot==Level.Medium,"sustained medium warning");
+    for(int i=78;i<=90;i+=2){var s=sample(i);s.Vram=96;h=chart.Add(s);}
+    Test(h.Pc==Level.High&&h.Server==Level.Good&&h.AI==Level.High&&h.ModelLine.Contains("여유 부족"),"sustained video pressure, no claim of model failure");
+    var absent=sample(92);absent.Vram=null;h=chart.Add(absent);
+    Test(h.Overall==Level.Unknown&&h.AI==Level.Unknown&&Health.Percent(null)=="확인 불가","missing VRAM clears old warning without claiming normal");
+    Test(chart.Add(sample(105)).Pc==Level.Checking,"reset history after gap");
+    for(int i=107;i<=141;i+=2){var s=sample(i);s.WorldCpu=75;s.Cpu=86;h=chart.Add(s);}
+    Test(h.Server==Level.High&&h.Headline.Contains("서버 과부하"),"world process sustained load");
+    world.World.Pid=456;var restarted=sample(143);restarted.World=new LiveWorld(world);
+    Test(chart.Add(restarted).Server==Level.Checking,"new process cannot inherit previous world pressure");
+    var engines=new Dictionary<string,double>{{"pid_1_L_eng_0_engtype_3D",12},{"pid_2_L_eng_0_engtype_3D",17},{"pid_8_L_eng_1_engtype_Copy",9},{"pid_7_B_eng_0_engtype_3D",99}};
+    Test(GpuCounters.Busiest(engines,"L")==29&&!GpuCounters.Busiest(engines,"X").HasValue,"busiest engine matches only selected adapter");
+    string pre="Model name from config: "+Core.Model+"\n";
+    Func<string,ModelState> parseModel=z=>ModelLog.Parse(new StringReader(z));
+    Test(parseModel(pre+"CUDA out of memory\nFailed to load model")==ModelState.VideoMemoryError,"explicit VRAM failure");
+    Test(parseModel(pre+"Out of memory\nFailed to load model")==ModelState.MemoryError&&parseModel(pre+"Failed to load model")==ModelState.Error,"general failures do not blame VRAM");
+    Test(parseModel(pre+"CUDA out of memory\nEmbedded LLM initialized successfully with model: "+Core.Model)==ModelState.Loaded,"successful fallback");
+    Test(parseModel(pre+"World initialized in 40s\nCUDA out of memory\nFailed to load model")==ModelState.Unknown,"ignore unrelated later errors");
+  }
+}

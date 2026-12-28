@@ -9,6 +9,7 @@ using System.Threading;
 // A snapshot is written under the selected repack only. New and replaced files have separate entries.
 sealed partial class Snapshot {
   internal readonly string Root,Client,Where;
+  internal string PublishedRoot,PublishedClient;
   readonly HashSet<string> saved=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
   internal bool Used {get{return Directory.Exists(Where);}}
   internal Snapshot(string root,string client){
@@ -32,7 +33,7 @@ sealed partial class Snapshot {
   internal void Save(string target) {
     string rel=Relative(target);
     if(saved.Contains(rel))return;
-    if(!Used)Note("원본 파일 백업    "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")+"\r\n서버    "+Root+(Client==null?"":"\r\n게임    "+Client)+"\r\n");
+    if(!Used)Note("원본 파일 백업    "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")+"\r\n서버    "+(PublishedRoot??Root)+(Client==null?"":"\r\n게임    "+(PublishedClient??Client))+"\r\n");
     bool old=File.Exists(target);
     if(old) {
       string backup=SafeFiles.Under(Where,rel);
@@ -70,7 +71,7 @@ sealed partial class Snapshot {
     SafeFiles.Space(Root,protectFixes?checked(size*2):size);
     string backup=Path.Combine(Where,@"MOPPREMIUM\Database\_Server\mysql\data");
     SafeFiles.NoLinks(Root,backup);
-    if(!Used)Note("원본 파일 백업    "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")+"\r\n서버    "+Root+(Client==null?"":"\r\n게임    "+Client)+"\r\n");
+    if(!Used)Note("원본 파일 백업    "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")+"\r\n서버    "+(PublishedRoot??Root)+(Client==null?"":"\r\n게임    "+(PublishedClient??Client))+"\r\n");
     Note("DB 원본 백업 시작    "+files.Length+"개    "+size+" bytes");
     Directory.CreateDirectory(backup);
     foreach(string d in Directory.EnumerateDirectories(data,"*",SearchOption.AllDirectories)) {

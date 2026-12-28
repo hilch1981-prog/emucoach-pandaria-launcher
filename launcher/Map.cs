@@ -25,7 +25,10 @@ class Snap {
   public List<Ent> All = new List<Ent>();
   public DateTime At = DateTime.UtcNow;
   public string State;
-  public bool Ok;
+  public bool Ok,Checking,Off;
+  public bool Stale(DateTime now) {return Ok&&(now<At||(now-At).TotalSeconds>6);}
+  // Players in transit stay connected. The same flag excludes bots on the map and dashboard.
+  public int Players { get { return All.Count(e=>!e.Bot); } }
 }
 
 // 켜져 있는 월드 서버의 메모리에서 접속자 목록을 읽기만 한다. 쓰는 권한은 요청하지 않는다.
@@ -41,7 +44,7 @@ class Reader : IDisposable {
   readonly string repack;
   readonly Thread th;
   volatile bool stop;
-  volatile Snap last = new Snap { State = "월드 서버를 찾는 중입니다." };
+  volatile Snap last = new Snap { Checking=true,State = "월드 서버를 찾는 중입니다." };
   IntPtr h = IntPtr.Zero;
   int pid;
   long bas;
@@ -49,8 +52,10 @@ class Reader : IDisposable {
   public Snap Last {
     get { return last; }
   }
-  public Reader(string r) {
+  readonly int expectedPid;
+  public Reader(string r,int worldPid=0) {
     repack = r;
+    expectedPid = worldPid;
     th = new Thread(Loop) { IsBackground = true };
     th.Start();
   }
@@ -63,11 +68,11 @@ class Reader : IDisposable {
         Set("읽는 중 문제가 생겨 다시 시도합니다: " + x.Message);
         Drop();
       }
-      Thread.Sleep(h == IntPtr.Zero ? 1500 : 250);
+      Thread.Sleep(h == IntPtr.Zero ? 1500 : expectedPid==0 ? 250 : 2000);
     }
     Drop();
   }
-  void Set(string s) { last = new Snap { State = s }; }
+  void Set(string s,bool off=false,bool checking=false) { last = new Snap { State=s,Off=off,Checking=checking }; }
   void Drop() {
     if (h != IntPtr.Zero) CloseHandle(h);
     h = IntPtr.Zero;
@@ -88,7 +93,7 @@ class Reader : IDisposable {
       }
       if (r == 2) {
         fails = 0;
-        Set("서버가 월드를 불러오는 중입니다.");
+        Set("서버가 월드를 불러오는 중입니다.",false,true);
         if (Gone()) Drop();
         return;
       }
@@ -96,7 +101,7 @@ class Reader : IDisposable {
     }
     if (Gone()) {
       Drop();
-      Set("월드 서버가 꺼져 있습니다. 서버를 켜면 위치가 표시됩니다.");
+      Set("월드 서버가 꺼져 있습니다. 서버를 켜면 위치가 표시됩니다.",true);
     } else if (++fails > 8) {
       Set("서버가 바빠 위치를 읽지 못했습니다. 계속 다시 시도합니다.");
     } // 그 전까지는 마지막으로 맞게 읽은 화면을 유지한다
@@ -108,9 +113,10 @@ class Reader : IDisposable {
   }
   bool Attach() {
     string f = null;
+    bool inaccessible=false;
     foreach (var p in Process.GetProcesses()) {
       try {
-        if (f == null && (p.ProcessName.Equals(Path.GetFileNameWithoutExtension(ServerFiles.World), StringComparison.OrdinalIgnoreCase) ||
+        if (f == null && (expectedPid==0 || p.Id==expectedPid) && (p.ProcessName.Equals(Path.GetFileNameWithoutExtension(ServerFiles.World), StringComparison.OrdinalIgnoreCase) ||
                           p.ProcessName.Equals("worldserver", StringComparison.OrdinalIgnoreCase)) &&
             ServerFiles.SamePath(Path.GetDirectoryName(p.MainModule.FileName), repack)) {
           f = p.MainModule.FileName;
@@ -118,15 +124,17 @@ class Reader : IDisposable {
           bas = p.MainModule.BaseAddress.ToInt64();
         }
       } catch {
+        try {if(p.ProcessName.StartsWith("worldserver",StringComparison.OrdinalIgnoreCase))inaccessible=true;}catch{}
       } finally { p.Dispose(); }
     }
     if (f == null) {
       bad = null;
-      Set("월드 서버가 꺼져 있습니다. 서버를 켜면 위치가 표시됩니다.");
+      if(inaccessible){Set("월드 서버 상태를 확인할 수 없습니다.");return false;}
+      Set("월드 서버가 꺼져 있습니다. 서버를 켜면 위치가 표시됩니다.",true);
       return false;
     }
     var key = f + File.GetLastWriteTimeUtc(f).Ticks;
-    if (bad == key) return false;
+    if (bad == key) { Set("지원하지 않는 월드 실행 파일입니다."); return false; }
     if (!ServerFiles.KnownMapBuild(f, ServerFiles.Hash(f))) {
       bad = key;
       Set("지원하는 8.1 실행 파일이 아닙니다. 월드 서버 확인값을 점검하세요.");
@@ -581,7 +589,7 @@ class Geo {
 }
 
 class Row {
-  public string A, B;
+  public string A, B, Detail;
   public Color Dot;
   public object Tag;
   public bool Head, Sel;
@@ -589,7 +597,7 @@ class Row {
 class VList : Control {
   public List<Row> Rows = new List<Row>();
   int top, hot = -1;
-  const int H = 30;
+  internal int H = 30;
   bool drag;
   public event Action<Row> Pick;
   public VList() {
@@ -649,10 +657,15 @@ class VList : Control {
         using (var b = new SolidBrush(r.Dot)) g.FillEllipse(b, 12, y + 11, 8, 8);
         x = 28;
       }
-      int bw = TextRenderer.MeasureText(g, r.B ?? "", f, Size.Empty, TextFormatFlags.NoPadding).Width;
+      int bw = Math.Min(Width-80,TextRenderer.MeasureText(g, r.B ?? "", f, Size.Empty, TextFormatFlags.NoPadding).Width);
       var fl = TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
-      TextRenderer.DrawText(g, r.A, r.Head ? fb : f, new Rectangle(x, y, Width - x - bw - 28, H), r.Head ? Pal.Gold : Pal.Text, fl);
-      TextRenderer.DrawText(g, r.B, f, new Rectangle(Width - bw - 20, y, bw + 4, H), Pal.Dim, fl);
+      int line=r.Detail==null?H:26;
+      TextRenderer.DrawText(g,r.A,r.Head?fb:f,new Rectangle(x,y,Width-x-bw-28,line),r.Head?Pal.Gold:Pal.Text,fl|TextFormatFlags.SingleLine);
+      TextRenderer.DrawText(g,r.B,f,new Rectangle(Width-bw-20,y,bw+4,line),r.Detail==null?Pal.Dim:r.Dot,fl|TextFormatFlags.SingleLine);
+      if(r.Detail!=null){
+        TextRenderer.DrawText(g,r.Detail,f,new Rectangle(x,y+24,Width-x-18,H-26),Pal.Dim,fl|TextFormatFlags.SingleLine);
+        using(var edge=new Pen(Pal.Line))g.DrawLine(edge,x,y+H-1,Width-19,y+H-1);
+      }
     }
     if (Max > 0) {
       float k = Math.Max(30, Height * (float)Height / (Rows.Count * H)), yy = (Height - k) * top / Max;
@@ -702,17 +715,20 @@ class Chip : Control {
   }
 }
 
-class MapWin : Form {
+class MapWin : LauncherWindow {
   static readonly Color Ally = Color.FromArgb(92, 158, 255), Horde = Color.FromArgb(255, 96, 84), Neut = Color.FromArgb(196, 206, 200), User = Color.FromArgb(255, 214, 96);
-  static readonly int[] Tabs = { 870, 0, 1, 530, 571 };
-  const int Side = 330, Top_ = 56;
+  static readonly int[] Tabs=Roster.Continents;
+  const int Side=388,Top_=56;
+  int overview;
+  readonly VList groupList;
+  Snap expired;
   readonly Reader rd;
   readonly string maps, cache;
   Geo geo;
   int map = -1;
   double cx, cy, s = 0.05;
-  Snap snap = new Snap();
-  readonly Chip[] tab = new Chip[6];
+  Snap snap = new Snap{Checking=true,State="접속 확인 중"};
+  readonly Chip[] tab = new Chip[7];
   readonly Chip fUser, fBot, fA, fH, byZone, byName, follow;
   readonly TextBox find;
   readonly VList list;
@@ -729,7 +745,6 @@ class MapWin : Form {
   Point down, last_;
   bool pan, moved;
   string listKey = "";
-  bool chosen;
   DateTime listAt;
   Rectangle View {
     get { return new Rectangle(0, Top_, Math.Max(50, ClientSize.Width - Side), Math.Max(50, ClientSize.Height - Top_)); }
@@ -750,18 +765,14 @@ class MapWin : Form {
     maps = Path.Combine(root, "Repack", "maps");
     cache = Path.Combine(root, "launcher_map");
     rd = new Reader(Path.Combine(root, "Repack"));
-    int x = 14;
-    for (int i = 0; i < 6; i++) {
-      int k = i;
-      tab[i] = new Chip(i < 5 ? Names.MapName(Tabs[i]) : "다른 지도", new Rectangle(x, 12, 118, 32), (a, b) => {
-        if (k < 5) {
-          chosen = true;
-          Go(Tabs[k], true);
-        } else
-          Others();
+    for(int i=0;i<tab.Length;i++){
+      int k=i;
+      string title=i==0?"전체 지도":i==6?"다른 지도":Names.MapName(Tabs[i-1]);
+      tab[i]=new Chip(title,Rectangle.Empty,(a,b)=>{
+        if(k==0||k==6)Overview(k==0?1:2);
+        else Go(Tabs[k-1],true);
       });
       Controls.Add(tab[i]);
-      x += 124;
     }
     fUser = F("유저", User);
     fBot = F("봇", Pal.Jade);
@@ -769,7 +780,7 @@ class MapWin : Form {
     fH = F("호드", Horde);
     byZone = new Chip("지역별", Rectangle.Empty, (a, b) => { Mode(true); });
     byName = new Chip("이름별", Rectangle.Empty, (a, b) => { Mode(false); });
-    byZone.On = true;
+    byName.On=true;
     follow = new Chip("따라가기", Rectangle.Empty, (a, b) => {
       follow.On = !follow.On;
       follow.Invalidate();
@@ -786,6 +797,9 @@ class MapWin : Form {
         Fill(true);
     };
     Controls.Add(find);
+    groupList=new VList{H=42};
+    groupList.Pick+=r=>{if(r.Tag is int)Go((int)r.Tag,true);};
+    Controls.Add(groupList);
     list = new VList();
     list.Pick += Picked;
     Controls.Add(list);
@@ -812,7 +826,7 @@ class MapWin : Form {
       rd.Dispose();
       if (geo != null) geo.Close();
     };
-    Go(870, true);
+    Overview(1);
   }
   Chip F(string t, Color c) {
     Chip p = null;
@@ -827,6 +841,9 @@ class MapWin : Form {
   }
   void Lay() {
     int x = ClientSize.Width - Side + 14, w = Side - 28;
+    int cell=Math.Min(116,(ClientSize.Width-Side-16)/tab.Length);
+    for(int i=0;i<tab.Length;i++)tab[i].Bounds=new Rectangle(9+i*cell,12,cell-4,32);
+    groupList.Bounds=new Rectangle(20,161,Math.Max(40,ClientSize.Width-Side-40),Math.Max(55,ClientSize.Height-183));
     fUser.Bounds = new Rectangle(x, 86, 66, 28);
     fBot.Bounds = new Rectangle(x + 72, 86, 56, 28);
     fA.Bounds = new Rectangle(x + 134, 86, 100, 28);
@@ -844,21 +861,21 @@ class MapWin : Form {
     byName.Invalidate();
     Fill(true);
   }
-  void Others() {
-    var m = new ContextMenuStrip();
-    var g = snap.All.Where(e => e.InWorld && !Tabs.Contains(e.Map)).GroupBy(e => e.Map).OrderByDescending(v => v.Count()).ToList();
-    if (g.Count == 0) m.Items.Add(new ToolStripMenuItem("던전이나 전장에 있는 사람이 없습니다") { Enabled = false });
-    foreach (var v in g) {
-      int id = v.Key;
-      m.Items.Add(Names.MapName(id) + "  " + v.Count() + "명", null, (a, b) => {
-        chosen = true;
-        Go(id, true);
-      });
-    }
-    m.Show(tab[5], new Point(0, 34));
+  void Overview(int mode) {
+    overview=mode;pan=false;follow.On=follow.Visible=false;sel=0;zoneSel=0;hover=null;pendZone=0;
+    groupList.Visible=true;
+    SelectTab();
+    Mode(false);
+    Invalidate();
   }
-
+  void SelectTab(){
+    for(int i=0;i<tab.Length;i++){
+      tab[i].On=overview!=0?i==(overview==1?0:6):i==6?!Tabs.Contains(map):i>0&&Tabs[i-1]==map;
+      tab[i].Invalidate();
+    }
+  }
   void Go(int id, bool fit) {
+    overview=0;groupList.Visible=false;
     if (map != id || geo == null) {
       map = id;
       hover = null;
@@ -867,10 +884,8 @@ class MapWin : Form {
       back = null;
       geo = new Geo(maps, cache, id, () => geoCh = true);
     }
-    for (int i = 0; i < 6; i++) {
-      tab[i].On = i < 5 ? Tabs[i] == id : !Tabs.Contains(id);
-      tab[i].Invalidate();
-    }
+    SelectTab();
+    Fill(true);
     if (fit) {
       zoneSel = 0;
       follow.On = false;
@@ -916,16 +931,14 @@ class MapWin : Form {
 
   void Tick() {
     var n = rd.Last;
+    if(n.Stale(DateTime.UtcNow)){
+      if(expired==null)expired=new Snap{State="위치를 갱신하지 못했습니다. 다시 확인하고 있습니다."};
+      n=expired;
+    }else expired=null;
     bool ch = n != snap;
     if (ch) {
       snap = n;
       if (n.Ok) {
-        if (!chosen && n.All.Count > 0) {
-          chosen = true;
-          var u = n.All.FirstOrDefault(e => !e.Bot && e.InWorld);
-          int t = u != null ? u.Map : n.All.Where(e => e.InWorld).GroupBy(e => e.Map).OrderByDescending(g => g.Count()).Select(g => g.Key).DefaultIfEmpty(870).First();
-          if (t != map) Go(t, true);
-        }
         if ((n.At - trailAt).TotalSeconds >= .9) {
           trailAt = n.At;
           var live = new HashSet<ulong>();
@@ -953,7 +966,7 @@ class MapWin : Form {
       }
       hover = hover == null ? null : n.All.FirstOrDefault(e => e.Guid == hover.Guid);
       Follow();
-      if ((DateTime.UtcNow - listAt).TotalSeconds >= 1 || !n.Ok) Fill(false);
+      if ((DateTime.UtcNow - listAt).TotalSeconds >= 1 || !n.Ok || n.All.Count==0) Fill(false);
     }
     if (geoCh) {
       geoCh = false;
@@ -965,7 +978,7 @@ class MapWin : Form {
       dirty = true;
       ch = true;
     }
-    bool fv = sel != 0 && snap.All.Any(e => e.Guid == sel);
+    bool fv = overview==0 && sel != 0 && snap.All.Any(e => e.Guid == sel);
     if (follow.Visible != fv) follow.Visible = fv;
     if (ch || dirty) Invalidate();
   }
@@ -993,7 +1006,11 @@ class MapWin : Form {
     listAt = DateTime.UtcNow;
     var r = new List<Row>();
     var q = find.Text.Trim();
-    var all = snap.All.Where(Show_);
+    if(overview!=0)groupList.SetRows(Roster.Groups(snap,overview==2),reset);
+    list.H=byZone.On?30:51;
+    var all=snap.All.Where(Show_).Where(e=>overview==1||(overview==2?e.InWorld&&e.Map>=0&&!Tabs.Contains(e.Map):e.InWorld&&e.Map==map))
+      .Where(e=>Roster.Matches(e,q));
+    if(!snap.Ok)r.Add(new Row{Head=true,A=Roster.State(snap),B="목록 대기"});
     if (byZone.On) {
       foreach (var m in all.Where(e => e.InWorld).GroupBy(e => e.Map).OrderByDescending(g => g.Key == map).ThenByDescending(g => g.Count())) {
         r.Add(new Row { Head = true, A = Names.MapName(m.Key), B = m.Count() + "명" });
@@ -1004,13 +1021,13 @@ class MapWin : Form {
         }
       }
     } else {
-      var l = all.Where(e => q == "" || e.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0 || Names.Area(ZoneOf(e)).Contains(q))
-                  .OrderBy(e => e.Bot)
-                  .ThenBy(e => e.Name, StringComparer.CurrentCulture);
-      foreach (var e in l)
-        r.Add(new Row { A = e.Name + "  " + e.Level, B = e.InWorld ? Names.Area(ZoneOf(e)) : "이동 중", Dot = e.Bot ? Side_(e) : User, Tag = e.Guid, Sel = e.Guid == sel });
+      foreach(var e in all.OrderBy(e=>e.Bot).ThenBy(e=>e.Name,StringComparer.CurrentCulture))
+        r.Add(new Row{A=(string.IsNullOrWhiteSpace(e.Name)?"이름 확인 불가":e.Name)+"  "+e.Level,
+          B=(e.Bot?"봇":"유저")+"  ·  "+Roster.Faction(e),Detail=Roster.Place(e),Dot=e.Bot?Side_(e):User,
+          Tag=e.Guid,Sel=e.Guid==sel});
     }
-    var key = string.Join("|", r.Select(v => v.A + v.B + v.Sel + v.Dot.ToArgb()));
+    if(r.Count==0)r.Add(new Row{Head=true,A=snap.All.Count==0?"접속자 0명":"현재 조건에서 표시할 인원 없음",B=""});
+    var key=string.Join("|",r.Select(v=>v.A+v.B+v.Detail+v.Sel+v.Dot.ToArgb()+v.Tag));
     if (!reset && key == listKey) return;
     listKey = key;
     list.SetRows(r, reset);
@@ -1021,7 +1038,7 @@ class MapWin : Form {
       follow.On = true;
       var e = snap.All.FirstOrDefault(v => v.Guid == sel);
       if (e != null && e.InWorld) {
-        chosen = true;
+        if (overview!=0)Go(e.Map,false);
         if (s < .3) s = .35;
         Follow();
         needFit = needFit && !geo.Ready && e.Map != map;
@@ -1029,9 +1046,8 @@ class MapWin : Form {
       }
     } else {
       var t = (int[])r.Tag;
-      chosen = true;
       follow.On = false;
-      if (t[0] != map) Go(t[0], true);
+      if (overview!=0||t[0] != map) Go(t[0], true);
       zoneSel = t[1];
       pendZone = t[1];
       ZoneFit();
@@ -1053,7 +1069,7 @@ class MapWin : Form {
   }
 
   protected override void OnMouseWheel(MouseEventArgs e) {
-    if (list.Bounds.Contains(e.Location)) return;
+    if (overview!=0||list.Bounds.Contains(e.Location)) return;
     if (!View.Contains(e.Location)) return;
     var v = View;
     double wx = cx - (e.Y - v.Y - v.Height / 2.0) / s, wy = cy - (e.X - v.X - v.Width / 2.0) / s;
@@ -1069,7 +1085,7 @@ class MapWin : Form {
   protected override void OnMouseDown(MouseEventArgs e) {
     ActiveControl = null;
     Focus();
-    if (e.Button == MouseButtons.Left && View.Contains(e.Location)) {
+    if (overview==0&&e.Button == MouseButtons.Left && View.Contains(e.Location)) {
       pan = true;
       moved = false;
       down = last_ = e.Location;
@@ -1090,7 +1106,7 @@ class MapWin : Form {
       Invalidate();
       return;
     }
-    var h = View.Contains(e.Location) ? Near(e.Location) : null;
+    var h = overview==0&&View.Contains(e.Location) ? Near(e.Location) : null;
     if (h != hover) {
       hover = h;
       Cursor = h != null ? Cursors.Hand : Cursors.Default;
@@ -1109,7 +1125,7 @@ class MapWin : Form {
   }
   protected override void OnKeyDown(KeyEventArgs e) {
     if (e.KeyCode == Keys.Escape) {
-      if (sel != 0 || zoneSel != 0 || follow.On) {
+      if (overview==0&&(sel != 0 || zoneSel != 0 || follow.On)) {
         sel = 0;
         Go(map, true);
         Fill(false);
@@ -1179,6 +1195,17 @@ class MapWin : Form {
     using (var b = new SolidBrush(c)) g.DrawString(t, f, b, x, y);
   }
   protected override void OnPaint(PaintEventArgs pe) {
+    if(overview!=0){
+      var canvas=pe.Graphics;
+      canvas.Clear(Pal.Ink);
+      int wide=ClientSize.Width-Side-50;
+      Ui.T(canvas,overview==1?"전체 지역 접속 현황":"다른 지도  ·  던전과 전장 등",24,69,wide,34,22,Pal.Text,true);
+      Ui.T(canvas,overview==1?"맵을 누르면 해당 지도로 이동합니다.  ·  오른쪽에서 이름과 진영을 확인하세요.":
+        "같은 맵의 인스턴스는 모두 합산합니다. 현재 위치가 확인된 유저와 봇만 셉니다.",25,106,wide,23,14,Pal.Dim);
+      Ui.T(canvas,snap.Ok?"전체 인원 기준  ·  검색과 필터는 오른쪽 목록에 적용됩니다.":snap.State,25,130,wide,22,13,snap.Ok?Pal.Jade:Pal.Amber,true);
+      DrawSidebar(canvas);
+      return;
+    }
     if (pendZone != 0) ZoneFit();
     if (dirty || back == null) Back_();
     var g = pe.Graphics;
@@ -1237,7 +1264,7 @@ class MapWin : Form {
     else if (snap.All.Count == 0)
       Msg(g, "접속한 사람이 없습니다.", v.Y + 30);
     else if ((DateTime.UtcNow - snap.At).TotalSeconds > 2)
-      Msg(g, "서버가 바빠 " + (int)(DateTime.UtcNow - snap.At).TotalSeconds + "초 전 위치를 보여 주고 있습니다.", v.Y + 30);
+      Msg(g, (int)(DateTime.UtcNow - snap.At).TotalSeconds + "초 전 위치입니다. 다시 확인 중입니다.", v.Y + 30);
     Ent c1 = snap.All.FirstOrDefault(e => e.Guid == sel);
     if (c1 != null) Card(g, c1, new Point(v.X + 14, v.Bottom - 142), true);
     if (hover != null && hover.Guid != sel && hover.InWorld) {
@@ -1245,22 +1272,18 @@ class MapWin : Form {
       Card(g, hover, new Point((int)Math.Min(p.X + 16, v.Right - 306), (int)(p.Y + 140 > v.Bottom ? p.Y - 126 : p.Y + 14)), false);
     }
     g.ResetClip();
+    DrawSidebar(g);
+  }
+  void DrawSidebar(Graphics g){
     int x = ClientSize.Width - Side;
     using (var n = new Pen(Pal.Line)) {
       g.DrawLine(n, x, 0, x, ClientSize.Height);
       g.DrawLine(n, 0, Top_ - 1, x, Top_ - 1);
     }
-    int us = snap.All.Count(e => !e.Bot), bt = snap.All.Count - us, mv = snap.All.Count(e => !e.InWorld);
-    using (var f = Pal.F(22, true))
-        TextRenderer.DrawText(g, snap.Ok ? "유저 " + us + "명, 봇 " + bt + "명" : "서버 대기 중", f, new Point(x + 12, 14), Pal.Text, TextFormatFlags.NoPadding);
-    using (var f = Pal.F(13)) {
-      TextRenderer.DrawText(g,
-                            !snap.Ok ? "서버에 접속한 전체 인원이 여기에 나옵니다."
-                            : mv > 0 ? mv + "명은 접속하거나 다른 곳으로 이동하는 중"
-                                     : "1초에 4번 새로 읽습니다.",
-                            f, new Point(x + 14, 52), Pal.Dim, TextFormatFlags.NoPadding);
-      TextRenderer.DrawText(g, "이름이나 지역으로 찾기", f, new Point(x + 14, 122), Pal.Dim, TextFormatFlags.NoPadding);
-    }
+    string scope=overview==1?"전체 지도":overview==2?"다른 지도":Names.MapName(map);
+    Ui.T(g,Roster.Heading(snap),x+14,10,Side-23,37,21,Pal.Text,true);
+    Ui.T(g,!snap.Ok?"실시간 접속 정보를 확인하고 있습니다.":"서버 전체 인원  ·  아래 목록은 "+scope+" 기준",x+14,47,Side-25,27,13,Pal.Dim);
+    Ui.T(g,"이름 · 진영 · 지도 · 지역으로 찾기",x+14,118,Side-28,22,13,Pal.Dim);
   }
   static void Msg(Graphics g, string t, int y) {
     using (var f = Pal.F(15)) {
@@ -1282,9 +1305,7 @@ class MapWin : Form {
         var m = new SolidBrush(Pal.Dim)) using (var sf = new StringFormat(StringFormatFlags.NoWrap) { Trimming = StringTrimming.EllipsisCharacter }) {
       g.DrawString(e.Name + (e.Bot ? "  봇" : "  유저"), f, w, new RectangleF(o.X + 12, o.Y + 10, 270, 24), sf);
       g.DrawString("레벨 " + e.Level + "  " + Names.Race(e.Race) + " " + Names.Cls(e.Cls) +
-                       (e.Team == 469  ? "  얼라이언스"
-                        : e.Team == 67 ? "  호드"
-                                       : ""),
+                       "  "+Roster.Faction(e),
                    t, d, new RectangleF(o.X + 12, o.Y + 38, 270, 20), sf);
       g.DrawString(e.InWorld ? Names.Area(z) + sub : "다른 곳으로 이동 중", t, d, new RectangleF(o.X + 12, o.Y + 59, 270, 20), sf);
       g.DrawString(string.Format("{0}  X {1:0.0}  Y {2:0.0}  Z {3:0.0}", e.Map >= 0 && e.Map != map ? Names.MapName(e.Map) : "좌표", e.X, e.Y, e.Z), t, m,

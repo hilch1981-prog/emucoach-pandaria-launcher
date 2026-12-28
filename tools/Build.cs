@@ -32,7 +32,7 @@ static class Build {
   static void Compile(string output, string icon, IEnumerable<string> resources, params string[] sources) {
     var a = new List<string> { "-nologo", "-codepage:65001", "-optimize+", "-langversion:5", "-target:winexe", "-define:REL", "-win32icon:" + icon, "-out:" + output };
     a.Add("-platform:x64");
-    foreach (var r in new[] { "System.dll", "System.Core.dll", "System.Drawing.dll", "System.Windows.Forms.dll", "System.IO.Compression.dll", "System.IO.Compression.FileSystem.dll" }) a.Add("-r:" + r);
+    foreach (var r in new[] { "System.dll", "System.Core.dll", "System.Runtime.Serialization.dll", "System.Xml.dll", "System.Drawing.dll", "System.Windows.Forms.dll", "System.IO.Compression.dll", "System.IO.Compression.FileSystem.dll" }) a.Add("-r:" + r);
     a.AddRange(resources.Select(x => "-resource:" + x)); a.AddRange(sources);
     var rsp = Path.Combine(Out, "args.rsp"); File.WriteAllLines(rsp, a.Select(x => "\"" + x.Replace('/', Path.DirectorySeparatorChar) + "\"").ToArray(), new UTF8Encoding(false));
     var p = Process.Start(new ProcessStartInfo(csc, "-noconfig @" + rsp) { UseShellExecute = false }); p.WaitForExit();
@@ -61,7 +61,7 @@ static class Build {
 
       Console.WriteLine("2/3 통합 런처를 컴파일합니다.");
       var assets = Directory.GetFiles(Out + "/res","*.gz").Select(x => x + "," + Path.GetFileName(x))
-        .Concat(new[]{"launcher/bg.jpg,bg.jpg","launcher/names.txt,names.txt","setup/koKR.list,koKR.list","setup/Shutdown81.r1,Shutdown81.r1","publisher/public.xml,E81.pub"});
+        .Concat(new[]{"launcher/dungeon.png,dungeon.png","launcher/brand-ko.png,brand-ko.png","launcher/names.txt,names.txt","setup/koKR.list,koKR.list","setup/World81.tsv,World81.tsv","setup/Shutdown81.r1,Shutdown81.r1","publisher/public.xml,E81.pub"});
       var files = new[]{"launcher","setup","patch"}.SelectMany(d => Directory.GetFiles(d,"*.cs")).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
       Compile(Out + "/launcher.exe","launcher/app.ico",assets,files);
       Console.WriteLine("3/3 결과와 SHA-256을 저장합니다.");

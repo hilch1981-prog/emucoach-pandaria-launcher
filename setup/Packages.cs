@@ -42,11 +42,13 @@ sealed class WorkReport {
   internal volatile bool Cancel;
   readonly Stopwatch timer=Stopwatch.StartNew();
   internal void Check() { if(Cancel) throw new OperationCanceledException("작업을 취소했습니다."); }
-  internal void Send(string text,int percent) { Progress(text,percent); timer.Restart(); }
+  internal void Send(string text,int percent) { lock(timer){Progress(text,percent); timer.Restart();} }
   internal void Send(string text,long current,long total) {
     Check();
-    if(total>0 && (timer.ElapsedMilliseconds>150 || current==total || current==0)) {
-      Send(text+"    "+(current/1048576d).ToString("N0")+" / "+(total/1048576d).ToString("N0")+" MB",
+    lock(timer)if(total>0 && (timer.ElapsedMilliseconds>150 || current==total || current==0)) {
+      double unit=total<1024?1d:total<1048576?1024d:1048576d;
+      string suffix=unit==1?" B":unit==1024?" KB":" MB";
+      Send(text+"    "+(current/unit).ToString("N0")+" / "+(total/unit).ToString("N0")+suffix,
         (int)Math.Min(100,100.0*current/total));
     }
   }
@@ -113,9 +115,12 @@ static class SafeFiles {
       if(File.Exists(target)) File.Replace(temp,target,null); else File.Move(temp,target);
     } finally {if(File.Exists(temp))File.Delete(temp);}
   }
+  internal static string StageName(string parent) {
+    return Under(parent,".pandaria-"+Guid.NewGuid().ToString("N").Substring(0,12));
+  }
   internal static string Stage(string parent) {
     Directory.CreateDirectory(parent);
-    string path=Under(parent,".pandaria-"+Guid.NewGuid().ToString("N").Substring(0,12));
+    string path=StageName(parent);
     if(Directory.Exists(path)) throw new IOException("임시 폴더가 사용 중입니다.");
     Directory.CreateDirectory(path);
     return path;
@@ -172,10 +177,10 @@ static class Install {
       }
     }
   }
-  internal static string Server(string archive,string parent,WorkReport w) {
+  internal static string Server(string archive,string parent,WorkReport w,Action<string,string> prepare) {
     string dest=SafeFiles.Under(parent,"MOPPREMIUM");
     if(Directory.Exists(dest)||File.Exists(dest))throw new IOException("이곳에 이미 MOPPREMIUM이 있습니다. 기존 서버를 연결하거나 다른 상위 폴더를 선택하세요.");
-    if(dest.Length>133)throw new IOException("서버 폴더 이름이 깁니다. 예를 들어 D:\\Pandaria를 선택하세요.");
+    if(dest.Length>DirectInstall.MaxServerPath)throw new IOException("서버 폴더 이름이 깁니다. 예를 들어 D:\\Pandaria를 선택하세요.");
     SafeFiles.Space(parent,13301673072L);
     var s=SafeFiles.Stage(parent);
     try {
@@ -184,24 +189,43 @@ static class Install {
       var stock=Path.Combine(root,"Repack","worldserver.exe");
       if(!Discovery.IsServer(root)|| !File.Exists(stock) || !ServerFiles.KnownMapBuild(stock,ServerFiles.Hash(stock)))throw new InvalidDataException("8.1 원본 서버 설치 구성을 확인할 수 없습니다.");
       w.Check();
-      Directory.Move(root,dest);
-      w.Send("서버 압축 해제 완료",100);
-      return dest;
-    } finally {SafeFiles.ClearStage(parent,s);}
+      // The cold backup contains deep MySQL paths. Remove one directory level
+      // before patching to keep long Korean paths within the Framework limit.
+      string scratch=SafeFiles.StageName(parent);
+      Directory.Move(root,scratch);
+      try{
+        prepare(scratch,dest);
+        w.Check();
+        Directory.Move(scratch,dest);
+        w.Send("서버 설치 및 한글 패치 완료",100);
+        return dest;
+      }finally{
+        // Never remove a staged DB while a service may still be using it.
+        if(Directory.Exists(scratch)&&Idle(scratch))SafeFiles.ClearStage(parent,scratch);
+      }
+    }finally{SafeFiles.ClearStage(parent,s);}
   }
-  internal static string Client(string archive,string parent,WorkReport w) {
+  static bool Idle(string root){
+    try{
+      var rt=new ServerRuntime(root);rt.Poll();
+      return rt.ScanProblem==null&&!rt.Busy;
+    }catch{return false;}
+  }
+  internal static string ExtractGame(Stream verified,string parent,WorkReport w,Action<string,string> prepare) {
     string dest=SafeFiles.Under(parent,"Pandaria-18414");
     if(Directory.Exists(dest)||File.Exists(dest))throw new IOException("Pandaria-18414가 이미 있습니다. 기존 파일을 선택하거나 다른 상위 폴더를 선택하세요.");
     var s=SafeFiles.Stage(parent);
     try {
-      using(var stream=Package.Client.Open(archive,w))
-        ExtractZip(stream,s,w);
+      ExtractZip(verified,s,w);
       string c=Discovery.FindIn(s,5);
       if(c==null)throw new InvalidDataException("게임 데이터와 5.4.8 (18414) 실행 파일을 찾지 못했습니다. 직접 압축을 풀어 확인하세요.");
       w.Check();
+      string published=SafeFiles.Under(dest,c.Substring(s.Length+1));
+      prepare(c,published);
+      w.Check();
       Directory.Move(s,dest);
-      w.Send("게임 설치 완료",100);
-      return SafeFiles.Under(dest,c.Substring(s.Length+1));
+      w.Send("클라이언트와 애드온 설치 완료",100);
+      return published;
     } finally {SafeFiles.ClearStage(parent,s);}
   }
   internal static void ExtractZip(Stream stream,string stage,WorkReport w) {

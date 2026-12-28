@@ -13,7 +13,8 @@ sealed class ReleaseStatus {
   internal E81Info Info;
   internal Version Installed;
   internal string Origin,Issue;
-  internal bool Legacy,Missing,Deferred;
+  internal bool Legacy,Missing,Modified,Deferred,Confirmed;
+  internal DateTimeOffset? Published;
   internal int FixCount;
   internal bool Pending {get{return !Deferred&&Available&&(Newer||Missing);}}
   internal bool Newer {get{return Info!=null&&Installed!=null&&Info.Version>Installed;}}
@@ -26,6 +27,7 @@ sealed class ReleaseStatus {
       if(Info==null)return "연결 대기";
       if(Deferred)return "자동 적용 보류";
       if(Missing)return "파일 복구 대기";
+      if(Modified)return "파일 변경됨 · 복구 가능";
       if(Origin!=null&&Origin.StartsWith("연결 대기"))return "오프라인 보관본";
       if(Legacy&&!Newer)return "기존 설치 · 점검";
       if(Installed==null)return "설치 가능";
@@ -34,7 +36,7 @@ sealed class ReleaseStatus {
     }
   }
   internal void Local(string root,string game) {
-    Installed=null;Missing=false;Deferred=false;
+    Installed=null;Missing=Modified=false;Deferred=false;Legacy=false;
     try{
       if(Channel.Id=="launcher"){
         Installed=LauncherUpdate.Current;
@@ -60,7 +62,7 @@ sealed class ReleaseStatus {
   }
   // Only fill holes in a recognized installation. Personal edits require manual confirmation.
   internal void InspectFiles(string game,E81Bundle b) {
-    Missing=false;
+    Missing=Modified=false;
     if(b==null||Installed==null||!Available||Installed!=Info.Version||
        (Channel.Id!="gm"&&Channel.Id!="chat")||b.Info.Channel!=Channel||b.Info.Hash!=Info.Hash)return;
     try{
@@ -72,12 +74,37 @@ sealed class ReleaseStatus {
         SafeFiles.NoLinks(client,file);
         if(Directory.Exists(file))throw new IOException();
         if(!File.Exists(file))Missing=true;
+        else if(new FileInfo(file).Length!=b.Files[key].Length||ServerFiles.Hash(file)!=E81Bundle.Digest(b.Files[key]))Modified=true;
       }
     }catch{Issue="애드온 경로 확인";Missing=false;}
   }
+  // Re-evaluate a newly chosen or just updated game against the very same
+  // verified manifests. Do not turn a cached or failed fetch into a fresh check.
+  internal static ReleaseStatus[] Recheck(ReleaseStatus[] source,string root,string game,WorkReport w){
+    if(source==null)return Check(root,game,w,false);
+    var result=new List<ReleaseStatus>();
+    foreach(var original in source){
+      w.Check();
+      var s=(ReleaseStatus)original.MemberwiseClone();
+      if(s.Info!=null)s.Issue=null;
+      s.Local(root,game);
+      if(s.Info!=null&&s.Installed!=null&&(s.Channel.Id=="gm"||s.Channel.Id=="chat")){
+        try{s.InspectFiles(game,E81Feed.Cached(root,s.Info,w));}
+        catch(OperationCanceledException){throw;}
+        catch(Exception){s.Issue="보관 파일 확인 필요";s.Confirmed=false;}
+      }
+      result.Add(s);
+    }
+    return result.ToArray();
+  }
   internal static ReleaseStatus[] Check(string root,string game,WorkReport w,bool fetch) {
-    var results=new List<ReleaseStatus>();
-    foreach(var c in E81Channel.All){
+    // Each channel has its own signed manifest, cache and writer lock. Keep UI
+    // order stable even if a slow channel finishes last.
+    w.Check();
+    var results=new ReleaseStatus[E81Channel.All.Length];
+    Action<int> check=index=>{
+      w.Check();
+      var c=E81Channel.All[index];
       var s=new ReleaseStatus{Channel=c};
       E81Bundle b=null;
       try{
@@ -89,9 +116,20 @@ sealed class ReleaseStatus {
       }catch(OperationCanceledException){throw;}
       catch(InvalidDataException ex){s.Issue="검증 실패";s.Origin=ex.Message;}
       catch(Exception ex){s.Issue="확인 필요";s.Origin=ex.Message;}
-      s.Local(root,game);s.InspectFiles(game,b);results.Add(s);
-    }
-    return results.ToArray();
+      s.Confirmed=fetch&&b!=null&&s.Info!=null&&s.Origin!=null&&!s.Origin.StartsWith("연결 대기");
+      s.Local(root,game);s.InspectFiles(game,b);
+      if(s.Confirmed&&s.Newer)s.Published=ReleaseDates.Published(s.Info,w);
+      results[index]=s;
+    };
+    if(fetch){
+      try{Parallel.For(0,results.Length,new ParallelOptions{MaxDegreeOfParallelism=3},check);}
+      catch(AggregateException errors){
+        if(errors.Flatten().InnerExceptions.All(ex=>ex is OperationCanceledException))throw new OperationCanceledException();
+        throw;
+      }
+    }else for(int i=0;i<results.Length;i++)check(i);
+    w.Check();
+    return results;
   }
 }
 partial class Core {
@@ -99,7 +137,7 @@ partial class Core {
     try{
       var settings=ServerFiles.Settings(Path.Combine(root,@"Repack\worldserver.conf"));
       return ServerFiles.Value(settings,"DBC.Locale","")=="1" && ServerFiles.Value(settings,"RealmZone","")=="6" &&
-        Dbc.All(n=>ServerFiles.Hash(Path.Combine(root,@"Repack\dbc",n[0]))==E81Bundle.Digest(BuiltIn(n[1])));
+        Dbc.All(n=>ServerFiles.Hash(ServerDbc.Target(root,n[0]))==E81Bundle.Digest(BuiltIn(n[1])));
     }catch{return false;}
   }
 }
@@ -107,7 +145,8 @@ partial class Main {
   internal static bool InitialUpdates;
   static EventWaitHandle updateRequest;
   internal string ReleaseIssue="";
-  bool releasePolling,releaseWriting,switching;
+  bool releasePolling,releaseWriting,switching,releaseCheckFailed;
+  ReleaseNotice updateNotice=new ReleaseNotice("업데이트 확인 중…");
   int releaseDelay;
   readonly WorkReport pollWork=new WorkReport();
   readonly HashSet<string> held=new HashSet<string>();
@@ -120,7 +159,7 @@ partial class Main {
     LauncherUpdate.Opened();
   }
   internal void Receive(ReleaseStatus[] data){
-    available=data;checkedClient=client;
+    releaseCheckFailed=false;available=data;checkedClient=client;
     bool retry=data.Any(s=>s.Info==null||s.Origin!=null&&s.Origin.StartsWith("연결 대기"));
     nextReleaseCheck=DateTime.UtcNow.AddMinutes(retry?2:RefreshMinutes);
     if(!recoveryRequired)held.RemoveWhere(id=>id!="launcher");
@@ -129,28 +168,32 @@ partial class Main {
   }
   void RenderUpdates(){
     if(IsDisposed||bUpdates==null)return;
-    int count=available==null?0:available.Count(s=>s.Pending);
-    bool failed=available!=null && available.Any(s=>s.Issue!=null&&s.Issue!="클라이언트 연결 필요");
-    string label=releaseWriting?"자동 적용 중":releasePolling?"버전 확인 중":count>0?"업데이트  "+count:failed?"업데이트 대기":"자동 업데이트";
+    updateNotice=ReleaseNotice.Describe(available,releasePolling,releaseCheckFailed,releaseWriting,ReleaseIssue);
+    int count=available==null?0:available.Count(s=>s.Confirmed&&s.Newer);
+    string label=updateNotice.Update?"자동 업데이트  "+count:"자동 업데이트";
     if(label!=bUpdates.Text)bUpdates.Text=label;
-    bUpdates.Kind=count>0&&!releaseWriting?0:2;
+    bUpdates.Kind=5;
     bUpdates.Invalidate();
-    tips.SetToolTip(bUpdates,"항상 자동 · 10분마다 확인"+"  ·  "+(failed?"일부 배포 정보 확인 필요":"GitHub 정식 릴리즈")+"    Ctrl+U");
+    tips.SetToolTip(bUpdates,updateNotice.Text+"   ·   10분마다 확인   ·   Ctrl+U");
+    bUpdates.AccessibleDescription=updateNotice.Text;
+    Invalidate(BoxAt(930,43,406,60));
   }
   bool UpdateIdle(){
     return !IsDisposed&&!Disposing&&IsHandleCreated&&!switching&&Enabled&&phase==0&&!prompting&&!hubOpen&&!releaseWriting&&
            (mapWin==null||mapWin.IsDisposed||!mapWin.Visible)&&(diagnostics==null||diagnostics.IsDisposed||!diagnostics.Visible)
            &&Application.OpenForms.Count==1;
   }
-  internal void SwitchToRelease(E81Info info){
+  internal async void SwitchToRelease(E81Info info,bool setup=false,bool resume=false){
     if(phase!=0||switching||releaseWriting||prompting||hubOpen||IsDisposed)return;
     bool small=WindowState==FormWindowState.Minimized;
     try{
-      switching=true;
-      LauncherUpdate.Begin(root,info,small);
-      Close();
+      switching=releaseWriting=true;RenderUpdates();Enabled=false;
+      Say("런처를 백업하고 새 버전을 준비하고 있습니다.");
+      await Task.Run(()=>LauncherUpdate.BeginSwap(root,info,small,setup,resume));
+      releaseWriting=false;
+      if(!IsDisposed)Close();
     }catch(Exception x){
-      switching=false;
+      switching=releaseWriting=false;if(IsDisposed)return;Enabled=true;
       held.Add("launcher");runtime.Log("런처 갱신 보류   "+x.Message);Say("런처 교체 보류   "+x.Message,true);RenderUpdates();
     }
   }
@@ -181,7 +224,7 @@ partial class Main {
       var file=client;
       var job=new Core{Root=root,ClientExe=file,CacheOnly=true,ReleaseOnly=true};
       job.On.UnionWith(ids);
-      Say("GitHub 최신 버전 적용 중   ·   기존 파일을 백업합니다.");
+      Say("최신 버전 적용 중   ·   기존 파일을 백업합니다.");
       try{
         await Task.Run(()=>{
           job.Inspect();
@@ -207,13 +250,12 @@ partial class Main {
         foreach(var id in ids)held.Add(id);
         if(job.NeedsServer&&job.Backup!=null&&job.Backup.Used){
           if(job.Backup.RolledBack){
-            startDeferred=beforePlay;
             foreach(var s in available.Where(x=>x.Channel.Id=="ko"))s.Local(root,client);
           }
           else recoveryRequired=true;
         }
         ReleaseIssue=ex.Message;
-        if(!IsDisposed){Say("업데이트 보류   ·   GitHub 업데이트에서 확인하세요.",true);runtime.Log("자동 갱신 보류   "+ex.Message);}
+        if(!IsDisposed){Say("업데이트 보류   ·   자동 업데이트에서 확인하세요.",true);runtime.Log("자동 갱신 보류   "+ex.Message);}
       }finally{
         releaseWriting=false;
         if(!IsDisposed){Enabled=true;RenderUpdates();}

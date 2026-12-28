@@ -158,7 +158,7 @@ static class LauncherTests {
       Test(File.ReadAllText(test.ExitLog).Contains("Unit 416"),"preserve previous error even if Server.log is overwritten");
       string launcher=Path.Combine(build,"판다리아 통합 런처.exe");
       var a=Assembly.Load(File.ReadAllBytes(launcher));
-      Test(a.GetName().Version.ToString()=="3.2.0.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.3.0.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');
@@ -205,33 +205,38 @@ static class LauncherTests {
       }
       discover.GetField("Root",flags).SetValue(null,path);
       using(var owner=(IDisposable)Activator.CreateInstance(typeMain,true)){
-        var server=typeMain.GetField("runtime",inst).GetValue(owner);
-        foreach(bool fresh in new[]{false,true}){
-          server.GetType().GetField("WorldProblem",inst).SetValue(server,fresh?"fresh":null);
-          using(var h=(IDisposable)Activator.CreateInstance(typeHub,inst,null,new object[]{owner,0},null)){
-            var extra=typeHub.GetField("quickExtras",inst).GetValue(h);
-            var check=extra.GetType().GetProperty("Checked",inst);
-            Func<HashSet<string>> choose=()=>(HashSet<string>)core.GetField("On",inst).GetValue(typeHub.GetMethod("Selection",inst).Invoke(h,new object[]{false}));
-            var ids=new[]{"guild","zones","ah"};
-            var repair=typeHub.GetField("repair",inst).GetValue(h);
-            Test((bool)repair.GetType().GetProperty("Checked",inst).GetValue(repair,null),"GitHub repair selected initially");
-            var opts=(System.Collections.IDictionary)typeHub.GetField("releaseChoices",inst).GetValue(h);
-            Test(new[]{"gm","chat","ko"}.All(id=>(bool)check.GetValue(opts[id],null)),"all three GitHub items selected initially");
-            string label=fresh?"new server":"existing server";
-            Test((bool)check.GetValue(extra,null),"default bot expansion on / "+label);
-            Test(ids.All(choose().Contains),"quick install includes all three bot actions / "+label);
-            Test((bool)typeHub.GetField("easy",inst).GetValue(h),"simple installation by default / "+label);
-            typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{7});
-            Test(!(bool)typeHub.GetField("easy",inst).GetValue(h),"advanced settings are optional / "+label);
-            check.SetValue(extra,false,null);
-            Test(!ids.Any(choose().Contains),"user may disable bot expansion / "+label);
-            typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{0});
-            Test(ids.All(choose().Contains),"simple mode has its own defaults / "+label);
-            typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{7});
-            Test(!ids.Any(choose().Contains),"advanced selection survives opening simple mode / "+label);
-            typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{1});
-            Test(ids.All(choose().Contains),"full Korean tab defaults include all three bot actions / "+label);
+        Test(a.GetManifestResourceNames().Contains("brand-ko.png"),"embedded Korean parchment logo");
+        var monitorButtons=(Array)typeMain.GetField("links",inst).GetValue(owner);
+        Test(monitorButtons.GetValue(2)!=null&&monitorButtons.GetValue(3)!=null,"XP and bots are accessible buttons");
+        using(var h=(IDisposable)Activator.CreateInstance(typeHub,inst,null,new object[]{owner,0},null)){
+          Func<string,object> field=name=>typeHub.GetField(name,inst).GetValue(h);
+          Func<string[],HashSet<string>> choose=ids=>(HashSet<string>)core.GetField("On",inst).GetValue(typeHub.GetMethod("ReleaseJob",inst).Invoke(h,new object[]{ids,work}));
+          var repair=field("repair");
+          Test((bool)repair.GetType().GetProperty("Checked",inst).GetValue(repair,null),"addon repair initially selected");
+          foreach(string list in new[]{"compact","releaseChoices"}){
+            var rows=(System.Collections.IDictionary)field(list);
+            Test(rows.Count==4&&new[]{"launcher","gm","chat","ko"}.All(rows.Contains),"four channels in "+list);
           }
+          Test((bool)field("easy")&&field("serverRow")!=null&&field("clientRow")!=null,"easy setup exposes server and game cards");
+          var presence=field("presence");
+          var ko=presence.GetType().GetField("Korean",inst);
+          ko.SetValue(presence,Enum.Parse(ko.FieldType,"No"));
+          Test((bool)typeHub.GetProperty("RequiredKo",inst).GetValue(h,null),"absent Korean patch mandatory in easy setup");
+          Test(new[]{"world","ko","guild","zones","ah","botfix","names"}.All(choose(new[]{"ko"}).Contains),"Korean install includes world, bot names, fixes, guilds, zones and auction");
+          Test(!choose(new[]{"gm"}).Contains("chat")&&!choose(new[]{"chat"}).Contains("gm"),"addon selection stays independent");
+          foreach(int i in new[]{1,2,7}){
+            typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{i});
+            Test((bool)field("easy"),"no duplicate page "+i);
+          }
+          typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{3});
+          var ed=(System.Collections.IDictionary)field("editors");
+          Test(field("aiEnabled")!=null&&ed.Contains("Rate.XP.Kill")&&ed.Contains("PlayerBots.PlayerbotAmount")&&ed.Contains("AllowTwoSide.Interaction.Group"),"world page owns AI, party, XP and bot settings");
+          var unchanged=File.ReadAllBytes(conf);
+          foreach(string key in new[]{"Rate.XP.Kill","PlayerBots.PlayerbotAmount","PlayerBots.AI.Enabled"})
+            typeHub.GetMethod("FocusField",inst).Invoke(h,new object[]{key});
+          Test(File.ReadAllBytes(conf).SequenceEqual(unchanged),"quick links never commit a setting");
+          typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{6});
+          Test(!(bool)field("easy")&&!(bool)typeHub.GetProperty("RequiredKo",inst).GetValue(h,null),"manual updates retain independent selection");
         }
       }
       discover.GetField("Root",flags).SetValue(null,null);

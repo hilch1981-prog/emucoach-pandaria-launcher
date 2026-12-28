@@ -46,11 +46,11 @@ local function short(n) return n and (n:match("^([^%-]+)") or n) end
 
 -- 지금 들어가 있는 공개 채널을 찾는다
 local function general()
-  for i=1,10 do local id,name=GetChannelName(i); if id and id>0 and name and name:match("^General") then return id,name,1 end end
+  for i=1,10 do local id,name=GetChannelName(i); if id and id>0 and name and (name=="General" or name:match("^General %- ") or name=="공개" or name:match("^공개 %- ")) then return id,name,1 end end
 end
 
 local function trade()
-  for i=1,10 do local id,name=GetChannelName(i); if id and id>0 and name and name:match("^Trade") then return id,name end end
+  for i=1,10 do local id,name=GetChannelName(i); if id and id>0 and name and (name=="Trade" or name:match("^Trade %- ") or name=="거래" or name:match("^거래 %- ")) then return id,name end end
 end
 
 local function show(bot,text,id,name,zoneID)
@@ -181,6 +181,33 @@ local function hardText(s)
   if not hardMap then hardMap={}; for a,b in (BotChatKRHard or ""):gmatch("([^\n=]+)=([^\n]+)") do hardMap[a]=b end end
   return hardMap[(s:gsub("^%s+",""):gsub("[%s\r]+$",""))]
 end
+-- 서버가 보낸 시스템 링크만 처리한다. 한국어 클라이언트가 같은 ID의
+-- 이름을 돌려줄 때만 표시 문구를 교체하고 링크 대상과 나머지 문장은 유지한다.
+-- 클라이언트의 DBC나 이름 목록을 포함하지 않는다. 서버 검색은 변경하지 않는다.
+local function hangul(name)
+  return name:find("\234[\176-\191][\128-\191]") or name:find("[\235\236][\128-\191][\128-\191]")
+      or name:find("\237[\128-\158][\128-\191]") or name:find("\237\159[\128-\163]")
+end
+local function localizedLink(target,caption)
+  if not caption:match("^%[.-%]$") or not caption:find("%a") or caption:find("[\128-\255]") then return end
+  local kind,id,extra=target:match("^(%a+):(%d+)(.*)$")
+  if not id or #id>9 or tonumber(id)<1 or #extra>128 then return end
+  local lookup,argument
+  if kind=="spell" and extra=="" then
+    lookup,argument=GetSpellInfo,tonumber(id)
+  elseif kind=="item" and (extra=="" or (extra:sub(1,1)==":" and not extra:find("[^:%d%-]"))) then
+    lookup,argument=GetItemInfo,target
+  end
+  if type(lookup)~="function" then return end
+  local ok,name=pcall(lookup,argument)
+  if not ok or type(name)~="string" or #name>200 or name:find("[%c|%[%]]") or not hangul(name) then return end
+  return "|H"..target.."|h["..name.."]|h"
+end
+local function localizedSystemLinks(msg)
+  if not msg:find("|H",1,true) or msg:find("||H",1,true) or type(GetLocale)~="function" or GetLocale()~="koKR" then return msg end
+  return (msg:gsub("|H([^|]+)|h(%[[^|%]]+%])|h",localizedLink))
+end
+
 ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM",function(_,_,msg,...)
   if type(msg)~="string" then return false end
   if asked9 and now()-asked9<5 and msg:find("%d") and (msg:find("계정 등급") or msg:find("account level")) then return true end
@@ -188,6 +215,7 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM",function(_,_,msg,...)
   if now()-sentAt<2 and (msg:find("guild invite",1,true) or msg:find("$GuildName",1,true) or msg:find("$CharacterName",1,true) or msg:find("길드에 초대합니다",1,true) or not msg:find("%S")) then return true end
   local hd=hardText(msg); if hd then return false,hd,... end
   local m=msg; for _,x in ipairs(SYS) do m=m:gsub(x[1],x[2]) end
+  m=localizedSystemLinks(m)
   if m~=msg then return false,m,... end
   return false
 end)
@@ -698,7 +726,7 @@ SLASH_BOTCHATKR1="/봇대화"; SLASH_BOTCHATKR2="/botchat"
 SlashCmdList.BOTCHATKR=function(m)
   m=(m or ""):gsub("%s","")
   if m=="버전" or m:lower()=="version" then
-    local version=(GetAddOnMetadata and GetAddOnMetadata("BotChatKR","Version")) or "5.1.1"
+    local version=(GetAddOnMetadata and GetAddOnMetadata("BotChatKR","Version")) or "5.1.2"
     DEFAULT_CHAT_FRAME:AddMessage("|cffffd200Bot Chat KR|r   "..version.."   /   EmuCoach 8.1   /   18414")
     return
   end

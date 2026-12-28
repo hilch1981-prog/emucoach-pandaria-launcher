@@ -10,19 +10,84 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 static class Design {
-  internal static readonly Color Canvas=Color.FromArgb(10,24,30),Nav=Color.FromArgb(14,32,38),
-    Bar=Color.FromArgb(18,38,43),Card=Color.FromArgb(21,43,48),Shade=Color.FromArgb(28,53,57),
-    Line=Color.FromArgb(48,75,79),Sub=Color.FromArgb(167,191,190),Clear=Color.FromArgb(223,237,231);
-  internal static void Art(Graphics g,Rectangle r) {
-    using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("bg.jpg"))
-    using(var picture=Image.FromStream(stream)){
-      var s=Math.Max((float)r.Width/picture.Width,(float)r.Height/picture.Height);
-      float w=s*picture.Width,h=s*picture.Height;
-      var state=g.Save();g.SetClip(r);g.InterpolationMode=InterpolationMode.HighQualityBicubic;
-      g.DrawImage(picture,r.X+(r.Width-w)*.68f,r.Y+(r.Height-h)*.5f,w,h);
-      using(var b=new SolidBrush(Color.FromArgb(68,Nav)))g.FillRectangle(b,r);
-      using(var b=new LinearGradientBrush(r,Color.FromArgb(0,Nav),Nav,90))g.FillRectangle(b,r);
-      g.Restore(state);
+  internal static readonly Color Canvas=Color.FromArgb(15,23,25),Nav=Color.FromArgb(14,23,26),
+    Bar=Color.FromArgb(19,31,33),Card=Color.FromArgb(24,37,39),Shade=Color.FromArgb(33,50,53),
+    Line=Color.FromArgb(52,69,69),Sub=Color.FromArgb(190,203,201),Clear=Color.FromArgb(232,237,233);
+  internal static Color Mix(Color a,Color b,float weight) {
+    float t=Math.Min(1f,Math.Max(0f,weight));
+    return Color.FromArgb((int)(a.A+(b.A-a.A)*t),(int)(a.R+(b.R-a.R)*t),(int)(a.G+(b.G-a.G)*t),(int)(a.B+(b.B-a.B)*t));
+  }
+  internal static void Plaque(Graphics g,RectangleF r,bool hot){
+    g.SmoothingMode=SmoothingMode.AntiAlias;
+    using(var path=Pal.Round(r,20)){
+      using(var fill=new SolidBrush(hot?Color.FromArgb(247,28,44,58):Color.FromArgb(230,18,28,39)))g.FillPath(fill,path);
+      using(var line=new Pen(hot?Ui.Accent:Color.FromArgb(55,174,202,224)))g.DrawPath(line,path);
+    }
+  }
+  internal static void FocusRing(Graphics g,RectangleF r,bool dark){
+    g.SmoothingMode=SmoothingMode.AntiAlias;
+    using(var path=Pal.Round(r,12))
+    using(var line=new Pen(dark?Color.FromArgb(65,49,23):Ui.Accent,1.7f))g.DrawPath(line,path);
+  }
+  internal static void ButtonFace(Graphics g,int w,int h,int kind,bool enabled,float heat,bool pressed,bool focus){
+    bool primary=kind==0&&enabled,nav=kind==4||kind==5,subtle=kind==3;
+    float t=enabled?heat:0;
+    if(nav||subtle){
+      if(pressed||t>.005f){
+        int alpha=pressed?44:(int)(t*(subtle?23:19));
+        var box=new RectangleF(1,1,w-2,h-2);
+        using(var path=Pal.Round(box,9))
+        using(var brush=new SolidBrush(Color.FromArgb(alpha,Ui.Gold)))g.FillPath(brush,path);
+        if(nav){
+          int half=(int)(Math.Min(w*.32f,70)*(pressed?1:t));
+          using(var line=new Pen(Ui.Gold,1.6f))g.DrawLine(line,w/2-half,h-2,w/2+half,h-2);
+        }
+      }
+      if(focus&&enabled)FocusRing(g,new RectangleF(2,2,w-5,h-5),false);
+      return;
+    }
+    var r=new RectangleF(1,pressed?2:1,w-2.5f,h-(pressed?4:3));
+    Color bg=primary?Mix(Color.FromArgb(238,188,107),Color.FromArgb(251,214,149),t):
+      !enabled?Color.FromArgb(29,41,41):Mix(kind==1?Color.FromArgb(38,60,60):Color.FromArgb(34,50,51),Color.FromArgb(51,74,72),t);
+    if(pressed)bg=Mix(bg,Color.Black,.15f);
+    using(var path=Pal.Round(r,h>=50?11:9)){
+      if(primary){
+        using(var fill=new LinearGradientBrush(r,Mix(bg,Color.White,.17f),Mix(bg,Color.FromArgb(181,115,45),.25f),90f))g.FillPath(fill,path);
+        using(var edge=new Pen(Mix(bg,Color.White,.34f)))g.DrawPath(edge,path);
+        using(var shine=new Pen(Color.FromArgb(125,255,246,199)))g.DrawLine(shine,r.Left+6,r.Top+1,r.Right-6,r.Top+1);
+      }else{
+        using(var brush=new SolidBrush(bg))g.FillPath(brush,path);
+        if(enabled&&kind==1)using(var edge=new Pen(Mix(Color.FromArgb(77,104,99),Ui.Gold,t)))g.DrawPath(edge,path);
+      }
+    }
+    if(focus&&enabled)FocusRing(g,new RectangleF(4,4,w-9,h-10),primary);
+  }
+  // One compact header shared by the installation, settings and update views.
+  // Decode the full artwork once, not on every hover or expose event.
+  static Bitmap panorama;
+  internal static Bitmap Banner{
+    get{
+      if(panorama!=null)return panorama;
+      var result=new Bitmap(844,103);
+      using(var g=Graphics.FromImage(result)){
+        g.Clear(Canvas);
+        {
+          var picture=HallArt.Hall;
+          g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+          g.DrawImage(picture,new RectangleF(225,-61,620,349));
+        }
+        var r=new Rectangle(-1,-1,846,105);
+        using(var b=new LinearGradientBrush(r,Color.FromArgb(0,Canvas),Canvas,90f))g.FillRectangle(b,r);
+        using(var b=new LinearGradientBrush(r,Canvas,Color.FromArgb(0,Canvas),0f)){
+          b.InterpolationColors=new ColorBlend{Positions=new[]{0f,.48f,.73f,.82f,1f},
+            Colors=new[]{Canvas,Canvas,Color.FromArgb(75,Canvas),Color.FromArgb(138,Canvas),Color.FromArgb(216,Canvas)}};
+          g.FillRectangle(b,r);
+        }
+        using(var b=new LinearGradientBrush(new Rectangle(-1,43,846,42),Color.FromArgb(0,Canvas),Canvas,90f))
+          g.FillRectangle(b,0,44,844,40);
+        using(var b=new SolidBrush(Canvas))g.FillRectangle(b,0,84,844,19);
+      }
+      panorama=result;return result;
     }
   }
   internal static void Shape(Graphics g,RectangleF r,Color bg,Color border,float radius=14) {
@@ -48,40 +113,20 @@ class Choice : CheckBox {
   protected override void OnPaint(PaintEventArgs e) {
     Graphics g=e.Graphics;
     g.Clear(BackColor);
-    Color edge=!Enabled?Design.Line:hot||Focused&&ShowFocusCues?Ui.Gold:Checked?Color.FromArgb(62,126,113):Design.Line;
-    Color bg=Checked?Color.FromArgb(20,52,53):Design.Card;
-    Design.Border(g,Width,Height,bg,edge);
+    g.Clear(Enabled&&(hot||Focused)?Design.Shade:Parent==null?Design.Card:Parent.BackColor);
+    if(Focused&&ShowFocusCues)Design.FocusRing(g,new RectangleF(1,1,Width-3,Height-3),false);
     int h=Height/2, y=Detail==""?h-15:8;
     Ui.T(g,Text,16,y,Width-73,28,16,Enabled?Ui.White:Ui.Quiet,true);
     if(Detail!="")Ui.T(g,Detail,16,y+27,Width-31,24,13,Design.Sub);
     if(Toggle){
       int x=Width-52,j=Detail==""?h-10:14;
-      var track=Checked?Ui.Teal:Color.FromArgb(76,100,103);
+      var track=Checked?Ui.Teal:Color.FromArgb(83,98,115);
       Design.Shape(g,new RectangleF(x,j,34,18),track,track,18);
       using(var b=new SolidBrush(Checked?Design.Canvas:Ui.White))g.FillEllipse(b,x+(Checked?19:3),j+3,12,12);
     }else Ui.Glyph(g,"ok",Width-38,12,20,Ui.Teal);
   }
 }
-class NavItem:Button {
-  internal bool Chosen;
-  readonly string icon;
-  bool hot;
-  internal NavItem(string title,string glyph){
-    Text=title;icon=glyph;FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;Cursor=Cursors.Hand;
-    SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer,true);
-  }
-  protected override void OnMouseEnter(EventArgs e){hot=true;Invalidate();base.OnMouseEnter(e);}
-  protected override void OnMouseLeave(EventArgs e){hot=false;Invalidate();base.OnMouseLeave(e);}
-  protected override void OnPaint(PaintEventArgs e) {
-    var g=e.Graphics;g.Clear(Design.Nav);
-    Color accent=Chosen?Ui.Gold:hot?Ui.White:Ui.Quiet;
-    if(Chosen||hot||Focused&&ShowFocusCues)Design.Border(g,Width,Height,Chosen?Color.FromArgb(35,57,57):Design.Card,Chosen?Color.FromArgb(106,108,85):Design.Line);
-    Ui.Glyph(g,icon,18,(Height-20)/2,20,accent);
-    Ui.T(g,Text,53,0,Width-59,Height,16,Chosen?Ui.Gold:Ui.White,Chosen);
-    if(Chosen)Ui.Mark(g,Width-17,Height/2,3.8f,Ui.Gold);
-  }
-}
-class Studio : Form {
+partial class Studio : LauncherWindow {
   internal readonly ToolTip Tips=new ToolTip{InitialDelay=350,ReshowDelay=100,AutoPopDelay=14000};
   protected bool Busy;
   protected WorkReport Worker;
@@ -125,12 +170,13 @@ class Studio : Form {
     var v=string.IsNullOrWhiteSpace(path)?empty:path;
     string show=v;
     if(v.Length>24 && TextRenderer.MeasureText(v,l.Font).Width>l.Width-3){
-      int tail=v.Length-5;
-      while(tail>16){
-        show=v.Substring(0,3)+"…\\"+v.Substring(v.Length-tail).TrimStart('\\');
-        if(TextRenderer.MeasureText(show,l.Font).Width<l.Width-3)break;
-        tail--;
+      int low=0,high=v.Length-4;
+      while(low<high){
+        int n=(low+high+1)/2;
+        var candidate=v.Substring(0,3)+"…\\"+v.Substring(v.Length-n).TrimStart('\\');
+        if(TextRenderer.MeasureText(candidate,l.Font).Width<l.Width-3)low=n;else high=n-1;
       }
+      show=v.Substring(0,3)+"…\\"+v.Substring(v.Length-low).TrimStart('\\');
       int slash=show.IndexOf('\\',6);
       if(slash>0 && slash<20 && show.Length-slash>22)show=v.Substring(0,3)+"…"+show.Substring(slash);
     }
@@ -196,7 +242,7 @@ class Studio : Form {
     Busy=false;Worker=null;Meter.Visible=false;CloseButton.Enabled=true;CloseButton.Text="닫기";
   }
   protected void StopOrClose(){
-    if(!Busy){Close();return;}
+    if(!Busy){Dismiss();return;}
     if(Worker!=null){Worker.Cancel=true;CloseButton.Enabled=false;Status("안전하게 중단하는 중입니다.",-1);}
   }
   protected string PickList(string[] list,string caption){

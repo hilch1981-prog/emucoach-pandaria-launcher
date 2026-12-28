@@ -1,63 +1,41 @@
 ﻿using System;
-using System.Linq;
-using System.IO;
 using System.Drawing;
-using System.Windows.Forms;
+using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
-using System.Diagnostics;
+using System.Windows.Forms;
 
+// Before there is a server root, expose the same two installation cards as the hub.
 sealed class Welcome:Studio {
   internal string Selected,SelectedWorld;
-  string archive,folder,detected;
-  Label pServer,pWorld,pFolder,pFound;
-  Panel body;
-  Btn go,install;
-  Choice copy;
-  Bitmap back;
-  internal Welcome(string active):base("판다리아  ·  서버 연결과 설치",940,614){
+  internal bool NewlyInstalled;
+  string detected,game,heldWorld;
+  bool pickedGame;
+  readonly InstallRow serverRow,clientRow;
+  readonly Panel body;
+  readonly Btn go;
+  readonly Label note,koPresence;
+  int attempt;
+  internal Welcome(string active):base("판다리아  ·  간편 설치",844,542){
     StartPosition=FormStartPosition.CenterScreen;
-    back=new Bitmap(Width,Height);
-    using(var g=Graphics.FromImage(back)){
-      g.Clear(Design.Canvas);
-      using(var brush=new SolidBrush(Design.Nav))g.FillRectangle(brush,0,0,280,614);
-      Design.Art(g,new Rectangle(0,0,280,285));
-      Ui.Mark(g,32,252,5,Ui.Gold);Ui.Rule(g,45,252,68,252,Ui.Gold);
-      Ui.T(g,"P A N D A R I A    /    8 . 1",78,237,190,28,13,Ui.Gold,true,TextFormatFlags.Left,"Segoe UI");
-      Ui.Brand(g,29,280,46);
-      Ui.T(g,"통합 런처   "+LauncherUpdate.Label,30,335,217,32,20,Ui.Gold,true);
-      Ui.T(g,"5.4.8    ·    빌드 18414",30,370,217,27,15,Ui.Quiet);
-      Ui.Rule(g,30,418,248,418,Design.Line);
-      Ui.T(g,"서버와 게임을 준비한 뒤",30,435,231,27,15,Ui.White);
-      Ui.T(g,"한글 패치, AI 대화와 월드 설정을",30,461,242,27,15,Ui.White);
-      Ui.T(g,"한곳에서 관리하세요.",30,487,226,27,15,Ui.White);
-      Ui.T(g,"EMUCOACH   /   PREMIUM",30,548,229,31,13,Ui.Quiet,true,TextFormatFlags.Left,"Segoe UI");
-    }
-    BackgroundImage=back;BackgroundImageLayout=ImageLayout.None;Disposed+=(s,e)=>back.Dispose();
-    body=Box(this,280,0,660,538,Design.Canvas);
-    L(body,"서버를 준비하세요",32,16,400,47,28,Ui.White,true);
-    Link(body,"게임 다운로드",491,23,132,()=>Browse(Package.ClientUrl));
-    L(body,"이미 설치했다면 아래 경로만 확인하세요. 게임 연결은 다음 화면에서 진행합니다.",33,65,600,27,14,Ui.Quiet);
-    var old=Box(body,34,105,590,137,Design.Card);
-    L(old,"설치된 서버 연결",18,10,255,30,18,Ui.Teal,true);
-    Link(old,"폴더 선택",360,10,98,Manual);
-    Link(old,"다시 찾기",466,10,104,()=>Scan(null));
-    pFound=PathLabel(old,active,"설치된 MOPPREMIUM 폴더를 찾습니다.",18,46,550,26);
-    go=B(old,"이 서버 열기","ok",0,397,82,175,43,Connect);
-    L(old,"Repack 및 Database 폴더를 함께 확인합니다.",18,87,370,31,14,Design.Sub);
-    L(body,"처음 설치하기",34,252,290,39,19,Ui.White,true);
-    Link(body,"서버 파일 받기",473,255,155,()=>Browse(Package.ServerUrl));
-    L(body,"서버 다운로드에서 두 파일을 모두 받으세요. 한 폴더에 두면 자동으로 찾습니다.",34,289,593,25,14,Ui.Quiet);
-    LabelRow(320,"서버",out pServer,()=>Choose(false));
-    LabelRow(361,"월드",out pWorld,()=>Choose(true));
-    LabelRow(402,"설치 위치",out pFolder,ChoosePath);
-    var space=DriveInfo.GetDrives().Where(d=>d.DriveType==DriveType.Fixed&&d.IsReady).OrderByDescending(d=>d.AvailableFreeSpace).FirstOrDefault();
-    folder=space==null?null:Path.Combine(space.RootDirectory.FullName,"Pandaria");
-    copy=C(body,"서버 폴더에 런처도 저장","",true,33,456,345,49);
-    install=B(body,"검사 후 설치","db",1,397,456,227,49,Extract);
-    L(body,"설치할 상위 폴더에 MOPPREMIUM이 생성됩니다. 기존 폴더는 보존합니다.",34,508,596,28,13,Ui.Quiet);
-    Footer(315,554,464);
-    CloseButton=B(this,"닫기","stop",3,805,548,100,44,StopOrClose);
     detected=active;
+    body=Box(this,32,16,780,432,Design.Canvas);
+    L(body,"판다리아  ·  간편 설치",0,2,560,46,28,Ui.White,true);
+    L(body,"새로 설치하거나 기존 폴더를 연결하세요. 게임과 서버는 따로 설치할 수 있습니다.",2,50,771,29,15,Ui.Quiet);
+    B(body,"다시 찾기","check",3,640,7,139,41,()=>Scan(null),14);
+    serverRow=Card(body,87,true,()=>InstallNew(true,null),()=>Manual(true));
+    clientRow=Card(body,201,false,()=>InstallNew(false,null),()=>Manual(false));
+    var detail=Box(body,0,315,780,112,Design.Canvas);
+    detail.Paint+=(s,e)=>Ui.Glyph(e.Graphics,"world",2,15,24,Ui.Gold);
+    L(detail,"한글화 설치",39,9,129,36,19,Ui.White,true);
+    koPresence=L(detail,"확인 중…",148,9,183,36,15,Ui.Quiet,true);
+    Link(detail,"서버 원본 보기",485,10,141,()=>Browse(Package.ServerUrl));
+    Link(detail,"게임 원본 보기",626,10,141,()=>Browse(Package.ClientUrl));
+    note=L(detail,"",39,46,738,54,15,Design.Sub);
+    Box(this,32,454,780,1,Design.Line);
+    Footer(32,481,456);
+    go=B(this,"런처 열기","ok",0,506,470,185,52,Connect);
+    CloseButton=B(this,"닫기","back",3,701,471,111,50,StopOrClose);
     RefreshFiles();
     Shown+=(s,e)=>Scan(active);
     AllowDrop=true;
@@ -65,94 +43,104 @@ sealed class Welcome:Studio {
     DragDrop+=(s,e)=>{
       if(Busy)return;
       try{
-        foreach(string p in (string[])e.Data.GetData(DataFormats.FileDrop)){
-          if(Package.Server.Size(p)&&p.EndsWith(".7z",SafeFiles.Ci))archive=p;
-          else if(Package.World.Size(p)&&p.EndsWith(".7z",SafeFiles.Ci))SelectedWorld=p;
-          else if(Discovery.Normalize(p)!=null)detected=Discovery.Normalize(p);
+        var files=(string[])e.Data.GetData(DataFormats.FileDrop);
+        foreach(string p in files)if(Package.World.Size(p)||Path.GetFileName(p).Equals(ServerFiles.World,SafeFiles.Ci))heldWorld=p;
+        foreach(string p in files){
+          if(Package.Server.Size(p)){InstallNew(true,p);return;}
+          if(Package.Client.Size(p)){InstallNew(false,p);return;}
+          string exe=Discovery.ClientAt(p),path=Discovery.Normalize(p);
+          if(path!=null){ServerFiles.RequireBase(path,false);detected=path;}
+          if(exe!=null){pickedGame=true;game=exe;}
         }
         RefreshFiles();
       }catch(Exception x){Error(x);}
     };
   }
-  void LabelRow(int y,string title,out Label path,Action choose){
-    L(body,title,34,y,83,38,14,Ui.Gold,true);
-    path=PathLabel(body,null,"",118,y,392,38);
-    B(body,"선택","folder",3,518,y,106,37,choose,14);
+  async void RefreshFiles(){
+    int key=++attempt;
+    string root=detected,file=game;
+    bool ok=Discovery.IsServer(root),has=Discovery.ValidExe(file);
+    ShowPresence(serverRow,Present.Checking);ShowPresence(clientRow,Present.Checking);
+    koPresence.Text="확인 중…";koPresence.ForeColor=Ui.Quiet;
+    RenderFolder(serverRow.Path,ok?root:null,"서버가 없다면 ‘서버 설치’를 누르세요.");
+    RenderFolder(clientRow.Path,has?Path.GetDirectoryName(file):null,"나중에 게임을 설치하거나 연결할 수도 있습니다.");
+    note.Text="서버에는 한글 패치와 카나나를, 게임에는 GM 미니바와 봇 대화를 설치합니다.\n"+
+      (ok?"‘런처 열기’를 누르면 설치 상태를 확인하고 필요한 항목을 적용할 수 있습니다.":"이미 받은 압축 파일은 이 창에 끌어 놓으세요.");
+    go.Enabled=false;
+    if(!Visible)return;
+    InstallState v;
+    try{v=await Task.Run(()=>InstallState.Review(root,file,new WorkReport()));}
+    catch{v=new InstallState{Server=Present.Failed,Game=Present.Failed,Korean=Present.Failed};}
+    if(IsDisposed||Busy||key!=attempt)return;
+    ShowPresence(serverRow,v.Server);ShowPresence(clientRow,v.Game);
+    koPresence.Text=InstallState.Text(v.Korean);koPresence.ForeColor=InstallState.Ink(v.Korean);
+    go.Enabled=ok;
+    if(ok&&v.Korean!=Present.Yes)NewlyInstalled=true;
   }
-  void RefreshFiles(){
-    SetPath(pFound,detected,"찾은 서버가 없습니다. 폴더를 선택하거나 새로 설치하세요.");
-    SetPath(pServer,archive,Package.Server.Name+"   ·   선택 필요");
-    SetPath(pWorld,SelectedWorld,Package.World.Name+"   ·   선택 필요");
-    SetPath(pFolder,folder,"서버 상위 폴더를 지정하세요.");
-    go.Enabled=Discovery.IsServer(detected);
-    install.Kind=Discovery.IsServer(detected)?1:0; install.Invalidate();
+  void Lock(WorkReport w){
+    ++attempt;
+    ShowPresence(serverRow,Present.Checking);ShowPresence(clientRow,Present.Checking);
+    koPresence.Text="확인 중…";koPresence.ForeColor=Ui.Quiet;
+    body.Enabled=go.Enabled=false;BeginWork(w,true);
+    Status("판다리아 설치 경로를 확인합니다.",-1);
+  }
+  void Unlock(){
+    EndWork();body.Enabled=true;RefreshFiles();
   }
   async void Scan(string active){
     if(Busy)return;
-    var w=new WorkReport();body.Enabled=false;BeginWork(w,true);Status("이 PC의 설치 경로와 다운로드를 찾고 있습니다.",-1);
+    var w=new WorkReport();Lock(w);
     try{
-      var found=await Task.Run(()=>Discovery.Scan(false,null,w));
-      string server=await Task.Run(()=>Discovery.Archive(Package.Server,active??found.FirstOrDefault()));
-      string world=await Task.Run(()=>Discovery.Archive(Package.World,active??found.FirstOrDefault()));
+      var found=active==null?await Task.Run(()=>Discovery.Scan(false,null,w)):new[]{active};
       w.Check();
-      if(server!=null)archive=server;
-      if(world!=null)SelectedWorld=world;
-      if(!string.IsNullOrEmpty(active))detected=active;
-      else if(found.Length>0)detected=PickList(found,"사용할 서버를 선택하세요");
-      RefreshFiles();
-      Status(detected!=null?"설치된 서버를 찾았습니다. 경로를 확인하고 열어 주세요.":"파일을 끌어 놓거나 선택을 눌러 주세요.",detected!=null?100:0);
-    }catch(Exception x){Error(x);}
-    finally{body.Enabled=true;EndWork();}
-  }
-  async void Manual(){
-    var p=Folder("MOPPREMIUM 또는 상위 폴더를 선택하세요.",detected);
-    if(p==null)return;
-    var w=new WorkReport();body.Enabled=false;BeginWork(w,true);
-    try{
-      string direct=Discovery.Normalize(p);
-      if(direct==null){
-        Status("선택한 폴더의 하위 경로를 확인합니다.",-1);
-        var opts=await Task.Run(()=>Discovery.Folders(p,7,4500,false).Where(x=>{w.Check();return Discovery.IsServer(x);}).ToArray());
-        direct=PickList(opts,"사용할 서버를 선택하세요");
+      if(found.Length>0)detected=PickList(found,"사용할 서버를 선택하세요")??detected;
+      if(!pickedGame){
+        game=await Task.Run(()=>{
+          if(detected!=null){
+            string ini=Path.Combine(detected,"launcher.ini");
+            if(File.Exists(ini)){
+              string c=Path.Combine(detected,ServerFiles.Value(ServerFiles.Settings(ini),"client",""));
+              if(Discovery.ValidExe(c))return c;
+            }
+            var near=Discovery.Game(detected);if(near!=null)return near;
+          }
+          return Discovery.Scan(true,null,w).FirstOrDefault();
+        });
       }
-      if(direct!=null){detected=direct;RefreshFiles();Status("서버 폴더를 확인했습니다.",100);}
-    }catch(Exception x){Error(x);}finally{body.Enabled=true;EndWork();}
+      w.Check();
+      Status(detected==null?"설치하거나 서버 폴더를 선택하세요.":"서버를 찾았습니다. 폴더를 확인하세요.",100);
+    }catch(Exception ex){Error(ex);}finally{Unlock();}
   }
-  void Choose(bool world){
-    var p=FilePick(world?"8.1 월드 파일 선택":"8.1 서버 압축 파일 선택",world?"월드 파일|*.7z;worldserver_patched.exe":"서버 압축 파일|*.7z",world?SelectedWorld??archive??Discovery.Downloads:archive??Discovery.Downloads);
-    if(p==null)return;
-    if(world)SelectedWorld=p;
-    else {archive=p;var alt=Path.Combine(Path.GetDirectoryName(p),Package.World.Name);if(File.Exists(alt))SelectedWorld=alt;}
-    RefreshFiles();
-  }
-  void ChoosePath(){var p=Folder("MOPPREMIUM을 만들 상위 폴더를 선택하세요.",folder);if(p!=null){folder=p;RefreshFiles();}}
-  void Connect(){
-    if(!Discovery.IsServer(detected))throw new IOException("서버 경로가 올바르지 않습니다.");
-    ServerFiles.RequireBase(detected,false);
-    Selected=detected;DialogResult=DialogResult.OK;Close();
-  }
-  async void Extract(){
+  async void Manual(bool server){
     if(Busy)return;
-    if(!File.Exists(archive)||!File.Exists(SelectedWorld)||string.IsNullOrEmpty(folder)){
-      Info("서버 파일 받기에서 MOPPREMIUM.7z와 worldserver_patched.7z를 모두 다운로드한 뒤 두 파일과 설치 위치를 선택하세요.");return;
-    }
-    if(!Confirm("서버 파일을 검사한 뒤 이 위치에 새로 설치할까요?\n\n"+Path.Combine(folder,"MOPPREMIUM")+"\n\n한글과 AI는 다음 화면에서 선택할 수 있습니다."))return;
-    var w=new WorkReport();bool success=false;
-    body.Enabled=false;BeginWork(w,true);
     try{
-      string dest=await Task.Run(()=>{
-        // Validate the paired archive first, so a mix of different versions cannot partially install.
-        Install.World(SelectedWorld,Directory.CreateDirectory(folder).FullName,w);
-        return Install.Server(archive,folder,w);
-      });
-      detected=dest;RefreshFiles();
-      if(copy.Checked){
-        var target=Path.Combine(dest,"판다리아 통합 런처.exe");
-        if(!File.Exists(target))File.Copy(Application.ExecutablePath,target,false);
+      string dir=PickLocation(server,server?detected:game==null?null:Path.GetDirectoryName(game));
+      if(dir==null)return;
+      var w=new WorkReport();Lock(w);
+      string path=await ResolveFolder(server,dir,w);
+      if(path==null)return;
+      if(server){detected=path;heldWorld=null;}
+      else{game=path;pickedGame=true;}
+      Status(server?"서버 폴더 확인 완료":"클라이언트 폴더 확인 완료",100);
+    }catch(Exception ex){Error(ex);}finally{if(Busy)Unlock();}
+  }
+  void InstallNew(bool server,string archive){
+    if(Busy)return;
+    using(var dlg=new InstallMedia(server,detected,game,archive,server?heldWorld:null)){
+      if(dlg.ShowDialog(this)!=DialogResult.OK)return;
+      if(!server){
+        game=dlg.Installed;pickedGame=true;RefreshFiles();Status("게임과 애드온 2종 설치 완료",100);
+      }else{
+        detected=dlg.Installed;heldWorld=null;NewlyInstalled=true;RefreshFiles();Connect();
       }
-      Status("서버 압축 해제 완료",100);
-      success=true;
-    }catch(Exception x){Error(x);}finally{EndWork();body.Enabled=true;}
-    if(success)Connect();
+    }
+  }
+  void Connect(){
+    if(Busy)return;
+    if(!Discovery.IsServer(detected))throw new IOException("서버 경로를 확인하세요.");
+    ServerFiles.RequireBase(detected,false);
+    if(pickedGame&&Discovery.ValidExe(game))DirectInstall.Remember(detected,game);
+    Selected=detected;SelectedWorld=heldWorld??Discovery.WorldSource(Selected);
+    DialogResult=DialogResult.OK;Close();
   }
 }

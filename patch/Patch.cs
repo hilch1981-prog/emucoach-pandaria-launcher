@@ -26,7 +26,7 @@ class Step {
 }
 
 partial class Core {
-  public const string Ver = "3.2.0";
+  public const string Ver = "3.3.0";
   public string Root, Client, Error = "";
   public HashSet<string> On = new HashSet<string>();
   public Action<string> Say = s => {};
@@ -77,7 +77,7 @@ partial class Core {
       Check =
           "SELECT (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='characters' AND table_name='character_pet_names_en')=1 AND (SELECT COUNT(*) FROM world.creature_template WHERE name='Water Elemental')=0"
     },
-    new Step { Part = "ko", Id = "updates", Name = "GitHub 추가 번역 및 월드 DB 수정", Server = true, Files = new string[0] },
+    new Step { Part = "ko", Id = "updates", Name = "추가 번역 및 월드 DB 수정", Server = true, Files = new string[0] },
     new Step { Part = "ko", Id = "my", Name = "내 수정", Server = true, Files = new[] { "world:my" } },
     new Step { Part = "ko", Id = "dbc", Name = "지역과 펫 종류 이름", Server = true },
     new Step { Part = "names", Id = "names", Name = "봇 이름", Server = true, Dump = "characters:ai_playerbot_names", Files = new[] { "characters:ko_bot_names" },
@@ -264,10 +264,10 @@ partial class Core {
     Action<string,string> set=(k,v)=> { t=WorldOptions.Put(t,k,v); };
     if (n != "worldserver") return t;
     if (On.Contains("ko")) {
-      t=WorldOptions.KoreanNames(t);
+      if(!KeepWorldPreferences)t=WorldOptions.KoreanNames(t);
       set("DBC.Locale", "1");
     }
-    if (On.Contains("ah") && !skipped.Contains("ah")) {
+    if (!KeepWorldPreferences && On.Contains("ah") && !skipped.Contains("ah")) {
       set("AuctionHouseBot.Account", "3");
       set("AuctionHouseBot.GUID", "43566");
       set("AuctionHouseBot.EnableSeller", "1");
@@ -276,11 +276,13 @@ partial class Core {
       set("AuctionHouseBot.ItemsPerCycle", "2000");
     }
     if (On.Contains("ai") && ModelVerified) {
+      set("PlayerBots.AI.Model", "\"" + Model + "\"");
+      if(PreserveEnabledAI||KeepWorldPreferences&&Rt!=null&&Rt.Get(Kanana.Flag)=="1")
+        return WorldOptions.Change(t,Options);
       set("PlayerBots.AI.Enabled", "1");
       set("PlayerBots.ShouldPromptLLM", "0");
       set("PlayerBots.Chat.Enable", "1");
       set("PlayerBots.Chat.WhisperResponse", "1");
-      set("PlayerBots.AI.Model", "\"" + Model + "\"");
       set("PlayerBots.AI.ContextSize", "1024");
       set("PlayerBots.AI.ConversationHistorySize", "2");
       set("PlayerBots.AI.MaxTokens", "50");
@@ -301,7 +303,7 @@ partial class Core {
         return NewConf(n, c) == c;
       });
     case "dbc":
-      return Dbc.All(x => Same(File.ReadAllBytes(Dir("Repack", "dbc", x[0])), Res(x[1])));
+      return Dbc.All(x => ServerDbc.Match(ServerDbc.Target(Root,x[0]),Res(x[1])));
     // 내수정.sql은 내용이 바뀔 때마다 다시 적용한다. 적용한 내용의 해시는 backup\original\my.sha에 둔다.
     case "updates": return MoreKo(false).Count==0;
     case "my":
@@ -349,11 +351,7 @@ partial class Core {
       }
       return;
     case "dbc":
-      foreach (var x in Dbc) {
-        var f = Dir("Repack", "dbc", x[0]);
-        if (Same(File.ReadAllBytes(f), Res(x[1]))) continue;
-        Backup.Replace(f, Res(x[1]));
-      }
+      ServerDbc.Install(Root,Backup,Dbc,Res);
       return;
     case "gm":
     case "chat":

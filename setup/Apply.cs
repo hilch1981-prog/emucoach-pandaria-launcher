@@ -10,38 +10,17 @@ using System.Windows.Forms;
 
 sealed partial class Hub {
   Core Selection(bool execute) {
-    var c=new Core{Root=root,WorldPath=world,ClientExe=game,KoSource=source,ModelPath=model,CheckOnly=!execute,WillStart=easy||page<4&&run.Checked};
+    var c=new Core{Root=root,WorldPath=world,ClientExe=game,KoSource=source,ModelPath=model,CheckOnly=!execute,WillStart=easy};
     if(page==0) {
       c.On.Add("world");
-      if(easy||quickKo.Checked)c.On.UnionWith(new[]{"ko","names","botfix"});
-      if(easy||quickExtras.Checked)c.On.UnionWith(extraParts);
-      if(easy||quickAi.Checked)c.On.Add("ai");
-      if(easy?HasGame:quickClient.Checked) {
-        c.On.UnionWith(new[]{"remember","gm","chat","local"});
-        if(easy?Language.Installed(Path.GetDirectoryName(game))||source!=null:language.Checked)c.On.Add("locale");
+      if(HasGame&&presence.Game==Present.Yes&&!Language.Running(Path.GetDirectoryName(game))) {
+        c.On.UnionWith(new[]{"remember","local"});
+        if(Language.Installed(Path.GetDirectoryName(game))||source!=null)c.On.Add("locale");
       }
-    }else if(page==1){
-      c.On.UnionWith(parts.Where(x=>x.Value.Checked).Select(x=>x.Key));
-      if(c.On.Count==0)throw new InvalidOperationException("한글 패치에서 하나 이상 선택하세요.");
-    }else if(page==2){
-      if(aiEnabled.Checked)c.On.Add("ai");
-      else c.Options.Add("PlayerBots.AI.Enabled","0");
-    }else if(page==3){
-      ReadValues(true);
-      foreach(var e in draft)c.Options[e.Key]=e.Value;
-      if(draft.Count==0) {if(execute)throw new InvalidOperationException("변경한 설정이 없습니다.");c.On.Add("world");}
     }else if(page==4){
       c.On.Add("remember");
-      if(gm.Checked)c.On.Add("gm");
-      if(chat.Checked)c.On.Add("chat");
       if(language.Checked)c.On.Add("locale");
       if(local.Checked)c.On.Add("local");
-    }else if(page==6){
-      c.On.UnionWith(releaseChoices.Where(r=>r.Value.Enabled&&r.Value.Checked).Select(r=>r.Key));
-      if(c.On.Count==0)throw new InvalidOperationException("한 개 이상 선택하세요.");
-      c.CacheOnly=true;c.ReleaseOnly=true;c.RepairAddons=repair.Checked;
-      rt.Poll();
-      c.WillStart=c.On.Contains("ko")&&rt.Ready;
     }
     c.Journal=line=>{lock(Messages){Messages.Add(line);}};
     return c;
@@ -74,6 +53,14 @@ sealed partial class Hub {
       text.AppendLine().AppendLine("처리 결과");
       if(c.WillStart)text.AppendLine("  •  데이터베이스, 로그인, 월드 서버 온라인 확인");
       else if(c.NeedsServer)text.AppendLine("  •  적용 완료 후 서버를 꺼 두었습니다.");
+      if(c.Options.Count>0||c.On.Contains("ai")){
+        foreach(var pair in c.Options){
+          var f=WorldOptions.Field(pair.Key);
+          text.AppendLine("  •  "+(f==null?"AI 대화    꺼짐":f.Label+"    "+f.Meaning(rt.Get(pair.Key))));
+        }
+        if(c.On.Contains("ai"))text.AppendLine("  •  AI 대화    "+rt.Info[4]);
+        text.AppendLine(c.WillStart?"  •  저장 후 월드 서버 구동 확인":"  •  설정 저장 완료. 다음 월드 시작 시 반영됩니다.");
+      }
       if(c.ClientSelected)text.AppendLine("  •  게임 경로 및 선택한 클라이언트 항목 확인");
       string[] lines;
       lock(Messages)lines=Messages.Where(m=>!m.Contains("준비")&&!m.Contains("점검용")&&!m.Contains("적용 중")&&!m.StartsWith("한국어 게임 자료  ·  ")&&!m.Contains("MySQL")).Distinct().ToArray();
@@ -88,8 +75,10 @@ sealed partial class Hub {
   }
   async void Do(bool execute){
     if(Busy)return;
+    if(page==3){await SaveWorld(execute);return;}
+    if(easy&&execute){StartEasy();return;}
     if(page==5){ShowPage(0);return;}
-    if(page==6&&!execute){RefreshReleases();return;}
+    if((page==6||easy)&&!execute){RefreshReleases();return;}
     Core job=null;
     bool done=false;
     bool changing=false;
@@ -106,14 +95,10 @@ sealed partial class Hub {
       banner+=job.WillStart?(job.NeedsServer||start?"  완료 후 서버를 켭니다.":"  서버는 계속 실행됩니다."):job.NeedsServer?"  완료 후 서버를 꺼 둡니다.":"";
       if(!action)banner=job.NeedsChanges?"점검만 마쳤습니다. 파일과 설정은 바뀌지 않았습니다.":"선택한 항목에서 추가로 적용할 내용이 없습니다.";
       bool accepted;
-      if(easy&&execute&&job.Skips.Count==0){
-        accepted=!action||EasyConfirm(job);
-        if(!action)done=true;
-      }else using(var dlg=new Review(action?"적용할 내용을 확인하세요":"설치 상태 점검",banner,Summary(job,false),action?"적용하기":null,null))
+      using(var dlg=new Review(action?"적용할 내용을 확인하세요":"설치 상태 점검",banner,Summary(job,false),action?"적용하기":null,null))
         accepted=dlg.ShowDialog(this)==DialogResult.OK;
       if(!action||!accepted){
         if(execute&&!job.NeedsChanges&&job.On.Contains("ko"))job.RememberKo();
-        if(page==6&&execute&&!job.NeedsChanges){UseStatus(ReleaseStatus.Check(root,game,job.Work,false));}
         Status(action?"적용을 취소했습니다.":"점검 완료  ·  "+(job.Todo.Count>0?job.Todo.Count+"개 항목 확인 필요":"추가 변경 없음"),100);return;
       }
       Status("설치 파일을 준비하고 있습니다.",-1);
@@ -126,15 +111,9 @@ sealed partial class Hub {
       home.ResetView();
       if(job.WillStart)await home.Power(job.Work);
       if(job.ClientSelected&&job.On.Contains("remember"))game=home.SelectedGame;
-      fetched=0;home.ReleaseIssue="";
-      if(page==6){
-        var data=ReleaseStatus.Check(root,game,job.Work,false);
-        UseStatus(data);
-        if(ServerFiles.SamePath(game,home.SelectedGame)||game==null&&home.SelectedGame==null)home.Receive(data);
-      }
+      home.ReleaseIssue="";
       world=Discovery.WorldSource(root);
       if(job.On.Contains("ai"))model=null;
-      if(page==3)LoadValues();
       Sync();
       Status("선택 항목 검증 완료",100);
       if(easy&&job.Skips.Count==0){

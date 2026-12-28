@@ -38,7 +38,10 @@ static class LauncherUpdate {
       throw new IOException("자동 갱신에는 원래 런처 파일 이름이 필요합니다. "+Exe);
     SafeFiles.NoLinks(Path.GetPathRoot(target),target);
   }
-  internal static void Begin(string root,E81Info info,bool minimized) {
+  internal static void Begin(string root,E81Info info,bool minimized,bool setup=false){
+    BeginSwap(root,info,minimized,setup,false);
+  }
+  internal static void BeginSwap(string root,E81Info info,bool minimized,bool setup,bool resume) {
     if(info==null||info.Channel.Id!="launcher"||info.Version<=Current)throw new InvalidDataException("더 높은 정식 버전이 있어야 갱신할 수 있습니다.");
     CheckName(Application.ExecutablePath);
     ServerFiles.RequireBase(root,false);
@@ -55,7 +58,7 @@ static class LauncherUpdate {
     using(var ready=new EventWaitHandle(false,EventResetMode.ManualReset,Evt(id,"ready")))
     using(var allow=new EventWaitHandle(false,EventResetMode.ManualReset,Evt(id,"go")))
     using(var proc=Start(helper,"--release-relay "+Quote(root)+" "+parent.Id+" "+parent.StartTime.ToUniversalTime().Ticks+
-       " "+id+" "+info.Hash+" "+(minimized?"1":"0"),true)){
+       " "+id+" "+info.Hash+" "+(resume?"3":setup?"2":minimized?"1":"0"),true)){
       var timer=Stopwatch.StartNew();
       while(!ready.WaitOne(120)){
         if(proc.HasExited ||timer.Elapsed.TotalSeconds>25)throw new IOException("런처 교체 준비를 마치지 못했습니다. 백업 폴더 쓰기 권한과 업데이트 기록을 확인하세요.");
@@ -66,20 +69,24 @@ static class LauncherUpdate {
   internal static bool Restarted {
     get {var args=Environment.GetCommandLineArgs();return args.Length==6&&args[1]=="--update-open"&&Regex.IsMatch(args[2],"^[a-f0-9]{32}$")&&args[4]=="--root";}
   }
+  internal static bool ContinueStart{get;private set;}
+  internal static bool Returning {get{return Restarted&&(Environment.GetCommandLineArgs()[3]=="2"||ContinueStart);}}
   internal static bool Minimized {get{ return Restarted&&Environment.GetCommandLineArgs()[3]=="1"; }}
   internal static void Opened(){
     if(!Restarted)return;
     try {
-      using(var done=EventWaitHandle.OpenExisting(Evt(Environment.GetCommandLineArgs()[2],"opened")))done.Set();
+      using(var done=EventWaitHandle.OpenExisting(Evt(Environment.GetCommandLineArgs()[2],"opened"))){
+        ContinueStart=done.Set()&&Environment.GetCommandLineArgs()[3]=="3";
+      }
     }catch(WaitHandleCannotBeOpenedException){}
   }
-  static Process Reopen(string path,string root,string id,bool small){
-    return Start(path,"--update-open "+id+" "+(small?"1":"0")+" --root "+Quote(root),small);
+  static Process Reopen(string path,string root,string id,bool small,bool setup=false,bool resume=false){
+    return Start(path,"--update-open "+id+" "+(resume?"3":setup?"2":small?"1":"0")+" --root "+Quote(root),small);
   }
   internal static int Relay(string[] a) {
     int pid;long ticks;
     if(a.Length!=8||!int.TryParse(a[3],out pid)||!long.TryParse(a[4],out ticks)||
-      !Regex.IsMatch(a[5],"^[a-f0-9]{32}$")||!Regex.IsMatch(a[6],"^[A-F0-9]{64}$")||(a[7]!="0"&&a[7]!="1"))return 20;
+      !Regex.IsMatch(a[5],"^[a-f0-9]{32}$")||!Regex.IsMatch(a[6],"^[A-F0-9]{64}$")||(a[7]!="0"&&a[7]!="1"&&a[7]!="2"&&a[7]!="3"))return 20;
     string root=SafeFiles.Full(a[2]),id=a[5],target=null,backup=null,oldHash=null,staged=null,guide=null;
     bool small=a[7]=="1",exited=false,changed=false,guideWas=false,guideChanged=false;
     var copies=new List<string>();
@@ -145,7 +152,7 @@ static class LauncherUpdate {
         SafeFiles.Atomic(guide,payload.Files[Guide]);guideChanged=true;
       }
       using(var done=new EventWaitHandle(false,EventResetMode.ManualReset,Evt(id,"opened"))){
-        child=Reopen(target,root,id,small);
+        child=Reopen(target,root,id,small,a[7]=="2",a[7]=="3");
         var sw=Stopwatch.StartNew();
         while(!done.WaitOne(250)){
           if(child.HasExited||sw.Elapsed.TotalSeconds>45)throw new IOException("새 런처의 정상 실행을 확인할 수 없습니다.");

@@ -27,7 +27,13 @@ partial class Core {
         Sources.Add(c.Title+"   "+b.Info.Version+"   ·   "+b.Origin+(b.FixCount>0?"   ·   월드 DB 수정 "+b.FixCount+"건 포함":""));
       } else {
         if(ReleaseOnly)throw new IOException(c.Title+" 업데이트를 받지 못했습니다. 인터넷 연결을 확인하세요.");
-        Sources.Add(c.Title+"   "+c.Floor+"   ·   오프라인 내장본");
+        var version=c.Floor;
+        if(c.Id=="gm"||c.Id=="chat"){
+          var rel=c.Folder+"/"+c.Folder+".toc";
+          version=E81Channel.ReadToc(E81Bundle.Utf.GetString(AddonFiles(c)[rel]));
+          if(version==null)throw new InvalidDataException(c.Title+" 내장 버전을 확인할 수 없습니다.");
+        }
+        Sources.Add(c.Title+"   "+version+"   ·   오프라인 내장본");
       }
     }
     if(!On.Contains("ko"))return;
@@ -35,7 +41,7 @@ partial class Core {
     var current=Receipt(Root);
     if(!Releases.TryGetValue("ko",out target)){
       if(current!=null&&current.Version>E81Channel.For("ko").Floor)
-        throw new IOException("기존 한글 패치보다 낮은 버전을 적용할 수 없습니다. GitHub에 다시 연결하세요.");
+        throw new IOException("기존 한글 패치보다 낮은 버전을 적용할 수 없습니다. 인터넷 연결을 확인하세요.");
       return;
     }
     E81Feed.Compare(current,target.Info);
@@ -69,7 +75,7 @@ partial class Core {
     E81Feed.Compare(old,b.Info);
     if(old==null||old.Version!=b.Info.Version) {
       SafeFiles.Atomic(E81Feed.Local(Root,"ko.installed"),b.Info.Signed);
-      Tell("통합 한글 패치 "+b.Info.Version+" 설치 기록 저장");
+      Tell("한글/디비오류 패치 "+b.Info.Version+" 설치 기록 저장");
     }
   }
   byte[] Res(string key){

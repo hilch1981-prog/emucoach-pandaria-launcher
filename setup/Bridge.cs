@@ -19,21 +19,24 @@ partial class Main {
       return runtime.WorldProblem!=null || (runtime.Get("DBC.Locale")!="1" && WorldOptions.IsStock("worldserver",WorldOptions.Read(runtime.WorldConf)));
     }catch{return false;}
   }
-  void OpenHub(int index){
+  void OpenHub(int index){OpenTarget(index,null);}
+  void OpenTarget(int index,string focus,bool resume=false){
     if(prompting || hubOpen || phase!=0|| !Enabled||releaseWriting||switching||opening){Say("서버 작업을 마친 뒤 다시 열어 주세요.");return;}
-    runtime.Reload(true);RefreshStatus();
+    runtime.Reload(false);RefreshStatus();
     if(!Discovery.ValidExe(client))client=FindClient();
     CancelAudit();
     using(var hub=new Hub(this,index)){
+      hub.AfterSwap=resume;
+      if(focus!=null)hub.Shown+=(s,e)=>hub.FocusField(focus);
       hubOpen=true;currentHub=hub;
       try{hub.ShowDialog(this);}finally{hubOpen=false;currentHub=null;nextReleaseAttempt=DateTime.MinValue;}
-      if(hub.RequestedUpdate!=null){SwitchToRelease(hub.RequestedUpdate);return;}
+      if(hub.RequestedUpdate!=null){SwitchToRelease(hub.RequestedUpdate,hub.ReturnSetup,hub.ResumeStart);return;}
       if(hub.SwitchRoot!=null&&!ServerFiles.SamePath(hub.SwitchRoot,root)){
-        string args="--root \""+hub.SwitchRoot+"\"";
+        string args="--setup --root \""+hub.SwitchRoot+"\"";
         if(!string.IsNullOrEmpty(hub.SwitchWorld))args+=" --world \""+hub.SwitchWorld+"\"";
         if(Run(Application.ExecutablePath,hub.SwitchRoot,args)){Close();return;}
       }
-      ResetView();
+      runtime.Reload(false);client=null;LoadIni();nextClientRead=DateTime.MinValue;RefreshStatus();
     }
   }
   internal void InstallComplete(){Say(Discovery.ValidExe(client)?"설치 완료  ·  처음이라면 계정 생성 후 게임을 시작하세요.":"서버 준비 완료  ·  게임 찾기에서 클라이언트를 연결하세요.");}

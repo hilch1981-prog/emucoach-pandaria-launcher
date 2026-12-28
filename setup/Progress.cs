@@ -69,21 +69,43 @@ sealed class ActivityView : Control {
 }
 
 static class ModelLog {
-  internal static bool Loaded(ServerRuntime rt) {
-    if(!rt.World.Ready)return false;
-    string path=Path.Combine(rt.Repack,"Server.log");
-    try {
-      if(!File.Exists(path)||File.GetLastWriteTimeUtc(path)<rt.World.Since.ToUniversalTime().AddSeconds(-2))return false;
-      using(var fs=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)){
-        using(var r=new StreamReader(fs,System.Text.Encoding.UTF8,true)){
-          string line;
-          while(fs.Position<16*1024*1024 && (line=r.ReadLine())!=null) {
-            if(line.IndexOf("Embedded LLM initialized successfully with model: "+Core.Model,StringComparison.OrdinalIgnoreCase)>=0)return true;
-            if(line.IndexOf("World initialized in ",StringComparison.OrdinalIgnoreCase)>=0)return false;
-          }
-        }
-      }
+  internal static bool Loaded(ServerRuntime rt){
+    return rt.World.Ready&&new LiveWorld(rt).InspectModel()==ModelState.Loaded;
+  }
+  internal static ModelState Read(string path,DateTime since){
+    try{
+      if(!File.Exists(path)||File.GetLastWriteTimeUtc(path)<since.ToUniversalTime().AddSeconds(-2))return ModelState.Unknown;
+      using(var fs=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
+      using(var r=new StreamReader(fs,System.Text.Encoding.UTF8,true))return Parse(r);
     }catch(IOException){}catch(UnauthorizedAccessException){}
-    return false;
+    return ModelState.Unknown;
+  }
+  internal static ModelState Parse(TextReader input){
+    bool selected=false,oom=false,video=false;
+    ModelState result=ModelState.Unknown;
+    string line;
+    int remaining=4*1024*1024;
+    while(remaining>0&&(line=input.ReadLine())!=null){
+      remaining-=line.Length+1;
+      if(line.IndexOf("World initialized in ",StringComparison.OrdinalIgnoreCase)>=0)break;
+      string l=line.ToLowerInvariant();
+      if(l.Contains("using configuration file ")||l.Contains("model name from config:")){
+        selected=false;oom=video=false;result=ModelState.Unknown;
+      }
+      if(l.Contains(Core.Model.ToLowerInvariant())&&(l.Contains("model")||l.Contains("llm")))selected=true;
+      if(!selected)continue;
+      if(l.Contains("embedded llm initialized successfully with model: "+Core.Model.ToLowerInvariant())){
+        result=ModelState.Loaded;oom=video=false;continue;
+      }
+      if(result==ModelState.Loaded)continue;
+      if(l.Contains("out of memory")||l.Contains("not enough memory")||l.Contains("insufficient memory")||l.Contains("insufficient vram")||l.Contains("out of video memory")){
+        oom=true;
+        if(l.Contains("cuda")||l.Contains("gpu")||l.Contains("vram")||l.Contains("video memory"))video=true;
+      }
+      if(l.Contains("failed to load model")||l.Contains("model load failed")||l.Contains("failed to initialize embedded llm")||
+        l.Contains("embedded llm initialization failed")||l.Contains("ai model not found")||l.Contains("failed to load ai model"))
+        result=video?ModelState.VideoMemoryError:oom?ModelState.MemoryError:ModelState.Error;
+    }
+    return result;
   }
 }

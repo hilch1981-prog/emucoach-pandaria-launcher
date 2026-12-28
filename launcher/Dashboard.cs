@@ -12,35 +12,21 @@ using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 static class Ui {
-  internal static readonly Color White = Color.FromArgb(248, 246, 232), Quiet = Color.FromArgb(174, 194, 192),
-    Gold = Color.FromArgb(240, 200, 139), Teal = Color.FromArgb(115, 225, 178), Red = Color.FromArgb(253, 153, 132),
-    Dark = Color.FromArgb(10, 23, 29), Edge = Color.FromArgb(59, 82, 85);
-  static readonly string family = FontFamily.Families.Any(f => f.Name == "Pretendard") ? "Pretendard" : "Malgun Gothic";
-  internal static Font F(float size, bool bold = false) { return new Font(family, size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel); }
+  internal static readonly Color White=Color.FromArgb(245,245,235),Quiet=Color.FromArgb(172,191,189),
+    Gold=Color.FromArgb(244,202,137),Teal=Color.FromArgb(117,226,175),Red=Color.FromArgb(255,134,119),
+    Accent=Color.FromArgb(234,206,160),Dark=Color.FromArgb(11,19,21),Edge=Color.FromArgb(50,65,64);
+  static readonly string[] families=FontFamily.Families.Select(f=>f.Name).ToArray();
+  static readonly string family=families.Contains("Pretendard")?"Pretendard":"Malgun Gothic";
+  static readonly bool semibold=families.Contains("Pretendard SemiBold");
+  internal static Font F(float size,bool bold=false){
+    bool semi=bold&&size<19&&semibold;
+    return new Font(semi?"Pretendard SemiBold":family,size,bold&&!semi?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel);
+  }
   internal static void T(Graphics g, string value, int x, int y, int w, int h, float size, Color color, bool bold = false,
                          TextFormatFlags alignment = TextFormatFlags.Left, string face = null) {
     using (var f = face == null ? F(size, bold) : new Font(face, size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel))
       TextRenderer.DrawText(g, value ?? "—", f, new Rectangle(x, y, w, h), color, alignment | TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter |
-                            TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
-  }
-  // Draw the large Korean wordmark as smooth outlines at any system text-rendering setting.
-  internal static void Brand(Graphics g,int left,int top,float height) {
-    string name=FontFamily.Families.Any(x=>x.Name=="Pretendard ExtraBold")?"Pretendard ExtraBold":family;
-    using(var font=new FontFamily(name))
-    using(var path=new GraphicsPath())
-    using(var transform=new Matrix())
-    using(var ink=new SolidBrush(White)){
-      var style=name==family&&font.IsStyleAvailable(FontStyle.Bold)?FontStyle.Bold:FontStyle.Regular;
-      path.AddString("판다리아",font,(int)style,100,PointF.Empty,StringFormat.GenericTypographic);
-      RectangleF b=path.GetBounds();
-      float scale=height/b.Height;
-      transform.Translate(left,top);
-      transform.Scale(scale,scale);
-      transform.Translate(-b.Left,-b.Top);
-      path.Transform(transform);
-      var state=g.Save();
-      g.SmoothingMode=SmoothingMode.AntiAlias;g.FillPath(ink,path);g.Restore(state);
-    }
+                            TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.PreserveGraphicsTranslateTransform);
   }
   internal static void Rule(Graphics g, int x1, int y1, int x2, int y2, Color color) {
     using (var p = new Pen(color)) g.DrawLine(p, x1, y1, x2, y2);
@@ -66,6 +52,27 @@ static class Ui {
         g.DrawLines(p,pts);
       };
       switch (name) {
+        case "home":
+          poly(new[]{3,11,12,3,21,11,21,21,3,21,3,11});poly(new[]{9,21,9,13,15,13,15,21});break;
+        case "people":
+          g.DrawEllipse(p,5,3,8,8);g.DrawArc(p,2,14,14,12,185,170);g.DrawArc(p,13,3,6,8,-65,130);
+          g.DrawArc(p,10,14,12,12,-75,70);break;
+        case "gear":
+          var pts=Enumerable.Range(0,32).Select(i=>{
+            var a=i*Math.PI/16.0+Math.PI/32;float rad=i%4<2?10.4f:8.2f;
+            return new PointF(12+rad*(float)Math.Cos(a),12+rad*(float)Math.Sin(a));
+          }).ToArray();
+          g.DrawPolygon(p,pts);g.DrawEllipse(p,8.4f,8.4f,7.2f,7.2f);break;
+        case "refresh":
+          g.DrawArc(p,3,3,18,18,-168,131);g.DrawArc(p,3,3,18,18,12,131);
+          poly(new[]{19,3,19,8,14,8});poly(new[]{5,21,5,16,10,16});break;
+        case "bot":
+          using(var path=Pal.Round(new RectangleF(3,7,18,14),6))g.DrawPath(p,path);
+          g.DrawLine(p,12,3,12,7);g.DrawLine(p,10,3,14,3);g.DrawLine(p,8,12,8,15);g.DrawLine(p,16,12,16,15);
+          g.DrawLine(p,1,13,3,13);g.DrawLine(p,21,13,23,13);break;
+        case "chat":
+          using(var path=Pal.Round(new RectangleF(2,4,20,15),9))g.DrawPath(p,path);
+          poly(new[]{7,19,5,22,12,19});g.FillEllipse(b,7,10,2,2);g.FillEllipse(b,11,10,2,2);g.FillEllipse(b,15,10,2,2);break;
         case "ai":
           poly(new[]{11,2,13,9,20,11,13,13,11,21,8,13,2,11,8,9,11,2});
           g.DrawLine(p,20,2,20,6);g.DrawLine(p,18,4,22,4);break;
@@ -114,7 +121,43 @@ static class Ui {
 sealed class Btn : Button {
   public int Kind;
   readonly string glyph;
-  bool hot, down;
+  bool hot,down;
+  float heat;
+  System.Windows.Forms.Timer fade;
+  long lastTick;
+  bool working;
+  public bool Working {
+    get{return working;}
+    set{if(working==value)return;working=value;Invalidate();Motion();}
+  }
+  void Motion(){
+    float target=hot&&Enabled?1f:0f;
+    if(!VisualMotion.Enabled){heat=target;Invalidate();return;}
+    if(fade==null){
+      fade=new System.Windows.Forms.Timer{Interval=16};
+      fade.Tick+=(s,e)=>{
+        long now=Stopwatch.GetTimestamp();
+        float dt=(float)(now-lastTick)/Stopwatch.Frequency;lastTick=now;
+        float to=hot&&Enabled?1f:0f;
+        heat+=Math.Sign(to-heat)*Math.Min(Math.Abs(to-heat),dt*(hot?11:8));
+        Invalidate();
+        if(Math.Abs(heat-to)<.003f&&!working)fade.Stop();
+      };
+    }
+    if(!fade.Enabled){lastTick=Stopwatch.GetTimestamp();fade.Start();}
+  }
+  protected override void Dispose(bool disposing){if(disposing&&fade!=null){fade.Dispose();fade=null;}base.Dispose(disposing);}
+  protected override void OnGotFocus(EventArgs e){base.OnGotFocus(e);Invalidate();}
+  protected override void OnLostFocus(EventArgs e){down=false;base.OnLostFocus(e);Invalidate();}
+  protected override void OnMouseCaptureChanged(EventArgs e){if(!Capture)down=false;base.OnMouseCaptureChanged(e);Invalidate();}
+  protected override void OnEnabledChanged(EventArgs e){if(!Enabled){down=hot=false;heat=0;}base.OnEnabledChanged(e);Invalidate();}
+  protected override void OnKeyDown(KeyEventArgs e){if(e.KeyCode==Keys.Space||e.KeyCode==Keys.Enter){down=true;Refresh();}base.OnKeyDown(e);}
+  protected override void OnKeyUp(KeyEventArgs e){down=false;Invalidate();base.OnKeyUp(e);}
+  protected override void OnClick(EventArgs e){
+    if(!Enabled||working)return;
+    down=true;Refresh();
+    try{base.OnClick(e);}finally{down=false;if(!IsDisposed)Invalidate();}
+  }
   internal Btn(string text, string icon, int kind, Rectangle rect, float px, EventHandler action) {
     Text = text;
     glyph = icon;
@@ -129,38 +172,28 @@ sealed class Btn : Button {
     FlatAppearance.BorderSize = 0;
     BackColor = Ui.Dark;
   }
-  protected override void OnMouseEnter(EventArgs e) { hot = true; Invalidate(); base.OnMouseEnter(e); }
-  protected override void OnMouseLeave(EventArgs e) { hot = down = false; Invalidate(); base.OnMouseLeave(e); }
-  protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
+  protected override void OnMouseEnter(EventArgs e) { hot=true;Motion();base.OnMouseEnter(e); }
+  protected override void OnMouseLeave(EventArgs e) { hot=down=false;Motion();base.OnMouseLeave(e); }
+  protected override void OnMouseDown(MouseEventArgs e) { down=e.Button==MouseButtons.Left;Invalidate();base.OnMouseDown(e); }
   protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
   protected override void OnPaint(PaintEventArgs e) {
     Graphics g = e.Graphics;
     g.SmoothingMode = SmoothingMode.AntiAlias;
     var main = FindForm() as Main;
     if (main != null && main.Back != null) g.DrawImage(main.Back, ClientRectangle, new Rectangle(Location, Size), GraphicsUnit.Pixel);
+    else if(Parent is Hub&&Top<70&&Kind==3)g.DrawImage(Design.Banner,ClientRectangle,Bounds,GraphicsUnit.Pixel);
     else g.Clear(BackColor);
+    if(main!=null&&main.DrawCommand(this,g,glyph,heat,down,Focused&&ShowFocusCues,working))return;
     bool primary = Kind == 0 && Enabled;
-    Color fg = !Enabled ? Color.FromArgb(125,146,150) : primary ? Color.FromArgb(44,31,11) : (glyph == "stop" && hot) ? Ui.Red : Ui.White;
-    var r = new RectangleF(1, 1, Width-3, Height-3);
-    using (var path = Pal.Round(r, Kind >= 2 ? 12 : 17)) {
-      if (primary) {
-        using (var brush = new LinearGradientBrush(r, hot ? Color.FromArgb(255,233,165) : Color.FromArgb(251,216,152),
-                                                       down ? Color.FromArgb(207,152,68) : Color.FromArgb(224,170,91), 90f)) g.FillPath(brush,path);
-        using (var line = new Pen(Color.FromArgb(255,231,180))) g.DrawPath(line,path);
-      } else {
-        Color a = !Enabled ? Color.FromArgb(18,35,40) : hot ? Color.FromArgb(235,40,68,70) :
-          Kind == 3 ? Color.FromArgb(186,8,22,26) : Color.FromArgb(228,20,41,46);
-        using (var brush = new SolidBrush(a)) g.FillPath(brush,path);
-        using (var line = new Pen(Enabled && hot ? Ui.Gold : !Enabled ? Color.FromArgb(37,57,62) : Kind == 3 ? Color.FromArgb(95,152,169,167) : Ui.Edge)) g.DrawPath(line,path);
-      }
-      if (Focused && ShowFocusCues) using (var pen = new Pen(primary ? Ui.White : Ui.Gold, 2)) g.DrawPath(pen,path);
-    }
+    Color fg = !Enabled ? working?Ui.Accent:Color.FromArgb(138,156,173) : primary ? Color.FromArgb(37,26,9) : (glyph == "stop" && hot) ? Ui.Red : Design.Mix(Kind==3?Design.Clear:Ui.White,Ui.Gold,heat);
+    Design.ButtonFace(g,Width,Height,Kind,Enabled,heat,down,Focused&&ShowFocusCues);
     var flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
     int w = TextRenderer.MeasureText(g, Text, Font, Size.Empty, flags).Width;
-    int sz = Kind == 0 ? 23 : Kind == 1 ? 20 : 18;
-    int pad = Kind < 2 ? 10 : 7;
+    int sz = Kind == 0 || Kind==4 ? 22 : Kind==1?20:17;
+    int pad = Kind < 2 || Kind==4 ? 10 : 7;
     int x = (Width - w - sz - pad) / 2, dy = down ? 1 : 0;
-    Ui.Glyph(g, glyph, x, (Height-sz)/2+dy, sz, !Enabled || primary || Kind == 1 ? fg : Kind == 2 ? Ui.Gold : Ui.Quiet);
+    if(working)VisualMotion.Spinner(g,x,(Height-sz)/2,sz,Ui.Accent);
+    else Ui.Glyph(g,glyph,x,(Height-sz)/2+dy,sz,!Enabled||primary||Kind==1?fg:Design.Mix(Kind==4?Ui.Accent:Ui.Quiet,Ui.Gold,heat));
     TextRenderer.DrawText(g, Text, Font, new Rectangle(x + sz + pad, dy, w+3, Height), fg, flags | TextFormatFlags.VerticalCenter);
   }
 }
@@ -169,10 +202,10 @@ partial class Main {
   public Bitmap Back;
   Btn bServer, bStop, bGame, bCheck, bAccount, bMap, bHub, bGuide, bUpdates;
   readonly ToolTip tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 10000, ReshowDelay = 150 };
-  const int Width0 = 1120, Hero = 466, Foot = 544;
+  bool checkingGame;
   string currentStage, clientStatus;
   DateTime nextClientRead;
-  readonly string[] metrics = { "서버 유형", "최고 레벨", "처치 경험치", "봇 설정", "진영 파티", "AI 대화" };
+  readonly string[] metrics = { "서버 유형", "최고 레벨", "처치 경험치", "봇 설정", "AI 대화" };
 
   Btn Add(string label, string icon, int kind, int x, int y, int w, int h, int font, string tip, Action act) {
     var button = new Btn(label, icon, kind, new Rectangle(x,y,w,h), font, (s,e) => act());
@@ -183,27 +216,31 @@ partial class Main {
 
   void SetUp() {
     Text = "판다리아 통합 런처 "+LauncherUpdate.Label;
-    ClientSize = new Size(Width0, 670);
-    FormBorderStyle = FormBorderStyle.FixedSingle;
-    MaximizeBox = false;
+    AutoScaleMode = AutoScaleMode.None;
+    FormBorderStyle = FormBorderStyle.None;
+    MaximizeBox = MinimizeBox = true;
+    ClientSize = HomeSize(Screen.FromPoint(Cursor.Position).WorkingArea);
     StartPosition = FormStartPosition.CenterScreen;
     AutoScaleMode = AutoScaleMode.None;
     DoubleBuffered = true;
     KeyPreview = true;
     BackColor = Ui.Dark;
     try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch {}
-    MakeBack();
-    bServer=Add("서버 켜기","power",1,680,561,182,58,18,"게임을 열지 않고 서버만 켭니다.",()=>OpenAfterCheck(false));
-    bStop=Add("서버 끄기","stop",1,680,561,182,58,18,"저장을 요청하고 월드, 로그인 서버, DB 순으로 종료합니다.",StopServer);
-    bGame=Add("게임 시작","play",0,874,561,210,58,20,"필요한 경우 서버를 먼저 켜고 게임을 실행합니다.",()=>OpenAfterCheck(true));
-    bHub=Add("간편 설치","get",2,36,402,252,47,17,"설치 위치를 자동으로 찾고 필요한 항목만 적용합니다.  Ctrl+I",()=>OpenHub(0));
-    bAccount=Add("계정 생성","gm",2,300,402,252,47,17,"일반 계정 생성 또는 기존 계정의 GM 권한 관리  Ctrl+N",ManageAccount);
-    bMap=Add("실시간 지도","map",2,564,402,252,47,17,"접속 중인 유저와 봇의 위치를 확인합니다.  Ctrl+M",OpenMap);
-    bCheck=Add("설정 및 관리","conf",2,828,402,256,47,17,"월드, AI, 한글 패치, 게임 연결, 서버 로그와 점검",OpenTools);
-    bUpdates=Add("자동 업데이트","get",2,766,22,176,42,15,"GitHub 릴리즈를 자동으로 확인합니다.  Ctrl+U",()=>OpenHub(6));
-    bGuide=Add("사용 안내","log",3,952,22,132,42,15,"설치와 접속 방법, 백업과 복구 안내  F1",()=>OpenHub(5));
+    LiveControls();
+    bServer=Add("서버 켜기","power",1,79,504,268,44,18,"게임을 열지 않고 서버만 켭니다.",()=>OpenAfterCheck(false));
+    bStop=Add("서버 끄기","stop",1,79,504,268,44,18,"저장을 요청하고 월드, 로그인 서버, DB 순으로 종료합니다.",StopServer);
+    bGame=Add("게임 시작","play",0,77,431,272,62,23,"필요한 경우 서버를 먼저 켜고 게임을 실행합니다.",()=>OpenAfterCheck(true));
+    bHome=Add("홈","home",4,430,25,74,86,15,"서버와 PC 상태 새로 확인  Alt+Home",RefreshHome);
+    bHub=Add("간편 설치","get",4,507,25,100,86,15,"설치 위치를 자동으로 찾고 필요한 항목만 적용합니다.  Ctrl+I",()=>OpenHub(0));
+    bAccount=Add("계정 생성","people",4,608,25,100,86,15,"일반 계정 생성 또는 기존 계정의 GM 권한 관리  Ctrl+N",ManageAccount);
+    bMap=Add("실시간 지도","map",4,710,25,109,86,15,"접속 중인 유저와 봇의 위치를 확인합니다.  Ctrl+M",OpenMap);
+    bCheck=Add("설정 및 관리","gear",4,822,25,112,86,15,"월드 설정, 배경 움직임, 서버 점검과 로그",OpenTools);
+    bUpdates=Add("자동 업데이트","refresh",5,951,8,207,35,14,"정식 버전을 자동으로 확인합니다.  Ctrl+U",()=>OpenHub(6));
+    bGuide=Add("사용 안내","log",5,1164,8,74,35,14,"설치와 접속 방법, 백업과 복구 안내  F1",()=>OpenHub(5));
+    BuildHome();
     KeyDown += (o,e) => {
-      if (e.KeyCode == Keys.F5) OpenDiagnostics(false);
+      if (e.Alt&&e.KeyCode==Keys.Home)RefreshHome();
+      else if (e.KeyCode == Keys.F5) OpenDiagnostics(false);
       else if (e.KeyCode == Keys.F1) OpenHub(5);
       else if(e.Control && e.KeyCode == Keys.I)OpenHub(0);
       else if (e.Control && e.KeyCode == Keys.N) ManageAccount();
@@ -222,18 +259,23 @@ partial class Main {
       clientStatus = ClientLine();
       nextClientRead = DateTime.UtcNow.AddSeconds(5);
     }
-    bServer.Enabled = idle && !runtime.Ready && runtime.Issue == null;
+    bServer.Enabled = idle && !runtime.Ready;
     bServer.Text = opening?"확인 중":starting ? "시작 중" : runtime.Ready ? "실행 중" : "서버 켜기";
     bStop.Enabled = phase == 9 || (idle && runtime.Busy && !runtime.Conflict && !runtime.All.Any(x => x.State == ServiceState.Starting));
     bStop.Text = phase == 9 ? "종료 취소" : stopping ? "종료 중" : "서버 끄기";
     bool showStop=runtime.Ready||stopping||phase==9;
     bServer.Visible=!showStop;bStop.Visible=showStop||runtime.Busy&&!starting;
     // If only some services are running, keep both recovery actions available.
-    bServer.Left=!showStop&&runtime.Busy&&!starting?486:680;
+    PlacePower(!showStop&&runtime.Busy&&!starting);
+    bHome.Enabled=idle;
     bAccount.Enabled=bCheck.Enabled=bMap.Enabled=bHub.Enabled=bGuide.Enabled=bUpdates.Enabled=idle;
     bGame.Enabled=idle;
-    bGame.Text=client==null?"게임 찾기":"게임 시작";
-    int sk=idle&&client==null&&!runtime.Ready?0:1,gk=sk==1?0:1;
+    bGame.Working=opening&&checkingGame;
+    bServer.Working=starting||(opening&&!checkingGame);bStop.Working=stopping&&phase!=9;
+    if(healthCard!=null)healthCard.Enabled=idle;
+    foreach(var link in links)if(link!=null)link.Enabled=idle;
+    bGame.Text=bGame.Working?"확인 중":client==null?"게임 찾기":"게임 시작";
+    int sk=1,gk=0;
     if(bServer.Kind!=sk){bServer.Kind=sk;bServer.Invalidate();}
     if(bGame.Kind!=gk){bGame.Kind=gk;bGame.Invalidate();}
   }
@@ -242,62 +284,49 @@ partial class Main {
   static void Fade(Graphics g, Rectangle rect, Color a, Color b, float angle) {
     using (var brush = new LinearGradientBrush(rect, a, b, angle)) g.FillRectangle(brush,rect);
   }
-  void MakeBack() {
-    Back = new Bitmap(ClientSize.Width, ClientSize.Height);
-    using (var g = Graphics.FromImage(Back)) {
-      g.Clear(Ui.Dark);
-      g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-      g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-      g.SmoothingMode = SmoothingMode.AntiAlias;
-      Image art = null;
-      try { if (File.Exists(bgFile)) using (var input = Image.FromFile(bgFile)) art = new Bitmap(input); } catch (Exception) {}
-      if (art == null) using (var memory = Assembly.GetExecutingAssembly().GetManifestResourceStream("bg.jpg"))
-        using (var input = Image.FromStream(memory)) art = new Bitmap(input);
-      g.SetClip(new Rectangle(0,0,Width0,Hero));
-      using (art) {
-        float scale = Math.Max((float)Width0 / art.Width, (float)Hero / art.Height);
-        float w = art.Width*scale, h = art.Height*scale;
-        g.DrawImage(art,(Width0-w)/2,Math.Max(-12,(Hero-h)*.18f),w,h);
-      }
-      Color dark = Color.FromArgb(6,20,26);
-      Fill(g,new Rectangle(0,0,Width0,Hero),Color.FromArgb(18,dark));
-      Fade(g,new Rectangle(-1,0,700,Hero),Color.FromArgb(252,dark),Color.FromArgb(0,dark),0);
-      Fade(g,new Rectangle(-1,0,552,Hero),Color.FromArgb(205,dark),Color.FromArgb(0,dark),0);
-      Fade(g,new Rectangle(0,300,Width0,Hero-299),Color.FromArgb(0,dark),Color.FromArgb(245,dark),90);
-      g.ResetClip();
-      Fill(g,new Rectangle(0,Hero,Width0,Foot-Hero), Color.FromArgb(17,35,40));
-      Ui.Rule(g,0,Hero,Width0,Hero,Color.FromArgb(116,109,83));
-      Ui.Rule(g,0,Foot,Width0,Foot,Color.FromArgb(41,63,68));
-      var gold = Ui.Gold;
-      Ui.Mark(g,43,35,5,gold);
-      Ui.Rule(g,54,35,75,35,Color.FromArgb(190,156,102));
-      Ui.T(g,"EMUCOACH   /   PREMIUM  8.1",85,21,336,27,14,gold,true,TextFormatFlags.Left,"Segoe UI");
-      Ui.Brand(g,37,58,54);
-      Ui.T(g,"통합 런처  "+LauncherUpdate.Label+"     ·     5.4.8     /     빌드 18414",38,121,390,26,16,Ui.Quiet,true);
-      Ui.Rule(g,36,633,1084,633,Color.FromArgb(39,61,66));
-      Ui.T(g,"※ 상업적 이용은 금지합니다. 개인 학습·연구 및 로컬 테스트 용도로만 사용해 주세요.",36,635,1048,32,15,Color.FromArgb(233,190,166),false,TextFormatFlags.HorizontalCenter);
-      using (var panel = Pal.Round(new RectangleF(36.5f,161.5f,395,228),20)) {
-        using (var brush = new SolidBrush(Color.FromArgb(215,9,26,32))) g.FillPath(brush,panel);
-        using (var pen = new Pen(Color.FromArgb(125,132,158,148))) g.DrawPath(pen,panel);
-      }
-      Ui.T(g,"서버 현황",56,172,150,28,19,Ui.White,true);
-      Ui.Rule(g,56,209,412,209,Ui.Edge);
-      Ui.Rule(g,56,341,412,341,Ui.Edge);
-      Ui.Glyph(g,"file",56,355,19,Ui.Quiet);
-      Ui.T(g,ServerFiles.World,85,349,240,31,14,Ui.Quiet,false,TextFormatFlags.Left,"Segoe UI");
-      for (int i=0;i<3;i++) {
-        int y = 232 + i*43;
-        Ui.Glyph(g,new[]{"db","auth","world"}[i],55,y-10,21,Ui.Gold);
-        Ui.T(g,runtime.All[i].Name,85,y-14,104,28,16,Ui.White,true);
-      }
-      for (int i=0;i<metrics.Length;i++) {
-        int x = 37 + i*178;
-        if (i>0) Ui.Rule(g,x-25,Hero+19,x-25,Foot-19,Ui.Edge);
-        Ui.T(g,metrics[i],x,Hero+12,152,21,14,Ui.Quiet);
-      }
+  string ArtChoice{get{return Path.Combine(root,"KO_Patch","launcher-art.txt");}}
+  bool Landscape{
+    get{
+      if(!File.Exists(bgFile))return true;
+      try{SafeFiles.NoLinks(root,ArtChoice);
+        return File.Exists(ArtChoice)&&new FileInfo(ArtChoice).Length<25&&File.ReadAllText(ArtChoice).Trim()=="valley";
+      }catch{return false;}
     }
   }
-
+  void SwitchArt(){
+    try{
+      SafeFiles.NoLinks(root,ArtChoice);
+      SafeFiles.Atomic(ArtChoice,Encoding.UTF8.GetBytes(Landscape?"custom":"valley"));
+      MakeBack();Invalidate(true);
+    }catch(Exception e){Say("배경 변경 실패   "+e.Message,true);}
+  }
+  Reader playerReader;
+  int countedPid;
+  DateTime countedSince;
+  void DropPlayers(){
+    if(playerReader!=null)playerReader.Dispose();
+    playerReader=null;
+  }
+  void TrackPlayers(){
+    var world=runtime.World;
+    if(!world.Ready||runtime.WorldProblem!=null){DropPlayers();return;}
+    if(playerReader!=null && countedPid==world.Pid && countedSince==world.Since)return;
+    DropPlayers();
+    countedPid=world.Pid;countedSince=world.Since;
+    playerReader=new Reader(runtime.Repack,countedPid);
+  }
+  internal static string PlayerText(bool off,Snap snapshot,DateTime now){
+    if(off||snapshot!=null&&snapshot.Off)return "서버 꺼짐";
+    if(snapshot==null||snapshot.Checking)return "접속 확인 중";
+    if(!snapshot.Ok||snapshot.Stale(now))return "조회 실패";
+    return "접속자 "+snapshot.Players.ToString("N0")+"명";
+  }
+  string OnlineText {
+    get {
+      bool ready=playerReader!=null&&runtime.World.Ready&&runtime.World.Pid==countedPid&&runtime.World.Since==countedSince;
+      return PlayerText(runtime.World.Off,ready?playerReader.Last:null,DateTime.UtcNow);
+    }
+  }
   static string Clock(TimeSpan time) {
     if (time.TotalSeconds < 0) return "00:00:00";
     return ((int)time.TotalHours).ToString("00") + ":" + time.Minutes.ToString("00") + ":" + time.Seconds.ToString("00");
@@ -307,24 +336,7 @@ partial class Main {
     Graphics g = e.Graphics;
     g.DrawImageUnscaled(Back,0,0);
     g.SmoothingMode = SmoothingMode.AntiAlias;
-    int ready = runtime.All.Count(s => s.Ready);
-    var right = TextFormatFlags.Right;
-    string elapsed = runtime.World.Ready ? "월드 가동   " + Clock(DateTime.Now-runtime.World.Since) : "준비 완료   " + ready + " / 3";
-    Ui.T(g, elapsed,185,171,227,30,14,runtime.Ready ? Ui.Teal : Ui.Quiet,true,right);
-    for (int i=0; i<3; i++) {
-      var s = runtime.All[i];
-      int y = 232+i*43;
-      bool waiting = (starting && i == phase-1 && s.Off) || (stopping && i == 12-phase && s.Pid != 0);
-      Color c = s.Blocked ? Ui.Red : waiting || s.State == ServiceState.Starting ? Ui.Gold : s.Ready ? Ui.Teal : Ui.Quiet;
-      Ui.Rule(g,193,y,314,y,Color.FromArgb(41,64,67));
-      Ui.Dot(g,340,y,c);
-      Ui.T(g,waiting ? (stopping ? "종료 중" : "시작 중") : s.Label,352,y-14,61,28,14,c,true,right);
-    }
-    bool good = runtime.WorldProblem == null;
-    Ui.Glyph(g,good ? "ok" : "check",320,355,18,good ? Ui.Teal : Ui.Red);
-    Ui.T(g,good ? "파일 확인" : "확인 필요",342,350,70,29,14,good ? Ui.Teal : Ui.Red,true,right);
-    for (int i=0;i<metrics.Length;i++)
-      Ui.T(g,runtime.Info[i],37+i*178,Hero+35,159,29,18,Ui.White,true);
+    PaintHome(g);
     string title, text;
     Color tone = Ui.Quiet;
     if (starting) {
@@ -356,10 +368,7 @@ partial class Main {
       text = client==null?"간편 설치에서 게임을 연결해 주세요.":"게임 시작을 누르면 서버도 함께 켭니다.";
     }
     if (!noteBad && notice != null && DateTime.UtcNow < until && phase == 0 && runtime.Issue == null) text = notice;
-    Ui.Dot(g,45,577,tone);
-    Ui.T(g,title,62,560,bServer.Left-78,34,21,tone == Ui.Quiet ? Ui.White : tone,true);
-    using (var f = Ui.F(15)) TextRenderer.DrawText(g,text,f,new Rectangle(37,595,bServer.Left-53,36),Ui.Quiet,
-      TextFormatFlags.NoPadding | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+    ActionMessage(g,title,text,tone);
   }
   string WorldStage() {
     const string fallback = "월드 데이터를 읽고 있습니다. 자세한 진행 상황은 서버 로그에서 확인하세요.";
@@ -420,13 +429,19 @@ partial class Main {
     b.AppendLine("[ 서버 환경 ]");
     b.AppendLine("로그인 수신 주소    " + ServerFiles.Value(runtime.Login,"BindIP","기본값") + "        월드 수신 주소    " + runtime.Get("BindIP"));
     b.AppendLine("MySQL    이 런처에서 켤 때 127.0.0.1로 제한");
-    foreach (var dir in new[] { "dbc", "db2", "maps", "vmaps", "mmaps" }) {
-      b.Append("  " + dir + "  " + (Directory.Exists(Path.Combine(runtime.Repack,dir)) ? "있음" : "없음") + "    ");
-    }
+    try {
+      string data=ServerDbc.Data(runtime.Root);
+      foreach (var dir in new[] { "dbc", "db2", "maps", "vmaps", "mmaps" })
+        b.Append("  " + dir + "  " + (Directory.Exists(Path.Combine(data,dir)) ? "있음" : "없음") + "    ");
+      b.AppendLine();
+      b.Append("서버용 AreaTable.dbc    " + (File.Exists(ServerDbc.Target(runtime.Root,"AreaTable.dbc"))?"있음":"없음"));
+    }catch(IOException){b.Append("서버 데이터 경로 확인 실패");}
+    catch(InvalidDataException e){b.Append(e.Message);}
+    catch{b.Append("DataDir 확인 불가");}
     b.AppendLine();
     if (runtime.Get("PlayerBots.AI.Enabled") == "1") {
       string name = runtime.Get("PlayerBots.AI.Model");
-      b.AppendLine("대화 모델    " + name + "    " + (File.Exists(Path.Combine(runtime.Repack,"ai_models",name)) ? "있음" : "없음"));
+      b.AppendLine("대화 모델    " + (name.Equals(Core.Model,SafeFiles.Ci)?"카나나    "+(Package.Model.Size(Kanana.Target(runtime.Root))?"파일 있음":"파일 확인 필요"):"사용자 지정 · 모델 확인 불가"));
     }
     b.AppendLine();
     b.AppendLine("[ 게임 클라이언트 ]");
@@ -436,7 +451,7 @@ partial class Main {
   }
 }
 
-sealed class DiagnosticsWin : Form {
+sealed class DiagnosticsWin : LauncherWindow {
   readonly ComboBox pages;
   readonly RichTextBox view;
   readonly Label foot;
@@ -468,7 +483,7 @@ sealed class DiagnosticsWin : Form {
     var refresh = new Btn("새로 고침", "check", 2, new Rectangle(807,12,123,40),15,(s,e) => LoadNow(true)) { Anchor = AnchorStyles.Right | AnchorStyles.Top };
     view = new RichTextBox {
       ReadOnly = true, DetectUrls = false, BorderStyle = BorderStyle.None, Font = Ui.F(15),
-      BackColor = Color.FromArgb(17,35,40), ForeColor = Ui.White, Bounds = new Rectangle(20,66,910,500),
+      BackColor = Color.FromArgb(23,32,43), ForeColor = Ui.White, Bounds = new Rectangle(20,66,910,500),
       Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top | AnchorStyles.Bottom, AccessibleName = "점검 및 기록 내용"
     };
     foot = new Label { ForeColor = Ui.Quiet, Bounds = new Rectangle(20,578,910,28), AutoEllipsis = true,

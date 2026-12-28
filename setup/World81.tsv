@@ -1,0 +1,605 @@
+RealmID	i		접속 및 폴더	이 설정 파일을 사용하는 서버(Realm)의 ID입니다.		-
+DataDir	s		접속 및 폴더			-
+LogsDir	s		접속 및 폴더			-
+LoginDatabaseInfo	s		접속 및 폴더			-
+WorldDatabaseInfo	s		접속 및 폴더			-
+CharacterDatabaseInfo	s		접속 및 폴더			-
+ArchiveDatabaseInfo	s		접속 및 폴더			-
+LoginDatabase.WorkerThreads	i	1	접속 및 폴더	비동기(지연) MySQL 구문을 처리하는 작업 스레드 수입니다. 작업 스레드마다 MySQL 서버 접속 하나와 MySQL 서버 쪽 스레드 하나를 따로 사용합니다.		-
+WorldDatabase.WorkerThreads	i	1	접속 및 폴더	비동기(지연) MySQL 구문을 처리하는 작업 스레드 수입니다. 작업 스레드마다 MySQL 서버 접속 하나와 MySQL 서버 쪽 스레드 하나를 따로 사용합니다.		-
+CharacterDatabase.WorkerThreads	i	1	접속 및 폴더	비동기(지연) MySQL 구문을 처리하는 작업 스레드 수입니다. 작업 스레드마다 MySQL 서버 접속 하나와 MySQL 서버 쪽 스레드 하나를 따로 사용합니다.		-
+ArchiveDatabase.WorkerThreads	i	1	접속 및 폴더			-
+LoginDatabase.SynchThreads	i	1	접속 및 폴더	동기 처리에 사용할 MySQL 접속 수입니다.		-
+WorldDatabase.SynchThreads	i	1	접속 및 폴더	동기 처리에 사용할 MySQL 접속 수입니다.		-
+CharacterDatabase.SynchThreads	i	8	접속 및 폴더	동기 처리에 사용할 MySQL 접속 수입니다.		-
+ArchiveDatabase.SynchThreads	i	1	접속 및 폴더			-
+MaxPingTime	i	30	접속 및 폴더	데이터베이스에 핑을 보내는 간격(분)입니다.		4dfc
+WorldServerPort	i		접속 및 폴더	월드 서버에 접속하는 TCP 포트입니다.		-
+BindIP	s		접속 및 폴더			-
+UseProcessors	i	0	성능 설정	윈도우와 리눅스 멀티프로세서 시스템에서 사용할 프로세서 마스크입니다.		-
+ProcessPriority	b	0	성능 설정	윈도우와 리눅스에서의 프로세스 우선순위입니다.		-
+Compression	i	9	성능 설정	클라이언트로 보내는 업데이트 패킷의 압축 수준입니다.	1-9	4bc0
+PlayerLimit	i	2000	성능 설정	월드에 접속할 수 있는 최대 플레이어 수입니다. 중재자, GM, 관리자는 제외됩니다.		51d0
+SaveRespawnTimeImmediately	b	1	성능 설정	생물이 죽거나 오브젝트를 사용하거나 열 때 재생성 시간을 저장합니다.		507d
+MaxOverspeedPings	i	0	성능 설정	캐릭터의 접속을 끊기 전까지 허용할 과속 핑 횟수입니다.		4cdc
+Transport.LoadGrids	b	0	성능 설정	탑승한 플레이어가 없어도 이동 수단이 그리드를 강제로 불러오게 합니다.		50cc
+SocketTimeOutTime	i	900000	성능 설정	캐릭터 선택 화면에서 아무 동작이 없는 접속을 끊기까지의 시간(밀리초)입니다.		4bdc
+SessionAddDelay	i	10000	성능 설정	인증 처리 후 접속을 월드 세션 목록에 추가하기 전에 네트워크 스레드가 대기하는 시간(마이크로초)입니다.		4be0
+GridCleanUpDelay	i	300000	성능 설정	그리드를 정리하기까지의 지연 시간(밀리초)입니다.		4bc8
+MapUpdateInterval	i	100	성능 설정	맵 업데이트 간격(밀리초)입니다.		4bcc
+ChangeWeatherInterval	i	600000	성능 설정	날씨 업데이트 간격(밀리초)입니다.		4bd0
+PlayerSaveInterval	i	900000	성능 설정	플레이어 저장 간격(밀리초)입니다.		4bc4
+PlayerSave.Stats.MinLevel	i	0	성능 설정	외부에서 활용할 수 있도록 캐릭터 능력치를 데이터베이스에 저장하는 최소 레벨입니다.		4dd4
+PlayerSave.Stats.SaveOnlyOnLogout	b	1	성능 설정	접속을 종료할 때만 플레이어 능력치를 저장합니다.		506c
+mmap.enablePathFinding	b	1	성능 설정	mmaps를 사용한 길 찾기를 켜거나 끕니다. 실험적 기능입니다.		50b1
+mmap.LoadOnStart	b	0	성능 설정	MMAP을 불러오는 방식입니다.		50f6
+TerrainSwap.ServerHeightMaps	s		성능 설정			-
+vmap.enableLOS	b	1	성능 설정	시야 판정과 높이 계산에 VMap을 사용합니다.		-
+vmap.enableHeight	b	1	성능 설정	시야 판정과 높이 계산에 VMap을 사용합니다.		-
+vmap.enableIndoorCheck	b	1	성능 설정	VMap으로 실내 여부를 검사하여 야외 전용 효과(탈것 등)를 해제합니다.		5094
+DetectPosCollision	b	1	성능 설정	최종 이동 위치나 소환 위치 등이 다른 오브젝트나 벽과 겹치는지 검사합니다(벽은 vmaps를 켰을 때만).		5080
+TargetPosRecalculateRange	f	1.5	성능 설정	이동 목표 지점(+이동하는 유닛 크기)과 대상(+크기)의 거리가 이 값보다 멀어지면 새 이동 지점을 계산합니다.	0.5-5.0	4b80
+UpdateUptimeInterval	i	10	성능 설정	서버 가동 시간을 갱신하는 주기(분)입니다.		4cb0
+LogDB.Opt.ClearInterval	i	10	성능 설정	`logs` 테이블의 오래된 항목을 지우는 WUPDATE_CLEANDB 타이머의 시간(분)입니다.		-
+LogDB.Opt.ClearTime	i	1209600	성능 설정	`logs` 테이블의 항목을 보관하는 시간(초)입니다.		-
+MaxCoreStuckTime	i	0	성능 설정	서버가 멈췄을 때 강제로 종료하기까지의 시간(초)입니다.		-
+AddonChannel	b	1	성능 설정	서버를 통한 애드온 채널 사용 여부입니다. 끄면 일부 클라이언트 애드온이 제대로 작동하지 않습니다.		5069
+MapUpdate.Threads	i	4	성능 설정	맵을 업데이트하는 스레드 수입니다.		-
+MapUpdate.SlowLogThreshold	i	0	성능 설정	맵 업데이트 한 번이 이 시간(밀리초)을 넘기면 단계별 소요 시간을 MapsSlow.log에 기록하여 느려진 원인을 찾을 수 있게 합니다. 로그 설정에 "maps.slow" 로거가 있어야 합니다. 현재 값은 ".server stats mapupdate"와 ".server stats worldupdate" 명령어로도 볼 수 있습니다.		505c
+CleanCharacterDB	b	0	성능 설정	더 이상 쓰이지 않는 업적, 기술, 주문, 특성을 DB에서 정리합니다.		506b
+PersistentCharacterCleanFlags	i	0	성능 설정	정리가 끝난 뒤에도 유지할 캐릭터 정리 플래그입니다. 비트 마스크 값이며, 자세한 내용은 /doc/CharacterDBCleanup.txt를 참고하십시오.		4e04
+PidFile	s		서버 로그			-
+PacketLogFile	s		서버 로그			-
+ChatLogs.Channel	b	0	서버 로그	사용자 지정 채널 대화를 기록합니다.		509c
+ChatLogs.Whisper	b	0	서버 로그	플레이어 간 귓속말을 기록합니다.		509d
+ChatLogs.SysChan	b	0	서버 로그	시스템 채널 메시지를 기록합니다.		509e
+ChatLogs.Party	b	0	서버 로그	파티 대화를 기록합니다.		509f
+ChatLogs.Raid	b	0	서버 로그	공격대 대화를 기록합니다.		50a0
+ChatLogs.Guild	b	0	서버 로그	길드 대화를 기록합니다.		50a1
+ChatLogs.Public	b	0	서버 로그	공개 대화(일반 대화/외치기/감정 표현)를 기록합니다.		50a2
+ChatLogs.Addon	b	0	서버 로그	애드온 메시지를 기록합니다.		50a3
+ChatLogs.BattleGround	I	0	서버 로그	전장 대화를 기록합니다.		-
+GameType	i	1	서버 설정	서버 유형입니다. 일반, 전쟁, 역할 수행 등의 규칙을 정합니다.		-
+RealmZone	i	1	서버 설정	서버 지역입니다. 캐릭터 이름 등에 쓸 수 있는 문자를 정합니다. 한글 패치에서 관리합니다.		-
+StrictPlayerNames	i	0	서버 설정	플레이어 이름에 특정 언어의 문자만 쓰도록 제한합니다. 허용되지 않은 문자를 쓰면 캐릭터를 만들 수 없고, 이미 있는 캐릭터는 이름을 바꿔야 합니다. 한글 패치에서 관리합니다.		-
+StrictCharterNames	i	0	서버 설정	길드와 투기장 팀 이름에 특정 언어의 문자만 쓰도록 제한합니다. 허용되지 않은 문자를 쓰면 만들 수 없습니다.		4bf0
+StrictPetNames	i	0	서버 설정	소환수 이름에 특정 언어의 문자만 쓰도록 제한합니다. 허용되지 않은 문자를 쓰면 이름을 지을 수 없습니다.		4bf4
+DBC.Locale	i	0	서버 설정	DBC 언어 설정입니다. 한글 패치에서 관리합니다.		-
+DeclinedNames	b	0	서버 설정	러시아어 클라이언트에서 격 변화 이름을 설정하고 쓸 수 있게 합니다.		5089
+Expansion	i	4	서버 설정	확장팩 콘텐츠를 사용할 수 있게 합니다. 확장팩 맵 파일, 클라이언트 호환성, 직업과 종족의 캐릭터 생성 가능 여부를 검사합니다.		-
+MinPlayerName	i	2	서버 설정	플레이어 이름의 최소 길이입니다.	1-12	4bf8
+MinCharterName	i	2	서버 설정	길드 등 단체 이름의 최소 길이입니다.	1-24	4bfc
+MinPetName	i	2	서버 설정	소환수 이름의 최소 길이입니다.	1-12	4c00
+MaxWhoListReturns	i	49	서버 설정	/누구 목록과 창에 표시할 최대 플레이어 수입니다.		4d90
+CharacterCreating.Disabled	i	0	서버 설정	진영에 따라 캐릭터 생성을 막습니다.		4c04
+CharacterCreating.Disabled.RaceMask	i	0	서버 설정	플레이어가 만들 수 없는 종족의 마스크입니다.		4c08
+CharacterCreating.Disabled.ClassMask	i	0	서버 설정	플레이어가 만들 수 없는 직업의 마스크입니다.		4c0c
+CharactersPerAccount	i	55	서버 설정	이 realmlist의 모든 서버를 합쳐 계정당 만들 수 있는 캐릭터 수입니다.		-
+CharactersPerRealm	i	11	서버 설정	이 서버에서 계정당 만들 수 있는 캐릭터 수입니다.	1-11	4c14
+HeroicCharactersPerRealm	i	1	서버 설정	이 서버에서 계정당 만들 수 있는 영웅 직업 캐릭터 수입니다.	1-10	4c18
+CharacterCreating.MinLevelForHeroicCharacter	i	55	서버 설정	계정에 지정한 레벨의 다른 캐릭터가 있어야 영웅 직업 캐릭터를 만들 수 있습니다(GM 계정은 제외).		4c1c
+SkipCinematics	i	0	서버 설정	캐릭터를 만든 뒤 첫 접속 때 나오는 소개 영상을 끕니다. 시작 위치를 바꿨을 때 영상이 비정상으로 나오는 문제를 막을 수 있습니다.		4c20
+MaxPlayerLevel	i	90	서버 설정	플레이어가 올릴 수 있는 최대 레벨입니다.		-
+MinDualSpecLevel	i	30	서버 설정	이중 전문화에 필요한 레벨입니다.		4c28
+StartPlayerLevel	i	1	서버 설정	새로 만든 캐릭터의 시작 레벨입니다.		4c2c
+StartHeroicPlayerLevel	i	55	서버 설정	새로 만든 영웅 직업 캐릭터의 시작 레벨입니다.		4c30
+StartPlayerMoney	i	0	서버 설정	새로 만든 캐릭터가 가지는 돈(동화 단위)입니다.		4c34
+RecruitAFriend.MaxLevel	i	85	서버 설정	친구 초대 경험치 배율을 받을 수 있는 최고 레벨입니다.		4c64
+RecruitAFriend.MaxDifference	i	4	서버 설정	초대한 플레이어와 친구가 친구 초대 경험치 배율을 받을 수 있는 최대 레벨 차이입니다.		4c68
+DisableWaterBreath	i	10	서버 설정	물속에서 숨을 쉬는 데 필요한 권한 등급입니다.		4d48
+SpellQueueSystem.Enabled	b	1	서버 설정			50f4
+DynamicRespawn.Enabled	b	0	서버 설정			50f5
+AllFlightPaths	b	0	서버 설정	캐릭터를 만들면 두 진영의 모든 비행 경로를 알고 시작합니다.		5073
+InstantFlightPaths	b	0	서버 설정	비행 경로를 이용하면 날아가는 동안 기다리지 않고 바로 목적지에 도착합니다.		5074
+ActivateWeather	b	1	서버 설정	날씨 시스템을 켭니다.		507e
+CastUnstuck	b	1	서버 설정	.start 명령어나 클라이언트 도움말의 끼임 해결 버튼으로 끼임 해결 주문을 쓸 수 있게 합니다.		5077
+Instance.IgnoreLevel	b	0	서버 설정	인스턴스에 입장할 때 레벨 제한을 무시합니다.		5075
+Instance.IgnoreRaid	b	0	서버 설정	인스턴스에 입장할 때 공격대 필요 조건을 무시합니다.		5076
+Instance.ResetTimeHour	i	4	서버 설정	전체 인스턴스가 초기화되는 시각(시)입니다.	0-23	-
+Instance.UnloadDelay	i	1800000	서버 설정	안에 캐릭터가 없을 때 인스턴스 맵을 메모리에서 내리기까지의 시간(밀리초)입니다.		4c74
+InstancesResetAnnounce	t	false	서버 설정	인스턴스가 초기화되면 파티 전체에 알립니다.		50b8
+Quests.LowLevelHideDiff	i	4	서버 설정	플레이어와 퀘스트의 레벨 차이가 이 값을 넘으면 낮은 레벨 퀘스트로 보고 퀘스트를 주는 NPC에 느낌표(!)를 표시하지 않습니다.		4cfc
+Quests.HighLevelHideDiff	i	7	서버 설정	플레이어와 퀘스트의 레벨 차이가 이 값을 넘으면 높은 레벨 퀘스트로 보고 퀘스트를 주는 NPC에 느낌표(!)를 표시하지 않습니다.		4d00
+Quests.IgnoreRaid	b	0	서버 설정	공격대에 있을 때도 공격대용이 아닌 퀘스트를 완료할 수 있게 합니다.		507f
+Quests.IgnoreAutoAccept	b	0	서버 설정	자동 수락 플래그를 무시합니다. 모든 퀘스트를 직접 수락해야 합니다.		50ae
+Quests.IgnoreAutoComplete	b	0	서버 설정	자동 완료 플래그를 무시합니다. 모든 퀘스트를 직접 완료해야 합니다.		50af
+Guild.EventLogRecordsCount	i	100	서버 설정	길드별로 저장할 길드 활동 기록 수입니다. 기록이 이 수를 넘으면 오래된 것부터 덮어씁니다. 값을 높이면 덮어쓰기는 줄지만 성능에 영향을 줄 수 있습니다.		4dcc
+Guild.ResetHour	i	6	서버 설정	일일 한도가 초기화되는 시각(시)입니다.	0-23	4ddc
+Guild.BankEventLogRecordsCount	i	25	서버 설정	길드별로 저장할 길드 은행 기록 수입니다. 기록이 이 수를 넘으면 오래된 것부터 덮어씁니다. 값을 높이면 덮어쓰기는 줄지만 성능에 영향을 줄 수 있습니다.		4dd0
+Guild.NewsLogRecordsCount	i	250	서버 설정	길드별로 저장할 길드 소식 수입니다. 기록이 이 수를 넘으면 오래된 것부터 덮어씁니다. 값을 높이면 덮어쓰기는 줄지만 성능에 영향을 줄 수 있습니다.		4dc8
+MaxPrimaryTradeSkill	i	2	서버 설정	캐릭터가 배울 수 있는 주요 전문 기술의 최대 수입니다.	0-10	4c78
+MinPetitionSigns	i	4	서버 설정	길드를 만드는 데 필요한 서명 수입니다.	0-4	4c7c
+MaxGroupXPDistance	f	74	서버 설정	생물이 죽었을 때 파티원이 경험치를 받을 수 있는 최대 거리입니다.		5124
+MaxRecruitAFriendBonusDistance	f	100	서버 설정	친구 초대 경험치 배율을 받기 위한 캐릭터와 파티 사이의 최대 거리입니다.		5128
+MailDeliveryDelay	i	3600	서버 설정	아이템을 우편으로 보낼 때 배달이 늦춰지는 시간(초)입니다.		4cac
+SkillChance.Prospecting	b	0	서버 설정	보석 추출로 숙련도가 오르게 합니다.		507b
+SkillChance.Milling	b	0	서버 설정	제분으로 숙련도가 오르게 합니다.		507c
+OffhandCheckAtSpellUnlearn	b	1	서버 설정	특정 주문을 잊으면 보조 장비 칸의 무기 착용 제한이 바뀔 수 있습니다.		5093
+ClientCacheVersion	i	0	서버 설정	클라이언트 캐시를 초기화하는 캐시 버전입니다. DB와 다르고 최근에 쓰지 않은 값을 넣으면 클라이언트 캐시가 초기화됩니다.		-
+Event.Announce	i	0	서버 설정	이벤트를 알립니다.		-
+BeepAtStart	b	1	서버 설정	월드 서버가 다 켜지면 소리로 알립니다.		-
+Motd	s		서버 설정			-
+Server.LoginInfo	i	0	서버 설정	접속할 때 코어 버전(.server info)을 표시합니다.		4db0
+Emucoach.WelcomeMessage	b	1	서버 설정	접속할 때마다 대화창에 두 줄짜리 EmuCoach 환영 문구(리팩 버전, 웹사이트, .help 안내)를 표시합니다.		5120
+Command.LookupMaxResults	i	0	서버 설정	.lookup 명령어로 표시할 결과 수입니다.		4df8
+TicketSystem.GMTickets	b	1	서버 설정	새 GM 요청을 보낼 수 있게 하거나 막습니다.		50ba
+TicketSystem.FeedBackTickets	b	1	서버 설정	새 버그 신고, 제안, 불만 요청을 보낼 수 있게 하거나 막습니다.		50bb
+DungeonFinder.OptionsMask	i	1	서버 설정	던전 및 공격대 찾기 시스템입니다. 다음 값을 더한 비트 마스크입니다:		4e08
+DBC.EnforceItemAttributes	b	1	서버 설정	DBC 파일에 있는 아이템 속성을 데이터베이스 값으로 덮어쓰지 못하게 합니다.		50aa
+AccountInstancesPerHour	i	5	서버 설정	플레이어가 한 시간 안에 입장할 수 있는 서로 다른 인스턴스의 최대 수입니다.		-
+Account.PasswordChangeSecurity	i		서버 설정			-
+RBAC.FreePermissionMode	i	0	서버 설정	자유 권한 모드를 켭니다. 모든 사람에게 모든 RBAC 권한을 줍니다.		4e7c
+BirthdayTime	i	1222964635	서버 설정	프로젝트가 시작된 날짜의 유닉스 시간입니다. 기본값은 TrinityCore가 시작된 날짜(2008년 10월 2일 목요일)입니다.		4eac
+Warden.Enabled	b	1	워든(Warden) 설정	워든(Warden) 부정행위 방지 시스템을 켭니다.		-
+Warden.NumMemChecks	i	3	워든(Warden) 설정	검사 주기마다 클라이언트에 보내는 워든 메모리 검사 수입니다.		-
+Warden.NumOtherChecks	i	7	워든(Warden) 설정	검사 주기마다 요청에 추가하는 메모리 이외의 워든 검사 수입니다.		-
+Warden.ClientResponseDelay	i	600	워든(Warden) 설정	응답하지 않는 클라이언트의 접속을 끊기까지의 시간(초)입니다.		-
+Warden.ClientCheckHoldOff	i	30	워든(Warden) 설정	클라이언트에 다음 검사 요청을 보내기까지 기다리는 시간(초)입니다. 값이 작을수록 클라이언트와 서버의 트래픽과 부하가 늘어납니다.		-
+Warden.ClientCheckFailAction	i	0	워든(Warden) 설정	클라이언트 검사에 실패했을 때의 기본 조치입니다. 캐릭터 데이터베이스의 warden_action 테이블에서 검사마다 조치를 따로 정할 수 있습니다.		-
+Warden.BanDuration	i	86400	워든(Warden) 설정	ClientCheckFailAction을 정지로 설정했을 때 계정을 정지하는 시간(초)입니다.		-
+AllowTwoSide.Interaction.Calendar	b	0	플레이어 간 상호작용	다른 진영을 달력 일정에 초대할 수 있게 합니다.		506d
+AllowTwoSide.Interaction.Channel	b	1	플레이어 간 상호작용	다른 진영과 채널에서 대화할 수 있게 합니다.		506e
+AllowTwoSide.Interaction.Group	b	1	플레이어 간 상호작용	다른 진영과 파티를 맺을 수 있게 합니다.		506f
+AllowTwoSide.Interaction.Guild	b	1	플레이어 간 상호작용	다른 진영의 길드에 가입할 수 있게 합니다.		5070
+AllowTwoSide.Interaction.Auction	b	1	플레이어 간 상호작용	다른 진영과 경매장을 함께 쓸 수 있게 합니다.		5071
+AllowTwoSide.Trade	I	1	플레이어 간 상호작용	다른 진영과 거래할 수 있게 합니다. 대소문자가 다른 유사 키입니다.		-
+AllowTwoSide.trade	b		플레이어 간 상호작용	대소문자가 다른 유사 키입니다.		-
+AllowTwoSide.Interaction.Chat	b		플레이어 간 상호작용	원본 설정 파일에는 없지만 서버 프로그램이 읽는 진영 관련 설정입니다. 귓속말 등 대화, 우편, 던전 찾기, /누구 목록, 친구 추가를 진영 간에 허용할지 정합니다.		-
+AllowTwoSide.Interaction.Mail	b		플레이어 간 상호작용			-
+AllowTwoSide.Interaction.DungeonFinder	b		플레이어 간 상호작용			-
+AllowTwoSide.WhoList	b		플레이어 간 상호작용			-
+AllowTwoSide.AddFriend	b		플레이어 간 상호작용			-
+TalentsInspecting	b	1	플레이어 간 상호작용	상대 진영 캐릭터를 살펴볼 수 있게 합니다. GM 모드인 캐릭터에는 영향이 없습니다.		5082
+ThreatRadius	f	60	생물(NPC, 몬스터) 설정	전투 시작 지점에서 끌려온 생물이 전투를 포기하고 돌아가는 거리입니다. ThreatRadius가 생물의 인식 범위보다 작으면 인식 범위를 대신 사용합니다.		5148
+Rate.Creature.Aggro	f	1	생물(NPC, 몬스터) 설정	인식 범위의 비율(%)입니다.		4b50
+CreatureFamilyFleeAssistanceRadius	f	30	생물(NPC, 몬스터) 설정	도망치는 생물이 다른 생물에게 도움을 구하는 거리입니다.		5140
+CreatureFamilyAssistanceRadius	f	10	생물(NPC, 몬스터) 설정	생물이 움직이지 않고 다른 생물에게 도움을 청하는 거리입니다.		5144
+CreatureFamilyAssistanceDelay	i	1500	생물(NPC, 몬스터) 설정	생물이 도움을 청하기까지의 시간(밀리초)입니다.		4cf0
+CreatureFamilyFleeDelay	i	7000	생물(NPC, 몬스터) 설정	도움을 줄 대상이 없을 때 생물이 도망칠 수 있는 시간(밀리초)입니다.		4cf4
+WorldBossLevelDiff	i	3	생물(NPC, 몬스터) 설정	야외 우두머리와의 레벨 차이입니다.		4cf8
+Corpse.Decay.NORMAL	i	60	생물(NPC, 몬스터) 설정	전리품을 가져가거나 무두질하지 않은 생물의 시체가 사라지기까지의 시간(초)입니다.		4d2c
+Corpse.Decay.RARE	i	300	생물(NPC, 몬스터) 설정	전리품을 가져가거나 무두질하지 않은 생물의 시체가 사라지기까지의 시간(초)입니다.		4d30
+Corpse.Decay.ELITE	i	300	생물(NPC, 몬스터) 설정	전리품을 가져가거나 무두질하지 않은 생물의 시체가 사라지기까지의 시간(초)입니다.		4d34
+Corpse.Decay.RAREELITE	i	300	생물(NPC, 몬스터) 설정	전리품을 가져가거나 무두질하지 않은 생물의 시체가 사라지기까지의 시간(초)입니다.		4d38
+Corpse.Decay.WORLDBOSS	i	3600	생물(NPC, 몬스터) 설정	전리품을 가져가거나 무두질하지 않은 생물의 시체가 사라지기까지의 시간(초)입니다.		4d3c
+Rate.Corpse.Decay.Looted	f	0.5	생물(NPC, 몬스터) 설정	전리품을 가져간 뒤 시체가 남아 있는 시간을 정하는 Corpse.Decay.* 배율입니다.		4b78
+Rate.Creature.Normal.Damage	f	1	생물(NPC, 몬스터) 설정	생물의 근접 공격력 배율입니다.		4b28
+Rate.Creature.Elite.Elite.Damage	f	1	생물(NPC, 몬스터) 설정	생물의 근접 공격력 배율입니다.		4b2c
+Rate.Creature.Elite.RARE.Damage	f	1	생물(NPC, 몬스터) 설정	생물의 근접 공격력 배율입니다.		4b38
+Rate.Creature.Elite.RAREELITE.Damage	f	1	생물(NPC, 몬스터) 설정	생물의 근접 공격력 배율입니다.		4b30
+Rate.Creature.Elite.WORLDBOSS.Damage	f	1	생물(NPC, 몬스터) 설정	생물의 근접 공격력 배율입니다.		4b34
+Rate.Creature.Normal.SpellDamage	f	1	생물(NPC, 몬스터) 설정	생물의 주문 공격력 배율입니다.		4b3c
+Rate.Creature.Elite.Elite.SpellDamage	f	1	생물(NPC, 몬스터) 설정	생물의 주문 공격력 배율입니다.		4b40
+Rate.Creature.Elite.RARE.SpellDamage	f	1	생물(NPC, 몬스터) 설정	생물의 주문 공격력 배율입니다.		4b4c
+Rate.Creature.Elite.RAREELITE.SpellDamage	f	1	생물(NPC, 몬스터) 설정	생물의 주문 공격력 배율입니다.		4b44
+Rate.Creature.Elite.WORLDBOSS.SpellDamage	f	1	생물(NPC, 몬스터) 설정	생물의 주문 공격력 배율입니다.		4b48
+Rate.Creature.Normal.HP	f	1	생물(NPC, 몬스터) 설정	생물의 생명력 배율입니다.		4b14
+Rate.Creature.Elite.Elite.HP	f	1	생물(NPC, 몬스터) 설정	생물의 생명력 배율입니다.		4b18
+Rate.Creature.Elite.RARE.HP	f	1	생물(NPC, 몬스터) 설정	생물의 생명력 배율입니다.		4b24
+Rate.Creature.Elite.RAREELITE.HP	f	1	생물(NPC, 몬스터) 설정	생물의 생명력 배율입니다.		4b1c
+Rate.Creature.Elite.WORLDBOSS.HP	f	1	생물(NPC, 몬스터) 설정	생물의 생명력 배율입니다.		4b20
+ListenRange.Say	f	40	생물(NPC, 몬스터) 설정	플레이어가 생물이나 오브젝트의 일반 대화를 볼 수 있는 거리입니다.		5134
+ListenRange.TextEmote	f	40	생물(NPC, 몬스터) 설정	플레이어가 생물이나 오브젝트의 감정 표현을 볼 수 있는 거리입니다.		5138
+ListenRange.Yell	f	300	생물(NPC, 몬스터) 설정	플레이어가 생물이나 오브젝트의 외침을 볼 수 있는 거리입니다.		513c
+SmartAI.TraceEntries	s		생물(NPC, 몬스터) 설정			-
+ChatFakeMessagePreventing	b	0	대화 설정	공백이나 보이지 않는 기호를 많이 넣어 가짜 메시지를 만드는 것을 막습니다. 애드온 언어에는 적용되지 않지만, 일반 언어로 다른 클라이언트에 데이터를 보내는 오래된 애드온은 작동하지 않을 수 있습니다.		5083
+ChatStrictLinkChecking.Severity	i	0	대화 설정	대화 메시지에 들어 있는 주문, 아이템, 퀘스트 등의 게임 내 링크를 검사합니다.		4d08
+ChatStrictLinkChecking.Kick	i	0	대화 설정	메시지에 잘못된 파이프 명령이 있을 때 할 조치입니다.		4d0c
+ChatFlood.MessageCount	i	10	대화 설정	도배 방지 기능입니다. 이 수만큼 메시지를 보내면 대화가 금지됩니다.		4ce4
+ChatFlood.MessageDelay	i	1	대화 설정	ChatFlood.MessageCount로 셀 메시지 사이의 시간(초)입니다.		4ce8
+ChatFlood.MuteTime	i	10	대화 설정	ChatFlood.MessageCount를 어긴 캐릭터의 대화를 금지하는 시간(초)입니다.		4cec
+Channel.RestrictedLfg	b	1	대화 설정	파티 찾기 채널을 파티 찾기 도구에 등록한 캐릭터만 쓰게 합니다.		5081
+ChatLevelReq.Channel	i	1	대화 설정	채널에 글을 쓰는 데 필요한 레벨입니다.		4d10
+ChatLevelReq.Whisper	i	1	대화 설정	다른 캐릭터에게 귓속말을 보내는 데 필요한 레벨입니다.		4d14
+ChatLevelReq.Say	i	1	대화 설정	일반 대화/외치기/감정 표현에 필요한 레벨입니다.		4d18
+PreserveCustomChannels	b	1	대화 설정			50ab
+PreserveCustomChannelDuration	i	14	대화 설정	사용자 지정 채널을 데이터베이스에서 정리하기까지의 기간(일)입니다. 소유권 이전이 켜진 채널(기본 동작)만 정리합니다.		4e00
+GM.LoginState	i	2	게임 마스터(GM) 설정	접속할 때의 GM 모드입니다.		4c80
+GM.Visible	i	2	게임 마스터(GM) 설정	접속할 때 GM이 보이는지 정합니다.		4c84
+GM.Chat	i	2	게임 마스터(GM) 설정	접속할 때의 GM 대화 모드입니다.		4c8c
+GM.WhisperingTo	i	2	게임 마스터(GM) 설정	GM이 기본으로 플레이어의 귓속말을 받을지 정합니다.		4c90
+GM.InGMList.Level	i	3	게임 마스터(GM) 설정	GM 상태가 아닐 때(.gm off) GM 목록에 표시할 최대 GM 등급입니다(목록이 켜져 있을 때).		4c94
+GM.InWhoList.Level	i	3	게임 마스터(GM) 설정	누구 목록에 표시할 최대 GM 등급입니다(보이는 상태일 때).		4c98
+GM.StartLevel	i	1	게임 마스터(GM) 설정	GM 캐릭터의 시작 레벨입니다.	1-100	-
+GM.AllowInvite	b	0	게임 마스터(GM) 설정	플레이어가 GM 캐릭터를 초대할 수 있게 합니다.		5078
+GM.LowerSecurity	b		게임 마스터(GM) 설정	낮은 권한 등급이 높은 권한 등급의 캐릭터에게 명령어를 쓸 수 있게 합니다.		-
+GM.TicketSystem.ChanceOfGMSurvey	f	50	게임 마스터(GM) 설정	요청이 끝난 뒤 GM 설문을 보낼 확률입니다.		514c
+Visibility.GroupMode	i	1	시야와 거리	그룹 투명 감지 방식입니다. 같은 공격대, 파티, 진영 중 어느 범위까지 투명한 캐릭터를 항상 볼 수 있는지 정합니다.		4ca4
+Visibility.Distance.Continents	f	90	시야와 거리	다른 플레이어나 오브젝트가 보이는 거리입니다. 정식 서버의 대륙은 약 90미터, 전장과 투기장은 약 533미터, 인스턴스 기본값은 약 170미터입니다. 그리드 크기에 따른 최댓값: 533.33333, 최솟값은 최대 인식 범위(45) * Rate.Creature.Aggro		-
+Visibility.Distance.Instances	f	170	시야와 거리	다른 플레이어나 오브젝트가 보이는 거리입니다. 정식 서버의 대륙은 약 90미터, 전장과 투기장은 약 533미터, 인스턴스 기본값은 약 170미터입니다. 그리드 크기에 따른 최댓값: 533.33333, 최솟값은 최대 인식 범위(45) * Rate.Creature.Aggro		-
+Visibility.Distance.BGArenas	f	533	시야와 거리	다른 플레이어나 오브젝트가 보이는 거리입니다. 정식 서버의 대륙은 약 90미터, 전장과 투기장은 약 533미터, 인스턴스 기본값은 약 170미터입니다. 그리드 크기에 따른 최댓값: 533.33333, 최솟값은 최대 인식 범위(45) * Rate.Creature.Aggro		-
+Visibility.Notify.Period.OnContinents	i	1000	시야와 거리	시야를 갱신하는 주기(밀리초)입니다. 값이 작으면 성능에 영향을 줄 수 있습니다.		-
+Visibility.Notify.Period.InInstances	i	1000	시야와 거리	시야를 갱신하는 주기(밀리초)입니다. 값이 작으면 성능에 영향을 줄 수 있습니다.		-
+Visibility.Notify.Period.InBGArenas	i	1000	시야와 거리	시야를 갱신하는 주기(밀리초)입니다. 값이 작으면 성능에 영향을 줄 수 있습니다.		-
+Rate.Health	f	1	서버 배율	생명력, 마나, 분노 획득, 분노 감소, 집중, 기력, 충성도의 증가량이나 감소량 배율입니다.		4a90
+Rate.Mana	f	1	서버 배율	생명력, 마나, 분노 획득, 분노 감소, 집중, 기력, 충성도의 증가량이나 감소량 배율입니다.		4a94
+Rate.Rage.Income	f	1	서버 배율	생명력, 마나, 분노 획득, 분노 감소, 집중, 기력, 충성도의 증가량이나 감소량 배율입니다.		4a98
+Rate.Rage.Loss	f	1	서버 배율	생명력, 마나, 분노 획득, 분노 감소, 집중, 기력, 충성도의 증가량이나 감소량 배율입니다.		4a9c
+Rate.RunicPower.Income	f	1	서버 배율	생명력, 마나, 분노 획득, 분노 감소, 집중, 기력, 충성도의 증가량이나 감소량 배율입니다.		4aa0
+Rate.RunicPower.Loss	f	1	서버 배율	생명력, 마나, 분노 획득, 분노 감소, 집중, 기력, 충성도의 증가량이나 감소량 배율입니다.		4aa4
+Rate.Focus	f	1	서버 배율	생명력, 마나, 분노 획득, 분노 감소, 집중, 기력, 충성도의 증가량이나 감소량 배율입니다.		4aa8
+Rate.Chi	f	1	서버 배율	생명력, 마나, 분노 획득, 분노 감소, 집중, 기력, 충성도의 증가량이나 감소량 배율입니다.		4ab0
+Rate.Energy	f	1	서버 배율	생명력, 마나, 분노 획득, 분노 감소, 집중, 기력, 충성도의 증가량이나 감소량 배율입니다.		4aac
+Rate.Loyalty	F	1	서버 배율	생명력, 마나, 분노 획득, 분노 감소, 집중, 기력, 충성도의 증가량이나 감소량 배율입니다.		-
+Rate.Skill.Discovery	f	1	서버 배율	기술 발견 배율입니다.		4ab4
+Rate.Drop.Item.Poor	f	1	서버 배율	돈과 품질별 아이템의 드롭 배율입니다.		4ab8
+Rate.Drop.Item.Normal	f	1	서버 배율	돈과 품질별 아이템의 드롭 배율입니다.		4abc
+Rate.Drop.Item.Uncommon	f	1	서버 배율	돈과 품질별 아이템의 드롭 배율입니다.		4ac0
+Rate.Drop.Item.Rare	f	1	서버 배율	돈과 품질별 아이템의 드롭 배율입니다.		4ac4
+Rate.Drop.Item.Epic	f	1	서버 배율	돈과 품질별 아이템의 드롭 배율입니다.		4ac8
+Rate.Drop.Item.Legendary	f	1	서버 배율	돈과 품질별 아이템의 드롭 배율입니다.		4acc
+Rate.Drop.Item.Artifact	f	1	서버 배율	돈과 품질별 아이템의 드롭 배율입니다.		4ad0
+Rate.Drop.Item.Referenced	f	1	서버 배율	돈과 품질별 아이템의 드롭 배율입니다.		4ad4
+Rate.Drop.Money	f	1	서버 배율	몬스터가 떨어뜨리는 돈의 배율입니다.		4adc
+Rate.Drop.Item.ReferencedAmount	f	1	서버 배율	참조 전리품의 수량 배율입니다.		4ad8
+Rate.XP.Kill	f	1	서버 배율	경험치 배율입니다.		4ae0
+Rate.XP.Quest	f	1	서버 배율	경험치 배율입니다.		4ae8
+Rate.XP.Explore	f	1	서버 배율	경험치 배율입니다.		4af4
+Rate.RepairCost	f	1	서버 배율	수리비 배율입니다.		4b00
+Rate.Rest.InGame	f	1	서버 배율	휴식 경험치가 쌓이는 배율입니다.		4b58
+Rate.Rest.Offline.InTavernOrCity	f	1	서버 배율	휴식 경험치가 쌓이는 배율입니다.		4b5c
+Rate.Rest.Offline.InWilderness	f	1	서버 배율	휴식 경험치가 쌓이는 배율입니다.		4b60
+Rate.Damage.Fall	f	1	서버 배율	낙하 피해 배율입니다.		4b64
+Rate.Auction.Time	f	1	서버 배율	경매 배율입니다(경매 시간, 등록 시 보증금, 낙찰 시 수수료).		4b68
+Rate.Auction.Deposit	f	1	서버 배율	경매 배율입니다(경매 시간, 등록 시 보증금, 낙찰 시 수수료).		4b6c
+Rate.Auction.Cut	f	1	서버 배율	경매 배율입니다(경매 시간, 등록 시 보증금, 낙찰 시 수수료).		4b70
+Rate.Honor	f	1	서버 배율	명예 점수 획득 배율입니다.		4b74
+Rate.Talent	F	1	서버 배율	특성 점수 배율입니다.		-
+Rate.Reputation.Gain	f	1	서버 배율	평판 획득 배율입니다.		4b04
+Rate.Reputation.LowLevel.Kill	f	1	서버 배율	낮은 레벨(회색) 생물을 처치해 얻는 평판 배율입니다.		4b08
+Rate.Reputation.LowLevel.Quest	f	1	서버 배율	평판 획득 배율입니다.		4b0c
+Rate.Reputation.RecruitAFriendBonus	f	0.1	서버 배율	친구 초대 평판 추가 배율입니다.		4b10
+Rate.MoveSpeed	f	1	서버 배율	이동 속도 배율입니다.		4b98
+Rate.InstanceResetTime	f	1	서버 배율	공격대/영웅 인스턴스 전체 초기화 간격(dbc 값)의 배율입니다. 값이 크면 초기화 간격이 길어지고 작으면 짧아집니다. 새 값을 적용하려면 캐릭터 DB의 instance_reset을 비워야 합니다.		4b7c
+SkillGain.Crafting	i	1	서버 배율	제작/방어/채집/무기 기술의 숙련도 상승 배율입니다.		4ccc
+SkillGain.Gathering	i	1	서버 배율	제작/방어/채집/무기 기술의 숙련도 상승 배율입니다.		4cd4
+SkillGain.PandaCrafting	i	1	서버 배율	숙련도 525에서 600 사이의 제작/방어/채집/무기 기술 상승 배율입니다. - 0으로 두면 위에 있는 설정의 배율을 그대로 따릅니다.		4cd0
+SkillGain.PandaGathering	i	1	서버 배율	숙련도 525에서 600 사이의 제작/방어/채집/무기 기술 상승 배율입니다. - 0으로 두면 위에 있는 설정의 배율을 그대로 따릅니다.		4cd8
+SkillChance.Orange	i	100	서버 배율	제조법 색상에 따른 숙련도 상승 확률입니다.		4cb4
+SkillChance.Yellow	i	75	서버 배율	제조법 색상에 따른 숙련도 상승 확률입니다.		4cb8
+SkillChance.Green	i	25	서버 배율	제조법 색상에 따른 숙련도 상승 확률입니다.		4cbc
+SkillChance.Grey	i	0	서버 배율	제조법 색상에 따른 숙련도 상승 확률입니다.		4cc0
+SkillChance.MiningSteps	i	0	서버 배율	숙련도가 높아질수록 무두질과 채광의 상승 확률이 줄어듭니다.		4cc4
+SkillChance.SkinningSteps	i	0	서버 배율	숙련도가 높아질수록 무두질과 채광의 상승 확률이 줄어듭니다.		4cc8
+DurabilityLoss.InPvP	b	0	서버 배율	PvP에서 죽었을 때 내구도가 줄어듭니다.		5068
+DurabilityLoss.OnDeath	f	10	서버 배율	죽었을 때 줄어드는 내구도 비율(%)입니다.		-
+DurabilityLossChance.Damage	f	0.5	서버 배율	피해를 입었을 때 착용 아이템 하나의 내구도가 줄어들 확률입니다.		4b88
+DurabilityLossChance.Absorb	f	0.5	서버 배율	피해를 흡수했을 때 착용 방어구 하나의 내구도가 줄어들 확률입니다.		4b90
+DurabilityLossChance.Parry	f	0.05	서버 배율	공격을 무기로 막았을 때 주 무기의 내구도가 줄어들 확률입니다.		4b8c
+DurabilityLossChance.Block	f	0.05	서버 배율	공격을 방패로 막았을 때 방패의 내구도가 줄어들 확률입니다.		4b94
+Death.SicknessLevel	i	11	서버 배율	부활 후유증이 적용되기 시작하는 레벨입니다.		4d40
+Death.CorpseReclaimDelay.PvP	b	1	서버 배율	PvP/PvE로 죽었을 때 시체를 되찾기까지의 대기 시간을 늘립니다.		5084
+Death.CorpseReclaimDelay.PvE	b	0	서버 배율	PvP/PvE로 죽었을 때 시체를 되찾기까지의 대기 시간을 늘립니다.		5085
+Death.Bones.World	b	1	서버 배율	일반 지역, 인스턴스, 전장, 투기장에서 부활할 때 시체 대신 해골을 남깁니다.		5086
+Death.Bones.BattlegroundOrArena	b	1	서버 배율	일반 지역, 인스턴스, 전장, 투기장에서 부활할 때 시체 대신 해골을 남깁니다.		5087
+Die.Command.Mode	b	1	서버 배율	.die 명령어로 죽였을 때 전리품 등이 생기지 않게 합니다.		5088
+Stats.Limits.Enable	b	0	능력치 한도	능력치 한도 시스템을 켜거나 끕니다.		50b7
+Stats.Limits.Dodge	f	95.0	능력치 한도	회피, 무기 막기, 방패 막기, 치명타의 최대 비율(%)을 정합니다.		5150
+Stats.Limits.Parry	f	95.0	능력치 한도			5154
+Stats.Limits.Block	f	95.0	능력치 한도			5158
+Stats.Limits.Crit	f	95.0	능력치 한도			515c
+AutoBroadcast.On	b	1	자동 공지	자동 공지를 켭니다.		50a5
+AutoBroadcast.Center	i	0	자동 공지	자동 공지를 표시하는 방식입니다.		4df0
+AutoBroadcast.Timer	i	400000	자동 공지	자동 공지 간격(밀리초)입니다.		4df4
+Battleground.CastDeserter	b	1	전장 설정	진행 중인 전장을 떠난 플레이어에게 탈영병 효과를 겁니다.		508a
+Battleground.QueueAnnouncer.Enable	b	0	전장 설정	전장 대기열 상태를 대화창에 알립니다.		508c
+Battleground.QueueAnnouncer.PlayerOnly	b	0	전장 설정	전장 대기열 알림 방식입니다.		508d
+Battleground.InvitationType	i	0	전장 설정	전장 초대 방식입니다.		4d4c
+BattleGround.PrematureFinishTimer	I	300000	전장 설정	한쪽 팀의 인원이 부족할 때 전장이 일찍 끝나기까지의 시간(밀리초)입니다. (필요 인원은 전장 템플릿에 있음)		-
+BattleGround.PremadeGroupWaitForMatch	I	1800000	전장 설정	미리 짠 파티가 상대 진영의 비슷한 파티를 기다리는 시간(밀리초)입니다.		-
+Battleground.GiveXPForKills	b	0	전장 설정	전장에서 명예 승수를 올리면 경험치를 줍니다.		508e
+Battleground.Random.ResetHour	i	6	전장 설정	전체 인스턴스가 초기화되는 시각(시)입니다.	0-23	4dd8
+Battleground.RewardWinnerHonorFirst	i	27000	전장 설정	무작위 전장 / 전투 참여 보상		4e80
+Battleground.RewardWinnerCqFirst	i	10000	전장 설정			4e88
+Battleground.RewardWinnerHonorLast	i	13500	전장 설정	무작위 전장 / 전투 참여 보상		4e84
+Battleground.RewardWinnerCqLast	i	5000	전장 설정			4e8c
+Battleground.RewardLoserHonorF	i	4500	전장 설정			4e90
+Battleground.RewardLoserHonorL	i	3500	전장 설정			4e94
+Wintergrasp.Enable	b	0	야외 전장 설정	겨울손아귀 야외 전장을 켭니다.		50b3
+Wintergrasp.PlayerMax	i	100	야외 전장 설정	겨울손아귀에 참여할 수 있는 최대 플레이어 수입니다.		4e40
+Wintergrasp.PlayerMin	i	0	야외 전장 설정	겨울손아귀에 필요한 최소 플레이어 수입니다.		4e44
+Wintergrasp.PlayerMinLvl	i	77	야외 전장 설정	겨울손아귀 전투에 필요한 캐릭터 레벨입니다.		4e48
+Wintergrasp.BattleTimer	i	30	야외 전장 설정	겨울손아귀 전투가 이어지는 시간(분)입니다.		4e4c
+Wintergrasp.NoBattleTimer	i	150	야외 전장 설정	겨울손아귀 전투 사이의 간격(분)입니다.		4e50
+Wintergrasp.CrashRestartTimer	i	10	야외 전장 설정	전투 중에 월드 서버가 비정상 종료되었을 때 겨울손아귀를 다시 시작하기까지의 지연 시간(분)입니다.		4e54
+Arena.MaxRatingDifference	i	150	투기장 설정	평점제 경기에서 두 팀의 최대 평점 차이입니다.		4d68
+Arena.RatingDiscardTimer	i	600000	투기장 설정	이 시간(밀리초)이 지나면 평점 차이를 무시하고 경기를 짝짓습니다.		4d6c
+Arena.RatedUpdateTimer	i	5000	투기장 설정	평점제 투기장에서 짝지을 상대를 찾는 간격(밀리초)입니다.		4d70
+Arena.AutoDistributePoints	I	0	투기장 설정	투기장 점수를 자동으로 나눠 줍니다.		-
+Arena.AutoDistributeInterval	I	7	투기장 설정	자동 지급을 켰을 때 투기장 점수를 주는 주기(일)입니다.		-
+Arena.QueueAnnouncer.Enable	b	0	투기장 설정	투기장 대기열 상태를 대화창에 알립니다.		508f
+Arena.ArenaSeason.ID	i	12	투기장 설정	클라이언트에 표시할 현재 투기장 시즌 ID입니다.		4d74
+Arena.ArenaSeason.InProgress	b	1	투기장 설정	현재 투기장 시즌의 상태입니다.		5091
+Arena.ArenaStartRating	i	0	투기장 설정	새 투기장 팀의 시작 평점입니다.		4d78
+Arena.ArenaStartPersonalRating	i	0	투기장 설정	팀에 들어갈 때의 시작 개인 평점입니다.		4d7c
+Arena.ArenaStartMatchmakerRating	i	1500	투기장 설정	플레이어의 시작 짝짓기 평점입니다.		4d80
+ArenaLog.ExtendedInfo	b	0	투기장 설정	평점제 투기장 경기가 끝나면 플레이어별 상세 정보(guid, 이름, 팀, IP, 치유량/피해량, 결정타)를 ArenaLogFile에 기록합니다.		5092
+Network.Threads	i	1	네트워크 설정	네트워크에 사용할 스레드 수입니다.		-
+Network.OutKBuff	i	-1	네트워크 설정	출력 커널 버퍼에 쓰는 메모리 크기(바이트)입니다(TCP 설명서의 SO_SNDBUF 소켓 옵션 참고).		-
+Network.OutUBuff	i	65536	네트워크 설정	접속마다 출력 버퍼용으로 사용자 영역에 확보할 메모리 크기(바이트)입니다.		-
+Network.TcpNodelay	b	1	네트워크 설정	TCP Nagle 알고리즘 설정입니다.		-
+Console.Enable	b	1	콘솔 및 원격 접속	콘솔을 켭니다.		-
+Ra.Enable	b		콘솔 및 원격 접속	원격 콘솔(telnet)을 켭니다.		-
+Ra.IP	s		콘솔 및 원격 접속			-
+Ra.Port	i		콘솔 및 원격 접속	원격 콘솔에 접속하는 TCP 포트입니다.		-
+Ra.MinLevel	I		콘솔 및 원격 접속	원격 콘솔을 쓰는 데 필요한 권한 등급입니다.		-
+SOAP.Enabled	b		콘솔 및 원격 접속	SOAP 서비스를 켭니다.		-
+SOAP.IP	s		콘솔 및 원격 접속			-
+SOAP.Port	i		콘솔 및 원격 접속	SOAP 서비스에 접속하는 TCP 포트입니다.		-
+CharDelete.Method	i	0	캐릭터 삭제 옵션	캐릭터를 삭제하는 방식입니다.		4de4
+CharDelete.MinLevel	i	0	캐릭터 삭제 옵션	영웅 직업이 아닌 캐릭터에 연결 해제 방식을 적용할 레벨입니다.		4de8
+CharDelete.Heroic.MinLevel	i	0	캐릭터 삭제 옵션	영웅 직업 캐릭터에 연결 해제 방식을 적용할 레벨입니다.		4dec
+CharDelete.KeepDays	i	30	캐릭터 삭제 옵션	연결 해제된 캐릭터를 데이터베이스에서 삭제하기까지의 기간(일)입니다.		4de0
+PlayerStart.AllReputation	b	0	사용자 지정 서버 옵션	아이템이나 탈것 등에 필요한 고레벨 평판 대부분을 가지고 시작합니다.		5097
+PlayerStart.AllSpells	b	0	사용자 지정 서버 옵션	켜면 플레이어가 직업 주문을 모두 가지고 시작합니다(특성 제외). playercreateinfo_spell_custom 테이블에 원하는 주문을 넣어 두지 않으면 작동하지 않습니다! 테이블에는 불타는 성전까지의 모든 직업과 종족 데이터가 들어 있습니다.		5095
+PlayerStart.MapsExplored	b	0	사용자 지정 서버 옵션	모든 지도가 탐험된 상태로 시작합니다.		5096
+HonorPointsAfterDuel	i	0	사용자 지정 서버 옵션	결투에서 이긴 플레이어가 받는 명예 점수입니다.		4d98
+AlwaysMaxWeaponSkill	b	0	사용자 지정 서버 옵션	접속하거나 레벨이 오르면 무기/방어 숙련도가 자동으로 최대가 됩니다.		5098
+PvPToken.Enable	b	0	사용자 지정 서버 옵션	명예 점수를 주는 다른 캐릭터를 물리치면 증표를 받습니다.		-
+PvPToken.MapAllowType	i	4	사용자 지정 서버 옵션	증표를 받을 수 있는 곳을 정합니다.		-
+PvPToken.ItemID	i	29434	사용자 지정 서버 옵션	PvP 증표 시스템을 켰을 때 다른 캐릭터를 물리치고 받을 아이템입니다.		-
+PvPToken.ItemCount	i	1	사용자 지정 서버 옵션	받을 증표 개수입니다.		-
+NoResetTalentsCost	b	0	사용자 지정 서버 옵션	특성을 무료로 초기화합니다.		509a
+Guild.AllowMultipleGuildMaster	b	0	사용자 지정 서버 옵션	길드장을 여러 명 둘 수 있게 합니다. 추가 길드장은 ".guild rank" 명령어로 지정해야 합니다.		-
+ShowKickInWorld	b	0	사용자 지정 서버 옵션	플레이어가 추방되면 서버 전체에 알릴지 정합니다.		509b
+RecordUpdateTimeDiffInterval	i	60000	사용자 지정 서버 옵션	업데이트 지연 시간을 로그 파일에 기록하는 간격(밀리초)입니다. 이 값으로 성능을 가늠할 수 있습니다. 300 미만이면 성능이 좋은 것이고, 600을 넘으면 나쁜 것이며 CPU 사용량이 높아서일 수 있습니다.		4da8
+MinRecordUpdateTimeDiff	i	100	사용자 지정 서버 옵션	업데이트 지연 시간이 이 값보다 클 때만 기록합니다.		4dac
+Census.Interval	i	0	사용자 지정 서버 옵션	Census.log에 서버 현황을 기록하는 간격(밀리초)입니다. 프로세스 메모리 사용량, 전체 오브젝트 수, 맵별 플레이어와 오브젝트와 불러온 그리드 수를 기록합니다. 오래 켜 둔 서버의 메모리 증가와 누수를 추적하는 데 씁니다. 서버를 켜는 동안 단계별 메모리 사용량도 같은 로그에 기록합니다. 로그 설정에 "server.census" 로거가 있어야 합니다.		5060
+PlayerStart.String	s		사용자 지정 서버 옵션	새로 만든 캐릭터가 처음 접속할 때 표시할 문구입니다.		-
+LevelReq.Trade	i	1	사용자 지정 서버 옵션	거래하는 데 필요한 레벨입니다.		4d1c
+LevelReq.Ticket	i	1	사용자 지정 서버 옵션	GM 요청을 쓰는 데 필요한 레벨입니다.		4d20
+LevelReq.Auction	i	1	사용자 지정 서버 옵션	경매장을 쓰는 데 필요한 레벨입니다.		4d24
+LevelReq.Mail	i	1	사용자 지정 서버 옵션	우편을 보내고 받는 데 필요한 레벨입니다.		4d28
+PlayerDump.DisallowPaths	b	1	사용자 지정 서버 옵션	PlayerDump 출력 파일에 경로를 쓰지 못하게 합니다.		50ac
+PlayerDump.DisallowOverwrite	b	1	사용자 지정 서버 옵션	PlayerDump가 기존 파일을 덮어쓰지 못하게 합니다.		50ad
+UI.ShowQuestLevelsInDialogs	b	0	사용자 지정 서버 옵션	퀘스트 창의 제목 옆에 퀘스트 레벨을 표시합니다.		50b5
+Calculate.Creature.Zone.Area.Data	b	0	사용자 지정 서버 옵션	생물을 불러올 때 zoneId / areaId를 계산하여 creature 테이블에 저장합니다		50bc
+Calculate.Gameoject.Zone.Area.Data	b	0	사용자 지정 서버 옵션	오브젝트를 불러올 때 zoneId / areaId를 계산하여 gameobject 테이블에 저장합니다		50bd
+SoloQueue.Enabled	b	0	사용자 지정 서버 옵션	투기장 개인 대기열(솔로 큐)을 켜거나 끕니다.		50dc
+SoloQueue.BalancePriortyEnabled	b	0	사용자 지정 서버 옵션	솔로 큐 짝짓기 로직을 켭니다. 끄면 팀은 훨씬 빨리 만들어지지만 균형은 전혀 맞지 않습니다. SoloQueue.MatchMakerRatingDifference 등의 설정에 필요합니다.		50e2
+SoloQueue.ProgressiveMMR.Enabled	b	0	사용자 지정 서버 옵션	상대를 찾거나 SoloQueue.ProgressiveMMR.Threashold에 이를 때까지 대기 중인 캐릭터의 짝짓기 범위를 주기적으로 넓힙니다.		50df
+SoloQueue.ProgressiveMMR.OnlyHealers	b	0	사용자 지정 서버 옵션	상대를 찾거나 SoloQueue.ProgressiveMMR.Threashold에 이를 때까지 대기 중인 치유 담당의 짝짓기 범위만 주기적으로 넓힙니다.		50e0
+SoloQueue.AllowQueueWithoutHealers	b	0	사용자 지정 서버 옵션	공격 담당만으로 이루어진 팀끼리도 솔로 큐 경기를 만들 수 있게 합니다.		50ef
+SoloQueue.InterfractionalTeams	b	0	사용자 지정 서버 옵션	솔로 큐 짝짓기에서 진영이 섞인 팀을 허용하거나 막습니다.		50e1
+SoloQueue.GroupRegistrationEnabled	b	0	사용자 지정 서버 옵션	5대5와 3대3 솔로 큐에 2인 파티로 신청하는 기능을 켜거나 끕니다.		50dd
+SoloQueue.GroupOnlyHealerAndDamager	b	0	사용자 지정 서버 옵션	파티 신청을 치유 담당 1명과 공격 담당 1명으로 된 파티로 제한합니다. SoloQueue.GroupRegistrationEnabled가 필요합니다.		50de
+SoloQueue.AllowBuyArenaStuff	b	0	사용자 지정 서버 옵션	솔로 큐를 켰을 때 5대5 평점이 충분한 플레이어가 투기장 아이템을 살 수 있게 합니다. 끄면 살 수 없습니다.		50e4
+SoloQueue.AllowAchievements	b	0	사용자 지정 서버 옵션	솔로 큐로 투기장 업적을 달성할 수 있게 합니다.		50e3
+SoloQueue.DeserterTimer.Leave	i	900	사용자 지정 서버 옵션	솔로 큐 탈영병이 다시 신청하기까지 기다려야 하는 시간(초)입니다.		-
+SoloQueue.DeserterTimer.NotAccept	i	900	사용자 지정 서버 옵션	투기장 입장을 수락하지 않은 플레이어가 다시 신청하기까지 기다려야 하는 시간(초)입니다.		-
+SoloQueue.MatchMakerRatingDifference	i	150	사용자 지정 서버 옵션	솔로 큐에서 서로 맞붙을 수 있는 두 팀의 최대 평점 차이입니다.		4f50
+SoloQueue.AverageItemlevel	i	450	사용자 지정 서버 옵션	솔로 큐에 참여하는 데 필요한 평균 아이템 레벨입니다.		4f74
+SoloQueue.GroupRatingDifference	i	150	사용자 지정 서버 옵션	솔로 큐에서 같은 팀이 될 수 있는 플레이어들의 최대 평점 차이입니다.		4f78
+SoloQueue.DeserterRatingPenalty	i	20	사용자 지정 서버 옵션	솔로 큐 탈영병이 잃는 고정 평점입니다.		4f68
+SoloQueue.NotAcceptedRatingPenalty	i	20	사용자 지정 서버 옵션	솔로 큐 경기 초대를 수락하지 않은 플레이어가 잃는 고정 평점입니다.		4f6c
+SoloQueue.TeammateBaseRatingDifference	i	150	사용자 지정 서버 옵션	짝짓기에서 상대를 찾지 못할 때마다 팀에 더해지는 가상 MMR의 기본 증가량입니다.		4f58
+SoloQueue.ProgressiveMMR.Threashold	i	400	사용자 지정 서버 옵션	상대를 찾기 위해 대기열이 늘릴 수 있는 가상 MMR의 최대량입니다. SoloQueue.ProgressiveMMR.Enabled를 켜야 합니다. 꺼져 있으면 SoloQueue.TeammateBaseRatingDifference를 더 높은 값으로 설정하지 않는 한 이 한도에 이르지 않습니다.		4f5c
+SoloQueue.TeammateBlockingTimer	i	300	사용자 지정 서버 옵션	같은 팀이었던 솔로 큐 플레이어들이 다시 같은 팀이 되지 못하는 시간입니다.		4f70
+SoloQueue.MinQueueSize	i	6	사용자 지정 서버 옵션	솔로 큐가 팀을 만들기 시작하는 데 필요한 최소 대기 인원입니다.		4f54
+SoloQueue.MinPvpPower	i	0	사용자 지정 서버 옵션	솔로 큐에 신청하는 데 필요한 최소 PvP 위력/치유력입니다.		4f7c
+ICore.QueueAnnounce.Arena	b	0	사용자 지정 서버 옵션	일반 투기장 대기열을 대화창에 시스템 메시지로 알립니다.		50e5
+ICore.QueueAnnounce.Arena.Solo	b	0	사용자 지정 서버 옵션	솔로 큐 투기장 대기열을 대화창에 시스템 메시지로 알립니다.		50e6
+ICore.QueueAnnounce.Battleground	b	0	사용자 지정 서버 옵션	전장 대기열을 대화창에 시스템 메시지로 알립니다.		50e7
+ICore.QueueAnnounce.Raid	b	0	사용자 지정 서버 옵션	공격대 대기열을 대화창에 시스템 메시지로 알립니다.		50e8
+Appender.Console	s		로그 시스템 설정			-
+Appender.Server	s		로그 시스템 설정			-
+Appender.GM	s		로그 시스템 설정			-
+Appender.DBErrors	s		로그 시스템 설정			-
+Appender.BattlePet	s		로그 시스템 설정			-
+Appender.SAITrace	s		로그 시스템 설정			-
+Appender.MapsSlow	s		로그 시스템 설정			-
+Appender.Census	s		로그 시스템 설정			-
+Logger.root	s		로그 시스템 설정			-
+Logger.battlepet	s		로그 시스템 설정			-
+Logger.server	s		로그 시스템 설정			-
+Logger.sql.driver	s		로그 시스템 설정			-
+Logger.commands.gm	s		로그 시스템 설정			-
+Logger.sql.sql	s		로그 시스템 설정			-
+Logger.scripts.ai	s		로그 시스템 설정			-
+Logger.scripts.ai.trace	s		로그 시스템 설정			-
+Logger.maps.slow	s		로그 시스템 설정			-
+Logger.server.census	s		로그 시스템 설정			-
+LogLevel	I	3	로그 시스템 설정			-
+Logger.playerbot	s		로그 시스템 설정			-
+Log.Async.Enable	b	0	로그 시스템 설정	비동기 메시지 기록을 켭니다.		-
+Guild.LevelingEnabled	b	1	길드 레벨 설정	길드 레벨이 오를 수 있는지 정합니다.		50b4
+Guild.SaveInterval	i	15	길드 레벨 설정	길드 경험치를 저장하는 간격(분)입니다.		4e58
+Guild.MaxLevel	i	25	길드 레벨 설정	길드가 올릴 수 있는 최대 레벨입니다.		4e5c
+Guild.UndeletableLevel	i	4	길드 레벨 설정	이 레벨 이상인 길드는 더 이상 해체할 수 없습니다.		4e60
+Guild.XPModifier	f	0.25	길드 레벨 설정	퀘스트로 얻는 길드 경험치 배율입니다.		4af0
+Guild.DailyXPCap	i	7807500	길드 레벨 설정	길드가 하루에 얻을 수 있는 최대 경험치입니다.		4e64
+Guild.WeeklyReputationCap	i	4375	길드 레벨 설정	플레이어가 일주일에 얻을 수 있는 최대 길드 평판입니다.		4e68
+Currency.ResetInterval	i	7	화폐 설정	화폐의 주간 획득량을 초기화하는 주기(일)입니다.		4c60
+Currency.ResetWeekDay	I	3	화폐 설정	화폐의 주간 획득량을 초기화하는 요일입니다(0..6). 0 == 일요일		-
+Currency.ResetHour	i	6	화폐 설정	화폐의 주간 획득량을 초기화하는 시각(0~23시)입니다.		4c58
+Currency.StartHonorPoints	i	0	화폐 설정	새 플레이어가 가지고 시작하는 명예 점수입니다.		4c40
+Currency.MaxHonorPoints	i	4000	화폐 설정	플레이어가 가질 수 있는 최대 명예 점수입니다.		-
+Currency.StartJusticePoints	i	0	화폐 설정	새 플레이어가 가지고 시작하는 정의 점수입니다.		4c38
+Currency.MaxJusticePoints	i	4000	화폐 설정	플레이어가 가질 수 있는 최대 정의 점수입니다.		-
+Currency.StartConquestPoints	i	0	화폐 설정	새 플레이어가 가지고 시작하는 정복 점수입니다.		4c48
+Currency.ConquestPointsDefaultWeekCap	I	1350	화폐 설정	플레이어가 일주일에 얻을 수 있는 정복 점수입니다.		-
+Currency.ConquestPointsArenaReward	i	180	화폐 설정	투기장에서 이겼을 때 받는 정복 점수입니다.		-
+BattlePet.LoadoutUnlockCount	i	1	애완동물 대전 설정	애완동물 대전 훈련을 배울 때 열리는 대전 칸 수입니다(1~3).		4e98
+BattlePet.InitialLevel	i	1	애완동물 대전 설정	아이템으로 배운 전투 애완동물의 시작 레벨입니다.		4e9c
+BattlePay.StoreEnabled	b	1	게임 내 상점(BATTLE PAY) 설정	게임 내 상점을 켜거나 끕니다.		-
+BattlePay.Currency	i	3	게임 내 상점(BATTLE PAY) 설정	상점에서 쓰는 화폐입니다.		-
+BattlePay.WalletName	s		게임 내 상점(BATTLE PAY) 설정	구매 확인 창에 표시할 지갑 이름입니다 ("This will be charged to your: <WalletName>").		-
+BlackMarket.Open	b	1	암시장 설정	설명:		50b9
+BlackMarket.MaxAuctions	i	12	암시장 설정	동시에 올라오는 경매의 최대 수입니다.		4ea0
+BlackMarket.AuctionDelay	i	12	암시장 설정	설명:		4ea4
+BlackMarket.AuctionDelayMod	i	60	암시장 설정	설명:		4ea8
+PacketSpoof.Policy	i	1	패킷 위조 방지 설정	패킷 위조가 발견되었을 때의 조치입니다.		4e6c
+PacketSpoof.BanMode	i	0	패킷 위조 방지 설정	PacketSpoof.Policy가 2일 때 정지 방식을 정합니다.		4e70
+PacketSpoof.BanDuration	i	86400	패킷 위조 방지 설정	정지 기간(초)입니다. PacketSpoof.Policy가 2일 때만 적용됩니다. 0이면 영구 정지입니다.		4e74
+Transmogrification.EnableTransmogInfo	B	true	형상변환 사용자 지정 설정	형상변환 정보 버튼을 켜거나 끕니다.		-
+Transmogrification.TransmogNpcText	I	601083	형상변환 사용자 지정 설정	형상변환 정보 버튼을 켜거나 끕니다.		-
+Transmogrification.Allowed	s		형상변환 사용자 지정 설정			-
+Transmogrification.NotAllowed	s		형상변환 사용자 지정 설정			-
+Transmogrification.ScaledCostModifier	F	0	형상변환 사용자 지정 설정	기본 골드 비용의 배율입니다(0이면 기본 비용 없음).		-
+Transmogrification.CopperCost	I	0	형상변환 사용자 지정 설정	기본 골드 비용의 배율입니다(0이면 기본 비용 없음).		-
+Transmogrification.RequireToken	B	false	형상변환 사용자 지정 설정	증표 비용을 추가하거나 끕니다.		-
+Transmogrification.TokenEntry	I	49426	형상변환 사용자 지정 설정	증표 비용을 추가하거나 끕니다.		-
+Transmogrification.TokenAmount	I	1	형상변환 사용자 지정 설정	증표 비용을 추가하거나 끕니다.		-
+Transmogrification.AllowPoor	B	false	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.AllowCommon	B	false	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.AllowUncommon	B	true	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.AllowRare	B	true	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.AllowEpic	B	true	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.AllowLegendary	B	true	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.AllowArtifact	B	false	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.AllowHeirloom	B	true	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.AllowMixedArmorTypes	B	false	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.AllowMixedWeaponTypes	B	false	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.AllowFishingPoles	B	false	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.IgnoreReqRace	B	false	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.IgnoreReqClass	B	false	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.IgnoreReqSkill	B	false	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.IgnoreReqSpell	B	false	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.IgnoreReqLevel	B	false	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.IgnoreReqEvent	B	false	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.IgnoreReqStats	B	false	형상변환 사용자 지정 설정	하급 품질 아이템을 원본과 대상으로 쓸 수 있게 합니다.		-
+Transmogrification.EnableSets	B	true	형상변환 사용자 지정 설정	세트 기능을 켜거나 끕니다. 완전히 끄려면 Transmogrification.h를 확인하십시오.		-
+Transmogrification.MaxSets	I	10	형상변환 사용자 지정 설정	세트 기능을 켜거나 끕니다. 완전히 끄려면 Transmogrification.h를 확인하십시오.		-
+Transmogrification.EnableSetInfo	B	true	형상변환 사용자 지정 설정	세트 기능을 켜거나 끕니다. 완전히 끄려면 Transmogrification.h를 확인하십시오.		-
+Transmogrification.SetNpcText	I	601084	형상변환 사용자 지정 설정	세트 기능을 켜거나 끕니다. 완전히 끄려면 Transmogrification.h를 확인하십시오.		-
+Transmogrification.SetCostModifier	F	0	형상변환 사용자 지정 설정	세트 기능을 켜거나 끕니다. 완전히 끄려면 Transmogrification.h를 확인하십시오.		-
+Transmogrification.SetCopperCost	I	0	형상변환 사용자 지정 설정	세트 기능을 켜거나 끕니다. 완전히 끄려면 Transmogrification.h를 확인하십시오.		-
+PlayerBots.PlayerbotAmount	i	300	플레이어봇 설정	접속시킬 플레이어봇 수입니다. 원본 설명의 상한은 5,000명이고 런처 입력은 기존과 같이 1,000명까지입니다.		4fb8
+PlayerBots.PlayerbotEnableAlts	b	1	플레이어봇 설정			50f7
+PlayerBots.PlayerbotEnableLfg	b	1	플레이어봇 설정			50f8
+PlayerBots.PlayerbotEnableBg	b	1	플레이어봇 설정			50f9
+PlayerBots.PlayerbotEnableArena	b	1	플레이어봇 설정			50fa
+PlayerBots.PlayerbotEnableWorld	b	1	플레이어봇 설정			50fb
+PlayerBots.90MinItemLevelLfg	i		플레이어봇 설정	던전/공격대 찾기에서 90레벨 봇의 아이템 레벨 범위입니다.		-
+PlayerBots.90MaxItemLevelLfg	i		플레이어봇 설정			-
+PlayerBots.90MinItemLevelBG	i		플레이어봇 설정	전장에서 90레벨 봇의 아이템 레벨 범위입니다.		-
+PlayerBots.90MaxItemLevelBG	i		플레이어봇 설정			-
+PlayerBots.DisableHunterCreation	b	1	플레이어봇 설정			5100
+PlayerBots.IdleAssignDelay	i	125	플레이어봇 설정			4fcc
+PlayerBots.LoginDelay	i	20	플레이어봇 설정			4fd0
+PlayerBots.DuelingMaxLevelChance	i	20	플레이어봇 설정			500c
+PlayerBots.CityMaxLevelChance	i	20	플레이어봇 설정			5010
+PlayerBots.CopyMount	b	0	플레이어봇 설정			50fd
+PlayerBots.ForceActive	b	0	플레이어봇 설정	주의: 동적 관리 모드에서 봇이 접속을 종료하지 않게 합니다.		5101
+PlayerBots.FarmingBotsCityStart	b	1	플레이어봇 설정			5103
+PlayerBots.ForceLFGQue	b	0	플레이어봇 설정			510f
+PlayerBots.ForceArenaQue	b	0	플레이어봇 설정			510d
+PlayerBots.ForceBGQue	b	0	플레이어봇 설정			510e
+PlayerBots.LoadSpellData	b	0	플레이어봇 설정			5111
+PlayerBots.LoadBotActions	b	1	플레이어봇 설정			5112
+PlayerBots.DynamicManagement	b	1	플레이어봇 설정	플레이어가 있는 지역이나, 플레이어가 던전 찾기/전장/투기장을 신청할 때만 봇이 생성됩니다.		5102
+PlayerBots.DebugFlags	i	0	플레이어봇 설정			5038
+PlayerBots.2vs2HealerChance	i	50	플레이어봇 설정	상대 팀에 치유 담당을 둘지 정합니다.		501c
+PlayerBots.3vs3HealerChance	i	100	플레이어봇 설정			5020
+PlayerBots.5vs5HealerChance	i	100	플레이어봇 설정			5024
+PlayerBots.BGHealerChance	i	10	플레이어봇 설정	전장 대기열에 추가되는 봇이 치유 담당이 될 확률입니다.		5014
+PlayerBots.BGTankChance	i	10	플레이어봇 설정	전장 대기열에 추가되는 봇이 치유 담당이 아닐 때 방어 담당이 될 확률입니다.		5018
+PlayerBots.HordeDefaultGuild	i	0	플레이어봇 설정	봇이 접속할 때 자동으로 가입할 길드 번호입니다(진영별). 0 - 사용 안 함		502c
+PlayerBots.AllianceDefaultGuild	i	0	플레이어봇 설정			5030
+PlayerBots.DamageDealtModifier	f		플레이어봇 설정	봇이 주는 모든 피해의 배율입니다.		-
+PlayerBots.DamageTakenModifier	f		플레이어봇 설정	봇이 받는 모든 피해의 배율입니다.		-
+PlayerBots.HealingDoneModifier	f		플레이어봇 설정	봇이 하는 모든 치유의 배율입니다.		-
+PlayerBots.HealingTakenModifier	f		플레이어봇 설정	봇이 받는 모든 치유의 배율입니다.		-
+PlayerBots.LoadCachedConnections	b	1	플레이어봇 설정			50ff
+PlayerBots.AcceptGroupInvites	b	1	플레이어봇 설정	봇이 다른 봇의 파티 초대를 수락할 수 있게 합니다.		5106
+PlayerBots.LoadNames	b	1	플레이어봇 설정	ai_playerbot_names 데이터베이스 테이블에서 무작위 봇 이름을 불러옵니다. * 켜지 않으면 봇 이름이 "Bot1", "Bot2", "Bot3" 등이 됩니다.		5104
+PlayerBots.ShowWhoList	b	1	플레이어봇 설정	/누구 목록에 봇을 표시합니다.		5105
+PlayerBots.PathMovementRandomizationMaxDistance	f	5.0	플레이어봇 설정	봇의 이동 경로를 무작위로 흔드는 최대 거리(미터)입니다. 봇의 움직임이 더 자연스럽게 보입니다.		518c
+PlayerBots.AI.Enabled	b	0	플레이어봇 설정	내장 모델을 사용한 봇의 AI 대화 응답을 켭니다. 8.1 배포 파일은 0, 한글 런처의 새 설치는 켜짐입니다.		-
+PlayerBots.ShouldPromptLLM	b	1	플레이어봇 설정	서버를 켤 때 AI 대화를 켤지 사용자에게 물어볼지 정합니다.		-
+PlayerBots.ChatActivity	b	0	플레이어봇 설정	플레이어봇의 디버그 대화 메시지(Index, Id, Interrupted 등)를 켭니다.		5108
+PlayerBots.DebugChat	b	0	플레이어봇 설정	플레이어봇의 디버그 대화 메시지(Index, Id, Interrupted 등)를 켭니다.		5107
+PlayerBots.Chat.Enable	b	0	플레이어봇 설정	봇이 상황에 맞게 대답하는 대화 시스템을 켭니다. LLM(AI) 대화 응답을 쓰려면 켜야 합니다.		-
+PlayerBots.Chat.WhisperResponse	b	1	플레이어봇 설정	봇이 귓속말에 대답하게 합니다. LLM(AI) 대화 응답을 쓰려면 켜야 합니다.		-
+PlayerBots.AI.Model	s		플레이어봇 설정	AI 대화를 켜거나 모델 파일을 선택하면 검증한 카나나 모델을 연결합니다.		-
+PlayerBots.AI.Personality	i	0	플레이어봇 설정	봇의 대화 방식을 정하는 성격 유형입니다.		-
+PlayerBots.AI.MaxTokens	i	30	플레이어봇 설정	AI 응답의 최대 토큰(단어) 수입니다.		-
+PlayerBots.AI.TimeoutMs	i	500	플레이어봇 설정	AI 요청의 제한 시간(밀리초)입니다.		-
+PlayerBots.Chat.WhisperResponseDelayMin	i	100	플레이어봇 설정	봇이 귓속말에 대답하기까지의 무작위 지연 시간 범위(밀리초)입니다.		4fd4
+PlayerBots.Chat.WhisperResponseDelayMax	i	500	플레이어봇 설정	봇이 귓속말에 대답하기까지의 무작위 지연 시간 범위(밀리초)입니다.		4fd8
+PlayerBots.AI.Temperature	f	0.6	플레이어봇 설정	AI 응답의 샘플링 온도입니다(0.1-1.0).	0.1-1.0	-
+PlayerBots.AI.ConversationHistorySize	i	6	플레이어봇 설정	봇마다 대화 기록에 남길 메시지 수입니다.		-
+PlayerBots.AI.ConversationTimeout	i	10	플레이어봇 설정	활동이 없는 봇의 대화를 지우기까지의 시간(분)입니다.		-
+PlayerBots.AI.ContextSize	i	512	플레이어봇 설정	LLM의 문맥 창 크기(토큰)입니다.		-
+PlayerBots.AI.BatchSize	i	512	플레이어봇 설정	토큰 생성의 일괄 처리 크기입니다.		-
+PlayerBots.AI.ThreadCount	i	4	플레이어봇 설정	LLM 처리에 쓸 CPU 스레드 수입니다.		-
+PlayerBots.AI.MaxConcurrentGenerations	i	5	플레이어봇 설정	동시에 생성할 수 있는 AI 응답의 최대 수입니다.		-
+PlayerBots.AI.MaxWhispersPerMinute	i	10	플레이어봇 설정	봇이 한 플레이어에게 1분 동안 보낼 수 있는 최대 귓속말 응답 수입니다. 도배와 악용을 막습니다. 귓속말에만 적용되며 외치기나 다른 대화에는 적용되지 않습니다.		-
+PlayerBots.GearScale	f	1.0	플레이어봇 설정	봇 장비의 아이템 레벨에 적용되는 전체 배율입니다. 모든 레벨 구간에서 장비를 고를 때 쓰는 아이템 레벨 범위에 영향을 줍니다. 구간별 배율과 데이터베이스 재설정보다 먼저 적용됩니다.	0.1-2.0	5194
+PlayerBots.GearScale.Sub60	f	1.0	플레이어봇 설정	전체 GearScale에 곱해지는 레벨 구간별 배율입니다. 실제 배율 = GearScale * GearScale.<구간>	0.1-2.0	5198
+PlayerBots.GearScale.60to65	f	1.0	플레이어봇 설정			519c
+PlayerBots.GearScale.65to70	f	1.0	플레이어봇 설정			51a0
+PlayerBots.GearScale.70to75	f	1.0	플레이어봇 설정			51a4
+PlayerBots.GearScale.75to80	f	1.0	플레이어봇 설정			51a8
+PlayerBots.GearScale.80to85	f	1.0	플레이어봇 설정			51ac
+PlayerBots.GearScale.85to90	f	1.0	플레이어봇 설정			51b0
+PlayerBots.GearScale.90	f	1.0	플레이어봇 설정			51b4
+PlayerBots.GearMaxQuality	i	0	플레이어봇 설정	봇이 착용할 수 있는 최고 아이템 품질입니다. 0 = 사용 안 함 (품질 제한 없음) 1 = 일반 (흰색), 2 = 고급 (녹색), 3 = 희귀 (파란색), 4 = 영웅 (보라색), 5 = 전설		5040
+PlayerBots.InstanceHpThreshold	f	0.0	플레이어봇 설정			51b8
+PlayerBots.RestrictCommandsSecurityLevel	i		플레이어봇 설정	인스턴스에서 봇의 생명력 하한선입니다. 0.0 = 사용 안 함(기본값), 예:		-
+AuctionHouseBot.DEBUG	b	0	경매장 봇 설정			-
+AuctionHouseBot.DEBUG_FILTERS	b	0	경매장 봇 설정			-
+AuctionHouseBot.EnableSeller	b	1	경매장 봇 설정			-
+AuctionHouseBot.EnableBuyer	b	1	경매장 봇 설정			-
+AuctionHouseBot.EnableBuyerNeutral	b	0	경매장 봇 설정			-
+AuctionHouseBot.UseBuyPriceForSeller	b	0	경매장 봇 설정			-
+AuctionHouseBot.UseBuyPriceForBuyer	b	0	경매장 봇 설정			-
+AuctionHouseBot.Account	i		경매장 봇 설정			-
+AuctionHouseBot.GUID	i		경매장 봇 설정			-
+AuctionHouseBot.ItemsPerCycle	i	200	경매장 봇 설정			-
+AuctionHouseBot.VendorItems	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.VendorTradeGoods	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.LootItems	b	1	경매장 봇 필터 1부			-
+AuctionHouseBot.LootTradeGoods	b	1	경매장 봇 필터 1부			-
+AuctionHouseBot.OtherItems	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.OtherTradeGoods	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.No_Bind	b	1	경매장 봇 필터 1부			-
+AuctionHouseBot.Bind_When_Picked_Up	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.Bind_When_Equipped	b	1	경매장 봇 필터 1부			-
+AuctionHouseBot.Bind_When_Use	b	1	경매장 봇 필터 1부			-
+AuctionHouseBot.Bind_Quest_Item	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.DisablePermEnchant	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.DisableConjured	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.DisableGems	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.DisableMoney	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.DisableMoneyLoot	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.DisableLootable	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.DisableKeys	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.DisableDuration	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.DisableBOP_Or_Quest_NoReqLevel	b	0	경매장 봇 필터 1부			-
+AuctionHouseBot.DisabledItems	s		경매장 봇 필터 1부			-
+AuctionHouseBot.DisableWarriorItems	b	0	경매장 봇 필터 2부			-
+AuctionHouseBot.DisablePaladinItems	b	0	경매장 봇 필터 2부			-
+AuctionHouseBot.DisableHunterItems	b	0	경매장 봇 필터 2부			-
+AuctionHouseBot.DisableRogueItems	b	0	경매장 봇 필터 2부			-
+AuctionHouseBot.DisablePriestItems	b	0	경매장 봇 필터 2부			-
+AuctionHouseBot.DisableDKItems	b	0	경매장 봇 필터 2부			-
+AuctionHouseBot.DisableShamanItems	b	0	경매장 봇 필터 2부			-
+AuctionHouseBot.DisableMageItems	b	0	경매장 봇 필터 2부			-
+AuctionHouseBot.DisableWarlockItems	b	0	경매장 봇 필터 2부			-
+AuctionHouseBot.DisableUnusedClassItems	b	0	경매장 봇 필터 2부			-
+AuctionHouseBot.DisableDruidItems	b	0	경매장 봇 필터 2부			-
+AuctionHouseBot.DisableItemsBelowLevel	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableItemsAboveLevel	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableTGsBelowLevel	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableTGsAboveLevel	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableItemsBelowGUID	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableItemsAboveGUID	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableTGsBelowGUID	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableTGsAboveGUID	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableItemsBelowReqLevel	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableItemsAboveReqLevel	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableTGsBelowReqLevel	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableTGsAboveReqLevel	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableItemsBelowReqSkillRank	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableItemsAboveReqSkillRank	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableTGsBelowReqSkillRank	i	0	경매장 봇 필터 3부			-
+AuctionHouseBot.DisableTGsAboveReqSkillRank	i	0	경매장 봇 필터 3부			-
+Creature.RetailMoPScaling.Enable	b	1	경매장 봇 필터 3부	대격변 기준으로 만들어진 템플릿 데이터에, 정식 판다리아 서버의 오리지널(1-60) 야외 생물 재조정을 재현합니다. 생명력에 Rate.Creature.RetailMoP.Health를 곱하고, 실측한 레벨별 근접 공격력 곡선을 적용합니다. `creature_cata_known`에 항목이 있는(대격변에 있던) 확장팩 0 템플릿에만 적용되며, 판다리아 고유 콘텐츠에는 적용되지 않습니다. docs/creature_scaling_retail_mop_assessment.md 참고.		5113
+Creature.RetailMoPScaling.IncludeDungeons	b	0	경매장 봇 필터 3부	대격변 기준으로 만들어진 템플릿 데이터에, 정식 판다리아 서버의 오리지널(1-60) 야외 생물 재조정을 재현합니다. 생명력에 Rate.Creature.RetailMoP.Health를 곱하고, 실측한 레벨별 근접 공격력 곡선을 적용합니다. `creature_cata_known`에 항목이 있는(대격변에 있던) 확장팩 0 템플릿에만 적용되며, 판다리아 고유 콘텐츠에는 적용되지 않습니다. docs/creature_scaling_retail_mop_assessment.md 참고.		5114
+Rate.Creature.RetailMoP.Health	f	2	경매장 봇 필터 3부	대격변 기준으로 만들어진 템플릿 데이터에, 정식 판다리아 서버의 오리지널(1-60) 야외 생물 재조정을 재현합니다. 생명력에 Rate.Creature.RetailMoP.Health를 곱하고, 실측한 레벨별 근접 공격력 곡선을 적용합니다. `creature_cata_known`에 항목이 있는(대격변에 있던) 확장팩 0 템플릿에만 적용되며, 판다리아 고유 콘텐츠에는 적용되지 않습니다. docs/creature_scaling_retail_mop_assessment.md 참고.		4ba4
+Rate.Creature.RetailMoP.Damage	f	1	경매장 봇 필터 3부	대격변 기준으로 만들어진 템플릿 데이터에, 정식 판다리아 서버의 오리지널(1-60) 야외 생물 재조정을 재현합니다. 생명력에 Rate.Creature.RetailMoP.Health를 곱하고, 실측한 레벨별 근접 공격력 곡선을 적용합니다. `creature_cata_known`에 항목이 있는(대격변에 있던) 확장팩 0 템플릿에만 적용되며, 판다리아 고유 콘텐츠에는 적용되지 않습니다. docs/creature_scaling_retail_mop_assessment.md 참고.		4ba8
+NpcSpellScaling.RetailCurve	b	1	기타 설정			5115
+NpcSpellScaling.TierMask	i	16	기타 설정	판다리아 능력치 단계(exp 4)는 world.npc_spell_scaling_tier의 기준값을 사용합니다.		5064
+Beta.Message	s		기타 설정			-
+Creature.RespawnVisibilityBroadcast	b	1	기타 설정	일반 타이머로 재생성된 생물을 범위 안에 이미 서 있는 플레이어에게 바로 보여 줍니다(정식 서버 방식, 2026-09-10 자료로 확인). 대격변에서는 플레이어나 생물이 움직여야 보입니다. 정식 서버와 맞출지 선택하는 설정입니다.		511f

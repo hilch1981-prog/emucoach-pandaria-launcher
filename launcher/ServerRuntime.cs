@@ -152,7 +152,7 @@ sealed class ServerRuntime {
   internal string[] DbInfo;
   internal Dictionary<string, string> Config = new Dictionary<string, string>();
   internal Dictionary<string, string> Login = new Dictionary<string, string>();
-  internal string[] Info = new string[6];
+  internal string[] Info = new string[5];
   internal bool Ready { get { return All.All(x => x.Ready); } }
   internal bool Busy { get { return All.Any(x => x.Pid != 0); } }
   internal bool Conflict { get { return ScanProblem != null || All.Any(x => x.Blocked); } }
@@ -164,7 +164,22 @@ sealed class ServerRuntime {
     }
   }
   string Bin(string file) { return Path.Combine(Db, "mysql", "bin", file); }
-  internal ServerRuntime(string root) {
+  readonly int[] installPorts;
+  internal ServerRuntime(string root) : this(root,false) {}
+  // The unpublished, newly extracted copy needs only its own temporary local SQL
+  // instance. Never repoint a configuration file, stop an existing service, or
+  // grant this runtime permission to launch a second auth/world server.
+  internal ServerRuntime(string root,bool installing) {
+    if(installing){
+      var listeners=new List<System.Net.Sockets.TcpListener>();
+      try {
+        for(int i=0;i<3;i++){
+          var l=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);
+          listeners.Add(l);l.Start();
+        }
+        installPorts=listeners.Select(l=>((System.Net.IPEndPoint)l.LocalEndpoint).Port).ToArray();
+      } finally {foreach(var l in listeners)l.Stop();}
+    }
     Root = root;
     Repack = Path.Combine(Root, "Repack");
     Db = Path.Combine(Root, "Database", "_Server");
@@ -230,19 +245,21 @@ sealed class ServerRuntime {
         throw new DirectoryNotFoundException("Database 폴더에 MySQL 서버 데이터가 없습니다.");
       Config = world;
       Login = login;
+      if(installPorts!=null){
+        mysql=installPorts[0];auth=installPorts[1];port=installPorts[2];
+        db[1]=mysql.ToString(System.Globalization.CultureInfo.InvariantCulture);
+      }
       DbInfo = db;
       Sql.Port = mysql;
       Auth.Port = auth;
       World.Port = port;
-      string t = Get("GameType"), model = Get("PlayerBots.AI.Model");
+      string t = Get("GameType"), ai = Get("PlayerBots.AI.Enabled");
       Info[0] = t == "1" ? "전쟁 (PvP)" : t == "0" || t == "4" ? "일반 (PvE)" : t == "6" ? "역할 수행" : t == "8" ? "역할 수행 전쟁" : t == "16" ? "자유 전투" : t;
       Info[1] = Get("MaxPlayerLevel") + " 레벨";
       Info[2] = Get("Rate.XP.Kill") + "배";
       Info[3] = Get("PlayerBots.PlayerbotAmount") + "명";
-      Info[4] = Get("AllowTwoSide.Interaction.Group") == "1" ? "함께 가능" : "진영별 분리";
-      Info[5] = Get("PlayerBots.AI.Enabled") != "1" ? "꺼짐" :
-        model.StartsWith("kanana", StringComparison.OrdinalIgnoreCase) ? "한국어 · Kanana" : Path.GetFileNameWithoutExtension(model);
-    } catch (Exception e) { Problem = e.Message; }
+      Info[4] = ai=="1"?"켜짐":ai=="0"?"꺼짐":"확인 불가";
+    } catch (Exception e) { Problem = e.Message; for(int i=0;i<Info.Length;i++)Info[i]="확인 불가"; }
     Verify(force);
   }
 
@@ -348,6 +365,7 @@ sealed class ServerRuntime {
     return problem;
   }
   internal Process Start(Service service) {
+    if(installPorts!=null && service!=Sql)throw new InvalidOperationException("설치 중에는 게임 서버를 시작할 수 없습니다.");
     ServerFiles.RequireBase(Root,false);
     Poll();
     if (Issue != null) throw new InvalidOperationException(Issue);

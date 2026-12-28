@@ -21,7 +21,7 @@ sealed class E81Channel {
     new E81Channel("launcher","통합 런처","emucoach-pandaria-launcher","PandariaLauncher","3.1.0"),
     new E81Channel("gm","GM 미니바","emucoach-gm-addon","GMminibar-LoA","1.1.1"),
     new E81Channel("chat","봇 대화","emucoach-botchat-kr","BotChatKR","5.1.1"),
-    new E81Channel("ko","통합 한글 패치","emucoach-korean-patch","Pandaria-koKR","2.4.1")
+    new E81Channel("ko","한글/디비오류 패치","emucoach-korean-patch","Pandaria-koKR","2.4.1")
   };
   internal string Releases {get{return "https://github.com/hilch1981-prog/"+Repo+"/releases";}}
   internal string Asset(Version v){return Folder+"-EmuCoach-8.1-v"+v+".zip";}
@@ -161,7 +161,7 @@ static class E81Feed {
     int limit=exact>0?exact:2048;
     var timer=System.Diagnostics.Stopwatch.StartNew();
     for(int i=0;i<6;i++){
-      if(!Trusted(next))throw new InvalidDataException("등록된 GitHub 다운로드 주소가 아닙니다.");
+      if(!Trusted(next))throw new InvalidDataException("등록된 다운로드 주소가 아닙니다.");
       w.Check();
       var req=(HttpWebRequest)WebRequest.Create(next);
       req.UserAgent="PandariaLauncher/"+LauncherUpdate.Current;
@@ -178,7 +178,7 @@ static class E81Feed {
             next=new Uri(next,redirect);continue;
           }
           if(code!=200||response.ContentLength>limit || (exact>0&&response.ContentLength>=0&&response.ContentLength!=exact))
-            throw new InvalidDataException("GitHub 파일 크기가 예상과 다릅니다.");
+            throw new InvalidDataException("배포 파일 크기가 예상과 다릅니다.");
           using(var src=response.GetResponseStream())
           using(var ms=new MemoryStream(limit)){
             var buf=new byte[65536];int n;
@@ -194,10 +194,10 @@ static class E81Feed {
         }
       }catch(WebException x){
         if(x.Response!=null)x.Response.Dispose();
-        throw new WebException("GitHub 연결 실패  ·  "+x.Status);
+        throw new WebException("업데이트 연결 실패  ·  "+x.Status);
       }
     }
-    throw new InvalidDataException("GitHub 배포 경로를 확인하지 못했습니다.");
+    throw new InvalidDataException("공식 배포 경로를 확인하지 못했습니다.");
   }
   static byte[] Bounded(string name,int max) {
     using(var input=new FileStream(name,FileMode.Open,FileAccess.Read,FileShare.Read)){
@@ -238,27 +238,27 @@ static class E81Feed {
       bool invalidCache=false;
       try{old=Known(root,c);}catch(InvalidDataException){if(offline)throw;invalidCache=true;}
       if(offline)return old==null?null:Cached(root,old,w);
-      w.Send("GitHub   ·   "+c.Title+" 최신 배포 확인",-1);
+      w.Send("업데이트   ·   "+c.Title+" 최신 배포 확인",-1);
       try {
         var info=E81Info.Parse(c,Fetch(c.Releases+"/latest/download/EmuCoach-8.1.update",0,w,c.Title));
         Compare(old,info);
         if(old!=null && old.Version==info.Version){
           try{
             var saved=Cached(root,info,w);
-            saved.Origin="GitHub 확인 · 보관본";return saved;
+            saved.Origin="정식 배포 확인 · 보관본";return saved;
           }catch(IOException){}catch(InvalidDataException){}
         }
         var zip=Local(root,info.Name);
         SafeFiles.Space(root,info.Size+2048);
         var bytes=Fetch(info.Url,info.Size,w,c.Title+"   ·   v"+info.Version+" 다운로드");
-        var bundle=new E81Bundle(info,bytes,w){Origin="GitHub 다운로드"};
+        var bundle=new E81Bundle(info,bytes,w){Origin="정식 배포 다운로드"};
         w.Check();
         SafeFiles.Atomic(zip,bytes);
         SafeFiles.Atomic(Local(root,c.Id+".update"),info.Signed);
         return bundle;
       }catch(WebException){
         w.Check();
-        if(invalidCache)throw new InvalidDataException(c.Title+" 보관 정보가 손상되었습니다. GitHub 연결 후 다시 확인하세요.");
+        if(invalidCache)throw new InvalidDataException(c.Title+" 보관 정보가 손상되었습니다. 인터넷 연결 후 다시 확인하세요.");
         if(old==null)return null;
         var keep=Cached(root,old,w);keep.Origin="연결 대기 · 서명 확인한 보관본";return keep;
       }

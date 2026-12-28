@@ -3,13 +3,63 @@ using System.IO;
 using System.Net;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 static class Kanana {
+  internal const string Flag="PlayerBots.AI.Enabled";
+  internal static bool DefaultOn(ServerRuntime rt){
+    string value=rt.Get(Flag);
+    if(value=="1")return true;
+    // The untouched distribution ships with AI off. Respect a user's saved off
+    // setting, including after future automatic Korean updates.
+    try{return value=="0"&&WorldOptions.IsStock("worldserver",WorldOptions.Read(rt.WorldConf))&&Core.Receipt(rt.Root)==null;}
+    catch{return false;}
+  }
+  internal static bool Configured(ServerRuntime rt){
+    return rt.Get(Flag)=="1"&&rt.Get("PlayerBots.AI.Model").Equals(Core.Model,SafeFiles.Ci)&&Package.Model.Size(Target(rt.Root));
+  }
   internal static string Target(string root) { return Path.Combine(root,@"Repack\ai_models",Core.Model); }
-  internal static bool Valid(string file,WorkReport w) {
-    if(!Package.Model.Size(file))return false;
-    using(var s=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.Read,1<<20,FileOptions.SequentialScan))
-      return w.Hash(s,"KANANA  ·  SHA-256 검사")==Package.Model.Digest;
+  // Preview only. Never accept a timestamp or name alone as a model check.
+  // ChangeTime includes in-place edits even when LastWriteTime is restored.
+  // Unsupported filesystems simply get another full read. No file is held open.
+  [StructLayout(LayoutKind.Sequential)]struct BasicInfo{
+    internal long Created,Read,Modified,Changed;
+    internal uint Attributes;
+  }
+  [StructLayout(LayoutKind.Sequential)]struct Identity{internal ulong Volume,Low,High;}
+  [DllImport("kernel32.dll",EntryPoint="GetFileInformationByHandleEx")]
+  static extern bool ReadTimes(SafeFileHandle h,int kind,out BasicInfo info,int length);
+  [DllImport("kernel32.dll",EntryPoint="GetFileInformationByHandleEx")]
+  static extern bool ReadID(SafeFileHandle h,int kind,out Identity info,int length);
+  static string Stamp(FileStream stream){
+    try{
+      BasicInfo a;Identity b;
+      if(!ReadTimes(stream.SafeFileHandle,0,out a,Marshal.SizeOf(typeof(BasicInfo)))||a.Changed<=0||
+        !ReadID(stream.SafeFileHandle,18,out b,Marshal.SizeOf(typeof(Identity)))||b.Low==0&&b.High==0)return null;
+      return string.Join("|",stream.Name,b.Volume,b.Low,b.High,stream.Length,a.Created,a.Changed,a.Modified);
+    }catch(EntryPointNotFoundException){return null;}
+  }
+  static readonly object memoLock=new object();
+  static string proof;
+  static long checkedAt;
+  internal static bool Valid(string file,WorkReport w){return Check(file,w,false);}
+  internal static bool Check(string file,WorkReport w,bool preview){
+    w.Check();if(!Package.Model.Size(file))return false;
+    using(var s=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.Read,1<<20,FileOptions.SequentialScan)){
+      string stamp=Stamp(s);
+      if(preview&&stamp!=null)lock(memoLock){
+        if(proof==stamp&&Stopwatch.GetTimestamp()-checkedAt<90*Stopwatch.Frequency)return true;
+      }
+      bool ok=w.Hash(s,"KANANA  ·  SHA-256 검사")==Package.Model.Digest;
+      w.Check();
+      if(stamp!=null)lock(memoLock){
+        if(ok&&stamp==Stamp(s)){proof=stamp;checkedAt=Stopwatch.GetTimestamp();}
+        else if(proof==stamp)proof=null;
+      }
+      return ok;
+    }
   }
   // An incomplete download has its own extension and can never be selected as a server model.
   internal static string Prepare(string root,string local,WorkReport w) {

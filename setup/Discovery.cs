@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
 
-static class Discovery {
+static partial class Discovery {
   internal static string Root;
   internal static string AppBase {get{return SafeFiles.Full(AppDomain.CurrentDomain.BaseDirectory);}}
   internal static bool IsServer(string p) {
@@ -145,7 +145,7 @@ static class Discovery {
   internal static string[] Scan(bool games,string selected,WorkReport w) {
     var list=new List<string>();
     var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-    if(!games)list.AddRange(InUse());
+    if(!games&&string.IsNullOrEmpty(selected))list.AddRange(InUse());
     var dirs=new List<string>();
     if(!string.IsNullOrEmpty(selected))dirs.Add(selected);
     else{

@@ -9,7 +9,9 @@ using System.Threading;
 partial class Core {
   internal readonly Dictionary<string,string> Options=new Dictionary<string,string>();
   internal readonly List<string> Todo=new List<string>(), Skips=new List<string>(), Checked=new List<string>();
-  internal readonly WorkReport Work=new WorkReport();
+  internal readonly WorkReport Work;
+  internal string PublishRoot,PublishClient;
+  internal bool StandaloneGame,PreserveEnabledAI,KeepWorldPreferences,FirstDefaultAI;
   internal bool HasFullBackup,ModelVerified,InCommit,KoreanHeadings=true;
   internal bool NeedsServer,NeedsDb,NeedsClient,NeedsWorld,NeedsModel,WillStart,CheckOnly;
   internal bool NeedsChanges {get{return NeedsServer||NeedsClient;}}
@@ -34,7 +36,9 @@ partial class Core {
     if(s.Id=="conf")return On.Overlaps(new[]{"ko","ai","ah"})||Options.Count>0;
     return On.Contains(s.Part);
   }
-  internal Core() {
+  internal Core() : this(new WorkReport()) {}
+  internal Core(WorkReport progress) {
+    Work=progress;
     Say=s=>{LastStep=s;Work.Send(s,-1);Journal(s);};
     Pct=p=>Work.Send(LastStep,p);
   }
@@ -45,8 +49,12 @@ partial class Core {
       throw new InvalidOperationException("선택한 서버의 MySQL 연결이 변경되었습니다. 작업을 중단했습니다.");
     if(InCommit && (!Rt.Auth.Off||!Rt.World.Off))throw new InvalidOperationException("다른 서버가 시작되어 DB 쓰기를 중단했습니다.");
   }
-  void UseDb() {
+  void ReadSelectedDatabase(){
     ReadConf();
+    if(PublishRoot!=null)P=Rt.DbInfo[1];
+  }
+  void UseDb() {
+    ReadSelectedDatabase();
     Rt.Poll();
     if(!Rt.Sql.Ready)throw new IOException("로컬 DB가 준비되지 않았습니다.");
     sqlId=Rt.Sql.Pid;sqlStart=Rt.Sql.Since;
@@ -136,10 +144,13 @@ partial class Core {
   }
   internal void Inspect() {
     Work.Check();
-    if(!Discovery.IsServer(Root))throw new IOException("MOPPREMIUM 폴더와 버전을 확인하세요.");
+    if(StandaloneGame){
+      if(PublishClient==null||WillStart||ServerSelected||On.Contains("remember"))
+        throw new InvalidOperationException("단독 게임 설치에서는 서버를 변경하지 않습니다.");
+    }else if(!Discovery.IsServer(Root))throw new IOException("MOPPREMIUM 폴더와 버전을 확인하세요.");
     Root=SafeFiles.Full(Root);
     if(ServerSelected||WillStart)Snapshot.CheckInterrupted(Root);
-    Rt=new ServerRuntime(Root);Rt.Poll();
+    if(!StandaloneGame){Rt=new ServerRuntime(Root,PublishRoot!=null);Rt.Poll();}
     if(!ServerSelected&&!ClientSelected&&!WillStart)throw new InvalidOperationException("적용할 항목을 하나 이상 선택하세요.");
     if(ClientSelected) {
       if(!Discovery.ValidExe(ClientExe))throw new InvalidDataException("클라이언트 메뉴에서 빌드 18414의 게임 실행 파일을 먼저 선택하세요.");
@@ -147,16 +158,23 @@ partial class Core {
       if(!CheckOnly && Language.Running(Client))throw new IOException("게임이 열려 있습니다. 게임을 종료하고 적용하거나 게임 연결과 애드온을 끄고 서버만 선택하세요. 점검은 게임을 켠 채로 할 수 있습니다.");
     }
     FetchReleases();
-    Backup=new Snapshot(Root,Client);
+    Backup=new Snapshot(Root,Client){PublishedRoot=PublishRoot,PublishedClient=PublishClient};
     SafeFiles.NoLinks(Root,Backup.Where);
     if(ServerSelected||WillStart){
       ServerFiles.RequireBase(Root,Rt.WorldProblem!=null&&!File.Exists(Rt.World.PathName));
       if(Rt.Conflict||Rt.Problem!=null)throw new InvalidOperationException(Rt.Issue);
       if(Rt.All.Any(x=>x.State==ServiceState.Starting))throw new InvalidOperationException("서버 시작을 마친 뒤 다시 시도하세요.");
       setupWorld=WorldOptions.Read(Rt.WorldConf); setupAuth=WorldOptions.Read(Rt.AuthConf);
+      KeepWorldPreferences=PublishRoot==null&&!WorldOptions.IsStock("worldserver",setupWorld)&&
+        (File.Exists(E81Feed.Local(Root,"ko.installed"))||Rt.Get("DBC.Locale")=="1");
+      if(On.Contains("ko"))ServerDbc.Target(Root,"AreaTable.dbc");
       foreach(string path in new[]{Rt.WorldConf,Rt.AuthConf,Rt.World.PathName}) SafeFiles.NoLinks(Root,path);
       CheckWorld();
       if(On.Contains("ai")) {
+        if(FirstDefaultAI&&(!WorldOptions.IsStock("worldserver",setupWorld)||Receipt(Root)!=null||Rt.Get(Kanana.Flag)!="0"))
+          throw new IOException("초기 설치 이후 AI 설정이 변경되었습니다. 월드 설정에서 대화 옵션을 확인하세요.");
+        if(PreserveEnabledAI&&(Rt.Get(Kanana.Flag)!="1"||ServerFiles.Value(ServerFiles.Settings(Rt.WorldConf),Kanana.Flag,"")!="1"))
+          throw new IOException("AI 대화가 꺼졌거나 설정을 확인할 수 없습니다. 다시 확인하세요.");
         NeedsModel=!Kanana.Valid(Kanana.Target(Root),Work);
         if(NeedsModel) {
           if(!string.IsNullOrEmpty(ModelPath)&&ServerFiles.SamePath(ModelPath,Kanana.Target(Root)))ModelPath=null;
@@ -170,7 +188,7 @@ partial class Core {
         Work.Check(); Work.Send(step.Name+"  ·  현재 상태 확인",-1);
         if(step.Files!=null) {
           if(!dbSet) {
-            ReadConf();
+            ReadSelectedDatabase();
             if(Rt.Sql.Ready) UseDb();
             dbSet=true;
           }
@@ -213,7 +231,7 @@ partial class Core {
     foreach(var s in Steps.Where(x=>!x.Server&&Includes(x)))if(Pending(s))Change(s.Name+" 애드온",false);
     if(NeedsClient && !CheckOnly && Language.Running(Client))throw new IOException("게임을 먼저 종료한 뒤 클라이언트에 적용하세요.");
   }
-  string Wtf(string original) {return Language.Config(original,On.Contains("locale"),On.Contains("local"),Rt.Auth.Port);}
+  string Wtf(string original) {return Language.Config(original,On.Contains("locale"),On.Contains("local"),StandaloneGame?3724:Rt.Auth.Port);}
   internal void Prepare() {
     if(CheckOnly)throw new InvalidOperationException("점검 전용 작업입니다.");
     Work.Check();
@@ -336,7 +354,7 @@ partial class Core {
     if(Rt.Issue!=null)throw new IOException(Rt.Issue);
   }
   internal void Commit() {
-    if(CheckOnly||Rt==null||Backup==null)throw new InvalidOperationException("먼저 점검하세요.");
+    if(CheckOnly||(!StandaloneGame&&Rt==null)||Backup==null||!InspectionFinished)throw new InvalidOperationException("먼저 점검하세요.");
     Work.Check();InCommit=true;
     try {
       if(NeedsServer)WriteServer();

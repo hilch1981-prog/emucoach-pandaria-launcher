@@ -9,11 +9,12 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.2.0.0")]
-[assembly:AssemblyFileVersion("3.2.0.0")]
+[assembly:AssemblyVersion("3.3.0.0")]
+[assembly:AssemblyFileVersion("3.3.0.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -105,7 +106,7 @@ static class Native {
   }
 }
 
-partial class Main : Form {
+partial class Main : LauncherWindow {
   readonly string root = Discovery.Root ?? Discovery.AppBase;
   readonly ServerRuntime runtime;
   readonly System.Windows.Forms.Timer tick = new System.Windows.Forms.Timer { Interval = 1000 };
@@ -130,6 +131,7 @@ partial class Main : Form {
   static bool AutoStart { get { return Environment.GetCommandLineArgs().Skip(1).Any(a => a.Equals("--start", StringComparison.OrdinalIgnoreCase)); } }
 
   public Main() {
+    HallArt.Warm();
     runtime = new ServerRuntime(root);
     LoadIni();
     SetUp();
@@ -156,6 +158,7 @@ partial class Main : Form {
       tick.Start();
       StartReleaseChecks();
       if(InitialAccount)BeginInvoke(new Action(ManageAccount));
+      else if(LauncherUpdate.Returning)BeginInvoke(new Action(()=>OpenTarget(0,null,LauncherUpdate.ContinueStart)));
       else if(InitialUpdates)BeginInvoke(new Action(()=>OpenHub(6)));
       else if (!LauncherUpdate.Restarted && (InitialSetup || runtime.WorldProblem!=null && !runtime.Busy || (!AutoStart && !runtime.Busy && LooksNew())))
         BeginInvoke(new Action(()=>OpenHub(0)));
@@ -165,7 +168,7 @@ partial class Main : Form {
       if (phase == 0 && !prompting && !inTick) { runtime.Reload(false); RefreshStatus(); }
     };
     FormClosing += (s, e) => {
-      if(releaseWriting&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;return;}
+      if((releaseWriting||checkingDatabase)&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;return;}
       if (phase == 0 || e.CloseReason != CloseReason.UserClosing) return;
       prompting = true;
       try {
@@ -174,7 +177,7 @@ partial class Main : Form {
       } finally { prompting = false; }
     };
     FormClosed += (s, e) => {
-      pollWork.Cancel=true;CancelAudit();
+      pollWork.Cancel=true;if(launchWork!=null)launchWork.Cancel=true;CancelAudit();
       tick.Stop();
       tick.Dispose();
       DropProcess();
@@ -187,14 +190,20 @@ partial class Main : Form {
       var bitmap = Back;
       Back = null;
       if (bitmap != null) bitmap.Dispose();
+      DropPlayers();
       tips.Dispose();
     };
     RefreshStatus();
     ActiveControl = bServer.Enabled ? bServer : bGame.Enabled ? bGame : bCheck;
   }
 
+  internal static string HomeNotice(string message) {
+    if(message==null)return null;
+    // Keep the real model filename in diagnostics and the installer.
+    return Regex.Replace(message.Replace(Core.Model,"로컬 AI 모델"),"카나나|kanana","로컬 AI",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+  }
   void Say(string message, bool bad = false) {
-    notice = message;
+    notice = HomeNotice(message);
     noteBad = bad;
     until = bad ? DateTime.MaxValue : DateTime.UtcNow.AddSeconds(7);
     Invalidate();
@@ -227,9 +236,12 @@ partial class Main : Form {
     if (inTick || prompting || IsDisposed) return;
     inTick = true;
     try {
+      CheckConfigFile();
       runtime.Poll();
       runtime.Verify(false);
       ObserveWorld();
+      TrackPlayers();
+      UpdateMonitor();
       string state = string.Join("  ", runtime.All.Select((x, index) => x.Name + " " + (stopping && index == 12-phase && x.Pid != 0 ? "종료 중" : x.Label) + (x.Pid != 0 ? " (" + x.Pid + ")" : "")
                                   + (x.Detail == "" ? "" : " " + x.Detail)).ToArray());
       if (lastSeen != state) {
@@ -486,7 +498,7 @@ partial class Main : Form {
   }
   static bool Is548(string exe) { return Discovery.ValidExe(exe); }
   string FindClient() { return Discovery.Game(root); }
-  void Pick() { OpenHub(4); }
+  void Pick() { OpenHub(0); }
   bool LocalClient(string address) {
     return ServerRuntime.Local(address) && runtime.Auth.Port==3724 ||
            address=="127.0.0.1:"+runtime.Auth.Port || address=="localhost:"+runtime.Auth.Port;
@@ -566,10 +578,12 @@ partial class Main : Form {
           Discovery.Root=Discovery.Normalize(Path.GetDirectoryName(Discovery.AppBase));
       }
       if(choose||Discovery.Root==null){
+        if(AutoStart&&Discovery.Root==null)MessageBox.Show("서버가 설치되어 있지 않습니다. 서버를 설치하세요","판다리아  ·  실행 전 확인");
         using(var welcome=new Welcome(Discovery.Root)){
           if(welcome.ShowDialog()!=DialogResult.OK)return;
           Discovery.Root=welcome.Selected;
           InitialWorld=welcome.SelectedWorld;
+          if(welcome.NewlyInstalled)InitialSetup=true;
         }
       }
     } catch(Exception x){ MessageBox.Show(x.Message,"판다리아  ·  설치 위치");return; }

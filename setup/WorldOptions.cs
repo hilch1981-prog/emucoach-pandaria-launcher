@@ -82,6 +82,9 @@ static class WorldOptions {
     SafeFiles.NoLinks(rt.Root,file);
     string original=Read(file);
     if(string.IsNullOrWhiteSpace(original))throw new IOException("월드 설정 파일을 확인하세요.");
+    // A previous installation may have deliberately changed its name policy.
+    // Apply defaults when installing the patch, never undo a later manual edit.
+    if(!IsStock("worldserver",original))return;
     string desired=KoreanNames(original);
     if(desired==original)return;
     rt.Poll();

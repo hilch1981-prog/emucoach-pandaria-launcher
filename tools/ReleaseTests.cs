@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using System.Text;
-class ReleaseTests {
+partial class ReleaseTests {
  static int passed;
  static void Test(bool valid,string name){if(!valid)throw new Exception(name);Console.WriteLine("PASS   "+name);passed++;}
  static bool Reject(Action a) {try{a();return false;}catch(InvalidDataException){return true;}}
@@ -11,11 +11,14 @@ class ReleaseTests {
   try {
    string path=Path.GetFullPath(args[0]);Directory.CreateDirectory(path);
    if(path.Contains(@"\Repack\")||Directory.Exists(Path.Combine(path,"Database")))throw new Exception("Use an empty test folder.");
+   States(path);
    var w=new WorkReport();
    foreach(var c in E81Channel.All){
      E81Bundle b=E81Feed.Get(path,c,w);
-     Test(b!=null&&b.Origin.StartsWith("GitHub"),c.Title+" release is online");
+     Test(b!=null&&b.Origin.StartsWith("정식 배포"),c.Title+" release is online");
      var info=b.Info;
+     var publication=ReleaseDates.Published(info,w);
+     Test(publication.HasValue,c.Id+" exact stable release date "+publication);
      Test(E81Feed.Known(path,c).Version==info.Version,c.Id+" signed manifest "+info.Version);
      Test(E81Feed.Get(path,c,w,true).Info.Hash==info.Hash,c.Id+" offline use");
      Test(E81Feed.Get(path,c,w).Origin.Contains("보관본"),c.Id+" verified reuse");
@@ -75,7 +78,7 @@ class ReleaseTests {
      "-- verify: DELETE FROM sample WHERE k=1\nUPDATE sample SET a=1 WHERE id=1;", "UPDATE pandaria_ko_updates SET sha256='x' WHERE id=1;",
      "UPDATE sample SET a=1 WHERE k=1;\n-- verify: SELECT 1; SELECT 2"};
    foreach(string sql in refused)Test(Reject(()=>WorldDataFix.Parse(sql)),"invalid DB fix rejected");
-   Console.WriteLine("PASS  "+passed+" GitHub tests");return 0;
+   Console.WriteLine("PASS  "+passed+" launch, map, monitoring and release tests");return 0;
   }catch(Exception e){Console.Error.WriteLine(e);return 1;}
  }
 }
