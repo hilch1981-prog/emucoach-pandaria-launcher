@@ -23,6 +23,25 @@ static class Ui {
       TextRenderer.DrawText(g, value ?? "—", f, new Rectangle(x, y, w, h), color, alignment | TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter |
                             TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
   }
+  // Draw the large Korean wordmark as smooth outlines at any system text-rendering setting.
+  internal static void Brand(Graphics g,int left,int top,float height) {
+    string name=FontFamily.Families.Any(x=>x.Name=="Pretendard ExtraBold")?"Pretendard ExtraBold":family;
+    using(var font=new FontFamily(name))
+    using(var path=new GraphicsPath())
+    using(var transform=new Matrix())
+    using(var ink=new SolidBrush(White)){
+      var style=name==family&&font.IsStyleAvailable(FontStyle.Bold)?FontStyle.Bold:FontStyle.Regular;
+      path.AddString("판다리아",font,(int)style,100,PointF.Empty,StringFormat.GenericTypographic);
+      RectangleF b=path.GetBounds();
+      float scale=height/b.Height;
+      transform.Translate(left,top);
+      transform.Scale(scale,scale);
+      transform.Translate(-b.Left,-b.Top);
+      path.Transform(transform);
+      var state=g.Save();
+      g.SmoothingMode=SmoothingMode.AntiAlias;g.FillPath(ink,path);g.Restore(state);
+    }
+  }
   internal static void Rule(Graphics g, int x1, int y1, int x2, int y2, Color color) {
     using (var p = new Pen(color)) g.DrawLine(p, x1, y1, x2, y2);
   }
@@ -148,7 +167,7 @@ sealed class Btn : Button {
 
 partial class Main {
   public Bitmap Back;
-  Btn bServer, bStop, bGame, bCheck, bGm, bClient, bHub, bConf, bAi, bGuide, bUpdates;
+  Btn bServer, bStop, bGame, bCheck, bAccount, bMap, bHub, bGuide, bUpdates;
   readonly ToolTip tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 10000, ReshowDelay = 150 };
   const int Width0 = 1120, Hero = 466, Foot = 544;
   string currentStage, clientStatus;
@@ -174,24 +193,20 @@ partial class Main {
     BackColor = Ui.Dark;
     try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch {}
     MakeBack();
-    bServer = Add("서버 켜기", "power", 0, 568, 576, 166, 62, 18, "DB, 로그인, 패치 월드 순서로 시작합니다.", ()=>OpenAfterCheck(false));
-    bStop = Add("서버 끄기", "stop", 1, 744, 576, 150, 62, 17, "저장을 요청하고 월드, 로그인 서버, DB 순으로 종료합니다.", StopServer);
-    bGame = Add("게임 시작", "play", 1, 904, 576, 180, 62, 20, "선택한 판다리아 게임 클라이언트를 실행합니다.", ()=>OpenAfterCheck(true));
-    Add("실시간 지도", "map", 2, 36, 404, 134, 42, 15, "접속 중인 유저와 봇의 위치를 표시합니다.  Ctrl+M", OpenMap);
-    Add("서버 로그", "log", 2, 177, 404, 122, 42, 15, "월드, 로그인, DB 오류와 런처 기록을 확인합니다.  Ctrl+L", () => OpenDiagnostics(true));
-    bCheck = Add("서버 점검", "check", 2, 306, 404, 126, 42, 15, "파일과 포트, 서버 경로, 클라이언트 설정을 확인합니다.  F5", () => OpenDiagnostics(false));
-    bHub = Add("통합 설치", "ok", 0, 452, 402, 132, 46, 16, "빠른 설치와 한글 패치, AI, 월드 설정, 클라이언트를 관리합니다.  Ctrl+I", () => OpenHub(0));
-    bAi = Add("AI 대화", "ai", 2, 593, 404, 106, 42, 15, "KANANA 설치와 한국어 귓속말 설정", () => OpenHub(2));
-    bConf = Add("월드 설정", "conf", 2, 707, 404, 123, 42, 15, "봇 수, 경험치, 서버 유형, 진영 간 파티를 설정합니다.", () => OpenHub(3));
-    bClient = Add("클라이언트", "pc", 2, 838, 404, 131, 42, 15, "게임 설치와 한글 데이터, 접속 주소 관리", Pick);
-    bGm = Add("GM 계정", "gm", 3, 977, 404, 107, 42, 15, "이 서버의 GM 계정 만들기", MakeGm);
-    bUpdates=Add("자동 업데이트","get",2,647,22,168,42,15,"GitHub에서 최신 릴리즈를 확인합니다. Ctrl+U",()=>OpenHub(6));
-    Add("서버 폴더","folder",3,824,22,128,42,15,"현재 서버 파일 보기",()=>Run(root,root));
-    bGuide=Add("사용 안내","log",3,960,22,124,42,15,"설치 순서, 한글화, 백업과 복구 안내  F1",()=>OpenHub(5));
+    bServer=Add("서버 켜기","power",1,680,561,182,58,18,"게임을 열지 않고 서버만 켭니다.",()=>OpenAfterCheck(false));
+    bStop=Add("서버 끄기","stop",1,680,561,182,58,18,"저장을 요청하고 월드, 로그인 서버, DB 순으로 종료합니다.",StopServer);
+    bGame=Add("게임 시작","play",0,874,561,210,58,20,"필요한 경우 서버를 먼저 켜고 게임을 실행합니다.",()=>OpenAfterCheck(true));
+    bHub=Add("간편 설치","get",2,36,402,252,47,17,"설치 위치를 자동으로 찾고 필요한 항목만 적용합니다.  Ctrl+I",()=>OpenHub(0));
+    bAccount=Add("계정 생성","gm",2,300,402,252,47,17,"일반 계정 생성 또는 기존 계정의 GM 권한 관리  Ctrl+N",ManageAccount);
+    bMap=Add("실시간 지도","map",2,564,402,252,47,17,"접속 중인 유저와 봇의 위치를 확인합니다.  Ctrl+M",OpenMap);
+    bCheck=Add("설정 및 관리","conf",2,828,402,256,47,17,"월드, AI, 한글 패치, 게임 연결, 서버 로그와 점검",OpenTools);
+    bUpdates=Add("자동 업데이트","get",2,766,22,176,42,15,"GitHub 릴리즈를 자동으로 확인합니다.  Ctrl+U",()=>OpenHub(6));
+    bGuide=Add("사용 안내","log",3,952,22,132,42,15,"설치와 접속 방법, 백업과 복구 안내  F1",()=>OpenHub(5));
     KeyDown += (o,e) => {
       if (e.KeyCode == Keys.F5) OpenDiagnostics(false);
       else if (e.KeyCode == Keys.F1) OpenHub(5);
       else if(e.Control && e.KeyCode == Keys.I)OpenHub(0);
+      else if (e.Control && e.KeyCode == Keys.N) ManageAccount();
       else if (e.Control && e.KeyCode == Keys.U) OpenHub(6);
       else if (e.Control && e.KeyCode == Keys.M) OpenMap();
       else if (e.Control && e.KeyCode == Keys.L) OpenDiagnostics(true);
@@ -211,15 +226,16 @@ partial class Main {
     bServer.Text = opening?"확인 중":starting ? "시작 중" : runtime.Ready ? "실행 중" : "서버 켜기";
     bStop.Enabled = phase == 9 || (idle && runtime.Busy && !runtime.Conflict && !runtime.All.Any(x => x.State == ServiceState.Starting));
     bStop.Text = phase == 9 ? "종료 취소" : stopping ? "종료 중" : "서버 끄기";
-    bGm.Enabled = idle && runtime.Sql.Ready && runtime.Problem == null;
-    bHub.Enabled = bConf.Enabled = bClient.Enabled = bAi.Enabled = bGuide.Enabled = bUpdates.Enabled = idle;
-    bGame.Enabled = idle;
-    bGame.Text = client == null ? "게임 찾기" : !runtime.Ready && idle && LocalClient(RealmAddress()) ? "서버와 게임" : "게임 시작";
-    int sk = ok ? 1 : 0, gk = ok ? 0 : 1;
-    if (bServer.Kind != sk) { bServer.Kind = sk; bServer.Invalidate(); }
-    if (bGame.Kind != gk) { bGame.Kind = gk; bGame.Invalidate(); }
-    string path = client ?? "게임 실행 파일 선택";
-    if (tips.GetToolTip(bClient) != path) tips.SetToolTip(bClient, path);
+    bool showStop=runtime.Ready||stopping||phase==9;
+    bServer.Visible=!showStop;bStop.Visible=showStop||runtime.Busy&&!starting;
+    // If only some services are running, keep both recovery actions available.
+    bServer.Left=!showStop&&runtime.Busy&&!starting?486:680;
+    bAccount.Enabled=bCheck.Enabled=bMap.Enabled=bHub.Enabled=bGuide.Enabled=bUpdates.Enabled=idle;
+    bGame.Enabled=idle;
+    bGame.Text=client==null?"게임 찾기":"게임 시작";
+    int sk=idle&&client==null&&!runtime.Ready?0:1,gk=sk==1?0:1;
+    if(bServer.Kind!=sk){bServer.Kind=sk;bServer.Invalidate();}
+    if(bGame.Kind!=gk){bGame.Kind=gk;bGame.Invalidate();}
   }
 
   static void Fill(Graphics g, Rectangle r, Color c) { using (var b = new SolidBrush(c)) g.FillRectangle(b,r); }
@@ -253,12 +269,13 @@ partial class Main {
       Ui.Rule(g,0,Hero,Width0,Hero,Color.FromArgb(116,109,83));
       Ui.Rule(g,0,Foot,Width0,Foot,Color.FromArgb(41,63,68));
       var gold = Ui.Gold;
-      Ui.Mark(g,44,36,6,gold);
-      Ui.Rule(g,55,36,80,36,Color.FromArgb(190,156,102));
-      Ui.T(g,"E M U C O A C H    /    P R E M I U M    8 . 1",89,22,353,26,13,gold,true,TextFormatFlags.Left,"Segoe UI");
-      Ui.T(g,"판다리아",34,49,360,75,61,Ui.White,true,TextFormatFlags.Left,"Batang");
-      Ui.T(g,"통합 런처  "+LauncherUpdate.Label+"     ·     5.4.8    /    빌드 18414",40,119,355,26,16,Ui.Gold,true);
-
+      Ui.Mark(g,43,35,5,gold);
+      Ui.Rule(g,54,35,75,35,Color.FromArgb(190,156,102));
+      Ui.T(g,"EMUCOACH   /   PREMIUM  8.1",85,21,336,27,14,gold,true,TextFormatFlags.Left,"Segoe UI");
+      Ui.Brand(g,37,58,54);
+      Ui.T(g,"통합 런처  "+LauncherUpdate.Label+"     ·     5.4.8     /     빌드 18414",38,121,390,26,16,Ui.Quiet,true);
+      Ui.Rule(g,36,633,1084,633,Color.FromArgb(39,61,66));
+      Ui.T(g,"※ 상업적 이용은 금지합니다. 개인 학습·연구 및 로컬 테스트 용도로만 사용해 주세요.",36,635,1048,32,15,Color.FromArgb(233,190,166),false,TextFormatFlags.HorizontalCenter);
       using (var panel = Pal.Round(new RectangleF(36.5f,161.5f,395,228),20)) {
         using (var brush = new SolidBrush(Color.FromArgb(215,9,26,32))) g.FillPath(brush,panel);
         using (var pen = new Pen(Color.FromArgb(125,132,158,148))) g.DrawPath(pen,panel);
@@ -299,9 +316,7 @@ partial class Main {
       int y = 232+i*43;
       bool waiting = (starting && i == phase-1 && s.Off) || (stopping && i == 12-phase && s.Pid != 0);
       Color c = s.Blocked ? Ui.Red : waiting || s.State == ServiceState.Starting ? Ui.Gold : s.Ready ? Ui.Teal : Ui.Quiet;
-      Ui.T(g,s.Port.ToString(),190,y-13,48,26,15,Ui.Quiet,false,TextFormatFlags.Left,"Consolas");
-      int pid = s.Blocked ? s.Other : s.Pid;
-      Ui.T(g,pid == 0 ? "—" : "PID " + pid,239,y-13,83,26,13,Ui.Quiet,false,TextFormatFlags.Left,"Segoe UI");
+      Ui.Rule(g,193,y,314,y,Color.FromArgb(41,64,67));
       Ui.Dot(g,340,y,c);
       Ui.T(g,waiting ? (stopping ? "종료 중" : "시작 중") : s.Label,352,y-14,61,28,14,c,true,right);
     }
@@ -338,12 +353,12 @@ partial class Main {
       tone = Ui.Gold;
     } else {
       title = "서버 대기 중";
-      text = "서버를 켠 뒤 게임을 시작하세요.";
+      text = client==null?"간편 설치에서 게임을 연결해 주세요.":"게임 시작을 누르면 서버도 함께 켭니다.";
     }
     if (!noteBad && notice != null && DateTime.UtcNow < until && phase == 0 && runtime.Issue == null) text = notice;
-    Ui.Dot(g,45,588,tone);
-    Ui.T(g,title,62,571,482,34,21,tone == Ui.Quiet ? Ui.White : tone,true);
-    using (var f = Ui.F(15)) TextRenderer.DrawText(g,text,f,new Rectangle(37,611,508,49),Ui.Quiet,
+    Ui.Dot(g,45,577,tone);
+    Ui.T(g,title,62,560,bServer.Left-78,34,21,tone == Ui.Quiet ? Ui.White : tone,true);
+    using (var f = Ui.F(15)) TextRenderer.DrawText(g,text,f,new Rectangle(37,595,bServer.Left-53,36),Ui.Quiet,
       TextFormatFlags.NoPadding | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
   }
   string WorldStage() {

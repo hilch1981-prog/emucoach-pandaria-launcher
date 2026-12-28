@@ -26,7 +26,7 @@ class Step {
 }
 
 partial class Core {
-  public const string Ver = "3.1.1";
+  public const string Ver = "3.2.0";
   public string Root, Client, Error = "";
   public HashSet<string> On = new HashSet<string>();
   public Action<string> Say = s => {};

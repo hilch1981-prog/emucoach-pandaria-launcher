@@ -10,15 +10,15 @@ using System.Windows.Forms;
 
 sealed partial class Hub {
   Core Selection(bool execute) {
-    var c=new Core{Root=root,WorldPath=world,ClientExe=game,KoSource=source,ModelPath=model,CheckOnly=!execute,WillStart=page<4&&run.Checked};
+    var c=new Core{Root=root,WorldPath=world,ClientExe=game,KoSource=source,ModelPath=model,CheckOnly=!execute,WillStart=easy||page<4&&run.Checked};
     if(page==0) {
       c.On.Add("world");
-      if(quickKo.Checked)c.On.UnionWith(new[]{"ko","names","botfix"});
-      if(quickExtras.Checked)c.On.UnionWith(extraParts);
-      if(quickAi.Checked)c.On.Add("ai");
-      if(quickClient.Checked) {
+      if(easy||quickKo.Checked)c.On.UnionWith(new[]{"ko","names","botfix"});
+      if(easy||quickExtras.Checked)c.On.UnionWith(extraParts);
+      if(easy||quickAi.Checked)c.On.Add("ai");
+      if(easy?HasGame:quickClient.Checked) {
         c.On.UnionWith(new[]{"remember","gm","chat","local"});
-        if(language.Checked)c.On.Add("locale");
+        if(easy?Language.Installed(Path.GetDirectoryName(game))||source!=null:language.Checked)c.On.Add("locale");
       }
     }else if(page==1){
       c.On.UnionWith(parts.Where(x=>x.Value.Checked).Select(x=>x.Key));
@@ -106,7 +106,10 @@ sealed partial class Hub {
       banner+=job.WillStart?(job.NeedsServer||start?"  완료 후 서버를 켭니다.":"  서버는 계속 실행됩니다."):job.NeedsServer?"  완료 후 서버를 꺼 둡니다.":"";
       if(!action)banner=job.NeedsChanges?"점검만 마쳤습니다. 파일과 설정은 바뀌지 않았습니다.":"선택한 항목에서 추가로 적용할 내용이 없습니다.";
       bool accepted;
-      using(var dlg=new Review(action?"적용할 내용을 확인하세요":"설치 상태 점검",banner,Summary(job,false),action?"적용하기":null,null))
+      if(easy&&execute&&job.Skips.Count==0){
+        accepted=!action||EasyConfirm(job);
+        if(!action)done=true;
+      }else using(var dlg=new Review(action?"적용할 내용을 확인하세요":"설치 상태 점검",banner,Summary(job,false),action?"적용하기":null,null))
         accepted=dlg.ShowDialog(this)==DialogResult.OK;
       if(!action||!accepted){
         if(execute&&!job.NeedsChanges&&job.On.Contains("ko"))job.RememberKo();
@@ -134,7 +137,9 @@ sealed partial class Hub {
       if(page==3)LoadValues();
       Sync();
       Status("선택 항목 검증 완료",100);
-      using(var result=new Review("적용을 마쳤습니다",job.Skips.Count>0?"건너뛴 항목이 있습니다. 아래 내용을 확인하세요.":
+      if(easy&&job.Skips.Count==0){
+        home.InstallComplete();
+      }else using(var result=new Review("적용을 마쳤습니다",job.Skips.Count>0?"건너뛴 항목이 있습니다. 아래 내용을 확인하세요.":
         job.WillStart?"세 서비스가 온라인입니다. 런처에서 게임을 시작하세요.":"작업 기록과 백업 경로를 아래에서 확인하세요.",
         Summary(job,true),null,job.Backup.Used?job.Backup.Where:null))result.ShowDialog(this);
       done=true;

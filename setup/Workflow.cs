@@ -131,7 +131,7 @@ partial class Core {
         throw new InvalidDataException("설치된 worldserver_patched.exe가 지원 버전과 다릅니다. 자동 교체하지 않습니다. 기존 파일을 별도 보관한 후 8.1 원본을 선택하세요.");
       WorldPath=Rt.World.PathName;
     }else if(string.IsNullOrWhiteSpace(WorldPath))WorldPath=Discovery.WorldSource(Root);
-    if(!File.Exists(WorldPath))throw new FileNotFoundException("월드 파일이 필요합니다. '빠른 설치'에서 worldserver_patched.7z를 선택하세요.");
+    if(!File.Exists(WorldPath))throw new FileNotFoundException("월드 파일이 필요합니다. '간편 설치'에서 worldserver_patched.7z를 선택하세요.");
     NeedsWorld=true; Change("종료 충돌 수정본 r1  ·  "+ServerFiles.World,true);
   }
   internal void Inspect() {

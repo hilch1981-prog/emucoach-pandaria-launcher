@@ -12,8 +12,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.1.1.0")]
-[assembly:AssemblyFileVersion("3.1.1.0")]
+[assembly:AssemblyVersion("3.2.0.0")]
+[assembly:AssemblyFileVersion("3.2.0.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -125,7 +125,8 @@ partial class Main : Form {
   int Grace { get { return Math.Max(0, 5 - Seconds); } }
   MapWin mapWin;
   DiagnosticsWin diagnostics;
-  static EventWaitHandle showRequest, startRequest, setupRequest;
+  static EventWaitHandle showRequest, startRequest, setupRequest, accountRequest;
+  static bool InitialAccount;
   static bool AutoStart { get { return Environment.GetCommandLineArgs().Skip(1).Any(a => a.Equals("--start", StringComparison.OrdinalIgnoreCase)); } }
 
   public Main() {
@@ -136,14 +137,16 @@ partial class Main : Form {
       RefreshStatus();
       if(!releaseWriting&&!switching&&DateTime.UtcNow>=nextReleaseCheck)UpdateTick();
       if (prompting || hubOpen || !Enabled||opening||switching) return;
+      bool account=accountRequest!=null&&accountRequest.WaitOne(0);
       bool updates=updateRequest!=null&&updateRequest.WaitOne(0);
       bool setup = setupRequest != null && setupRequest.WaitOne(0);
       bool run = startRequest != null && startRequest.WaitOne(0);
       bool show = showRequest != null && showRequest.WaitOne(0);
-      if (!run && !show && !setup&&!updates){UpdateTick();return;}
+      if (!run && !show && !setup&&!updates&&!account){UpdateTick();return;}
       if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
       Activate();
-      if(updates&&phase==0)OpenHub(6);
+      if(account&&phase==0)ManageAccount();
+      else if(updates&&phase==0)OpenHub(6);
       else if (setup && phase==0) OpenHub(0);
       else if (run && phase == 0 && !runtime.Ready) OpenAfterCheck(false);
     };
@@ -152,7 +155,8 @@ partial class Main : Form {
       RefreshStatus();
       tick.Start();
       StartReleaseChecks();
-      if(InitialUpdates)BeginInvoke(new Action(()=>OpenHub(6)));
+      if(InitialAccount)BeginInvoke(new Action(ManageAccount));
+      else if(InitialUpdates)BeginInvoke(new Action(()=>OpenHub(6)));
       else if (!LauncherUpdate.Restarted && (InitialSetup || runtime.WorldProblem!=null && !runtime.Busy || (!AutoStart && !runtime.Busy && LooksNew())))
         BeginInvoke(new Action(()=>OpenHub(0)));
       else if (AutoStart && !runtime.Ready) OpenAfterCheck(false);
@@ -287,6 +291,7 @@ partial class Main : Form {
       var s = runtime.All[index];
       if (s.Ready) continue;
       if (s.Blocked) { Fail(s.Detail); return; }
+      if(s==runtime.World && s.Off)TransientParties.Prepare(runtime);
       Process proc = s.Off ? runtime.Start(s) : s.Current();
       if (proc == null) { Fail(s.Name + " 상태가 바뀌었습니다. 다시 확인하세요."); return; }
       Go(index + 1, proc);
@@ -523,72 +528,6 @@ partial class Main : Form {
     }
   }
 
-  void MakeGm() {
-    runtime.Poll();
-    if (!runtime.Sql.Ready || stopping) {
-      Say("먼저 \"서버 켜기\"로 데이터베이스를 켜 주세요.", true);
-      return;
-    }
-    using (var f = new Form { Text = "GM 계정 만들기", ClientSize = new Size(380, 222), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
-                              StartPosition = FormStartPosition.CenterParent, AutoScaleMode = AutoScaleMode.None, Font = Pal.F(14), ShowInTaskbar = false }) {
-      f.Controls.Add(new Label { Text = "영문자와 숫자만, 각각 16자까지 쓸 수 있습니다.\n이미 있는 계정이면 GM 등급만 올리고 비밀번호는 그대로 둡니다.",
-                                 Bounds = new Rectangle(18, 14, 350, 42) });
-      var a = new TextBox { Bounds = new Rectangle(110, 68, 250, 26), MaxLength = 16 };
-      var b = new TextBox { Bounds = new Rectangle(110, 104, 250, 26), MaxLength = 16, UseSystemPasswordChar = true };
-      var c = new TextBox { Bounds = new Rectangle(110, 140, 250, 26), MaxLength = 16, UseSystemPasswordChar = true };
-      int y = 71;
-      foreach (var t in new[] { "계정 이름", "비밀번호", "한 번 더" }) {
-        f.Controls.Add(new Label { Text = t, Bounds = new Rectangle(18, y, 90, 22) });
-        y += 36;
-      }
-      var ok = new Button { Text = "만들기", Bounds = new Rectangle(170, 180, 92, 30) };
-      var no = new Button { Text = "취소", Bounds = new Rectangle(268, 180, 92, 30), DialogResult = DialogResult.Cancel };
-      f.Controls.AddRange(new Control[] { a, b, c, ok, no });
-      f.AcceptButton = ok;
-      f.CancelButton = no;
-      ok.Click += (o, e) => {
-        Func<string, bool> good = x => System.Text.RegularExpressions.Regex.IsMatch(x, "^[A-Za-z0-9]{1,16}$");
-        string m = null;
-        if (!good(a.Text) || !good(b.Text))
-          m = "영문자와 숫자만 1~16자로 입력해 주세요.";
-        else if (b.Text != c.Text)
-          m = "비밀번호가 서로 다릅니다.";
-        if (m != null) {
-          MessageBox.Show(f, m, f.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-          return;
-        }
-        string res;
-        if (!GmSql(a.Text, b.Text, out res)) {
-          MessageBox.Show(f, "만들지 못했습니다.\n" + res, f.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
-          return;
-        }
-        MessageBox.Show(f, res == "1" ? "이미 있던 계정이라 GM 등급만 올렸습니다.\n비밀번호는 바뀌지 않았습니다." : "GM 계정을 만들었습니다.\n이 이름과 비밀번호로 접속하세요.",
-                        f.Text);
-        f.DialogResult = DialogResult.OK;
-      };
-      f.ShowDialog(this);
-    }
-  }
-  bool GmSql(string u, string pw, out string res) {
-    res = "";
-    try {
-      var i = runtime.MySqlCommand(false);
-      using (var p = Process.Start(i)) {
-        p.StandardInput.Write(
-            "SET @u=UPPER('" + u + "'), @p=UPPER('" + pw +
-            "'); SET @old=(SELECT COUNT(*) FROM account WHERE username=@u); INSERT INTO account (username, sha_pass_hash, email, joindate) SELECT @u, UPPER(SHA1(CONCAT(@u,':',@p))), '', NOW() FROM DUAL WHERE @old=0; SET @id=(SELECT id FROM account WHERE username=@u); INSERT IGNORE INTO realmcharacters (realmid, acctid, numchars) SELECT id, @id, 0 FROM realmlist; REPLACE INTO account_access (id, gmlevel, RealmID) VALUES (@id, 9, -1); SELECT @old;\n");
-        p.StandardInput.Close();
-        var o = p.StandardOutput.ReadToEnd().Trim();
-        p.StandardError.ReadToEnd();
-        p.WaitForExit();
-        res = p.ExitCode == 0 ? o : "DB 요청을 처리하지 못했습니다. 연결과 권한을 확인하세요.";
-        return p.ExitCode == 0 && (o == "0" || o == "1");
-      }
-    } catch (Exception x) {
-      res = x.Message;
-      return false;
-    }
-  }
   [STAThread]
   static void Main_() {
     var args = Environment.GetCommandLineArgs();
@@ -614,7 +553,7 @@ partial class Main : Form {
     Application.SetCompatibleTextRenderingDefault(false);
     try {
       bool choose=args.Contains("--choose");
-      InitialSetup=args.Contains("--setup");InitialUpdates=args.Contains("--updates");
+      InitialAccount=args.Contains("--account");InitialSetup=args.Contains("--setup");InitialUpdates=args.Contains("--updates");
       int worldArg=Array.IndexOf(args,"--world");
       if(worldArg>0 && args.Length>worldArg+1 && File.Exists(args[worldArg+1])) InitialWorld=args[worldArg+1];
       int explicitRoot=Array.IndexOf(args,"--root");
@@ -641,7 +580,7 @@ partial class Main : Form {
     using (var m = new Mutex(true, owner + "_run", out first)) {
       if (!first) {
         try {
-          using (var ev = EventWaitHandle.OpenExisting(owner + (InitialUpdates?"_updates":InitialSetup ? "_setup" : AutoStart ? "_start" : "_show"))) ev.Set();
+          using (var ev = EventWaitHandle.OpenExisting(owner + (InitialAccount?"_account":InitialUpdates?"_updates":InitialSetup ? "_setup" : AutoStart ? "_start" : "_show"))) ev.Set();
         } catch (WaitHandleCannotBeOpenedException) {
           MessageBox.Show("이 서버의 통합 런처가 시작되고 있습니다.", "판다리아 통합 런처");
         }
@@ -651,7 +590,7 @@ partial class Main : Form {
         try {
           File.WriteAllText(Path.Combine(Discovery.Root, "launcher_v31_error.txt"), DateTime.Now + "\r\n" + x, Encoding.UTF8);
         } catch {}
-        MessageBox.Show("런처에 오류가 생겼습니다.\nlauncher_v30_error.txt 파일을 확인하세요.", "판다리아 통합 런처");
+        MessageBox.Show("런처에 오류가 생겼습니다.\nlauncher_v31_error.txt 파일을 확인하세요.", "판다리아 통합 런처");
       };
       AppDomain.CurrentDomain.UnhandledException += (o, e) => die(e.ExceptionObject);
       Application.ThreadException += (o, e) => {
@@ -662,6 +601,7 @@ partial class Main : Form {
         using (showRequest = new EventWaitHandle(false, EventResetMode.AutoReset, owner + "_show"))
         using (startRequest = new EventWaitHandle(false, EventResetMode.AutoReset, owner + "_start"))
         using (setupRequest = new EventWaitHandle(false, EventResetMode.AutoReset, owner + "_setup"))
+        using (accountRequest = new EventWaitHandle(false, EventResetMode.AutoReset, owner + "_account"))
         using (updateRequest = new EventWaitHandle(false, EventResetMode.AutoReset, owner + "_updates"))
         using (var form = new Main()) Application.Run(form);
       } catch (Exception x) { die(x); }

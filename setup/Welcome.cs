@@ -23,7 +23,7 @@ sealed class Welcome:Studio {
       Design.Art(g,new Rectangle(0,0,280,285));
       Ui.Mark(g,32,252,5,Ui.Gold);Ui.Rule(g,45,252,68,252,Ui.Gold);
       Ui.T(g,"P A N D A R I A    /    8 . 1",78,237,190,28,13,Ui.Gold,true,TextFormatFlags.Left,"Segoe UI");
-      Ui.T(g,"판다리아",25,264,236,77,48,Ui.White,true,TextFormatFlags.Left,"Batang");
+      Ui.Brand(g,29,280,46);
       Ui.T(g,"통합 런처   "+LauncherUpdate.Label,30,335,217,32,20,Ui.Gold,true);
       Ui.T(g,"5.4.8    ·    빌드 18414",30,370,217,27,15,Ui.Quiet);
       Ui.Rule(g,30,418,248,418,Design.Line);

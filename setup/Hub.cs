@@ -18,8 +18,8 @@ sealed partial class Hub : Studio {
   readonly Panel[] panels=new Panel[7];
   readonly NavItem[] nav=new NavItem[7];
   const int PageWidth=780;
-  readonly string[] titles={"빠른 설치","한글 패치","AI 대화","월드 설정","클라이언트","사용 안내","GitHub 업데이트"};
-  readonly string[] labels={"빠른 설치","한글 패치","KANANA 한국어 대화","월드 설정","게임 설치와 연결","처음부터 게임 접속까지","GitHub 업데이트"};
+  readonly string[] titles={"간편 설치","한글 패치","AI 대화","월드 설정","클라이언트","사용 안내","GitHub 업데이트"};
+  readonly string[] labels={"세부 설치 옵션","한글 패치","KANANA 한국어 대화","월드 설정","게임 설치와 연결","처음부터 게임 접속까지","GitHub 업데이트"};
   readonly string[] glyphs={"ok","world","ai","conf","pc","log","get"};
   readonly string[] prompts={
     "설치 위치를 확인하고 필요한 기능을 고르세요. 이미 적용된 항목은 건너뜁니다.",
@@ -52,7 +52,7 @@ sealed partial class Hub : Studio {
     art=new Bitmap(216,155);
     using(var g=Graphics.FromImage(art)){
       g.Clear(Design.Nav);Design.Art(g,new Rectangle(0,0,216,155));
-      Ui.T(g,"판다리아",21,58,174,53,36,Ui.White,true,TextFormatFlags.Left,"Batang");
+      Ui.Brand(g,24,66,35);
       Ui.T(g,"통합 런처    /    "+LauncherUpdate.Label,25,107,180,26,14,Ui.Gold,true);
     }
     rail.BackgroundImage=art;rail.BackgroundImageLayout=ImageLayout.None;
@@ -69,8 +69,8 @@ sealed partial class Hub : Studio {
     B(rail,"설치 위치 변경","folder",3,17,597,182,44,Switch,14);
     heading=L(this,"",246,18,601,46,29,Ui.White,true);
     subhead=L(this,"",248,65,794,27,15,Ui.Quiet);
-    guide=B(this,"사용 안내","log",3,897,26,130,40,()=>ShowPage(5),14);
-    Box(this,248,545,780,1,Design.Line);
+    guide=B(this,"사용 안내","log",3,897,26,130,40,()=>ShowPage(easy?7:5),14);
+    divider=Box(this,248,545,780,1,Design.Line);
     footerOptions=Box(this,245,549,786,46,Design.Canvas);
     run=Put(footerOptions,new CheckBox{Text="적용 후 서버 켜기",Checked=true,ForeColor=Design.Clear,Font=Ui.F(15,true),Cursor=Cursors.Hand},4,4,195,37);
     run.CheckedChanged+=(s,e)=>UpdateButtons();
@@ -78,10 +78,11 @@ sealed partial class Hub : Studio {
     selectionInfo.TextAlign=ContentAlignment.MiddleRight;
     Footer(248,604,370);
     preview=B(this,"점검","check",2,626,598,107,49,()=>Do(false),15);
-    apply=B(this,"적용하기","ok",0,742,596,174,53,()=>Do(true),16);
+    apply=B(this,"적용하기","ok",0,742,596,174,53,Primary,16);
     CloseButton=B(this,"닫기","back",3,925,598,103,49,StopOrClose);
     Quick(panels[0]);Korean(panels[1]);Ai(panels[2]);World(panels[3]);Client(panels[4]);Help(panels[5]);ReleasePage(panels[6]);
     Activity=Put(this,new ActivityView{Visible=false},248,104,PageWidth,434);
+    MakeEasyPage();
     joined=true;
     Sync(); ShowPage(index);CheckWithSelection();
     KeyDown+=(s,e)=>{
@@ -94,10 +95,10 @@ sealed partial class Hub : Studio {
       if(Busy)return;
       try {
         foreach(string f in (string[])e.Data.GetData(DataFormats.FileDrop)){
-          if(Discovery.ValidExe(f)){GameChosen(f);ShowPage(4);}
-          else if(Directory.Exists(f)&&Discovery.ClientAt(f)!=null){GameChosen(Discovery.ClientAt(f));ShowPage(4);}
-          else if(Directory.Exists(f)&&Language.Source(f)!=null){ChooseKo(f);ShowPage(4);}
-          else if(Package.Client.Size(f)){ShowPage(4);InstallZip(f);return;}
+          if(Discovery.ValidExe(f)){GameChosen(f);if(!easy)ShowPage(4);}
+          else if(Directory.Exists(f)&&Discovery.ClientAt(f)!=null){GameChosen(Discovery.ClientAt(f));if(!easy)ShowPage(4);}
+          else if(Directory.Exists(f)&&Language.Source(f)!=null){ChooseKo(f);if(!easy)ShowPage(4);}
+          else if(Package.Client.Size(f)){if(!easy)ShowPage(4);InstallZip(f);return;}
           else if(Package.Model.Size(f)){model=f;aiEnabled.Checked=true;ShowPage(2);}
           else if(Package.World.Size(f)||Path.GetFileName(f).Equals(ServerFiles.World,SafeFiles.Ci)){world=f;ShowPage(0);}
           else Info("서버용 월드 파일, 게임 ZIP 또는 실행 파일, koKR 폴더나 KANANA 모델을 끌어 놓으세요.");

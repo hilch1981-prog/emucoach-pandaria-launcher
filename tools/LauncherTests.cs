@@ -158,7 +158,7 @@ static class LauncherTests {
       Test(File.ReadAllText(test.ExitLog).Contains("Unit 416"),"preserve previous error even if Server.log is overwritten");
       string launcher=Path.Combine(build,"판다리아 통합 런처.exe");
       var a=Assembly.Load(File.ReadAllBytes(launcher));
-      Test(a.GetName().Version.ToString()=="3.1.1.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.2.0.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');
@@ -177,6 +177,32 @@ static class LauncherTests {
       BindingFlags inst=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
       var typeHub=a.GetType("Hub",true);
       var typeMain=a.GetType("Main",true);
+      var accountType=a.GetType("AccountStore",true);
+      var accountView=a.GetType("AccountDialog",true);
+      var model=a.GetType("AccountInfo",true);
+      Test((int)accountType.GetField("MiniBar",flags).GetRawConstantValue()==7,"EmuCoach 8.1 GM Mini Bar security");
+      Func<string,bool> validName=s=>(bool)accountType.GetMethod("Valid",flags).Invoke(null,new object[]{s});
+      Test(validName("Panda")&&validName("Panda12345678901")&&!validName("Panda123456789012")&&!validName("홍길동")&&!validName("A\\n")&&!validName("x'"),"account input format, max length and complete matching");
+      Test(typeMain.GetMethod("GmSql",inst)==null&&typeMain.GetMethod("ManageAccount",inst)!=null,"no old silent privilege elevation");
+      using(var ui=(IDisposable)Activator.CreateInstance(accountView,inst,null,new object[]{path},null)){
+        var role=accountView.GetField("role",inst).GetValue(ui);
+        var save=accountView.GetField("save",inst).GetValue(ui);
+        var entry=Activator.CreateInstance(model,true);
+        Action display=()=>accountView.GetMethod("Display",inst).Invoke(ui,new[]{entry});
+        var enabled=save.GetType().GetProperty("Enabled",inst);
+        var toggle=role.GetType().GetProperty("Checked",inst);
+        Func<string> text=()=>(string)save.GetType().GetProperty("Text",inst).GetValue(save,null);
+        model.GetField("Name",inst).SetValue(entry,"PANDA");
+        display();
+        Test(!(bool)toggle.GetValue(role,null)&&!(bool)enabled.GetValue(save,null),"new account is ordinary until explicitly changed");
+        model.GetField("Id",inst).SetValue(entry,1u);display();
+        toggle.SetValue(role,true,null);
+        Test(text()=="GM 권한 부여"&&(bool)enabled.GetValue(save,null),"existing account promotion control");
+        model.GetField("Global",inst).SetValue(entry,9);display();
+        Test((bool)toggle.GetValue(role,null)&&!(bool)enabled.GetValue(save,null),"do not silently lower an existing administrator");
+        toggle.SetValue(role,false,null);
+        Test(text()=="GM 권한 회수"&&(bool)enabled.GetValue(save,null),"uncheck to prepare an explicit revocation");
+      }
       discover.GetField("Root",flags).SetValue(null,path);
       using(var owner=(IDisposable)Activator.CreateInstance(typeMain,true)){
         var server=typeMain.GetField("runtime",inst).GetValue(owner);
@@ -194,8 +220,15 @@ static class LauncherTests {
             string label=fresh?"new server":"existing server";
             Test((bool)check.GetValue(extra,null),"default bot expansion on / "+label);
             Test(ids.All(choose().Contains),"quick install includes all three bot actions / "+label);
+            Test((bool)typeHub.GetField("easy",inst).GetValue(h),"simple installation by default / "+label);
+            typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{7});
+            Test(!(bool)typeHub.GetField("easy",inst).GetValue(h),"advanced settings are optional / "+label);
             check.SetValue(extra,false,null);
             Test(!ids.Any(choose().Contains),"user may disable bot expansion / "+label);
+            typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{0});
+            Test(ids.All(choose().Contains),"simple mode has its own defaults / "+label);
+            typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{7});
+            Test(!ids.Any(choose().Contains),"advanced selection survives opening simple mode / "+label);
             typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{1});
             Test(ids.All(choose().Contains),"full Korean tab defaults include all three bot actions / "+label);
           }

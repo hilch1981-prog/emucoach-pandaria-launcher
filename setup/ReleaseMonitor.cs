@@ -186,7 +186,7 @@ partial class Main {
         await Task.Run(()=>{
           job.Inspect();
           if(job.NeedsServer&&job.Rt.Busy)throw new IOException("서버가 켜져 있습니다. 종료 후 다시 확인하세요.");
-          if(job.NeedsWorld)throw new IOException("통합 설치에서 서버 원본을 먼저 확인하세요.");
+          if(job.NeedsWorld)throw new IOException("간편 설치에서 서버 원본을 먼저 확인하세요.");
           if(job.Skips.Count>0)throw new IOException(string.Join(" / ",job.Skips));
           job.Prepare();
           if(Discovery.ValidExe(file)&&Language.Running(Path.GetDirectoryName(file)))throw new IOException("게임이 실행 중입니다.");

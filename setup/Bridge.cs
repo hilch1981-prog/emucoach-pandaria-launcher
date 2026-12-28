@@ -36,6 +36,7 @@ partial class Main {
       ResetView();
     }
   }
+  internal void InstallComplete(){Say(Discovery.ValidExe(client)?"설치 완료  ·  처음이라면 계정 생성 후 게임을 시작하세요.":"서버 준비 완료  ·  게임 찾기에서 클라이언트를 연결하세요.");}
   internal void ResetView(){
     runtime.Reload(true);client=null;LoadIni();nextClientRead=DateTime.MinValue;
     notice=null;noteBad=false;

@@ -24,7 +24,8 @@ sealed partial class Hub {
     if(page==5||page==6||page==3)return;
     int key=revision;
     if(page==4&&!Discovery.ValidExe(game)){Status("클라이언트를 연결하면 자동으로 점검합니다.");return;}
-    Status("선택한 항목 자동 점검 중",-1);
+    if(easy){easyCurrent=false;UpdateEasy();}
+    Status(easy?"서버와 게임을 확인하고 있습니다.":"선택한 항목 자동 점검 중",-1);
     try{
       await Task.Delay(550);
       if(IsDisposed||key!=revision||Busy)return;
@@ -39,6 +40,7 @@ sealed partial class Hub {
         c.Todo.Count>0?"확인할 항목 "+c.Todo.Count+"개":"추가 변경 없음";
       if(data!=null&&data.Any(s=>s.Pending))msg="업데이트 대기 · 설치 창을 닫으면 자동 적용";
       else if(data==null||data.Any(s=>s.Info==null||s.Origin!=null&&s.Origin.StartsWith("연결 대기")))msg+=" · 오프라인";
+      EasyResult(c,data!=null&&data.Any(s=>s.Pending));
       Status("자동 점검 완료   ·   "+msg,100);
       Tips.SetToolTip(MessageLine,Summary(c,false));
     }catch(OperationCanceledException){}
@@ -106,10 +108,10 @@ partial class Main {
       await Task.Run(()=>job.Inspect());
       if(IsDisposed||job.Work.Cancel)return;
       string s=job.Todo.Count==0&&job.Skips.Count==0?"추가 변경 없음":"확인할 항목 "+job.Todo.Count+"개 · 보류 "+job.Skips.Count+"개";
-      runtime.Log("빠른 설치 자동 점검   "+s);
+      runtime.Log("간편 설치 자동 점검   "+s);
       if(!noteBad&&UpdateIdle())Say("자동 점검 완료   ·   "+s);
     }catch(OperationCanceledException){auditAfter=DateTime.UtcNow.AddSeconds(12);}
-    catch(Exception x){if(!IsDisposed)runtime.Log("빠른 설치 자동 점검 대기   "+x.Message);}
+    catch(Exception x){if(!IsDisposed)runtime.Log("간편 설치 자동 점검 대기   "+x.Message);}
     finally{readingStatus=false;auditWork=null;}
   }
   async void UpdateTick(){

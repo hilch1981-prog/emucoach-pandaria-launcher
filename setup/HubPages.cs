@@ -31,9 +31,9 @@ sealed partial class Hub {
     string[] titles={"서버 준비","패치와 AI","게임 연결","접속과 종료"};
     string[] notes={
       "서버 파일 두 개를 받은 뒤 ‘설치 위치 변경’에서 압축을 풉니다.\n설치된 서버가 있다면 MOPPREMIUM을 선택하세요.",
-      "빠른 설치에서 항목을 고르고 적용합니다. KANANA는 약 1.5 GB입니다.\n월드는 종료 충돌을 수정한 worldserver_patched.exe로만 켜집니다.",
+      "간편 설치에서 위치를 확인하고 시작하세요. AI 모델은 약 1.5 GB입니다.\n월드는 종료 충돌을 수정한 worldserver_patched.exe로만 켜집니다.",
       "기존 Wow-64.exe를 고르거나 ‘게임 받기’ 후 ‘ZIP 설치’를 누르세요.\n영문판에서 한글을 쓰려면 보유한 18414용 Data\\koKR 폴더를 선택하세요.",
-      "세 서비스가 온라인이면 게임을 시작하세요. 처음이면 GM 계정에서 계정을 만드세요.\n게임 종료 후 ‘서버 끄기’를 눌러 저장과 DB 종료를 마치세요."
+      "‘계정 생성’에서 이름과 비밀번호를 넣으세요. GM이 필요할 때만 체크하세요.\n기존 이름을 입력하면 GM 권한을 주거나 회수할 수 있습니다. 적용 후 다시 로그인하세요."
     };
     for(int i=0;i<4;i++){
       int y=i*77;
@@ -49,7 +49,7 @@ sealed partial class Hub {
     Link(p,"백업 폴더",398,352,117,OpenBackup);
     Link(p,"복구 안내",522,352,127,RestoreHelp);
     Link(p,"작업 기록",655,352,125,()=>ViewText(Path.Combine(root,@"KO_Patch\ko_patch_log.txt")));
-    L(p,"단축키     F1   사용 안내        F5   점검        Ctrl + I   통합 설치        Ctrl + U   업데이트        Ctrl + M   지도",0,393,780,30,14,Ui.Gold);
+    L(p,"단축키     F1   사용 안내        F5   점검        Ctrl + I   간편 설치        Ctrl + U   업데이트        Ctrl + N   계정 생성",0,393,780,30,14,Ui.Gold);
   }
   void RestoreHelp(){
     Info("적용 전으로 돌아가기\n\n1. 게임을 종료하고 서버 끄기에서 모든 서비스가 꺼졌는지 확인합니다.\n2. 백업 폴더에서 해당 시각의 ‘복구 목록.txt’를 엽니다.\n3. 현재 상태도 별도 보관한 뒤 교체 항목만 원래 위치로 복사합니다. Client는 선택한 게임 폴더를 뜻합니다.\n4. DB 전체를 복구하려면 DB-backup.ok가 있어야 합니다. 기존 data 폴더는 다른 이름으로 보관하고 백업의 data 폴더 전체를 복사합니다. 파일을 섞지 마세요.\n\nDB 복구 시 백업 시점 이후의 캐릭터 진행 내용도 되돌아갑니다.");
@@ -68,7 +68,7 @@ sealed partial class Hub {
     var p=FilePick("월드 파일 선택","8.1 월드 파일|*.7z;worldserver_patched.exe",world??Discovery.Downloads);
     if(p==null)return;
     if(p.EndsWith(".7z",SafeFiles.Ci)&&!Package.World.Size(p))throw new InvalidDataException("월드 압축 파일 크기가 다릅니다.");
-    world=p;Sync();Status("월드 원본 선택 완료  ·  적용 전에 검증합니다.");
+    world=p;Sync();Status("월드 파일을 선택했습니다. 설치 전에 확인합니다.");
   }
   void PickGame(){
     var p=FilePick("판다리아 5.4.8 게임 실행 파일","게임 실행 파일|Wow-64.exe;Wow.exe;Mists of Pandaria.exe",game??Path.GetDirectoryName(root));
@@ -77,7 +77,7 @@ sealed partial class Hub {
   void GameChosen(string p){
     if(!Discovery.ValidExe(p))throw new IOException("빌드 18414 게임 실행 파일과 Data 폴더가 필요합니다.");
     fetched=0;game=p;source=null;language.Checked=Language.Installed(Path.GetDirectoryName(game));quickClient.Checked=true;
-    Sync();Status("게임 경로 선택 완료  ·  연결 저장을 눌러 주세요.");
+    Sync();Status(easy?"게임 확인 완료  ·  설치 후 시작을 눌러 주세요.":"게임 경로 선택 완료  ·  연결 저장을 눌러 주세요.");
   }
   void ChooseKo(string existing){
     var p=existing??Folder("같은 버전의 한글판 게임 또는 Data\\koKR 폴더를 선택하세요.",game==null?Path.GetDirectoryName(root):Path.GetDirectoryName(game));
@@ -116,7 +116,7 @@ sealed partial class Hub {
       var w=new WorkReport();SetBusy(w);
       string file=await Task.Run(()=>Install.Client(path,parent,w));
       GameChosen(file);
-      Status("압축 해제 완료  ·  접속 설정을 저장하세요.",100);
+      Status(easy?"압축 해제 완료  ·  설치 후 시작을 눌러 주세요.":"압축 해제 완료  ·  접속 설정을 저장하세요.",100);
     }catch(Exception x){Error(x);}finally{if(Busy)Unlock();}
   }
   void Switch(){
@@ -154,11 +154,18 @@ sealed partial class Hub {
   }
   void ShowPage(int index){
     if(Busy)return;
+    easy=index==0;
+    if(index==7)index=0;
+    easyCurrent=false;
     page=index;
-    for(int i=0;i<panels.Length;i++){panels[i].Visible=i==index;nav[i].Chosen=i==index;nav[i].Invalidate();}
-    heading.Text=labels[index];subhead.Text=prompts[index];guide.Visible=page!=5;
-    footerOptions.Visible=page!=5;
-    preview.Visible=page!=5;
+    SuspendLayout();
+    SizeHub(false);
+    for(int i=0;i<panels.Length;i++){panels[i].Visible=!easy&&i==index;nav[i].Chosen=i==index;nav[i].Invalidate();}
+    heading.Text=easy?"간편 설치":labels[index];subhead.Text=easy?"서버와 게임을 자동으로 찾습니다. 위치만 확인하고 시작하세요.":prompts[index];guide.Visible=page!=5;
+    ResumeLayout(false);
+    Text=easy?"판다리아  ·  간편 설치":"판다리아  ·  설정 및 관리";
+    footerOptions.Visible=!easy&&page!=5;
+    preview.Visible=!easy&&page!=5;
     run.Visible=page<=3;
     UpdateButtons();
     InvalidateCheck();
@@ -168,6 +175,8 @@ sealed partial class Hub {
   }
   void UpdateButtons(){
     if(!joined||Busy)return;
+    if(easy){UpdateEasy();return;}
+    apply.AccessibleName=null;
     preview.Text=page==6?"새로고침":"재점검";
     if(page==6) {
       int n=releaseChoices.Values.Count(c=>c.Checked&&c.Enabled);
@@ -177,7 +186,7 @@ sealed partial class Hub {
     }
     if(page==3)ReadValues(false);
     bool on=run.Checked&&page<4;
-    apply.Text=page==0?(on?"설치 후 시작":"선택 설치"):page==1?"한글 패치 적용":page==2?(aiEnabled.Checked?"AI 설치 · 적용":"AI 끄기"):page==3?"변경 저장":page==4?"연결 저장":"빠른 설치";
+    apply.Text=page==0?(on?"설치 후 시작":"선택 설치"):page==1?"한글 패치 적용":page==2?(aiEnabled.Checked?"AI 설치 · 적용":"AI 끄기"):page==3?"변경 저장":page==4?"연결 저장":"간편 설치";
     apply.Enabled=page==3?draft.Count>0:page!=4||Discovery.ValidExe(game);
     preview.Enabled=page!=4||Discovery.ValidExe(game);
     selectionInfo.Text=page==4?"게임을 켠 상태에서는 점검만 가능합니다. 저장 전에는 게임을 닫아 주세요.":page==3?draft.Count+"개 변경  ·  "+(on?"저장 후 자동 시작":"저장 후 서버 종료 유지"):
@@ -187,14 +196,16 @@ sealed partial class Hub {
     InvalidateCheck();
     foreach(Control item in rail.Controls)if(item is Button)item.Enabled=false;
     panels[page].Visible=guide.Enabled=preview.Enabled=apply.Enabled=footerOptions.Visible=false;
+    SizeHub(true);
     Activity.Reset(titles[page]+"   /   진행 상황");
     Activity.Visible=true;Activity.BringToFront();BeginWork(w,true);
   }
   void Unlock(){
     EndWork();Activity.Visible=false;
     foreach(Control item in rail.Controls)if(item is Button)item.Enabled=true;
-    panels[page].Visible=guide.Enabled=preview.Enabled=apply.Enabled=true;
-    footerOptions.Visible=page!=5;
+    SizeHub(false);
+    panels[page].Visible=!easy;guide.Enabled=preview.Enabled=apply.Enabled=true;
+    footerOptions.Visible=!easy&&page!=5;
     UpdateButtons();
   }
 }
