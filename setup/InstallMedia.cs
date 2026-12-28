@@ -22,9 +22,9 @@ sealed class InstallMedia:Studio {
     if(server&&local!=null&&companion==null)SetArchive(local);
     parent=SuggestedParent(server,root,game);
     options=Box(this,32,14,780,467,Design.Canvas);
-    L(options,server?"서버 설치":"클라이언트 설치",0,2,515,45,27,Ui.White,true);
-    L(options,server?"서버 설치와 함께 한글 패치, 봇 설정과 카나나 모델(약 1.5 GB)을 적용합니다.":
-      "게임을 설치한 뒤 GM 미니바와 봇 대화를 자동으로 받아 적용합니다.",2,51,765,29,15,Ui.Quiet);
+    L(options,server?"서버 설치":"클라이언트 설치",0,2,515,45,28,Interior.Gold,true);
+    L(options,server?"한글 패치, 봇 설정, 로컬 AI 모델(약 1.5 GB)을 함께 설치합니다.":
+      "GM 미니바와 봇 대화도 함께 설치합니다.",2,51,765,29,15,Ui.Quiet);
     var dest=Box(options,0,94,780,105,Design.Card);
     L(dest,"설치할 폴더",19,9,370,35,17,Ui.White,true);
     target=PathLabel(dest,null,"",19,50,741,42);

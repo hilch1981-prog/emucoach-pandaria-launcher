@@ -24,23 +24,19 @@ sealed class UpdateRow:CheckBox {
   protected override void OnMouseLeave(EventArgs e){hot=false;Invalidate();base.OnMouseLeave(e);}
   protected override void OnPaint(PaintEventArgs e){
     var g=e.Graphics;
-    g.Clear(down&&Enabled?Design.Mix(Design.Shade,Ui.Gold,.1f):hot&&Enabled||Focused&&ShowFocusCues?Design.Shade:Design.Bar);
-    Ui.Rule(g,14,Height-1,Width-14,Height-1,Color.FromArgb(36,51,51));
-    if(Mandatory)Ui.T(g,"필수",7,0,58,Height,14,Ui.Gold,true,TextFormatFlags.HorizontalCenter);
-    else{
-      var outline=Checked&&Enabled?Ui.Gold:Enabled?Ui.Quiet:Design.Line;
-      Design.Shape(g,new RectangleF(25,13,18,18),Checked&&Enabled?Ui.Gold:Design.Canvas,outline,6);
-      if(Checked){
-        using(var p=new Pen(Enabled?Ui.Dark:Ui.Quiet,1.9f))
-          g.DrawLines(p,new[]{new Point(29,22),new Point(33,26),new Point(40,18)});
-      }
+    Interior.Below(g,this);
+    if(Enabled&&(hot||down||Focused&&ShowFocusCues)){
+      using(var b=new SolidBrush(Color.FromArgb(down?57:23,Interior.Gold)))g.FillRectangle(b,0,0,Width,Height);
     }
-    Ui.T(g,Text,75,0,156,Height,16,Enabled||Mandatory?Ui.White:Design.Sub,true);
+    Ui.Rule(g,1,0,Width-2,0,Color.FromArgb(74,145,166,167));
+    if(Mandatory)Ui.T(g,"필수",6,0,58,Height,14,Ui.Gold,true,TextFormatFlags.HorizontalCenter);
+    else Interior.Tick(g,new Rectangle(24,(Height-16)/2,16,16),CheckState,Enabled,hot||Focused);
+    Ui.T(g,Text,72,0,167,Height,15,Enabled||Mandatory?Ui.White:Design.Sub,true);
     var center=TextFormatFlags.HorizontalCenter;
-    Ui.T(g,InstallState.Text(State),232,0,112,Height,14,InstallState.Ink(State),true,center);
+    Interior.Badge(g,InstallState.Text(State),new Rectangle(232,0,112,Height),InstallState.Ink(State),13);
     Ui.T(g,From,362,0,99,Height,14,Design.Clear,false,center);
     Ui.T(g,To,485,0,98,Height,14,Design.Clear,false,center);
-    Ui.T(g,Badge,594,0,180,Height,14,Ink,true,center);
+    Interior.Badge(g,Badge,new Rectangle(594,0,175,Height),Ink,13);
     if(Focused&&ShowFocusCues)Design.FocusRing(g,new RectangleF(2,2,Width-5,Height-5),false);
   }
 }
@@ -56,30 +52,35 @@ sealed partial class Hub {
   bool binding,versionCheck=true;
   bool RequiredKo {get{return easy&&presence.Korean==Present.No;}}
   void MakeUpdates(Panel host){
-    host.Paint+=(s,e)=>Ui.Glyph(e.Graphics,"world",2,14,24,Ui.Gold);
-    L(host,"한글화 설치",39,4,107,43,19,Ui.White,true);
-    koSummary=L(host,"확인 중…",148,5,140,42,15,Ui.Quiet,true);
-    quickSummary=L(host,"",291,5,482,42,14,Design.Sub);
+    host.Paint+=(s,e)=>{
+      Ui.Glyph(e.Graphics,"world",13,12,24,Interior.Gold);
+      Ui.Glyph(e.Graphics,"refresh",548,271,16,Interior.Gold);
+    };
+    L(host,"한글화 설치",44,4,113,43,19,Ui.White,true);
+    koSummary=Badge(host,155,5,130,42,13);
+    var modelBand=Box(host,386,5,391,39,Interior.Well);
+    quickSummary=L(modelBand,"",6,0,375,39,14,Design.Sub);
     quickSummary.TextAlign=ContentAlignment.MiddleRight;
-    var head=Box(host,0,52,780,30,Design.Card);
+    var head=Box(host,0,50,780,208,Design.Card);
     L(head,"선택",11,0,50,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
-    L(head,"항목",77,0,144,29,13,Ui.Quiet,true);
+    L(head,"항목",72,0,144,29,13,Ui.Quiet,true);
     L(head,"설치 상태",232,0,112,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
     L(head,"설치 버전",362,0,99,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
     L(head,"최신 버전",485,0,98,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
     L(head,"업데이트",594,0,180,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
     for(int i=0;i<4;i++){
       var c=E81Channel.All[i];
-      var control=Put(host,new UpdateRow(c),0,82+i*44,780,44);
+      var control=Put(head,new UpdateRow(c),2,30+i*44,776,44);
       compact.Add(c.Id,control);
       control.CheckedChanged+=(s,e)=>Mark(c.Id,control.Checked);
     }
-    quickRepair=Put(host,new CheckBox{Checked=true,Text="같은 버전의 애드온도 복구",ForeColor=Design.Clear,Font=Ui.F(14),Cursor=Cursors.Hand},6,259,254,39);
+    quickRepair=Put(host,new GoldCheck{Checked=true,Text="같은 버전의 애드온도 복구",ForeColor=Design.Clear,Font=Ui.F(14),Cursor=Cursors.Hand},6,259,254,39);
     quickRepair.CheckedChanged+=(s,e)=>repair.Checked=quickRepair.Checked;
     repair.CheckedChanged+=(s,e)=>quickRepair.Checked=repair.Checked;
     Tips.SetToolTip(quickRepair,"직접 바꾼 애드온 파일을 유지하려면 체크를 해제하세요. 교체 전 원본을 백업합니다.");
-    L(host,"자동 갱신 켜짐",461,259,181,39,14,Ui.Teal,true).TextAlign=ContentAlignment.MiddleRight;
-    retryEasy=Link(host,"다시 확인",662,262,110,RefreshReleases);
+    L(host,"자동 갱신 켜짐",566,259,91,39,14,Interior.Gold,true).TextAlign=ContentAlignment.MiddleRight;
+    var again=B(host,"다시 확인","refresh",2,657,261,121,36,RefreshReleases,14);
+    again.Bare=true;retryEasy=again;
   }
   void Mark(string id,bool selected){
     if(binding||!joined||Busy)return;

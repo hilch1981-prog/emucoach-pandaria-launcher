@@ -17,24 +17,27 @@ sealed partial class Hub {
   internal bool ReturnSetup {get{return easy;}}
   void ReleasePage(Panel p){
     var top=Box(p,0,0,780,59,Design.Bar);
-    L(top,"자동 갱신 항상 켜짐",16,7,209,43,15,Ui.Teal,true);
+    top.Paint+=(s,e)=>Ui.Glyph(e.Graphics,"refresh",15,18,22,Interior.Gold);
+    L(top,"자동 갱신 항상 켜짐",45,7,165,43,15,Interior.On,true);
     networkHint=L(top,"",216,6,546,46,14,Design.Sub);
     networkHint.TextAlign=ContentAlignment.MiddleRight;
     for(int i=0;i<4;i++){
       var c=E81Channel.All[i];int y=71+76*i;
       var row=Box(p,0,y,780,68,Design.Bar);
-      var choice=C(row,c.Title,"설치 버전을 확인합니다.",true,0,0,515,68);
+      string icon=new[]{"home","crown","chat","world"}[i];
+      row.Paint+=(s,e)=>Ui.Glyph(e.Graphics,icon,17,21,24,Interior.Gold);
+      var choice=C(row,c.Title,"설치 버전을 확인합니다.",true,40,2,497,64);
       choice.Name="release_"+c.Id;
       choice.CheckedChanged+=(s,e)=>Mark(c.Id,choice.Checked);
       releaseChoices[c.Id]=choice;
-      var badge=L(row,"확인 중…",523,7,240,54,14,Ui.Quiet,true);
+      var badge=Badge(row,548,7,215,54,14);
       badge.TextAlign=ContentAlignment.MiddleCenter;
       releaseBadges.Add(c.Id,badge);
     }
-    repair=Put(p,new CheckBox{Checked=true,Text="같은 버전의 애드온도 복구",ForeColor=Design.Clear,Font=Ui.F(14),Cursor=Cursors.Hand},2,379,240,44);
+    repair=Put(p,new GoldCheck{Checked=true,Text="같은 버전의 애드온도 복구",ForeColor=Design.Clear,Font=Ui.F(14),Cursor=Cursors.Hand},2,379,240,44);
     Tips.SetToolTip(repair,"선택한 애드온의 변경된 파일을 백업한 후 원래 버전으로 복구합니다. 직접 수정한 파일을 유지하려면 체크를 해제하세요.");
     L(p,"서명과 SHA-256을 확인한 자료만 적용합니다.",252,382,376,38,14,Design.Sub);
-    Link(p,"백업 열기",650,385,125,OpenBackup);
+    B(p,"백업 열기","folder",2,647,382,131,38,OpenBackup,14);
   }
   void RenderPage(){
     networkHint.Text=versionCheck?"최신 배포 정보와 설치 파일을 확인합니다.":

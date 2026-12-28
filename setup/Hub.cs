@@ -21,7 +21,7 @@ sealed partial class Hub : Studio {
   readonly string[] prompts={
     "새로 설치하거나 기존 폴더를 선택하세요.","","",
     "변경한 값과 적용 방식은 저장 전에 확인할 수 있습니다.",
-    "기존 게임의 접속 주소와 언어를 관리합니다. 설치와 업데이트는 간편 설치에서 진행하세요.",
+    "게임의 접속 주소와 언어를 관리합니다.",
     "간편 설치부터 게임 접속과 종료까지 필요한 내용을 모았습니다.",
     "선택 항목을 적용하기 전에 원본을 백업합니다."
   };
@@ -36,10 +36,6 @@ sealed partial class Hub : Studio {
   readonly Dictionary<string,Control> editors=new Dictionary<string,Control>();
   readonly Dictionary<string,string> originals=new Dictionary<string,string>();
   readonly Dictionary<string,string> draft=new Dictionary<string,string>();
-  protected override void OnPaintBackground(PaintEventArgs e){
-    base.OnPaintBackground(e);
-    if(e.ClipRectangle.Top<84)e.Graphics.DrawImageUnscaled(Design.Banner,0,0);
-  }
   internal Hub(Main owner,int index):base("판다리아  ·  간편 설치",844,667){
     home=owner;rt=owner.Server;root=rt.Root;game=owner.SelectedGame;
     world=Main.InitialWorld??Discovery.WorldSource(root);
@@ -47,13 +43,13 @@ sealed partial class Hub : Studio {
     for(int i=0;i<panels.Length;i++){
       panels[i]=Box(this,32,104,PageWidth,434,Design.Canvas);panels[i].Visible=false;
     }
-    heading=L(this,"",246,18,601,46,29,Ui.White,true);
+    heading=L(this,"",246,18,594,46,30,Ui.White,true);
     subhead=L(this,"",248,65,794,27,15,Ui.Quiet);
     heading.BackColor=subhead.BackColor=Color.Transparent;
-    guide=B(this,"사용 안내","log",3,897,26,130,40,()=>ShowPage(page==4||page==5?0:5),14);
+    guide=B(this,"사용 안내","info",2,897,26,130,40,()=>ShowPage(page==4||page==5?0:5),14);
     divider=Box(this,248,545,780,1,Design.Line);
     footerOptions=Box(this,29,549,786,46,Design.Canvas);
-    run=Put(footerOptions,new CheckBox{Text="적용 후 서버 켜기",Checked=rt.Ready,ForeColor=Design.Clear,Font=Ui.F(15,true),Cursor=Cursors.Hand},4,4,195,37);
+    run=Put(footerOptions,new GoldCheck{Text="적용 후 서버 켜기",Checked=rt.Ready,ForeColor=Design.Clear,Font=Ui.F(15,true),Cursor=Cursors.Hand},4,4,195,37);
     run.CheckedChanged+=(s,e)=>UpdateButtons();
     selectionInfo=L(footerOptions,"",203,5,579,34,14,Design.Sub);
     selectionInfo.TextAlign=ContentAlignment.MiddleRight;

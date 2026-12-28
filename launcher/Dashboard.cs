@@ -52,6 +52,38 @@ static class Ui {
         g.DrawLines(p,pts);
       };
       switch (name) {
+        case "info":
+          g.DrawEllipse(p,2,2,20,20);g.DrawLine(p,12,11,12,17);g.FillEllipse(b,10.75f,6,2.5f,2.5f);break;
+        case "up":case "down":
+          if(name=="up")g.FillPolygon(b,new[]{new Point(0,17),new Point(12,4),new Point(24,17)});
+          else g.FillPolygon(b,new[]{new Point(0,7),new Point(12,20),new Point(24,7)});break;
+        case "tick":p.Width=2.6f;poly(new[]{5,12,10,17,19,7});break;
+        case "x":poly(new[]{6,6,18,18});poly(new[]{6,18,18,6});break;
+        case "undo":g.DrawArc(p,3,3,18,18,-139,278);poly(new[]{5,2,5,8,11,8});break;
+        case "account":
+          g.DrawEllipse(p,2,2,20,20);g.DrawEllipse(p,8.5f,6,7,7);g.DrawArc(p,5,15,14,10,202,136);break;
+        case "lock":case "lockok":
+          using(var rim=Pal.Round(new RectangleF(4,10,16,12),4))g.DrawPath(p,rim);
+          g.DrawArc(p,7,2,10,11,180,180);g.DrawLine(p,7,7,7,10);g.DrawLine(p,17,7,17,10);
+          if(name=="lock")g.DrawLine(p,12,15,12,17);else poly(new[]{8,16,11,19,16,13});break;
+        case "eye":case "hide":
+          g.DrawBezier(p,2,12,7,2,17,2,22,12);g.DrawBezier(p,2,12,7,22,17,22,22,12);
+          g.DrawEllipse(p,8.5f,8.5f,7,7);if(name=="hide")g.DrawLine(p,3,3,21,21);break;
+        case "crown":poly(new[]{3,6,8,11,12,4,16,11,21,6,19,17,5,17,3,6});poly(new[]{6,21,18,21});break;
+        case "magnify":g.DrawEllipse(p,3,3,14,14);g.DrawLine(p,15,15,21,21);break;
+        case "server":
+          for(int i=4;i<=14;i+=10){
+            using(var rim=Pal.Round(new RectangleF(2,i,20,7),4))g.DrawPath(p,rim);
+            g.FillEllipse(b,16,i+2,3,3);
+          }break;
+        case "chain":
+          g.DrawLine(p,8,16,16,8);g.DrawArc(p,12,2,10,10,-135,180);g.DrawArc(p,2,12,10,10,45,180);
+          g.DrawLine(p,3.5f,13.5f,7,10);g.DrawLine(p,10.5f,20.5f,14,17);
+          g.DrawLine(p,10,7,13.5f,3.5f);g.DrawLine(p,17,14,20.5f,10.5f);break;
+        case "controller":
+          g.DrawBezier(p,8,6,2,2,-1,29,6,18);g.DrawBezier(p,16,6,22,2,25,29,18,18);
+          poly(new[]{6,18,8,16,16,16,18,18});g.DrawLine(p,8,6,16,6);
+          g.DrawLine(p,6,11,10,11);g.DrawLine(p,8,9,8,13);g.FillEllipse(b,14,11,2,2);g.FillEllipse(b,17,9,2,2);break;
         case "home":
           poly(new[]{3,11,12,3,21,11,21,21,3,21,3,11});poly(new[]{9,21,9,13,15,13,15,21});break;
         case "people":
@@ -120,7 +152,8 @@ static class Ui {
 
 sealed class Btn : Button {
   public int Kind;
-  readonly string glyph;
+  internal bool TabFace,Bare;
+  internal string glyph;
   bool hot,down;
   float heat;
   System.Windows.Forms.Timer fade;
@@ -179,9 +212,10 @@ sealed class Btn : Button {
   protected override void OnPaint(PaintEventArgs e) {
     Graphics g = e.Graphics;
     g.SmoothingMode = SmoothingMode.AntiAlias;
-    var main = FindForm() as Main;
+    var form=FindForm();
+    if(form is Studio){Interior.Button(g,this,glyph,heat,down,Focused&&ShowFocusCues,working);return;}
+    var main = form as Main;
     if (main != null && main.Back != null) g.DrawImage(main.Back, ClientRectangle, new Rectangle(Location, Size), GraphicsUnit.Pixel);
-    else if(Parent is Hub&&Top<70&&Kind==3)g.DrawImage(Design.Banner,ClientRectangle,Bounds,GraphicsUnit.Pixel);
     else g.Clear(BackColor);
     if(main!=null&&main.DrawCommand(this,g,glyph,heat,down,Focused&&ShowFocusCues,working))return;
     bool primary = Kind == 0 && Enabled;

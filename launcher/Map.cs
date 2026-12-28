@@ -299,13 +299,26 @@ class Geo {
     new Thread(Work) { IsBackground = true, Priority = ThreadPriority.BelowNormal }.Start();
   }
   public void Close() {
-    stop = true;
-    wake.Set();
+    lock(hi){if(stop)return;stop=true;wake.Set();}
   }
   string F(int gx, int gy) { return Path.Combine(dir, string.Format("{0:0000}_{1:00}_{2:00}.map", Map, gx, gy)); }
-  void Work() {
+  void Work(){
+    try{Tiles();}
+    finally{
+      lock(hi){
+        if(Base!=null){Base.Dispose();Base=null;}
+        foreach(var tile in hi.Values)if(tile!=null)tile.Dispose();
+        hi.Clear();wake.Dispose();
+      }
+    }
+  }
+  void Tiles() {
     try {
       Load();
+      if(Base!=null&&!stop&&!SystemInformation.HighContrast){
+        var raw=Base;
+        Base=MapWin.Coloured(raw);raw.Dispose();
+      }
     } catch { Empty = true; }
     Ready = true;
     changed();
@@ -319,6 +332,9 @@ class Geo {
       Bitmap b = null;
       try {
         b = Tile(k >> 8, k & 255, Hi, null);
+        if(b!=null&&!SystemInformation.HighContrast){
+          var raw=b;b=MapWin.Coloured(raw);raw.Dispose();
+        }
       } catch {}
       lock (hi) {
         hi[k] = b;
@@ -408,7 +424,7 @@ class Geo {
         }
       }
     }
-    if (stop) return;
+    if (stop){big.Dispose();return;}
     Borders(big, Lo, Gx0, Gy0);
     Base = big;
     Boxes();
@@ -594,129 +610,8 @@ class Row {
   public object Tag;
   public bool Head, Sel;
 }
-class VList : Control {
-  public List<Row> Rows = new List<Row>();
-  int top, hot = -1;
-  internal int H = 30;
-  bool drag;
-  public event Action<Row> Pick;
-  public VList() {
-    SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
-    BackColor = Pal.Ink;
-  }
-  int Max {
-    get { return Math.Max(0, Rows.Count *H - Height); }
-  }
-  public void SetRows(List<Row> r, bool reset) {
-    Rows = r;
-    if (reset) top = 0;
-    top = Math.Min(top, Max);
-    Invalidate();
-  }
-  protected override void OnMouseWheel(MouseEventArgs e) {
-    top = Math.Max(0, Math.Min(Max, top - e.Delta / 120 * H * 3));
-    Invalidate();
-  }
-  protected override void OnMouseMove(MouseEventArgs e) {
-    if (drag) {
-      top = Math.Max(0, Math.Min(Max, (int)((e.Y - 15f) / (Height - 30) * Max)));
-      Invalidate();
-      return;
-    }
-    int h = (e.Y + top) / H;
-    if (h != hot) {
-      hot = h;
-      Invalidate();
-    }
-    Cursor = h < Rows.Count && !Rows[h].Head ? Cursors.Hand : Cursors.Default;
-  }
-  protected override void OnMouseLeave(EventArgs e) {
-    hot = -1;
-    Invalidate();
-  }
-  protected override void OnMouseDown(MouseEventArgs e) {
-    Focus();
-    if (e.X > Width - 12 && Max > 0) {
-      drag = true;
-      return;
-    }
-    int h = (e.Y + top) / H;
-    if (h >= 0 && h < Rows.Count && !Rows[h].Head && Pick != null) Pick(Rows[h]);
-  }
-  protected override void OnMouseUp(MouseEventArgs e) { drag = false; }
-  protected override void OnPaint(PaintEventArgs e) {
-    var g = e.Graphics;
-    g.Clear(BackColor);
-    g.SmoothingMode = SmoothingMode.AntiAlias;
-    using (var f = Pal.F(14)) using (var fb = Pal.F(13, true)) for (int i = top / H; i < Rows.Count && i * H - top < Height; i++) {
-      var r = Rows[i];
-      int y = i * H - top;
-      if (r.Sel || i == hot && !r.Head) using (var b = new SolidBrush(r.Sel ? Color.FromArgb(44, 78, 76) : Color.FromArgb(26, 46, 48))) g.FillRectangle(b, 0, y, Width - 12, H);
-      int x = 12;
-      if (!r.Head) {
-        using (var b = new SolidBrush(r.Dot)) g.FillEllipse(b, 12, y + 11, 8, 8);
-        x = 28;
-      }
-      int bw = Math.Min(Width-80,TextRenderer.MeasureText(g, r.B ?? "", f, Size.Empty, TextFormatFlags.NoPadding).Width);
-      var fl = TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
-      int line=r.Detail==null?H:26;
-      TextRenderer.DrawText(g,r.A,r.Head?fb:f,new Rectangle(x,y,Width-x-bw-28,line),r.Head?Pal.Gold:Pal.Text,fl|TextFormatFlags.SingleLine);
-      TextRenderer.DrawText(g,r.B,f,new Rectangle(Width-bw-20,y,bw+4,line),r.Detail==null?Pal.Dim:r.Dot,fl|TextFormatFlags.SingleLine);
-      if(r.Detail!=null){
-        TextRenderer.DrawText(g,r.Detail,f,new Rectangle(x,y+24,Width-x-18,H-26),Pal.Dim,fl|TextFormatFlags.SingleLine);
-        using(var edge=new Pen(Pal.Line))g.DrawLine(edge,x,y+H-1,Width-19,y+H-1);
-      }
-    }
-    if (Max > 0) {
-      float k = Math.Max(30, Height * (float)Height / (Rows.Count * H)), yy = (Height - k) * top / Max;
-      using (var b = new SolidBrush(Pal.Line)) g.FillRectangle(b, Width - 7, yy, 4, k);
-    }
-  }
-}
-
-class Chip : Control {
-  public bool On;
-  public Color Mark = Color.Empty;
-  bool hot;
-  public Chip(string t, Rectangle r, EventHandler h) {
-    Text = t;
-    Bounds = r;
-    Font = Pal.F(13);
-    Cursor = Cursors.Hand;
-    Click += h;
-    SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
-    BackColor = Pal.Ink;
-    TabStop = true;
-  }
-  protected override void OnMouseEnter(EventArgs e) {
-    hot = true;
-    Invalidate();
-  }
-  protected override void OnMouseLeave(EventArgs e) {
-    hot = false;
-    Invalidate();
-  }
-  protected override void OnTextChanged(EventArgs e) { Invalidate(); }
-  protected override void OnPaint(PaintEventArgs e) {
-    var g = e.Graphics;
-    g.Clear(BackColor);
-    g.SmoothingMode = SmoothingMode.AntiAlias;
-    using (var p = Pal.Round(new RectangleF(.5f, .5f, Width - 2, Height - 2), 10)) {
-      using (var b = new SolidBrush(On ? Color.FromArgb(44, 78, 76) : hot ? Color.FromArgb(26, 46, 48) : Pal.Ink)) g.FillPath(b, p);
-      using (var n = new Pen(On ? Pal.Jade : Pal.Line)) g.DrawPath(n, p);
-    }
-    var r = ClientRectangle;
-    if (!Mark.IsEmpty) {
-      using (var b = new SolidBrush(On ? Mark : Pal.Off)) g.FillEllipse(b, 10, Height / 2 - 4, 8, 8);
-      r = new Rectangle(14, 0, Width - 14, Height);
-    }
-    TextRenderer.DrawText(g, Text, Font, r, On ? Pal.Text : Pal.Dim,
-                          TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
-  }
-}
-
-class MapWin : LauncherWindow {
-  static readonly Color Ally = Color.FromArgb(92, 158, 255), Horde = Color.FromArgb(255, 96, 84), Neut = Color.FromArgb(196, 206, 200), User = Color.FromArgb(255, 214, 96);
+partial class MapWin : LauncherWindow {
+  static readonly Color Ally = Color.FromArgb(117, 176, 247), Horde = Color.FromArgb(255, 126, 112), Neut = Color.FromArgb(196, 206, 200), User = Color.FromArgb(118, 224, 156);
   static readonly int[] Tabs=Roster.Continents;
   const int Side=388,Top_=56;
   int overview;
@@ -753,10 +648,11 @@ class MapWin : LauncherWindow {
   public MapWin(string root) {
     Text = "실시간 지도";
     AutoScaleMode = AutoScaleMode.None;
-    ClientSize = new Size(1240, 780);
-    MinimumSize = new Size(1000, 620);
+    var desk=Screen.FromPoint(Cursor.Position).WorkingArea;
+    ClientSize=new Size(Math.Min(1344,Math.Max(980,desk.Width-28)),Math.Min(739,Math.Max(560,desk.Height-52)));
+    MinimumSize = new Size(982,594);
     StartPosition = FormStartPosition.CenterScreen;
-    BackColor = Pal.Ink;
+    BackColor = Interior.Deep;
     DoubleBuffered = true;
     KeyPreview = true;
     try {
@@ -775,7 +671,7 @@ class MapWin : LauncherWindow {
       Controls.Add(tab[i]);
     }
     fUser = F("유저", User);
-    fBot = F("봇", Pal.Jade);
+    fBot = F("봇", Color.FromArgb(93, 203, 193));
     fA = F("얼라이언스", Ally);
     fH = F("호드", Horde);
     byZone = new Chip("지역별", Rectangle.Empty, (a, b) => { Mode(true); });
@@ -789,7 +685,10 @@ class MapWin : LauncherWindow {
     Controls.Add(byZone);
     Controls.Add(byName);
     Controls.Add(follow);
-    find = new TextBox { BorderStyle = BorderStyle.FixedSingle, BackColor = Color.FromArgb(22, 40, 42), ForeColor = Pal.Text, Font = Pal.F(15) };
+    foreach(var c in new[]{fUser,fBot,fA,fH,byZone,byName})c.BackColor=DirectoryInk;
+    find = new TextBox { BorderStyle=BorderStyle.None,BackColor=Interior.Well,ForeColor=Interior.Ivory,Font=Ui.F(15),AccessibleName="이름 · 진영 · 지도 · 지역으로 찾기" };
+    FieldTheme.Hint(find,find.AccessibleName);
+    find.Enter+=(s0,e)=>Invalidate();find.Leave+=(s0,e)=>Invalidate();
     find.TextChanged += (a, b) => {
       if (find.Text != "" && byZone.On)
         Mode(false);
@@ -797,10 +696,10 @@ class MapWin : LauncherWindow {
         Fill(true);
     };
     Controls.Add(find);
-    groupList=new VList{H=42};
+    groupList=new VList{H=44,Overview=true,AccessibleName="지도별 접속 인원"};
     groupList.Pick+=r=>{if(r.Tag is int)Go((int)r.Tag,true);};
     Controls.Add(groupList);
-    list = new VList();
+    list=new VList{BackColor=DirectoryInk,AccessibleName="접속자 및 지역 목록"};
     list.Pick += Picked;
     Controls.Add(list);
     Lay();
@@ -820,7 +719,7 @@ class MapWin : LauncherWindow {
       tm.Dispose();
     };
     Disposed += (a,b) => {
-      var bitmap = back;
+      FreePaper();var bitmap = back;
       back = null;
       if (bitmap != null) bitmap.Dispose();
       rd.Dispose();
@@ -840,19 +739,20 @@ class MapWin : LauncherWindow {
     return p;
   }
   void Lay() {
-    int x = ClientSize.Width - Side + 14, w = Side - 28;
-    int cell=Math.Min(116,(ClientSize.Width-Side-16)/tab.Length);
-    for(int i=0;i<tab.Length;i++)tab[i].Bounds=new Rectangle(9+i*cell,12,cell-4,32);
-    groupList.Bounds=new Rectangle(20,161,Math.Max(40,ClientSize.Width-Side-40),Math.Max(55,ClientSize.Height-183));
-    fUser.Bounds = new Rectangle(x, 86, 66, 28);
-    fBot.Bounds = new Rectangle(x + 72, 86, 56, 28);
-    fA.Bounds = new Rectangle(x + 134, 86, 100, 28);
-    fH.Bounds = new Rectangle(x + 240, 86, w - 240, 28);
-    find.Bounds = new Rectangle(x, 142, w, 28);
-    byZone.Bounds = new Rectangle(x, 178, w / 2 - 3, 30);
-    byName.Bounds = new Rectangle(x + w / 2 + 3, 178, w / 2 - 3, 30);
-    list.Bounds = new Rectangle(x - 12, 216, w + 22, Math.Max(60, ClientSize.Height - 224));
-    follow.Bounds = new Rectangle(View.X + 214, View.Bottom - 44, 84, 28);
+    int x=ClientSize.Width-Side+25,w=Side-50;
+    int cell=Math.Max(58,Math.Min(137,(ClientSize.Width-Side-23)/tab.Length));
+    for(int i=0;i<tab.Length;i++)tab[i].Bounds=new Rectangle(11+i*cell,9,cell-6,37);
+    groupList.Bounds=new Rectangle(28,166,Math.Max(48,ClientSize.Width-Side-56),Math.Max(45,groupList.Height));
+    FitList();
+    fUser.Bounds=new Rectangle(x,87,72,33);
+    fBot.Bounds=new Rectangle(x+76,87,63,33);
+    fA.Bounds=new Rectangle(x+143,87,115,33);
+    fH.Bounds=new Rectangle(x+262,87,w-262,33);
+    find.Bounds=new Rectangle(x+31,149,w-43,24);
+    byZone.Bounds=new Rectangle(x,184,w/2-2,33);
+    byName.Bounds=new Rectangle(x+w/2+2,184,w/2-2,33);
+    list.Bounds=new Rectangle(x-6,227,w+14,Math.Max(60,ClientSize.Height-252));
+    follow.Bounds=new Rectangle(View.X+214,View.Bottom-44,87,30);
   }
   void Mode(bool z) {
     byZone.On = z;
@@ -862,7 +762,7 @@ class MapWin : LauncherWindow {
     Fill(true);
   }
   void Overview(int mode) {
-    overview=mode;pan=false;follow.On=follow.Visible=false;sel=0;zoneSel=0;hover=null;pendZone=0;
+    needFit=false;overview=mode;pan=false;follow.On=follow.Visible=false;sel=0;zoneSel=0;hover=null;pendZone=0;
     groupList.Visible=true;
     SelectTab();
     Mode(false);
@@ -881,7 +781,8 @@ class MapWin : LauncherWindow {
       hover = null;
       zoneSel = 0;
       if (geo != null) geo.Close();
-      back = null;
+      if(back!=null)back.Dispose();back = null;
+      if(coastline!=null){coastline.Dispose();coastline=null;}
       geo = new Geo(maps, cache, id, () => geoCh = true);
     }
     SelectTab();
@@ -980,7 +881,7 @@ class MapWin : LauncherWindow {
     }
     bool fv = overview==0 && sel != 0 && snap.All.Any(e => e.Guid == sel);
     if (follow.Visible != fv) follow.Visible = fv;
-    if (ch || dirty) Invalidate();
+    if (ch || dirty&&overview==0) Invalidate();
   }
   static double Dist(PointF a, Ent e) {
     double x = a.X - e.X, y = a.Y - e.Y;
@@ -1006,7 +907,7 @@ class MapWin : LauncherWindow {
     listAt = DateTime.UtcNow;
     var r = new List<Row>();
     var q = find.Text.Trim();
-    if(overview!=0)groupList.SetRows(Roster.Groups(snap,overview==2),reset);
+    if(overview!=0){groupList.SetRows(Roster.Groups(snap,overview==2),reset);FitList();}
     list.H=byZone.On?30:51;
     var all=snap.All.Where(Show_).Where(e=>overview==1||(overview==2?e.InWorld&&e.Map>=0&&!Tabs.Contains(e.Map):e.InWorld&&e.Map==map))
       .Where(e=>Roster.Matches(e,q));
@@ -1124,6 +1025,7 @@ class MapWin : LauncherWindow {
     pan = false;
   }
   protected override void OnKeyDown(KeyEventArgs e) {
+    if(e.Control&&e.KeyCode==Keys.F){find.Focus();find.SelectAll();e.SuppressKeyPress=e.Handled=true;return;}
     if (e.KeyCode == Keys.Escape) {
       if (overview==0&&(sel != 0 || zoneSel != 0 || follow.On)) {
         sel = 0;
@@ -1156,12 +1058,13 @@ class MapWin : LauncherWindow {
     }
     using (var g = Graphics.FromImage(back)) {
       g.Clear(geo.Ready && geo.Empty ? Color.FromArgb(20, 34, 36) : Color.FromArgb(15, 34, 46));
+      if(geo.Ready&&!geo.Empty&&!SystemInformation.HighContrast)Ocean(g,v.Width,v.Height);
       g.TranslateTransform(-v.X, -v.Y);
       g.PixelOffsetMode = PixelOffsetMode.Half;
-      g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+      g.InterpolationMode = InterpolationMode.Bilinear;
       if (geo.Ready && geo.Base != null) {
         var a = P((32 - geo.Gx0) * Geo.G, (32 - geo.Gy0) * Geo.G);
-        g.DrawImage(geo.Base, a.X, a.Y, (float)(geo.Base.Width / (double)Geo.Lo * Geo.G * s), (float)(geo.Base.Height / (double)Geo.Lo * Geo.G * s));
+        DrawCoast(g,a);
         if (Geo.G * s > 56) {
           g.InterpolationMode = InterpolationMode.Bilinear;
           double u = v.Height / 2.0 / s, w = v.Width / 2.0 / s;
@@ -1181,6 +1084,7 @@ class MapWin : LauncherWindow {
         }
       }
     }
+    InkChart(back,geo.Ready&&!geo.Empty);
     dirty = false;
   }
 
@@ -1195,26 +1099,17 @@ class MapWin : LauncherWindow {
     using (var b = new SolidBrush(c)) g.DrawString(t, f, b, x, y);
   }
   protected override void OnPaint(PaintEventArgs pe) {
-    if(overview!=0){
-      var canvas=pe.Graphics;
-      canvas.Clear(Pal.Ink);
-      int wide=ClientSize.Width-Side-50;
-      Ui.T(canvas,overview==1?"전체 지역 접속 현황":"다른 지도  ·  던전과 전장 등",24,69,wide,34,22,Pal.Text,true);
-      Ui.T(canvas,overview==1?"맵을 누르면 해당 지도로 이동합니다.  ·  오른쪽에서 이름과 진영을 확인하세요.":
-        "같은 맵의 인스턴스는 모두 합산합니다. 현재 위치가 확인된 유저와 봇만 셉니다.",25,106,wide,23,14,Pal.Dim);
-      Ui.T(canvas,snap.Ok?"전체 인원 기준  ·  검색과 필터는 오른쪽 목록에 적용됩니다.":snap.State,25,130,wide,22,13,snap.Ok?Pal.Jade:Pal.Amber,true);
-      DrawSidebar(canvas);
-      return;
-    }
+    if(overview!=0){OverviewPaint(pe.Graphics);return;}
     if (pendZone != 0) ZoneFit();
     if (dirty || back == null) Back_();
     var g = pe.Graphics;
     var v = View;
-    g.Clear(Pal.Ink);
+    g.Clear(Interior.Deep);
     g.DrawImageUnscaled(back, v.X, v.Y);
     g.SmoothingMode = SmoothingMode.AntiAlias;
     g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
     g.SetClip(v);
+    Compass(g,v);
     var here = snap.All.Where(e => e.InWorld && e.Map == map && Show_(e)).ToList();
     double gp = Geo.G * s;
     var cnt = here.GroupBy(ZoneOf).ToDictionary(k => k.Key, k => k.Count());
@@ -1248,15 +1143,32 @@ class MapWin : LauncherWindow {
       if (e.Guid == sel) using (var n = new Pen(Color.White, 1.8f)) g.DrawEllipse(n, p.X - r - 4, p.Y - r - 4, r * 2 + 8, r * 2 + 8);
       if (!e.Bot || nameAll || hs) T(g, e.Name, e.Bot ? fn : fu, p.X + r + 5, p.Y - 9, e.Bot ? Pal.Text : User, false);
     }
-    if (geo.Ready) using (var f = Pal.F(13, true)) using (var f2 = Pal.F(12)) foreach (var z in geo.Zones.Values.OrderByDescending(z => z.N)) {
+    var occupied=new List<RectangleF>();
+    if (geo.Ready) using (var f = Ui.F(14, true)) using (var f2 = Ui.F(12,true)) foreach (var z in geo.Zones.Values.OrderByDescending(z=>z.Id==zoneSel).ThenByDescending(z=>cnt.ContainsKey(z.Id)).ThenByDescending(z => z.N)) {
         int c;
         cnt.TryGetValue(z.Id, out c);
         double wd = Math.Sqrt(z.N) * gp / 16;
         if (wd < 52 || z.N < 24 || (z.N < 90 && c == 0 && gp < 60)) continue;
         double a = Geo.G / 16;
         var p = P((512 - z.Sx / (double)z.N - .5) * a, (512 - z.Sy / (double)z.N - .5) * a);
-        T(g, Names.Area(z.Id), f, p.X, p.Y - (c > 0 ? 8 : 0), z.Id == zoneSel ? User : Color.FromArgb(230, 232, 222), true);
-        if (c > 0) T(g, c + "명", f2, p.X, p.Y + 8, Pal.Jade, true);
+        string title=Names.Area(z.Id);
+        var measure=g.MeasureString(title,f);
+        float hh=measure.Height+(c>0?17:0),ww=measure.Width+4;
+        var label=new RectangleF(p.X-ww/2,p.Y-hh/2,ww,hh);
+        if(!v.IntersectsWith(Rectangle.Ceiling(label)))continue;
+        // Shift type only, never markers or world coordinates.
+        float dy=0;
+        if(occupied.Exists(k=>k.IntersectsWith(label))){
+          foreach(float offset in new[]{-12f,12f,-23f,23f,-34f,34f}){
+            var candidate=label;candidate.Offset(0,offset);
+            if(candidate.Top<v.Top+7||candidate.Bottom>v.Bottom-7||occupied.Exists(k=>k.IntersectsWith(candidate)))continue;
+            dy=offset;label=candidate;break;
+          }
+        }
+        occupied.Add(label);
+        if(Math.Abs(dy)>20)using(var lead=new Pen(Color.FromArgb(184,Interior.Gold)))g.DrawLine(lead,p.X,p.Y,p.X,p.Y+dy-Math.Sign(dy)*hh/2);
+        T(g,title,f,p.X,p.Y+dy-(c>0?8:0),z.Id==zoneSel?User:Color.FromArgb(247,242,224),true);
+        if(c>0)T(g,c+"명",f2,p.X,p.Y+dy+9,Interior.Gold,true);
       }
     if (!geo.Ready) Msg(g, "지도를 처음 그리는 중입니다. " + geo.Pct + "%", v.Bottom - 60);
     if (!snap.Ok)
@@ -1273,17 +1185,6 @@ class MapWin : LauncherWindow {
     }
     g.ResetClip();
     DrawSidebar(g);
-  }
-  void DrawSidebar(Graphics g){
-    int x = ClientSize.Width - Side;
-    using (var n = new Pen(Pal.Line)) {
-      g.DrawLine(n, x, 0, x, ClientSize.Height);
-      g.DrawLine(n, 0, Top_ - 1, x, Top_ - 1);
-    }
-    string scope=overview==1?"전체 지도":overview==2?"다른 지도":Names.MapName(map);
-    Ui.T(g,Roster.Heading(snap),x+14,10,Side-23,37,21,Pal.Text,true);
-    Ui.T(g,!snap.Ok?"실시간 접속 정보를 확인하고 있습니다.":"서버 전체 인원  ·  아래 목록은 "+scope+" 기준",x+14,47,Side-25,27,13,Pal.Dim);
-    Ui.T(g,"이름 · 진영 · 지도 · 지역으로 찾기",x+14,118,Side-28,22,13,Pal.Dim);
   }
   static void Msg(Graphics g, string t, int y) {
     using (var f = Pal.F(15)) {

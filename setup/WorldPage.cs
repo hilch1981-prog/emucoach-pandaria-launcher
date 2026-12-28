@@ -15,35 +15,38 @@ sealed partial class Hub {
   WorldDocument document;
   bool bindingWorld;
   readonly Dictionary<string,string> extra=new Dictionary<string,string>(StringComparer.Ordinal);
-  static readonly Color InputBg=Color.FromArgb(69,59,44),InputFocus=Color.FromArgb(255,244,216);
+  static readonly Color InputBg=Color.FromArgb(74,63,45),InputFocus=Color.FromArgb(105,84,54);
   TextBox ValueInput(Control parent,int x,int y,int width,string label,int digits){
     var border=Box(parent,x,y,width,33,Color.FromArgb(168,139,92));
     var surface=Box(border,1,1,width-2,31,InputBg);
     var tb=Put(surface,new TextBox{Font=Ui.F(16,true),TextAlign=digits>30?HorizontalAlignment.Left:HorizontalAlignment.Center,
       MaxLength=digits,AccessibleName=label,BorderStyle=BorderStyle.None,BackColor=InputBg,ForeColor=Color.FromArgb(255,227,174)},5,5,width-12,22);
-    tb.Enter+=(s,e)=>{border.BackColor=Ui.Gold;tb.ForeColor=Color.FromArgb(47,32,10);surface.BackColor=tb.BackColor=InputFocus;};
+    tb.Enter+=(s,e)=>{border.BackColor=Ui.Gold;tb.ForeColor=Color.FromArgb(255,246,217);surface.BackColor=tb.BackColor=InputFocus;};
     tb.Leave+=(s,e)=>{border.BackColor=Color.FromArgb(168,139,92);tb.ForeColor=Color.FromArgb(255,227,174);surface.BackColor=tb.BackColor=InputBg;};
     tb.EnabledChanged+=(s,e)=>{border.BackColor=tb.Enabled?Color.FromArgb(168,139,92):Design.Line;surface.BackColor=tb.BackColor=tb.Enabled?InputBg:Design.Shade;};
+    surface.Click+=(s,e)=>tb.Focus();
     return tb;
   }
   ComboBox Drop(Control p,int x,int y,int w,string name){
-    var c=Put(p,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,DrawMode=DrawMode.OwnerDrawFixed,
+    var c=Put(p,new FieldCombo{Warm=name!="분류",DropDownStyle=ComboBoxStyle.DropDownList,DrawMode=DrawMode.OwnerDrawFixed,
       FlatStyle=FlatStyle.Flat,BackColor=Design.Shade,ForeColor=Ui.White,ItemHeight=24,IntegralHeight=true,MaxDropDownItems=13,
       AccessibleName=name,Font=Ui.F(14,true)},x,y,w,32);
     c.DrawItem+=(s,e)=>{
       if(e.Index<0)return;
-      using(var b=new SolidBrush((e.State&DrawItemState.Selected)!=0?Color.FromArgb(45,74,91):Design.Shade))e.Graphics.FillRectangle(b,e.Bounds);
+      using(var b=new SolidBrush((e.State&DrawItemState.Selected)!=0?Color.FromArgb(105,84,54):Design.Shade))e.Graphics.FillRectangle(b,e.Bounds);
       TextRenderer.DrawText(e.Graphics,c.Items[e.Index].ToString(),c.Font,e.Bounds,Ui.White,TextFormatFlags.NoPrefix|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
       if((e.State&DrawItemState.Focus)!=0)e.DrawFocusRectangle();
     };
     return c;
   }
   void World(Panel p){
-    favoriteTab=B(p,"주요 설정","conf",2,0,0,132,37,()=>WorldTab(false),14);
+    favoriteTab=B(p,"주요 설정","conf",1,0,0,132,37,()=>WorldTab(false),14);
     allTab=B(p,"전체 설정","log",3,137,0,164,37,()=>WorldTab(true),14);
     openChanges=B(p,"변경 0","check",3,306,0,119,37,()=>{WorldTab(true);searchWorld.Clear();category.SelectedIndex=0;onlyChanges.Checked=true;FilterWorld();},14);
-    B(p,"다시 읽기","check",3,464,0,119,37,Reread,14);
+    var read=B(p,"다시 읽기","refresh",3,443,0,135,37,Reread,14);
     resetWorld=B(p,"기본값 되돌리기","back",3,589,0,191,37,()=>ResetDefaults(false),14);
+    foreach(var tab in new[]{favoriteTab,allTab,openChanges,resetWorld,read})tab.TabFace=true;
+    p.Paint+=(s,e)=>Ui.Rule(e.Graphics,0,36,p.Width,36,Interior.Edge);
     favorites=Box(p,0,45,780,389,Design.Canvas);
     int n=0;
     foreach(var f in WorldOptions.Fields){
@@ -61,6 +64,27 @@ sealed partial class Hub {
         combo.SelectedIndexChanged+=(s,e)=>MainEdited(key);field=combo;
       }else{
         var input=ValueInput(row,258,7,116,f.Label,13);
+        if(key=="PlayerBots.PlayerbotAmount"){
+          input.Width-=21;
+          var rule=f;
+          Action<int> step=delta=>{
+            int count;
+            if(!input.Enabled||!int.TryParse(input.Text,NumberStyles.None,CultureInfo.InvariantCulture,out count))return;
+            decimal next=(decimal)count+delta;
+            if(!rule.Valid(input.Text)||next<rule.Min||next>rule.Max)return;
+            input.Text=next.ToString(CultureInfo.InvariantCulture);input.Focus();input.SelectAll();
+          };
+          var up=B(input.Parent,"","up",2,90,0,23,15,()=>step(1));
+          var dn=B(input.Parent,"","down",2,90,15,23,16,()=>step(-1));
+          up.Bare=dn.Bare=true;up.TabStop=dn.TabStop=false;
+          up.AccessibleName="봇 1명 늘리기";dn.AccessibleName="봇 1명 줄이기";
+          input.EnabledChanged+=(s,e)=>up.Enabled=dn.Enabled=input.Enabled;
+          input.KeyDown+=(s,e)=>{
+            if(e.KeyCode==Keys.Down||e.KeyCode==Keys.Up){
+              e.Handled=e.SuppressKeyPress=true;step(e.KeyCode==Keys.Up?1:-1);
+            }
+          };
+        }
         input.TextChanged+=(s,e)=>MainEdited(key);field=input;
       }
       editors[key]=field;field.Name=key;field.AccessibleName=f.Label;
@@ -68,10 +92,11 @@ sealed partial class Hub {
       field.Enter+=(s,e)=>DescribeKey(key);
       n++;
     }
-    aiEnabled=Put(favorites,new WorldSwitch("AI 대화"){BackColor=Design.Card,Name=Kanana.Flag,AccessibleName="AI 대화"},0,255,586,52);
+    var aiRow=Box(favorites,0,255,780,52,Design.Card);
+    aiEnabled=Put(aiRow,new WorldSwitch("AI 대화"){BackColor=Design.Card,Name=Kanana.Flag,AccessibleName="AI 대화"},2,1,586,50);
     aiEnabled.CheckedChanged+=(s,e)=>{ModelDescription();MainEdited(Kanana.Flag);};
     aiEnabled.Enter+=(s,e)=>DescribeKey(Kanana.Flag);
-    B(favorites,"모델 파일 선택","folder",3,596,259,184,44,ModelFile,14);
+    B(aiRow,"모델 파일 선택","folder",2,596,7,172,38,ModelFile,14);
     B(favorites,"배율 1배","world",3,0,316,130,38,()=>Preset("Rate.","1"),14);
     B(favorites,"경험치 3배","play",3,137,316,145,38,()=>Preset("Rate.XP.","3"),14);
     B(favorites,"봇 100명","gm",3,289,316,137,38,()=>PutWorld("PlayerBots.PlayerbotAmount","100"),14);

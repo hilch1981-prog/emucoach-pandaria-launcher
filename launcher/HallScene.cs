@@ -47,6 +47,7 @@ sealed class HallScene:Control {
   readonly Timer pulse=new Timer{Interval=40};
   readonly Stopwatch clock=new Stopwatch();
   Bitmap ground;
+  Guardian guardian;
   float zoom,ox,oy;
   bool animated;
   static readonly Color Flame=Color.FromArgb(255,168,63),Light=Color.FromArgb(255,231,175),
@@ -78,7 +79,7 @@ sealed class HallScene:Control {
   }
   protected override void Dispose(bool disposing){
     if(disposing){
-      pulse.Dispose();clock.Stop();if(ground!=null)ground.Dispose();ground=null;
+      pulse.Dispose();clock.Stop();if(guardian!=null)guardian.Dispose();guardian=null;if(ground!=null)ground.Dispose();ground=null;
       amber.Dispose();core.Dispose();blue.Dispose();spray.Dispose();dust.Dispose();
     }
     base.Dispose(disposing);
@@ -240,6 +241,8 @@ sealed class HallScene:Control {
     Spell(g,t,822,557,902,467,true);
     Volley(g,t,false);Volley(g,t,true);
     Healing(g,t);
+    if(guardian==null)guardian=new Guardian(HallArt.Hall);
+    guardian.Draw(g,t,amber,core);
     Glow(g,core,1006,370,39+11*Wave(t*2.31),23+9*Wave(t*2.31));
     for(int i=0;i<8;i++){
       float u=Frac(t*.58+i*.141);

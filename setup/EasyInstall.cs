@@ -13,8 +13,8 @@ sealed partial class Hub {
     easyPage=Box(this,32,81,780,506,Design.Canvas);easyPage.Visible=false;
     serverRow=Card(easyPage,0,true,()=>NewInstall(true,null,null),()=>ExistingFolder(true));
     clientRow=Card(easyPage,102,false,()=>NewInstall(false,null,null),()=>ExistingFolder(false));
-    serverLink=Link(serverRow.Panel,"월드 파일 선택",272,14,146,WorldFile);
-    settingsLink=Link(clientRow.Panel,"게임 설정",300,14,115,()=>ShowPage(4));
+    serverLink=Link(serverRow.Panel,"월드 파일 선택",254,7,153,WorldFile);
+    settingsLink=Link(clientRow.Panel,"게임 설정",250,7,96,()=>ShowPage(4));
     MakeUpdates(Box(easyPage,0,204,780,299,Design.Canvas));
     easyStart=B(this,"서버 켜기","power",0,539,602,156,50,StartEasy,16);
   }
@@ -34,15 +34,15 @@ sealed partial class Hub {
     quickSummary.Text=presence.Korean==Present.Checking?"서버 자료와 설치 기록 확인 중…":
       presence.Korean==Present.Failed?"한글 자료 확인 실패  ·  다시 확인하세요":
       presence.Model==Present.Failed?"AI 대화 설정 확인 필요":
-      !ai?"AI 대화 꺼짐  ·  모델 유지":presence.Ai?"카나나 모델 확인 완료":"카나나 모델 설치 필요  ·  약 1.5 GB";
-    quickSummary.ForeColor=presence.Korean==Present.Failed||presence.Model==Present.Failed?Ui.Gold:Design.Sub;
+      !ai?"AI 대화 꺼짐  ·  모델 유지":presence.Ai?"✓  로컬 AI 모델 확인 완료":"로컬 AI 모델 설치 필요  ·  약 1.5 GB";
+    quickSummary.ForeColor=presence.Korean==Present.Failed||presence.Model==Present.Failed?Ui.Gold:ai&&presence.Ai?Interior.On:Design.Sub;
     Tips.SetToolTip(quickSummary,!string.IsNullOrEmpty(presence.Detail)?presence.Detail:"한글 자료는 설치 기록과 파일을 확인합니다. 꺼진 DB의 실제 데이터는 서버를 켜기 전에 다시 확인합니다.");
     BindChoices();
     if(Busy)return;
     var ids=SelectionIds();
     var plan=EasyPlan.Check(presence,states);
     bool waiting=plan.Items.Count!=0,failed=plan.Problem!=null&&!versionCheck;
-    apply.Text="선택 적용";apply.AccessibleName=apply.Text;
+    apply.glyph="tick";apply.Text="선택 적용";apply.AccessibleName=apply.Text;
     apply.Enabled=!versionCheck&&ids.Length>0&&(!RequiredKo||ids.Contains("ko"));
     apply.Kind=rt.Ready&&waiting?0:2;apply.Invalidate();
     easyStart.Text=versionCheck?"확인 중":rt.Ready?"완료":failed?"다시 확인":waiting?"설치 후 시작":"서버 켜기";
@@ -65,8 +65,9 @@ sealed partial class Hub {
       }
     }
     int x=32,y=easy?591:545;
-    heading.Location=new Point(x-2,easy?5:18);subhead.Location=new Point(x,easy?48:65);
+    heading.Location=new Point(x-2,easy?5:18);subhead.Location=new Point(x,easy?48:65);subhead.Width=640;
     guide.Location=new Point(x+649,easy?13:26);
+    guide.glyph=page==4||page==5?"get":"info";
     guide.Text=page==4||page==5?"간편 설치":"사용 안내";guide.AccessibleName=guide.Text;
     divider.Location=new Point(x,y);
     Activity.Location=new Point(x,easy?95:104);

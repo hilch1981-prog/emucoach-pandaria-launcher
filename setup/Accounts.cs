@@ -40,54 +40,92 @@ sealed class AccountDialog : Studio {
   int revision;
   AccountInfo current;
   internal bool Saved;
-  internal AccountDialog(string folder):base("판다리아  ·  계정 생성",548,498){
+  Btn eye;
+  internal AccountDialog(string folder):base("판다리아  ·  계정 생성",640,594){
     root=folder;
-    L(this,"계정 생성",28,17,470,42,28,Ui.White,true);
-    L(this,"기존 계정 이름을 입력하면 GM 권한을 바꿀 수 있습니다.",30,60,495,25,15,Design.Sub);
-    L(this,"계정 이름",30,107,107,30,16,Ui.White,true);
-    who=Field(this,"계정 이름",146,100,372,false);
-    state=L(this,"영문과 숫자로 1~16자까지 입력해 주세요.",148,145,367,26,14,Design.Sub);
-    retry=Link(this,"다시 확인",430,143,89,()=>RefreshName());retry.Visible=false;
-    credentials=Box(this,30,177,488,108,Design.Canvas);
-    L(credentials,"비밀번호",0,6,109,32,16,Ui.White,true);
-    pass=Field(credentials,"비밀번호",116,0,372,true);
-    L(credentials,"비밀번호 확인",0,60,113,32,16,Ui.White,true);
-    again=Field(credentials,"비밀번호 확인",116,54,372,true);
-    existing=Box(this,30,177,488,99,Design.Bar);
-    L(existing,"현재 권한",16,11,118,32,15,Ui.Gold,true);
-    details=L(existing,"",132,11,341,32,18,Ui.White,true);
-    info=L(existing,"",16,50,457,32,14,Design.Clear);
-    roleCard=Box(this,30,292,488,78,Design.Card);
-    role=Put(roleCard,new CheckBox{Text=" GM 권한",AccessibleName="GM 권한",ForeColor=Ui.White,Font=Ui.F(17,true),
-      Cursor=Cursors.Hand,BackColor=Design.Card,Checked=false,AutoSize=false},17,8,453,30);
-    roleHelp=L(roleCard,"",36,37,445,30,14,Design.Sub);
+    L(this,"계정 생성",24,15,388,46,31,Ui.White,true);
+    L(this,"기존 계정 이름을 입력하면 GM 권한을 바꿀 수 있습니다.",25,60,565,28,15,Design.Sub);
+    var user=Box(this,25,103,590,110,Design.Card);
+    user.Paint+=(s,e)=>{
+      Ui.Glyph(e.Graphics,"account",15,13,21,Interior.Gold);
+      Ui.Glyph(e.Graphics,"info",16,82,16,Interior.Light);
+    };
+    L(user,"계정 이름",41,6,245,32,17,Ui.White,true);
+    who=Field(user,"계정 이름",15,41,560,false);
+    state=L(user,"영문과 숫자로 1~16자까지 입력해 주세요.",36,76,505,27,14,Design.Sub);
+    retry=Link(user,"다시 확인",472,75,103,()=>RefreshName());retry.Visible=false;
+    credentials=Box(this,25,224,590,193,Design.Canvas);
+    var login=Box(credentials,0,0,590,91,Design.Card);
+    login.Paint+=(s,e)=>Ui.Glyph(e.Graphics,"lock",15,11,21,Interior.Gold);
+    L(login,"비밀번호",41,5,407,32,17,Ui.White,true);
+    pass=Field(login,"비밀번호",15,40,560,true);
+    var repeat=Box(credentials,0,102,590,91,Design.Card);
+    repeat.Paint+=(s,e)=>Ui.Glyph(e.Graphics,"lockok",15,11,21,Interior.Gold);
+    L(repeat,"비밀번호 확인",41,5,367,32,17,Ui.White,true);
+    again=Field(repeat,"비밀번호 확인",15,40,560,true);
+    existing=Box(this,25,224,590,193,Design.Bar);
+    existing.Paint+=(s,e)=>{Ui.Glyph(e.Graphics,"auth",21,24,24,Interior.Gold);
+      Ui.Rule(e.Graphics,20,109,566,109,Interior.Edge);Ui.Glyph(e.Graphics,"info",24,137,17,Interior.Light);};
+    L(existing,"현재 권한",52,15,481,40,17,Interior.Gold,true);
+    details=L(existing,"",21,52,540,45,22,Ui.White,true);
+    info=L(existing,"",47,113,524,63,14,Design.Clear);
+    roleCard=Box(this,25,428,590,73,Interior.Bronze);
+    role=Put(roleCard,new GoldCheck{Text="GM 권한",Mark="crown",AccessibleName="GM 권한",ForeColor=Ui.White,Font=Ui.F(18,true),
+      Checked=false},13,5,559,33);
+    roleCard.Paint+=(s,e)=>Ui.Glyph(e.Graphics,"info",42,43,16,Interior.Gold);
+    roleHelp=L(roleCard,"",62,35,518,31,14,Design.Sub);
     roleHelp.Cursor=Cursors.Hand;roleHelp.Click+=(s,e)=>{if(role.Enabled)role.CheckState=role.CheckState==CheckState.Checked?CheckState.Unchecked:CheckState.Checked;};
-    Footer(30,376,488);
-    save=B(this,"계정 생성","gm",0,228,423,172,49,SaveAccount,16);
-    CloseButton=B(this,"닫기","back",3,410,423,108,49,Close);
+    Footer(25,504,591);
+    save=B(this,"계정 생성","gm",0,292,533,194,47,SaveAccount,17);
+    CloseButton=B(this,"닫기","back",2,496,533,120,47,Close,16);
     AcceptButton=save;CancelButton=CloseButton;
     delay.Tick+=async(s,e)=>{delay.Stop();await InspectName();};
     who.TextChanged+=(s,e)=>RefreshName();
     pass.TextChanged+=(s,e)=>ShowAction();again.TextChanged+=(s,e)=>ShowAction();
     role.CheckStateChanged+=(s,e)=>ShowAction();
     Shown+=(s,e)=>who.Focus();
-    FormClosed+=(s,e)=>{revision++;delay.Stop();};
+    Deactivate+=(s,e)=>Reveal(false);
+    FormClosing+=(s,e)=>Reveal(false);
+    FormClosed+=(s,e)=>{revision++;delay.Stop();pass.Clear();again.Clear();};
     Disposed+=(s,e)=>delay.Dispose();
     RefreshName();
   }
   TextBox Field(Control parent,string label,int x,int y,int width,bool secret){
-    var frame=Box(parent,x,y,width,44,Design.Line);
-    var fill=Box(frame,1,1,width-2,42,Design.Bar);
+    var frame=Box(parent,x,y,width,35,Design.Line);
+    var normal=Color.FromArgb(34,46,50);
+    var focus=Color.FromArgb(43,51,51);
+    var fill=Box(frame,1,1,width-2,33,normal);
+    bool peek=secret&&eye==null;
     var input=Put(fill,new TextBox{AccessibleName=label,UseSystemPasswordChar=secret,BorderStyle=BorderStyle.None,MaxLength=64,
-      BackColor=Design.Bar,ForeColor=Ui.White,Font=Ui.F(18),ImeMode=ImeMode.Disable},12,10,width-26,24);
-    input.Enter+=(s,e)=>frame.BackColor=Ui.Teal;
-    input.Leave+=(s,e)=>frame.BackColor=Design.Line;
+      BackColor=normal,ForeColor=Ui.White,Font=Ui.F(17),ImeMode=ImeMode.Disable},10,6,width-(peek?59:22),22);
+    input.Enter+=(s,e)=>{frame.BackColor=Interior.Gold;fill.BackColor=input.BackColor=focus;};
+    input.Leave+=(s,e)=>{frame.BackColor=Design.Line;fill.BackColor=input.BackColor=normal;};
+    if(peek){
+      eye=B(fill,"","hide",2,width-43,1,38,31,()=>{});
+      eye.Bare=true;eye.Name="holdPassword";eye.AccessibleName="누르는 동안 비밀번호 보기";
+      Tips.SetToolTip(eye,"마우스 또는 스페이스 키를 누르는 동안만 비밀번호가 보입니다.");
+      eye.MouseDown+=(s,e)=>{if(e.Button==MouseButtons.Left)Reveal(true);};
+      eye.MouseUp+=(s,e)=>Reveal(false);
+      eye.MouseCaptureChanged+=(s,e)=>{if(!eye.Capture)Reveal(false);};
+      eye.MouseLeave+=(s,e)=>Reveal(false);
+      eye.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Space)Reveal(true);};
+      eye.KeyUp+=(s,e)=>Reveal(false);eye.LostFocus+=(s,e)=>Reveal(false);
+      eye.EnabledChanged+=(s,e)=>{if(!eye.Enabled)Reveal(false);};
+    }
     fill.Click+=(s,e)=>input.Focus();
     return input;
   }
+  void Reveal(bool requested){
+    if(pass==null||eye==null||pass.IsDisposed||eye.IsDisposed)return;
+    bool show=requested&&pass.Enabled&&pass.Visible&&eye.Focused&&!Busy&&pass.TextLength>0;
+    if(pass.UseSystemPasswordChar!=show)return;
+    pass.ShortcutsEnabled=!show;
+    pass.UseSystemPasswordChar=!show;
+    eye.glyph=show?"eye":"hide";eye.Invalidate();
+  }
   void RefreshName(){
     if(Busy)return;
-    revision++;delay.Stop();current=null;retry.Visible=false;state.Width=367;
+    Reveal(false);revision++;delay.Stop();current=null;retry.Visible=false;state.Width=505;
     pass.Clear();again.Clear();role.Checked=false;
     credentials.Visible=true;existing.Visible=false;
     credentials.Enabled=role.Enabled=save.Enabled=false;
@@ -115,13 +153,13 @@ sealed class AccountDialog : Studio {
       string message=ex.Message;
       OnDialog(()=>{
         if(token!=revision||Busy)return;
-        state.Width=274;state.Text="계정을 확인하지 못했습니다.";state.ForeColor=Ui.Red;
+        state.Width=413;state.Text="계정을 확인하지 못했습니다.";state.ForeColor=Ui.Red;
         retry.Visible=true;Status(message);MessageLine.ForeColor=Ui.Red;
       });
     }
   }
   void Display(AccountInfo a){
-    current=a;
+    Reveal(false);current=a;
     credentials.Visible=credentials.Enabled=!a.Exists;
     existing.Visible=a.Exists;
     state.Text=a.Exists?"기존 계정  ·  "+a.Name:"새 계정  ·  "+a.Name;
@@ -164,19 +202,19 @@ sealed class AccountDialog : Studio {
   }
   async void SaveAccount(){
     if(Busy||current==null||!save.Enabled)return;
-    var before=current;
+    Reveal(false);var before=current;
     bool gm=role.CheckState==CheckState.Checked;
     if((before.Exists||gm)&&!Confirm(before.Name+" 계정"+(gm?"에 GM 7등급을 부여할까요?":"의 GM "+before.Level+"등급 권한을 회수할까요?")+
       (before.Exists?"\n비밀번호와 캐릭터는 유지됩니다. 다음 로그인부터 적용됩니다.":"\nGM 미니바를 사용할 수 있는 새 계정이 생성됩니다.")))return;
     string secret=before.Exists?null:pass.Text;
-    Busy=true;delay.Stop();revision++;
+    Busy=true;delay.Stop();revision++;save.Working=true;
     who.Enabled=credentials.Enabled=role.Enabled=save.Enabled=CloseButton.Enabled=false;
     Status("계정을 저장하고 있습니다.",-1);
     try{
       var updated=await Task.Run(()=>AccountStore.Save(root,before,secret,gm)).ConfigureAwait(false);
       OnDialog(()=>{
         pass.Clear();again.Clear();
-        Busy=false;who.Enabled=CloseButton.Enabled=true;
+        Busy=false;save.Working=false;who.Enabled=CloseButton.Enabled=true;
         Display(updated);
         Status((before.Exists?gm?"GM 권한을 부여했습니다.":"GM 권한을 회수했습니다.":gm?"GM 계정을 만들었습니다.":"일반 계정을 만들었습니다.")+
           (before.Exists?" 다시 로그인해 주세요.":" 게임에서 로그인해 주세요."),100);
@@ -185,7 +223,7 @@ sealed class AccountDialog : Studio {
     }catch(Exception ex){
       Exception error=ex;
       OnDialog(()=>{
-        Busy=false;who.Enabled=CloseButton.Enabled=true;
+        Busy=false;save.Working=false;who.Enabled=CloseButton.Enabled=true;
         RefreshName();Error(error);
       });
     }finally{secret=null;}

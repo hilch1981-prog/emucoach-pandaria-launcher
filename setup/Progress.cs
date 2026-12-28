@@ -42,8 +42,9 @@ sealed class ActivityView : Control {
     Invalidate();
   }
   protected override void OnPaint(PaintEventArgs e) {
-    var g=e.Graphics;g.Clear(BackColor);g.SmoothingMode=SmoothingMode.AntiAlias;
-    Design.Shape(g,new RectangleF(0.5f,.5f,Width-2,154),Design.Card,Design.Line,17);
+    var g=e.Graphics;Interior.Below(g,this);g.SmoothingMode=SmoothingMode.AntiAlias;
+    Design.Shape(g,new RectangleF(.5f,.5f,Width-2,154),Color.FromArgb(233,25,36,40),Interior.Edge,17);
+    Design.Shape(g,new RectangleF(.5f,167,Width-2,Height-169),Color.FromArgb(218,18,29,33),Interior.Edge,17);
     Ui.Glyph(g,"check",25,22,22,Ui.Gold);
     Ui.T(g,mode,58,15,503,36,16,Ui.Gold,true);
     Ui.T(g,"경과 시간    "+Clock(elapsed.Elapsed),Width-212,15,185,36,14,Ui.Quiet,true,TextFormatFlags.Right);
@@ -56,11 +57,11 @@ sealed class ActivityView : Control {
       float x=percent<0?(float)((1.0+Math.Sin(elapsed.Elapsed.TotalSeconds*1.6))*(total-fill)/2):0;
       Design.Shape(g,new RectangleF(26+x,114,fill,8),Ui.Teal,Ui.Teal,8);
     }
-    Ui.T(g,"최근 작업",2,174,230,35,18,Ui.White,true);
-    Ui.T(g,"가장 최근 단계가 위에 표시됩니다.",Width-331,174,329,35,14,Ui.Quiet,false,TextFormatFlags.Right);
+    Ui.T(g,"최근 작업",15,174,230,35,18,Ui.White,true);
+    Ui.T(g,"가장 최근 단계가 위에 표시됩니다.",Width-345,174,329,35,14,Ui.Quiet,false,TextFormatFlags.Right);
     for(int i=0;i<history.Count;i++){
       int y=218+i*40;
-      Ui.Rule(g,0,y,Width,y,Design.Line);
+      Ui.Rule(g,11,y,Width-12,y,Design.Line);
       Ui.Dot(g,13,y+20,i==0?Ui.Teal:Ui.Quiet);
       Ui.T(g,times[i],34,y+1,78,38,14,Ui.Quiet,false,TextFormatFlags.Left,"Consolas");
       Ui.T(g,history[i],113,y,Width-120,40,15,i==0?Ui.White:Design.Sub,i==0);

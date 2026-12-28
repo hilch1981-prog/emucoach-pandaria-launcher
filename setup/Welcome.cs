@@ -20,15 +20,15 @@ sealed class Welcome:Studio {
     StartPosition=FormStartPosition.CenterScreen;
     detected=active;
     body=Box(this,32,16,780,432,Design.Canvas);
-    L(body,"판다리아  ·  간편 설치",0,2,560,46,28,Ui.White,true);
-    L(body,"새로 설치하거나 기존 폴더를 연결하세요. 게임과 서버는 따로 설치할 수 있습니다.",2,50,771,29,15,Ui.Quiet);
+    L(body,"판다리아  ·  간편 설치",0,2,560,46,28,Interior.Gold,true);
+    L(body,"새로 설치하거나 기존 서버와 게임 폴더를 연결하세요.",2,50,771,29,15,Ui.Quiet);
     B(body,"다시 찾기","check",3,640,7,139,41,()=>Scan(null),14);
     serverRow=Card(body,87,true,()=>InstallNew(true,null),()=>Manual(true));
     clientRow=Card(body,201,false,()=>InstallNew(false,null),()=>Manual(false));
-    var detail=Box(body,0,315,780,112,Design.Canvas);
-    detail.Paint+=(s,e)=>Ui.Glyph(e.Graphics,"world",2,15,24,Ui.Gold);
-    L(detail,"한글화 설치",39,9,129,36,19,Ui.White,true);
-    koPresence=L(detail,"확인 중…",148,9,183,36,15,Ui.Quiet,true);
+    var detail=Box(body,0,311,780,115,Design.Card);
+    detail.Paint+=(s,e)=>Ui.Glyph(e.Graphics,"world",13,15,24,Ui.Gold);
+    L(detail,"한글화 설치",43,9,129,36,19,Ui.White,true);
+    koPresence=Badge(detail,159,9,180,36);
     Link(detail,"서버 원본 보기",485,10,141,()=>Browse(Package.ServerUrl));
     Link(detail,"게임 원본 보기",626,10,141,()=>Browse(Package.ClientUrl));
     note=L(detail,"",39,46,738,54,15,Design.Sub);
@@ -64,7 +64,7 @@ sealed class Welcome:Studio {
     koPresence.Text="확인 중…";koPresence.ForeColor=Ui.Quiet;
     RenderFolder(serverRow.Path,ok?root:null,"서버가 없다면 ‘서버 설치’를 누르세요.");
     RenderFolder(clientRow.Path,has?Path.GetDirectoryName(file):null,"나중에 게임을 설치하거나 연결할 수도 있습니다.");
-    note.Text="서버에는 한글 패치와 카나나를, 게임에는 GM 미니바와 봇 대화를 설치합니다.\n"+
+    note.Text="서버에는 한글 패치와 로컬 AI를, 게임에는 GM 미니바와 봇 대화를 설치합니다.\n"+
       (ok?"‘런처 열기’를 누르면 설치 상태를 확인하고 필요한 항목을 적용할 수 있습니다.":"이미 받은 압축 파일은 이 창에 끌어 놓으세요.");
     go.Enabled=false;
     if(!Visible)return;

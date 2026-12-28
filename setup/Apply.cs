@@ -139,6 +139,7 @@ sealed class Review:Studio{
     var area=Box(this,26,119,735,321,Design.Card);
     var viewer=Put(area,new TextBox{ReadOnly=true,Multiline=true,WordWrap=true,ScrollBars=ScrollBars.Vertical,BackColor=Design.Card,ForeColor=Design.Clear,
       BorderStyle=BorderStyle.None,Font=Ui.F(15),Text=text,TabStop=true},16,12,707,296);
+    viewer.HandleCreated+=(s,e)=>FieldTheme.Scroll(viewer);
     viewer.SelectionLength=0;
     if(backup!=null)B(this,"백업 열기","folder",3,26,466,150,46,()=>Browse(backup));
     var cancel=B(this,confirm==null?"확인":"취소",confirm==null?"ok":"back",confirm==null?0:3,confirm==null?604:464,463,confirm==null?157:129,48,

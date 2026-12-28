@@ -62,34 +62,6 @@ static class Design {
     }
     if(focus&&enabled)FocusRing(g,new RectangleF(4,4,w-9,h-10),primary);
   }
-  // One compact header shared by the installation, settings and update views.
-  // Decode the full artwork once, not on every hover or expose event.
-  static Bitmap panorama;
-  internal static Bitmap Banner{
-    get{
-      if(panorama!=null)return panorama;
-      var result=new Bitmap(844,103);
-      using(var g=Graphics.FromImage(result)){
-        g.Clear(Canvas);
-        {
-          var picture=HallArt.Hall;
-          g.InterpolationMode=InterpolationMode.HighQualityBicubic;
-          g.DrawImage(picture,new RectangleF(225,-61,620,349));
-        }
-        var r=new Rectangle(-1,-1,846,105);
-        using(var b=new LinearGradientBrush(r,Color.FromArgb(0,Canvas),Canvas,90f))g.FillRectangle(b,r);
-        using(var b=new LinearGradientBrush(r,Canvas,Color.FromArgb(0,Canvas),0f)){
-          b.InterpolationColors=new ColorBlend{Positions=new[]{0f,.48f,.73f,.82f,1f},
-            Colors=new[]{Canvas,Canvas,Color.FromArgb(75,Canvas),Color.FromArgb(138,Canvas),Color.FromArgb(216,Canvas)}};
-          g.FillRectangle(b,r);
-        }
-        using(var b=new LinearGradientBrush(new Rectangle(-1,43,846,42),Color.FromArgb(0,Canvas),Canvas,90f))
-          g.FillRectangle(b,0,44,844,40);
-        using(var b=new SolidBrush(Canvas))g.FillRectangle(b,0,84,844,19);
-      }
-      panorama=result;return result;
-    }
-  }
   internal static void Shape(Graphics g,RectangleF r,Color bg,Color border,float radius=14) {
     g.SmoothingMode=SmoothingMode.AntiAlias;
     using(var outline=Pal.Round(r,radius))using(var brush=new SolidBrush(bg))using(var pen=new Pen(border)){
@@ -112,17 +84,15 @@ class Choice : CheckBox {
   protected override void OnMouseLeave(EventArgs e){hot=false;Invalidate();base.OnMouseLeave(e);}
   protected override void OnPaint(PaintEventArgs e) {
     Graphics g=e.Graphics;
-    g.Clear(BackColor);
-    g.Clear(Enabled&&(hot||Focused)?Design.Shade:Parent==null?Design.Card:Parent.BackColor);
+    Interior.Below(g,this);
+    if(Enabled&&(hot||Focused))Design.Shape(g,new RectangleF(1,1,Width-3,Height-3),Color.FromArgb(17,Interior.Gold),Color.Transparent,12);
     if(Focused&&ShowFocusCues)Design.FocusRing(g,new RectangleF(1,1,Width-3,Height-3),false);
     int h=Height/2, y=Detail==""?h-15:8;
     Ui.T(g,Text,16,y,Width-73,28,16,Enabled?Ui.White:Ui.Quiet,true);
     if(Detail!="")Ui.T(g,Detail,16,y+27,Width-31,24,13,Design.Sub);
     if(Toggle){
-      int x=Width-52,j=Detail==""?h-10:14;
-      var track=Checked?Ui.Teal:Color.FromArgb(83,98,115);
-      Design.Shape(g,new RectangleF(x,j,34,18),track,track,18);
-      using(var b=new SolidBrush(Checked?Design.Canvas:Ui.White))g.FillEllipse(b,x+(Checked?19:3),j+3,12,12);
+      int x=Width-53,j=(Height-20)/2;
+      Interior.Switch(g,new Rectangle(x,j,39,20),Checked,Enabled,hot||Focused);
     }else Ui.Glyph(g,"ok",Width-38,12,20,Ui.Teal);
   }
 }
@@ -148,7 +118,7 @@ partial class Studio : LauncherWindow {
     control.Bounds=new Rectangle(x,y,w,h);p.Controls.Add(control);return control;
   }
   protected Label L(Control p,string text,int x,int y,int w,int h,int fs,Color color,bool bold=false) {
-    return Put(p,new Label{Text=text,Font=Ui.F(fs,bold),ForeColor=color,BackColor=p.BackColor,TextAlign=ContentAlignment.MiddleLeft,
+    return Put(p,new InkLabel{Text=text,Font=Ui.F(fs,bold),ForeColor=fs>=22&&p==this?Interior.Gold:color,TextAlign=ContentAlignment.MiddleLeft,
       UseMnemonic=false,AutoSize=false,AutoEllipsis=true},x,y,w,h);
   }
   protected Btn B(Control p,string text,string glyph,int kind,int x,int y,int width,int height,Action act,int fs=15) {
@@ -160,7 +130,7 @@ partial class Studio : LauncherWindow {
   protected Choice C(Control p,string text,string desc,bool on,int x,int y,int w,int h=70){
     return Put(p,new Choice(text,desc,on){BackColor=p.BackColor,Name="opt_"+text},x,y,w,h);
   }
-  protected Panel Box(Control p,int x,int y,int w,int h,Color background) {return Put(p,new Panel{BackColor=background},x,y,w,h);}
+  protected Panel Box(Control p,int x,int y,int w,int h,Color background) {return Put(p,new WallPane{BackColor=background},x,y,w,h);}
   protected Label PathLabel(Control p,string path,string empty,int x,int y,int w,int h) {
     var l=L(p,"",x,y,w,h,14,Ui.White);
     SetPath(l,path,empty);return l;
@@ -183,10 +153,8 @@ partial class Studio : LauncherWindow {
     l.Text=show;l.AccessibleDescription=v;Tips.SetToolTip(l,v);
   }
   protected Button Link(Control p,string title,int x,int y,int width,Action click) {
-    var btn=Put(p,new Button{Text=title,FlatStyle=FlatStyle.Flat,ForeColor=Ui.Gold,BackColor=p.BackColor,
-      Font=Ui.F(14,true),Cursor=Cursors.Hand,UseMnemonic=false},x,y,width,32);
-    btn.FlatAppearance.BorderSize=0;btn.FlatAppearance.MouseOverBackColor=Design.Shade;
-    btn.Click+=(s,e)=>{try{click();}catch(Exception ex){Error(ex);}};return btn;
+    var btn=B(p,title,"",2,x,y,width,32,click,14);
+    return btn;
   }
   protected static void Browse(string path) {
     if(string.IsNullOrEmpty(path))throw new FileNotFoundException("대상을 선택하세요.");

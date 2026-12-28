@@ -15,40 +15,59 @@ sealed partial class Hub {
     B(top,"자동 찾기","check",2,13,78,128,40,FindGame,14);
     B(top,"파일 선택","folder",3,147,78,128,40,PickGame,14);
     B(top,"간편 설치","get",2,570,78,195,40,()=>ShowPage(0),14);
-    local=C(p,"내 서버로 연결","Config.wtf의 접속 주소를 이 PC로 설정",true,0,139,383,72);
-    language=C(p,"한국어로 실행","koKR 자료를 확인하고 언어를 변경",false,397,139,383,72);
+    local=C(Box(p,0,139,383,72,Design.Card),"내 서버로 연결","Config.wtf의 접속 주소를 이 PC로 설정",true,2,2,379,68);
+    language=C(Box(p,397,139,383,72,Design.Card),"한국어로 실행","koKR 자료를 확인하고 언어를 변경",false,2,2,379,68);
     var ko=Box(p,0,225,780,50,Design.Bar);
     koPath=PathLabel(ko,null,"보유한 한국어 자료가 있으면 Data\\koKR 폴더를 선택하세요.",15,7,542,36);
     B(ko,"한글 자료 선택","folder",3,565,5,203,40,()=>ChooseKo(null),14);
-    L(p,"화면과 음성은 보유한 5.4.8 한글 게임 자료를 사용합니다.",1,294,773,31,15,Design.Clear,true);
-    L(p,"애드온은 간편 설치에서 관리합니다. 봇 대화는 채팅을, GM 미니바는 관리 메뉴를 한글로 표시합니다.",1,330,776,29,14,Design.Sub);
-    L(p,"게임 안의 모든 글과 음성을 번역하는 기능은 아닙니다. 계정, 그래픽, 키 설정은 그대로 유지합니다.",1,363,776,29,14,Ui.Quiet);
+    var how=Box(p,0,289,780,126,Design.Card);
+    L(how,"화면과 음성은 보유한 5.4.8 한글 게임 자료를 사용합니다.",13,8,750,31,15,Design.Clear,true);
+    L(how,"애드온은 간편 설치에서 관리합니다. 봇 대화는 채팅을, GM 미니바는 관리 메뉴를 한글로 표시합니다.",13,44,755,29,14,Design.Sub);
+    L(how,"게임 안의 모든 글과 음성을 번역하는 기능은 아닙니다. 계정, 그래픽, 키 설정은 그대로 유지합니다.",13,77,755,29,14,Ui.Quiet);
     language.Checked=source!=null||game!=null&&Language.Installed(Path.GetDirectoryName(game));
     foreach(var option in new[]{language,local})option.CheckedChanged+=(s,e)=>{if(page==4)PlanCheck();};
   }
   void Help(Panel p){
     string[] titles={"서버 준비","패치와 AI","게임 연결","접속과 종료"};
     string[] notes={
-      "‘서버 설치’로 서버와 한글 패치를 한 번에 설치합니다.\n설치된 서버가 있다면 MOPPREMIUM을 선택하세요.",
-      "간편 설치에서 위치를 확인하고 시작하세요. AI 모델은 약 1.5 GB입니다.\n월드는 종료 충돌을 수정한 worldserver_patched.exe로만 켜집니다.",
-      "‘클라이언트 설치’로 애드온까지 받거나 기존 게임 폴더를 선택하세요.\n영문판에서 한글을 쓰려면 보유한 18414용 Data\\koKR 폴더를 선택하세요.",
-      "‘계정 생성’에서 이름과 비밀번호를 넣으세요. GM이 필요할 때만 체크하세요.\n기존 이름을 입력하면 GM 권한을 주거나 회수할 수 있습니다. 적용 후 다시 로그인하세요."
+      "‘서버 설치’로 서버와 한글 패치를 함께 받으세요.\n기존 서버는 MOPPREMIUM 폴더를 선택하세요.",
+      "로컬 AI 모델은 약 1.5 GB입니다.\n간편 설치 후 월드는 종료 오류를 고친\nworldserver_patched.exe로 실행됩니다.",
+      "‘클라이언트 설치’로 애드온도 함께 받습니다.\n기존 게임은 폴더를 선택하세요. 영문판은 게임 설정에서\n보유한 18414용 Data\\koKR 폴더를 연결하세요.",
+      "계정을 만든 뒤 ‘게임 시작’을 누르세요.\n기존 계정의 GM 권한을 바꾸면 다시 로그인하세요.\n게임을 종료한 후 ‘서버 끄기’를 누르세요."
     };
     for(int i=0;i<4;i++){
-      int y=i*77;
-      var row=Box(p,0,y,780,68,Design.Card);
-      L(row,"0"+(i+1),13,8,42,51,19,Ui.Gold,true);
-      L(row,titles[i],55,8,104,51,15,Ui.White,true);
-      L(row,notes[i],162,5,604,57,14,Design.Clear);
+      string symbol=new[]{"server","bot","chain","people"}[i];
+      var row=Box(p,i%2*397,i/2*143,383,131,Design.Card);
+      row.Paint+=(s,e)=>Ui.Glyph(e.Graphics,symbol,340,19,24,Interior.Gold);
+      L(row,"0"+(i+1),10,7,62,48,32,Interior.Gold,true);
+      L(row,titles[i],73,8,249,47,20,Ui.White,true);
+      L(row,notes[i],14,54,355,68,14,Design.Clear).TextAlign=ContentAlignment.TopLeft;
     }
-    L(p,"백업은 KO_Patch\\backup 아래에 적용 시각별로 저장합니다. 복구할 때는 서버와 게임을 먼저 종료하세요.",0,309,780,30,14,Ui.Quiet);
-    Link(p,"서버 파일 받기",0,352,137,()=>Browse(Package.ServerUrl));
-    Link(p,"게임 받기",144,352,115,()=>Browse(Package.ClientUrl));
-    Link(p,"모델 페이지",270,352,124,()=>Browse(Package.ModelUrl));
-    Link(p,"백업 폴더",398,352,117,OpenBackup);
-    Link(p,"복구 안내",522,352,127,RestoreHelp);
-    Link(p,"작업 기록",655,352,125,()=>ViewText(Path.Combine(root,@"KO_Patch\ko_patch_log.txt")));
-    L(p,"단축키     F1   사용 안내        F5   점검        Ctrl + I   간편 설치        Ctrl + U   업데이트        Ctrl + N   계정 생성",0,393,780,30,14,Ui.Gold);
+    var note=Box(p,0,285,780,36,Interior.Bronze);
+    note.Paint+=(s,e)=>Ui.Glyph(e.Graphics,"info",13,10,16,Interior.Gold);
+    L(note,"KO_Patch\\backup 폴더에 적용 시각별로 백업합니다. 복구 전에는 서버와 게임을 먼저 종료하세요.",35,2,733,32,14,Interior.Gold);
+    B(p,"서버 파일 받기","get",2,0,330,144,41,()=>Browse(Package.ServerUrl),14);
+    B(p,"게임 받기","controller",2,150,330,115,41,()=>Browse(Package.ClientUrl),14);
+    B(p,"모델 페이지","world",2,271,330,128,41,()=>Browse(Package.ModelUrl),14);
+    B(p,"백업 폴더","folder",2,405,330,118,41,OpenBackup,14);
+    B(p,"복구 안내","info",2,529,330,122,41,RestoreHelp,14);
+    B(p,"작업 기록","log",2,657,330,123,41,()=>ViewText(Path.Combine(root,@"KO_Patch\ko_patch_log.txt")),14);
+    var shortcuts=Box(p,0,382,780,46,Design.Card);
+    shortcuts.AccessibleName="메인 단축키  F1 사용 안내, F5 점검, Ctrl+I 간편 설치, Ctrl+U 업데이트, Ctrl+N 계정 생성";
+    shortcuts.Paint+=(s,e)=>{
+      var g=e.Graphics;
+      Ui.T(g,"단축키",15,0,53,46,14,Interior.Gold,true);
+      Ui.Rule(g,74,12,74,34,Interior.Edge);
+      string[] keys={"F1","F5","Ctrl + I","Ctrl + U","Ctrl + N"}, labels={"사용 안내","점검","간편 설치","업데이트","계정 생성"};
+      int x=93;
+      for(int i=0;i<keys.Length;i++){
+        int width=i<2?29:63;
+        Design.Shape(g,new RectangleF(x,12,width,23),Color.FromArgb(30,Interior.Gold),Color.FromArgb(115,Interior.Gold),6);
+        Ui.T(g,keys[i],x,11,width,24,13,Interior.Gold,true,TextFormatFlags.HorizontalCenter);
+        Ui.T(g,labels[i],x+width+8,0,72,46,14,Design.Clear);
+        x+=i==0?119:i==1?93:157;
+      }
+    };
   }
   void RestoreHelp(){
     Info("적용 전으로 돌아가기\n\n1. 게임을 종료하고 서버 끄기에서 모든 서비스가 꺼졌는지 확인합니다.\n2. 백업 폴더에서 해당 시각의 ‘복구 목록.txt’를 엽니다.\n3. 현재 상태도 별도 보관한 뒤 교체 항목만 원래 위치로 복사합니다. Client는 선택한 게임 폴더를 뜻합니다.\n4. DB 전체를 복구하려면 DB-backup.ok가 있어야 합니다. 기존 data 폴더는 다른 이름으로 보관하고 백업의 data 폴더 전체를 복사합니다. 파일을 섞지 마세요.\n\nDB 복구 시 백업 시점 이후의 캐릭터 진행 내용도 되돌아갑니다.");
@@ -185,6 +204,8 @@ sealed partial class Hub {
     if(!joined||Busy)return;
     if(easy){UpdateEasy();return;}
     apply.Kind=0;apply.Invalidate();apply.AccessibleName=null;
+    apply.glyph=page==6||page==5?"tick":"ok";
+    preview.glyph=page==6?"refresh":"check";
     preview.Text=page==6?"새로고침":page==3?"미리보기":"재점검";
     if(page==6) {
       int n=SelectionIds().Length;

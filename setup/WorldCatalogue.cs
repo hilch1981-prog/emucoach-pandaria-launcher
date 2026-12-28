@@ -7,7 +7,9 @@ using System.Windows.Forms;
 
 sealed partial class Hub {
   SettingsGrid settingsGrid;
-  Label foundCount,selectedKey,editGuide,readOnlyNote;
+  Label foundCount,selectedKey,editGuide,readOnlyNote,storedValue,stockValue;
+  int sortColumn=-1;
+  bool reverse;
   TextBox searchWorld,description,detailInput;
   ComboBox category,detailEnum;
   WorldSwitch detailToggle;
@@ -21,19 +23,34 @@ sealed partial class Hub {
   void MakeCatalogue(Panel host){
     catalogue=Box(host,0,45,780,389,Design.Canvas);
     L(catalogue,"검색",0,0,40,34,14,Ui.Quiet,true);
-    var shell=Box(catalogue,43,0,265,33,Design.Shade);
+    var shell=Box(catalogue,40,0,260,33,Design.Shade);
+    shell.Paint+=(s,e)=>{
+      Ui.Glyph(e.Graphics,"magnify",8,8,17,Interior.Soft);
+      using(var pen=new Pen(searchWorld.Focused?Interior.Gold:Interior.Edge))e.Graphics.DrawRectangle(pen,0,0,259,32);
+    };
     searchWorld=Put(shell,new TextBox{Font=Ui.F(14),BorderStyle=BorderStyle.None,BackColor=Design.Shade,
-      ForeColor=Ui.White,AccessibleName="항목명, 분류 또는 한글 설명 검색",MaxLength=96},10,6,245,23);
+      ForeColor=Ui.White,AccessibleName="항목명, 분류 또는 한글 설명 검색",MaxLength=96},31,7,221,23);
+    FieldTheme.Hint(searchWorld,"설정 이름 또는 설명 검색");
+    shell.Click+=(s,e)=>searchWorld.Focus();
     Tips.SetToolTip(searchWorld,"설정 키 또는 한글 설명으로 검색합니다. 여러 단어는 공백으로 구분하세요. Ctrl+F");
-    searchWorld.Enter+=(s,e)=>shell.BackColor=searchWorld.BackColor=Color.FromArgb(48,74,90);
-    searchWorld.Leave+=(s,e)=>shell.BackColor=searchWorld.BackColor=Design.Shade;
-    category=Drop(catalogue,318,1,211,"분류");category.DropDownWidth=276;
-    onlyChanges=Put(catalogue,new CheckBox{Text="변경만",AutoSize=false,ForeColor=Ui.White,Cursor=Cursors.Hand,Font=Ui.F(14)},544,0,90,33);
-    foundCount=L(catalogue,"",630,0,148,33,14,Design.Sub);foundCount.TextAlign=ContentAlignment.MiddleRight;
-    settingsGrid=Put(catalogue,new SettingsGrid(),0,41,780,197);
+    searchWorld.Enter+=(s,e)=>shell.Invalidate();searchWorld.Leave+=(s,e)=>shell.Invalidate();
+    category=Drop(catalogue,311,1,159,"분류");category.DropDownWidth=276;
+    onlyChanges=Put(catalogue,new GoldCheck{Text="변경된 항목만 보기",ForeColor=Ui.White,Font=Ui.F(14)},484,0,148,33);
+    foundCount=L(catalogue,"",634,0,146,33,13,Design.Sub);foundCount.TextAlign=ContentAlignment.MiddleRight;
+    settingsGrid=Put(catalogue,new SettingsGrid(),0,42,780,196);
+    settingsGrid.ColumnHeaderMouseClick+=(s,e)=>{
+      if(e.ColumnIndex<0||e.Button!=MouseButtons.Left)return;
+      reverse=e.ColumnIndex==sortColumn&&!reverse;sortColumn=e.ColumnIndex;
+      foreach(DataGridViewColumn column in settingsGrid.Columns)
+        column.HeaderCell.SortGlyphDirection=column.Index==sortColumn?reverse?SortOrder.Descending:SortOrder.Ascending:SortOrder.None;
+      FilterWorld();
+    };
+    settingsGrid.CellPainting+=StyleWorld;
     settingsGrid.CellValueNeeded+=WorldCell;
     settingsGrid.CellFormatting+=WorldColor;
-    settingsGrid.SelectionChanged+=(s,e)=>{if(!filling)SelectWorld();};
+    // SelectionChanged can still report the previous CurrentCell. Update
+    // the editor only once the new row has become current.
+    settingsGrid.CurrentCellChanged+=(s,e)=>{if(!filling)SelectWorld();};
     settingsGrid.KeyDown+=(s,e)=>{
       if(e.KeyCode==Keys.Enter||e.KeyCode==Keys.F2){e.Handled=e.SuppressKeyPress=true;FocusValue();}
       if(e.KeyCode==Keys.Space&&selectedWorld!=null&&selectedWorld.Editable&&selectedWorld.Rule.Switch){
@@ -47,18 +64,28 @@ sealed partial class Hub {
       e.ToolTipText=r.Key+"\n저장 "+r.Saved+"   /   8.1 원본 "+r.DefaultText+"\n"+r.Explanation;
     };
     var detail=Box(catalogue,0,245,780,143,Design.Bar);
-    selectedKey=L(detail,"",12,3,511,29,15,Ui.White,true);
-    editGuide=L(detail,"",12,32,509,23,13,Ui.Accent);
-    description=Put(detail,new TextBox{Font=Ui.F(13),ReadOnly=true,Multiline=true,WordWrap=true,ScrollBars=ScrollBars.Vertical,BorderStyle=BorderStyle.None,
-      AccessibleName="선택한 설정의 설명과 검증 기준",BackColor=Design.Bar,ForeColor=Design.Sub},14,61,501,74);
-    inputBand=Box(detail,527,8,241,39,Design.Bar);
-    detailInput=ValueInput(inputBand,4,3,233,"편집값",255);
-    detailToggle=Put(inputBand,new WorldSwitch("편집값"){AccessibleName="편집값",BackColor=Design.Card},4,0,233,39);
-    detailEnum=Drop(inputBand,4,3,233,"서버 유형");detailEnum.Items.AddRange(WorldOptions.Field("GameType").Names);
-    readOnlyNote=L(inputBand,"",5,0,231,39,14,Ui.Quiet,true);readOnlyNote.TextAlign=ContentAlignment.MiddleCenter;
-    undoOne=B(detail,"편집 취소","back",3,529,55,117,38,UndoDetail,13);
-    resetOne=B(detail,"원본값","check",3,650,55,116,38,()=>ResetDefaults(true),13);
-    L(detail,"입력 후 ‘변경 저장’으로 확정",533,99,229,30,13,Ui.Quiet).TextAlign=ContentAlignment.MiddleCenter;
+    L(detail,"선택한 설정",12,3,280,29,16,Interior.Gold,true);
+    resetOne=B(detail,"원본값","undo",2,561,3,93,30,()=>ResetDefaults(true),13);
+    undoOne=B(detail,"편집 취소","x",2,659,3,111,30,UndoDetail,13);
+    selectedKey=L(detail,"",12,34,359,26,15,Ui.White,true);
+    description=Put(detail,new TextBox{Font=Ui.F(13),ReadOnly=true,Multiline=true,WordWrap=true,ScrollBars=ScrollBars.None,BorderStyle=BorderStyle.None,
+      AccessibleName="선택한 설정의 설명과 검증 기준",BackColor=Design.Bar,ForeColor=Design.Sub},15,66,354,65);
+    description.HandleCreated+=(s,e)=>FieldTheme.Scroll(description);
+    detail.Paint+=(s,e)=>Ui.Rule(e.Graphics,378,43,378,132,Interior.Edge);
+    var saved=Box(detail,389,40,110,63,Interior.Well);
+    var stock=Box(detail,506,40,110,63,Interior.Well);
+    var edit=Box(detail,623,40,145,63,Interior.Well);
+    L(saved,"저장값",7,3,93,21,13,Design.Sub);
+    L(stock,"8.1 원본",7,3,96,21,13,Design.Sub);
+    L(edit,"편집값",7,3,131,21,13,Design.Sub);
+    storedValue=L(saved,"",6,22,98,36,15,Ui.White,true);
+    stockValue=L(stock,"",6,22,98,36,15,Ui.White,true);
+    inputBand=Box(edit,4,22,137,39,Design.Canvas);
+    detailInput=ValueInput(inputBand,3,3,131,"편집값",255);
+    detailToggle=Put(inputBand,new WorldSwitch(""){AccessibleName="편집값",BackColor=Design.Card},1,0,135,39);
+    detailEnum=Drop(inputBand,2,3,133,"서버 유형");detailEnum.Items.AddRange(WorldOptions.Field("GameType").Names);
+    readOnlyNote=L(inputBand,"",2,0,133,39,13,Ui.Quiet,true);readOnlyNote.TextAlign=ContentAlignment.MiddleCenter;
+    editGuide=L(detail,"",389,104,381,37,13,Interior.Gold);
     searchWorld.TextChanged+=(s,e)=>FilterWorld();category.SelectedIndexChanged+=(s,e)=>FilterWorld();
     onlyChanges.CheckedChanged+=(s,e)=>FilterWorld();
     detailInput.TextChanged+=(s,e)=>{if(!selecting&&selectedWorld!=null)EditDetail(detailInput.Text);};
@@ -99,7 +126,11 @@ sealed partial class Hub {
       var terms=searchWorld.Text.Split(new[]{' ','\t'},StringSplitOptions.RemoveEmptyEntries);
       int old=selectedWorld==null?-1:selectedWorld.Line;
       visibleWorld=document==null?new List<WorldRow>():document.Rows.Where(x=>Within(x,terms)).ToList();
-      foundCount.Text=visibleWorld.Count+" / "+(document==null?"—":document.Rows.Count.ToString())+"개";
+      if(sortColumn>=0){
+        visibleWorld=reverse?visibleWorld.OrderByDescending(SortValue,StringComparer.CurrentCultureIgnoreCase).ToList():
+          visibleWorld.OrderBy(SortValue,StringComparer.CurrentCultureIgnoreCase).ToList();
+      }
+      foundCount.Text="검색 결과  "+visibleWorld.Count+" / "+(document==null?"—":document.Rows.Count.ToString())+"개";
       settingsGrid.RowCount=visibleWorld.Count;
       if(visibleWorld.Count!=0){
         int i=Math.Max(0,visibleWorld.FindIndex(x=>x.Line==old));
@@ -109,6 +140,30 @@ sealed partial class Hub {
       settingsGrid.Invalidate();
     }finally{filling=false;}
     SelectWorld();
+  }
+  string SortValue(WorldRow row){
+    if(sortColumn==0)return row.Line.ToString("D8");
+    if(sortColumn==1)return row.Key;
+    if(sortColumn==5)return row.Status;
+    if(row.Hidden)return "보호됨";
+    string v=sortColumn==2?row.Value:sortColumn==3?(row.Editable?Proposed(row):null):row.Default;
+    if(String.IsNullOrEmpty(v))return "";
+    if(row.Rule.Switch)return row.Rule.SwitchText(v);
+    decimal number;
+    if(decimal.TryParse(v,System.Globalization.NumberStyles.AllowLeadingSign|System.Globalization.NumberStyles.AllowDecimalPoint,
+      System.Globalization.CultureInfo.InvariantCulture,out number)&&number>=int.MinValue&&number<=uint.MaxValue)
+      return (number-int.MinValue).ToString("0000000000.0000000000",System.Globalization.CultureInfo.InvariantCulture);
+    return v;
+  }
+  void StyleWorld(object sender,DataGridViewCellPaintingEventArgs e){
+    if(e.RowIndex<0||e.RowIndex>=visibleWorld.Count)return;
+    var row=visibleWorld[e.RowIndex];
+    if(e.ColumnIndex!=5&&(e.ColumnIndex!=2||!row.Hidden))return;
+    e.Paint(e.ClipBounds,DataGridViewPaintParts.Background|DataGridViewPaintParts.SelectionBackground|DataGridViewPaintParts.Border);
+    var tone=e.ColumnIndex==2?Interior.Soft:row.Hidden&&row.Status.Contains("민감")?Interior.Gold:
+      row.Editable?WorldReload.Can(row.Key)?Interior.On:Ui.Accent:Color.FromArgb(153,201,200);
+    Interior.Badge(e.Graphics,Convert.ToString(e.FormattedValue),e.CellBounds,tone,12);
+    e.Handled=true;
   }
   void WorldCell(object sender,DataGridViewCellValueEventArgs e){
     if(e.RowIndex<0||e.RowIndex>=visibleWorld.Count)return;
@@ -164,15 +219,21 @@ sealed partial class Hub {
       bool edit=r!=null&&r.Editable;
       selectedKey.Text=r==null?"검색 결과가 없습니다":r.Line+"행   "+r.Key;
       Tips.SetToolTip(selectedKey,selectedKey.Text);
-      editGuide.Text=r==null?"검색어를 지우거나 분류를 변경하세요.":"저장 "+r.Saved+"     /     원본 "+r.DefaultText+"     /     "+r.Status;
-      Tips.SetToolTip(editGuide,editGuide.Text);
+      editGuide.Text=r==null?"검색어를 지우거나 분류를 변경하세요.":edit?r.Status+"   ·   ‘변경 저장’을 눌러야 파일에 반영됩니다.":
+        r.Hidden?"보호됨   ·   값은 표시하거나 변경하지 않습니다.":r.Status+"   ·   보기 전용";
+      storedValue.Text=r==null?"—":r.Saved;
+      stockValue.Text=r==null||r.Hidden?"—":r.Default==null?"미확인":r.DefaultText;
+      foreach(var label in new[]{editGuide,storedValue,stockValue})Tips.SetToolTip(label,label.Text);
       description.Text=r==null?"":r.Rule.Group+"   ·   "+r.Explanation;
+      var longText=TextRenderer.MeasureText(description.Text,description.Font,new Size(description.Width-4,10000),TextFormatFlags.WordBreak).Height>description.Height;
+      description.ScrollBars=longText?ScrollBars.Vertical:ScrollBars.None;
+      Tips.SetToolTip(description,description.Text);
       description.SelectionStart=0;description.ScrollToCaret();
       detailToggle.Visible=edit&&r.Rule.Switch;
       detailEnum.Visible=edit&&r.Key=="GameType";
       detailInput.Parent.Parent.Visible=edit&&!r.Rule.Switch&&r.Key!="GameType";
       readOnlyNote.Visible=!edit;
-      readOnlyNote.Text=r==null?"":r.Duplicate?"중복 이름 · 보기 전용":r.Reason;
+      readOnlyNote.Text=r==null?"—":r.Duplicate?"중복 · 보기 전용":r.Hidden?"보호됨":"보기 전용";
       undoOne.Enabled=edit&&draft.ContainsKey(r.Key);
       resetOne.Enabled=edit&&r.Resettable&&r.Default!=Proposed(r);
       if(!edit){detailInput.Text="";return;}
@@ -218,6 +279,6 @@ sealed partial class Hub {
       }
     }finally{bindingWorld=false;}
     UpdateButtons();if(catalogue!=null)FilterWorld();
-    Status(differences.Count+"개 편집   ·   아직 저장하지 않았습니다.");
+    Status("원본값을 편집 화면에 반영했습니다. 파일 변경 없음");
   }
 }

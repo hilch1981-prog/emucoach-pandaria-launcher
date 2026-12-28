@@ -27,13 +27,13 @@ sealed class Management:Studio{
   internal int Selected=-1;
   internal Management():base("판다리아  ·  설정 및 관리",594,390){
     L(this,"설정 및 관리",27,16,519,45,27,Ui.White,true);
-    L(this,"AI 대화는 월드 설정에서, 게임 설치와 한글화는 간편 설치에서 관리합니다.",28,61,540,34,14,Ui.Quiet);
+    L(this,"월드 설정에서 AI 대화와 봇 인원을 변경하세요.",28,61,540,34,14,Ui.Quiet);
     Item("월드 설정","conf",3,28,113);
     Item("서버 점검","check",8,303,113);
     Item("서버 로그","log",7,28,174);
     Item("서버 폴더","folder",9,303,174);
     Box(this,28,300,538,1,Design.Line);
-    Link(this,"사용 안내",25,320,116,()=>Choose(5));
+    B(this,"사용 안내","info",2,25,316,123,44,()=>Choose(5),14);
     CloseButton=B(this,"닫기","back",3,452,316,114,44,Close);
     CancelButton=CloseButton;
   }

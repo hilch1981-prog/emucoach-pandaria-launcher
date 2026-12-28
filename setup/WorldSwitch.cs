@@ -64,9 +64,9 @@ sealed class WorldSwitch:CheckBox {
   protected override void OnLostFocus(EventArgs e){tracking=drag=handled=false;Invalidate();base.OnLostFocus(e);}
   protected override void OnCheckedChanged(EventArgs e){base.OnCheckedChanged(e);Invalidate();}
   protected override void OnPaint(PaintEventArgs e){
-    var g=e.Graphics;g.Clear(BackColor);g.SmoothingMode=SmoothingMode.AntiAlias;
+    var g=e.Graphics;Interior.Below(g,this);g.SmoothingMode=SmoothingMode.AntiAlias;
     bool on=drag?thumb>=.5f:Checked;
-    Color ink=!Enabled||!Known?Ui.Quiet:on?Ui.Teal:Ui.Red;
+    Color ink=!Enabled||!Known?Ui.Quiet:on?Interior.On:Interior.Off;
     int y=Height/2;
     if(hover||Focused)Design.Shape(g,new RectangleF(1,1,Width-3,Height-3),Design.Shade,Focused?Ui.Accent:Design.Line,10);
     if(Text.Length>0){
@@ -74,7 +74,7 @@ sealed class WorldSwitch:CheckBox {
       if(Detail!="")Ui.T(g,Detail,13,25,Width-142,24,13,Design.Sub);
     }
     Ui.T(g,!Known?"미확인":on?"활성":"비활성",Track-65,y-13,56,26,14,ink,true,TextFormatFlags.Right);
-    Design.Shape(g,new RectangleF(Track,y-11,44,22),Design.Mix(Design.Canvas,ink,.45f),ink,22);
+    Design.Shape(g,new RectangleF(Track,y-11,44,22),Color.FromArgb(72,ink),Color.FromArgb(192,ink),22);
     float at=drag?thumb:Checked?1:0;
     using(var b=new SolidBrush(ink))g.FillEllipse(b,Track+4+22*at,y-7,14,14);
     if(Focused&&ShowFocusCues)Design.FocusRing(g,new RectangleF(1,1,Width-3,Height-3),false);
@@ -90,15 +90,21 @@ sealed class SettingsGrid:DataGridView{
     BackgroundColor=Design.Card;BorderStyle=BorderStyle.None;EnableHeadersVisualStyles=false;
     ColumnHeadersBorderStyle=DataGridViewHeaderBorderStyle.None;
     CellBorderStyle=DataGridViewCellBorderStyle.SingleHorizontal;GridColor=Design.Line;
-    Font=Ui.F(13);RowTemplate.Height=28;ColumnHeadersHeight=28;
+    Font=Ui.F(13.5f);RowTemplate.Height=28;ColumnHeadersHeight=28;
     ScrollBars=ScrollBars.Vertical;ClipboardCopyMode=DataGridViewClipboardCopyMode.Disable;
     ColumnHeadersDefaultCellStyle=new DataGridViewCellStyle{BackColor=Design.Shade,ForeColor=Design.Sub,Font=Ui.F(13,true),Padding=new Padding(4,0,0,0)};
     DefaultCellStyle=new DataGridViewCellStyle{Padding=new Padding(4,0,0,0),BackColor=Design.Card,ForeColor=Ui.White,
-      SelectionBackColor=Color.FromArgb(43,77,95),SelectionForeColor=Ui.White};
-    var widths=new[]{51,291,99,99,96,121};
+      SelectionBackColor=Color.FromArgb(65,61,48),SelectionForeColor=Ui.White};
+    var widths=new[]{48,270,96,96,94,153};
     string[] headers={"행","항목","저장값","편집값","8.1 원본","적용 방식"};
     for(int i=0;i<headers.Length;i++)Columns.Add(new DataGridViewTextBoxColumn{HeaderText=headers[i],Name="field"+i,
-       SortMode=DataGridViewColumnSortMode.NotSortable,Width=widths[i],ReadOnly=true});
+       SortMode=DataGridViewColumnSortMode.Programmatic,Width=widths[i],ReadOnly=true});
+    RowPostPaint+=(s,e)=>{
+      if((e.State&DataGridViewElementStates.Selected)==0)return;
+      using(var line=new Pen(Interior.Gold))e.Graphics.DrawRectangle(line,0,e.RowBounds.Top,Math.Min(Width-2,756),e.RowBounds.Height-1);
+    };
+    foreach(Control c in Controls)if(c is VScrollBar)new TableScroll((VScrollBar)c);
+    CellMouseEnter+=(s,e)=>Cursor=e.RowIndex<0&&e.ColumnIndex>=0?Cursors.Hand:Cursors.Default;
     AccessibleName="월드 설정 목록. 행을 선택하고 아래에서 편집하세요.";
   }
 }
