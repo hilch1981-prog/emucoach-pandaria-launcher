@@ -174,9 +174,9 @@ partial class Main {
     BackColor = Ui.Dark;
     try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch {}
     MakeBack();
-    bServer = Add("서버 켜기", "power", 0, 568, 576, 166, 62, 18, "DB, 로그인, 패치 월드 순서로 시작합니다.", StartServer);
+    bServer = Add("서버 켜기", "power", 0, 568, 576, 166, 62, 18, "DB, 로그인, 패치 월드 순서로 시작합니다.", ()=>OpenAfterCheck(false));
     bStop = Add("서버 끄기", "stop", 1, 744, 576, 150, 62, 17, "저장을 요청하고 월드, 로그인 서버, DB 순으로 종료합니다.", StopServer);
-    bGame = Add("게임 시작", "play", 1, 904, 576, 180, 62, 20, "선택한 판다리아 게임 클라이언트를 실행합니다.", StartGame);
+    bGame = Add("게임 시작", "play", 1, 904, 576, 180, 62, 20, "선택한 판다리아 게임 클라이언트를 실행합니다.", ()=>OpenAfterCheck(true));
     Add("실시간 지도", "map", 2, 36, 404, 134, 42, 15, "접속 중인 유저와 봇의 위치를 표시합니다.  Ctrl+M", OpenMap);
     Add("서버 로그", "log", 2, 177, 404, 122, 42, 15, "월드, 로그인, DB 오류와 런처 기록을 확인합니다.  Ctrl+L", () => OpenDiagnostics(true));
     bCheck = Add("서버 점검", "check", 2, 306, 404, 126, 42, 15, "파일과 포트, 서버 경로, 클라이언트 설정을 확인합니다.  F5", () => OpenDiagnostics(false));
@@ -185,7 +185,7 @@ partial class Main {
     bConf = Add("월드 설정", "conf", 2, 707, 404, 123, 42, 15, "봇 수, 경험치, 서버 유형, 진영 간 파티를 설정합니다.", () => OpenHub(3));
     bClient = Add("클라이언트", "pc", 2, 838, 404, 131, 42, 15, "게임 설치와 한글 데이터, 접속 주소 관리", Pick);
     bGm = Add("GM 계정", "gm", 3, 977, 404, 107, 42, 15, "이 서버의 GM 계정 만들기", MakeGm);
-    bUpdates=Add("업데이트","get",2,647,22,168,42,15,"GitHub에서 최신 릴리즈를 확인합니다. Ctrl+U",()=>OpenHub(6));
+    bUpdates=Add("자동 업데이트","get",2,647,22,168,42,15,"GitHub에서 최신 릴리즈를 확인합니다. Ctrl+U",()=>OpenHub(6));
     Add("서버 폴더","folder",3,824,22,128,42,15,"현재 서버 파일 보기",()=>Run(root,root));
     bGuide=Add("사용 안내","log",3,960,22,124,42,15,"설치 순서, 한글화, 백업과 복구 안내  F1",()=>OpenHub(5));
     KeyDown += (o,e) => {
@@ -201,14 +201,14 @@ partial class Main {
     };
   }
   void Buttons() {
-    bool idle = phase == 0, ok = runtime.Ready && runtime.Issue == null;
+    bool idle = phase == 0&&!opening, ok = runtime.Ready && runtime.Issue == null;
     currentStage = phase == 3 ? WorldStage() : null;
     if (ok && DateTime.UtcNow >= nextClientRead) {
       clientStatus = ClientLine();
       nextClientRead = DateTime.UtcNow.AddSeconds(5);
     }
     bServer.Enabled = idle && !runtime.Ready && runtime.Issue == null;
-    bServer.Text = starting ? "시작 중" : runtime.Ready ? "실행 중" : "서버 켜기";
+    bServer.Text = opening?"확인 중":starting ? "시작 중" : runtime.Ready ? "실행 중" : "서버 켜기";
     bStop.Enabled = phase == 9 || (idle && runtime.Busy && !runtime.Conflict && !runtime.All.Any(x => x.State == ServiceState.Starting));
     bStop.Text = phase == 9 ? "종료 취소" : stopping ? "종료 중" : "서버 끄기";
     bGm.Enabled = idle && runtime.Sql.Ready && runtime.Problem == null;

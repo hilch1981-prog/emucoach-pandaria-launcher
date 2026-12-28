@@ -110,6 +110,7 @@ sealed class E81Bundle {
             throw new InvalidDataException("설정 양식에 대상 PC의 기존 값만 사용할 수 있습니다.");
           if(path.EndsWith(".sql")){
             if(Regex.IsMatch(t,@"(?im)^[ \t]*(?:source\b|system\b|\\[!.]|load\s+data\b|install\s+plugin\b|set\s+global\b|grant\b|create\s+user\b|alter\s+user\b)"))throw new InvalidDataException("이 패치에서 지원하지 않는 SQL 명령입니다.");
+            if(path.StartsWith("sql/updates/")&&WorldDataFix.IsFix(path))WorldDataFix.Parse(t);
             if(data[0]==239)data=Utf.GetBytes(t);
           }
         }else if(data.Length<20||Encoding.ASCII.GetString(data,0,4)!="WDBC")throw new InvalidDataException("DBC 형식이 맞지 않습니다.");
@@ -121,7 +122,7 @@ sealed class E81Bundle {
     }else if(c.Id=="ko"){
       if(!BaseFiles.All(Files.ContainsKey))throw new InvalidDataException("한글 패치에 필요한 파일이 빠져 있습니다.");
       var list=Migrations.ToArray();
-      if(list.Select(x=>Path.GetFileName(x).Substring(0,4)).Distinct().Count()!=list.Length)throw new InvalidDataException("한국어 추가 번역 번호가 중복됩니다.");
+      if(list.Select(x=>Path.GetFileName(x).Substring(0,4)).Distinct().Count()!=list.Length)throw new InvalidDataException("번역과 DB 수정 파일의 번호가 중복됩니다.");
     }else{
       byte[] toc;
       if(!Files.TryGetValue(c.Folder+"/"+c.Folder+".toc",out toc))throw new InvalidDataException("애드온 설명 파일이 없습니다.");
@@ -134,6 +135,12 @@ sealed class E81Bundle {
           !refs.All(x=>x.EndsWith(".lua",StringComparison.Ordinal)&&Files.ContainsKey(x)))
         throw new InvalidDataException("애드온 설명과 파일 목록이 다릅니다.");
     }
+  }
+  internal int FixCount {get{return Migrations.Count(WorldDataFix.IsFix);}}
+  internal void VerifyHistory(E81Bundle previous){
+    string[] old=previous.Migrations.ToArray(),now=Migrations.ToArray();
+    if(!old.SequenceEqual(now.Take(old.Length))||old.Any(key=>Digest(previous.Files[key])!=Digest(Files[key])))
+      throw new InvalidDataException("기존 번역과 DB 수정의 번호, 이름, 내용은 유지하고 마지막에 새 번호를 추가하세요.");
   }
   internal IEnumerable<string> Migrations {get{return Files.Keys.Where(x=>x.StartsWith("sql/updates/",StringComparison.Ordinal)).OrderBy(x=>x,StringComparer.Ordinal);}}
 }

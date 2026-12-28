@@ -26,7 +26,7 @@ class Step {
 }
 
 partial class Core {
-  public const string Ver = "3.1.0";
+  public const string Ver = "3.1.1";
   public string Root, Client, Error = "";
   public HashSet<string> On = new HashSet<string>();
   public Action<string> Say = s => {};
@@ -77,7 +77,7 @@ partial class Core {
       Check =
           "SELECT (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='characters' AND table_name='character_pet_names_en')=1 AND (SELECT COUNT(*) FROM world.creature_template WHERE name='Water Elemental')=0"
     },
-    new Step { Part = "ko", Id = "updates", Name = "GitHub 추가 번역", Server = true, Files = new string[0] },
+    new Step { Part = "ko", Id = "updates", Name = "GitHub 추가 번역 및 월드 DB 수정", Server = true, Files = new string[0] },
     new Step { Part = "ko", Id = "my", Name = "내 수정", Server = true, Files = new[] { "world:my" } },
     new Step { Part = "ko", Id = "dbc", Name = "지역과 펫 종류 이름", Server = true },
     new Step { Part = "names", Id = "names", Name = "봇 이름", Server = true, Dump = "characters:ai_playerbot_names", Files = new[] { "characters:ko_bot_names" },
@@ -264,7 +264,7 @@ partial class Core {
     Action<string,string> set=(k,v)=> { t=WorldOptions.Put(t,k,v); };
     if (n != "worldserver") return t;
     if (On.Contains("ko")) {
-      set("RealmZone", "6");
+      t=WorldOptions.KoreanNames(t);
       set("DBC.Locale", "1");
     }
     if (On.Contains("ah") && !skipped.Contains("ah")) {

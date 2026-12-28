@@ -138,6 +138,7 @@ partial class Core {
     Work.Check();
     if(!Discovery.IsServer(Root))throw new IOException("MOPPREMIUM 폴더와 버전을 확인하세요.");
     Root=SafeFiles.Full(Root);
+    if(ServerSelected||WillStart)Snapshot.CheckInterrupted(Root);
     Rt=new ServerRuntime(Root);Rt.Poll();
     if(!ServerSelected&&!ClientSelected&&!WillStart)throw new InvalidOperationException("적용할 항목을 하나 이상 선택하세요.");
     if(ClientSelected) {
@@ -235,7 +236,8 @@ partial class Core {
       foreach(var path in SafeFiles.Walk(Path.Combine(Rt.Db,@"mysql\data"))){
         var f=new FileInfo(path); if(f.Exists)estimate+=f.Length;
       }
-      SafeFiles.Space(Root,estimate);
+      bool protect=Includes(Steps.First(x=>x.Id=="updates"))&&Releases["ko"].FixCount>0;
+      SafeFiles.Space(Root,protect?checked(estimate*2):estimate);
     }
   }
   void WriteClient(){
@@ -292,19 +294,34 @@ partial class Core {
         var pendingSteps=Steps.Where(s=>s.Files!=null&&Includes(s)&&Pending(s)).ToList();
         if(pendingSteps.Count>0){
           EndDb();
-          Backup.Cold(Rt,Work);
+          bool fixes=pendingSteps.Any(x=>x.Id=="updates")&&Releases["ko"].FixCount>0;
+          Backup.Cold(Rt,Work,fixes);
           HasFullBackup=true;
           StartDb();
-          foreach(var s in pendingSteps){
-            if(!Pending(s))continue;
-            VerifySql();
-            Apply(s);
-            processed.Add(s.Id);
-            if(!Done(s))throw new IOException(s.Name+" 결과를 검증하지 못했습니다. 백업과 작업 기록을 확인하세요.");
-            Tell(s.Name+" 검증 완료");
+          if(fixes)Backup.BeginFix();
+          try{
+            foreach(var s in pendingSteps){
+              if(!Pending(s))continue;
+              VerifySql();
+              Apply(s);
+              processed.Add(s.Id);
+              if(!Done(s))throw new IOException(s.Name+" 결과를 검증하지 못했습니다. 백업과 작업 기록을 확인하세요.");
+              Tell(s.Name+" 검증 완료");
+            }
+            foreach(var s in Steps.Where(x=>x.Files!=null&&Includes(x)&&!skipped.Contains(x.Part)))
+              if(!Done(s))throw new IOException("일괄 적용 후 확인 필요  ·  "+s.Name);
+          }catch(Exception failure){
+            if(!fixes)throw;
+            try{
+              VerifySql();EndDb();EnsureOffline(true);
+              Backup.RestoreBeforeFix(Rt,Work);
+              SafeFiles.Atomic(E81Feed.Local(Root,"ko.deferred"),Encoding.ASCII.GetBytes(Releases["ko"].Info.Hash));
+            }catch(Exception restore){
+              throw new IOException("DB 자동 복구를 확인하지 못했습니다. 백업 폴더를 확인하세요. "+Backup.Where+"\n"+restore.Message+"\n"+failure.Message,restore);
+            }
+            throw new IOException("DB 수정 전 전체 자료로 복구했습니다. "+failure.Message,failure);
           }
-          foreach(var s in Steps.Where(x=>x.Files!=null&&Includes(x)&&!skipped.Contains(x.Part)))
-            if(!Done(s))throw new IOException("일괄 적용 후 확인 필요  ·  "+s.Name);
+          if(fixes){EndDb();Backup.FinishFix();}
         }
       } finally {EndDb();}
     }

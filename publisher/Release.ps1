@@ -35,8 +35,18 @@ if($Component -eq 'launcher'){
  foreach($s in 'dbc/AreaTable.dbc','dbc/CreatureFamily.dbc','conf/authserver.conf','conf/worldserver.conf'){$paths.Add($s)}
  $migrations=Join-Path $src 'sql\updates'
  if(Test-Path -LiteralPath $migrations){
+    $seen=@{}
+    $fixCode=Join-Path (Split-Path -Parent $PSScriptRoot) 'setup\WorldDataFix.cs'
+    if(!('WorldDataFix' -as [type])){Add-Type -TypeDefinition ([IO.File]::ReadAllText($fixCode,$utf)) -Language CSharp}
     foreach($file in Get-ChildItem -LiteralPath $migrations -File | Sort-Object Name){
       if($file.Name -cnotmatch '^[0-9]{4}[-_][a-z0-9_]{1,40}\.sql$'){throw "Use sql/updates/0001_example.sql for an idempotent world migration."}
+      $number=$file.Name.Substring(0,4)
+      if($seen.ContainsKey($number)){throw "Duplicate SQL number: $number"}
+      $seen[$number]=$true
+      if([WorldDataFix]::IsFix($file.Name)){
+        $fix=[WorldDataFix]::Parse([IO.File]::ReadAllText($file.FullName,$utf))
+        Write-Output ("DB fix {0} / world / {1} / verification {2}" -f $number,($fix.Tables -join ','),[bool]$fix.Verification)
+      }
       $paths.Add('sql/updates/'+$file.Name)
     }
  }
@@ -131,6 +141,19 @@ foreach($rel in $paths){
 }
 $recent=Invoke-GitHubReleaseCli api "repos/$repo/releases?per_page=100" --jq '.[]|select(.draft==false and .prerelease==false)|.tag_name'
 foreach($old in $recent){if($old -match '^emucoach-8\.1-v(\d+\.\d+\.\d+)$' -and [version]$Matches[1] -ge [version]$Version){throw 'Increase the version. Existing releases are never replaced.'}}
+if($Component -eq 'ko' -and $recent){
+ $last=Invoke-GitHubReleaseCli api "repos/$repo/releases/latest" --jq '.tag_name'
+ if($last -cnotmatch '^emucoach-8\.1-v[0-9]+\.[0-9]+\.[0-9]+$'){throw "Unexpected previous release $last"}
+ $oldTree=Invoke-GitHubReleaseCli api "repos/$repo/git/trees/$($last)?recursive=1" --jq '.tree[]|select(.size!=null)|[.path,.sha]|@tsv'
+ $prior=@($oldTree|Where-Object {$_ -cmatch '^sql/updates/[^/]+\.sql\t'}|Sort-Object)
+ $now=@($paths|Where-Object {$_ -clike 'sql/updates/*.sql'}|Sort-Object)
+ for($i=0;$i -lt $prior.Count;$i++){
+   $pair=$prior[$i].Split([char]9)
+   if($i -ge $now.Count -or $pair[0] -cne $now[$i] -or $pair[1] -cne $byPath[$pair[0]]){
+     throw "Keep all existing translation and DB fix files in order. Add a new number after the last one."
+   }
+ }
+}
 $existingDrafts=Invoke-GitHubReleaseCli api "repos/$repo/releases?per_page=100" --jq '.[]|select(.draft==true)|.tag_name'
 if($tag -notin @($existingDrafts)){
 $h=Invoke-GitHubReleaseCli release create $tag $zipPath $manifest $sums --repo $repo --title $title --notes-file $Notes --target $head --draft

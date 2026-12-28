@@ -12,8 +12,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.1.0.0")]
-[assembly:AssemblyFileVersion("3.1.0.0")]
+[assembly:AssemblyVersion("3.1.1.0")]
+[assembly:AssemblyFileVersion("3.1.1.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -134,7 +134,8 @@ partial class Main : Form {
     SetUp();
     tick.Tick += (s, e) => {
       RefreshStatus();
-      if (prompting || hubOpen || !Enabled) return;
+      if(!releaseWriting&&!switching&&DateTime.UtcNow>=nextReleaseCheck)UpdateTick();
+      if (prompting || hubOpen || !Enabled||opening||switching) return;
       bool updates=updateRequest!=null&&updateRequest.WaitOne(0);
       bool setup = setupRequest != null && setupRequest.WaitOne(0);
       bool run = startRequest != null && startRequest.WaitOne(0);
@@ -144,7 +145,7 @@ partial class Main : Form {
       Activate();
       if(updates&&phase==0)OpenHub(6);
       else if (setup && phase==0) OpenHub(0);
-      else if (run && phase == 0 && !runtime.Ready) StartServer();
+      else if (run && phase == 0 && !runtime.Ready) OpenAfterCheck(false);
     };
     Shown += (s, e) => {
       runtime.Log("통합 런처 "+LauncherUpdate.Label+"  ·  종료 수정본  ·  " + ServerFiles.World);
@@ -154,7 +155,7 @@ partial class Main : Form {
       if(InitialUpdates)BeginInvoke(new Action(()=>OpenHub(6)));
       else if (!LauncherUpdate.Restarted && (InitialSetup || runtime.WorldProblem!=null && !runtime.Busy || (!AutoStart && !runtime.Busy && LooksNew())))
         BeginInvoke(new Action(()=>OpenHub(0)));
-      else if (AutoStart && !runtime.Ready) StartServer();
+      else if (AutoStart && !runtime.Ready) OpenAfterCheck(false);
     };
     Activated += (s, e) => {
       if (phase == 0 && !prompting && !inTick) { runtime.Reload(false); RefreshStatus(); }
@@ -169,7 +170,7 @@ partial class Main : Form {
       } finally { prompting = false; }
     };
     FormClosed += (s, e) => {
-      pollWork.Cancel=true;
+      pollWork.Cancel=true;CancelAudit();
       tick.Stop();
       tick.Dispose();
       DropProcess();
@@ -272,6 +273,8 @@ partial class Main : Form {
       runtime.Poll();
       if (runtime.Issue != null) { Fail(runtime.Issue); return; }
       if (runtime.Ready) { Say("이미 세 서버가 모두 준비되었습니다."); return; }
+      Snapshot.CheckInterrupted(runtime.Root);
+      WorldOptions.EnsureNamesBeforeStart(runtime);
       try { ServerFiles.SaveIni(Ini, null); }
       catch (Exception x) { runtime.Log("설정 저장 실패  " + x.Message); }
       StartNext();
@@ -353,6 +356,7 @@ partial class Main : Form {
 
   void StopServer() { StopServer(false); }
   void StopServer(bool alreadyApproved) {
+    CancelAudit();
     if (phase == 9) {
       Complete("종료 예약을 취소했습니다. 서버가 계속 실행됩니다.");
       Buttons();

@@ -13,12 +13,18 @@ Windows PowerShell 5.1, Git과 최신 GitHub CLI가 필요합니다. 각 저장�
 | `chat` | emucoach-botchat-kr | BotChatKR/BotChatKR.toc의 Version을 높입니다. |
 | `ko` | emucoach-korean-patch | 기존 릴리즈보다 높은 세 자리 버전을 지정합니다. 업데이트는 아래의 규칙을 따릅니다. |
 
-## 새 번역을 넣는 방법
+## 새 번역과 월드 DB 오류 수정을 넣는 방법
 
-1. 기존 설치와 새 설치 모두에 필요한 수정은 `sql/updates/0001_example.sql` 형태로 한 파일씩 추가합니다. 네 자리 번호를 계속 높이고 기존 번호의 이름·내용을 변경하거나 삭제하지 마세요.
+[월드 DB 오류 수정 파일 작성과 복구 안내](https://github.com/hilch1981-prog/emucoach-korean-patch/blob/main/DB-수정-안내.md)
+
+1. 추가 번역은 `sql/updates/0001_text_quest.sql`, 월드 DB의 오류 수정은 `sql/updates/0002_dbfix_item.sql`처럼 한 파일씩 추가합니다. 네 자리 번호를 계속 높이고 기존 번호의 이름·내용을 변경하거나 삭제하지 마세요.
 2. UTF-8로 작성하고 world DB에서 반복 실행해도 동일한 결과가 나오는 SQL만 넣습니다. 새로운 번호와 SHA-256이 `world.pandaria_ko_updates`에 남습니다. 기존 자료를 처음 설치할 때와 기존 자료를 갱신할 때 모두 적용됩니다.
 3. 설정 양식에는 값 없이 키와 한글 설명만 둡니다. DB 접속 정보·계정·이용자 데이터·개별 수정 SQL은 릴리즈에 포함하지 않습니다. 봇 운영 기능은 기존 서버에서 강제 재적용하지 않습니다.
 4. 시험용 DB와 클라이언트에서 초기 설치·갱신·재실행을 검사합니다. DB 패치 실패 시 최신 백업의 복구 목록을 먼저 확인하세요.
+
+서명 도구와 런처가 `setup/WorldDataFix.cs`의 공통 규칙으로 DB 수정문을 점검합니다. 3.1.1 이상에서는 선택적으로 `-- verify: SELECT …` 검증문을 한 줄 넣을 수 있습니다. 서버가 꺼져 있을 때 MyISAM과 InnoDB를 함께 백업하고, 오류 시 수정 전 전체 사본으로 복구합니다. 소스의 `publisher`와 `setup`을 함께 보관하세요.
+
+DB 수정만 바뀌는 경우에도 한글 패치 버전을 높이고 `-Component ko`로 게시합니다. 번역이나 SQL은 커밋만으로 배포되지 않습니다. 서명과 SHA-256을 확인할 수 있는 정식 릴리즈여야 합니다. 새 릴리즈를 올릴 때 기존 번호의 이름·내용이 바뀌거나 파일이 빠져 있으면 게시를 중단합니다.
 
 ## 서명과 게시
 

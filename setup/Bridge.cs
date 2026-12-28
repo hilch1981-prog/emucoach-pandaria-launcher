@@ -20,12 +20,13 @@ partial class Main {
     }catch{return false;}
   }
   void OpenHub(int index){
-    if(prompting || hubOpen || phase!=0|| !Enabled||releaseWriting||switching){Say("서버 작업을 마친 뒤 다시 열어 주세요.");return;}
+    if(prompting || hubOpen || phase!=0|| !Enabled||releaseWriting||switching||opening){Say("서버 작업을 마친 뒤 다시 열어 주세요.");return;}
     runtime.Reload(true);RefreshStatus();
     if(!Discovery.ValidExe(client))client=FindClient();
+    CancelAudit();
     using(var hub=new Hub(this,index)){
-      hubOpen=true;
-      try{hub.ShowDialog(this);}finally{hubOpen=false;}
+      hubOpen=true;currentHub=hub;
+      try{hub.ShowDialog(this);}finally{hubOpen=false;currentHub=null;nextReleaseAttempt=DateTime.MinValue;}
       if(hub.RequestedUpdate!=null){SwitchToRelease(hub.RequestedUpdate);return;}
       if(hub.SwitchRoot!=null&&!ServerFiles.SamePath(hub.SwitchRoot,root)){
         string args="--root \""+hub.SwitchRoot+"\"";

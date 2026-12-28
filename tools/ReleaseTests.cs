@@ -31,6 +31,33 @@ class ReleaseTests {
      foreach(string item in new[]{"../bad.lua","foo.exe","CON.lua","folder/../a.lua","x.lua:more","folder\\bad.lua","%2E/b.dll","./a.lua","A//b.lua"})
        Test(!E81Bundle.Allowed(c,c.Folder+"/"+item),c.Id+" invalid name refused "+item);
      Test(b.Files.Keys.All(k=>E81Bundle.Allowed(c,k)),c.Id+" validated "+b.Files.Count+" files");
+     if(c.Id=="gm"||c.Id=="chat") {
+       string client=Path.Combine(path,"test-"+Guid.NewGuid().ToString("N"));
+       string game=Path.Combine(client,"Wow-64.exe");
+       string addons=Path.Combine(client,@"Interface\AddOns");
+       var state=new ReleaseStatus{Channel=c,Info=info,Installed=info.Version};
+       state.InspectFiles(game,b);
+       Test(!state.Pending,c.Id+" leaves uninstalled addon alone");
+       string toc=c.Toc(game);
+       Directory.CreateDirectory(Path.GetDirectoryName(toc));
+       File.WriteAllBytes(toc,b.Files[c.Folder+"/"+c.Folder+".toc"]);
+       state.InspectFiles(game,b);
+       Test(state.Pending&&state.Missing&&!state.Newer,c.Id+" detects missing files in current version");
+       var job=new Core{Root=path,Client=client,Backup=new Snapshot(path,client)};
+       job.Releases.Add(c.Id,b);
+       int changes=job.Addon(c.Id,true);
+       Test(changes==b.Files.Count-1,c.Id+" restores missing files");
+       var custom=SafeFiles.Under(addons,b.Files.Keys.First(k=>k.EndsWith(".lua")));
+       File.AppendAllText(custom,"\n-- local change");
+       string hash=ServerFiles.Hash(custom);
+       state.InspectFiles(game,b);
+       Test(!state.Pending&&job.Addon(c.Id,false)==0&&ServerFiles.Hash(custom)==hash,c.Id+" leaves personal edits alone");
+       job.Backup=new Snapshot(path,client);job.RepairAddons=true;
+       Test(job.Addon(c.Id,false)==1&&ServerFiles.Hash(custom)==hash,c.Id+" manual repair previews changed file");
+       Test(job.Addon(c.Id,true)==1&&ServerFiles.Hash(custom)!=hash,c.Id+" manual repair restores changed file");
+       string original=SafeFiles.Under(job.Backup.Where,@"Client\"+custom.Substring(client.Length+1));
+       Test(File.Exists(original)&&ServerFiles.Hash(original)==hash,c.Id+" manual repair backs up personal edit");
+     }
      var newer=new E81Info{Channel=c,Version=new Version(info.Version.Major,info.Version.Minor,info.Version.Build+1),Hash="new"};
      E81Feed.Compare(info,newer);Test(true,c.Id+" accepts next version");
    }
@@ -39,6 +66,15 @@ class ReleaseTests {
    Test(E81Channel.ReadToc("## Version: 5.1\r\n")==new Version(5,1,0),"old bot version");
    Test(E81Channel.ReadToc("## Version: 1.10.0\n")>new Version(1,9,9),"numeric comparison");
    Test(E81Bundle.Allowed(E81Channel.For("ko"),"sql/updates/0012_text.sql"),"numbered migrations");
+   Test(WorldDataFix.IsFix("sql/updates/0002_dbfix_item.sql")&&!WorldDataFix.IsFix("sql/updates/0001_text.sql"),"recognizes distinct world fix files");
+   var fix=WorldDataFix.Parse("-- verify: SELECT COUNT(*)=1 FROM sample WHERE id=7\nUPDATE world.sample SET label='한글 ; ''문장'' 확인' WHERE id=7;");
+   Test(fix.Tables.SequenceEqual(new[]{"sample"})&&fix.Verification.EndsWith("id=7"),"reads scalar verification and Korean text");
+   Test(WorldDataFix.Parse("INSERT INTO sample (id) VALUES(1);\nUPDATE sample SET active=1 WHERE id=1;").Tables.Count==1,"one table across multiple corrections");
+   string[] refused={"UPDATE sample SET active=1;", "DELETE FROM sample;", "TRUNCATE TABLE sample;", "UPDATE auth.account SET name='test' WHERE id=1;",
+     "UPDATE sample SET label='WHERE id=2';", "UPDATE sample SET a=1 WHERE k=1;COMMIT;", "UPDATE sample SET a=1 WHERE k=1",
+     "-- verify: DELETE FROM sample WHERE k=1\nUPDATE sample SET a=1 WHERE id=1;", "UPDATE pandaria_ko_updates SET sha256='x' WHERE id=1;",
+     "UPDATE sample SET a=1 WHERE k=1;\n-- verify: SELECT 1; SELECT 2"};
+   foreach(string sql in refused)Test(Reject(()=>WorldDataFix.Parse(sql)),"invalid DB fix rejected");
    Console.WriteLine("PASS  "+passed+" GitHub tests");return 0;
   }catch(Exception e){Console.Error.WriteLine(e);return 1;}
  }

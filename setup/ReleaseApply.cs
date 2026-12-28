@@ -24,7 +24,7 @@ partial class Core {
       if(b!=null){
         if(b.Info.Channel!=c)throw new InvalidDataException("릴리즈 종류가 맞지 않습니다.");
         Releases[c.Id]=b;
-        Sources.Add(c.Title+"   "+b.Info.Version+"   ·   "+b.Origin);
+        Sources.Add(c.Title+"   "+b.Info.Version+"   ·   "+b.Origin+(b.FixCount>0?"   ·   월드 DB 수정 "+b.FixCount+"건 포함":""));
       } else {
         if(ReleaseOnly)throw new IOException(c.Title+" 업데이트를 받지 못했습니다. 인터넷 연결을 확인하세요.");
         Sources.Add(c.Title+"   "+c.Floor+"   ·   오프라인 내장본");
@@ -58,9 +58,7 @@ partial class Core {
       }
       if(!MyEmpty())reapply.Add("my");
     }
-    if(previous!=null)
-      foreach(string key in previous.Migrations)if(!target.Files.ContainsKey(key)||!Same(previous.Files[key],target.Files[key]))
-        throw new InvalidDataException("기존 번역 변경 파일을 바꾸거나 삭제할 수 없습니다. 새 번호로 발행하세요.");
+    if(previous!=null)target.VerifyHistory(previous);
   }
   internal void RememberKo(){
     E81Bundle b;
@@ -90,38 +88,66 @@ partial class Core {
     E81Bundle b;
     if(!Releases.TryGetValue("ko",out b)||!b.Migrations.Any())return result;
     var exist=Q("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='world' AND table_name='pandaria_ko_updates'");
-    if(exist!="0"&&exist!="1")throw new IOException("추가 번역 기록을 확인할 수 없습니다. "+Error);
+    if(exist!="0"&&exist!="1")throw new IOException("번역 및 DB 수정 기록을 확인할 수 없습니다. "+Error);
     var rows=new Dictionary<string,string>();
     if(exist=="1") {
       string raw=Q("SELECT script_id,sha256 FROM "+Ledger);
-      if(raw==null)throw new IOException("추가 번역 조회 실패 "+Error);
+      if(raw==null)throw new IOException("번역 및 DB 수정 기록 조회 실패 "+Error);
       foreach(string line in raw.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries)) {
         var fields=line.Split('\t');
-        if(fields.Length!=2||!Regex.IsMatch(fields[0],"^[0-9]{4}$")||!Regex.IsMatch(fields[1],"^[A-F0-9]{64}$"))throw new InvalidDataException("추가 번역의 기록 형식이 맞지 않습니다.");
+        if(fields.Length!=2||!Regex.IsMatch(fields[0],"^[0-9]{4}$")||!Regex.IsMatch(fields[1],"^[A-F0-9]{64}$"))throw new InvalidDataException("번역 및 DB 수정의 기록 형식이 맞지 않습니다.");
         rows.Add(fields[0],fields[1]);
       }
     }
     foreach(var item in b.Migrations) {
       string id=Path.GetFileName(item).Substring(0,4),hash;
       if(rows.TryGetValue(id,out hash)){
-        if(hash!=E81Bundle.Digest(b.Files[item]))throw new InvalidDataException("추가 번역 "+id+"의 내용이 이전 기록과 달라졌습니다.");
+        if(hash!=E81Bundle.Digest(b.Files[item]))throw new InvalidDataException("번역 또는 DB 수정 "+id+"의 내용이 이전 기록과 달라졌습니다.");
         rows.Remove(id);
-        if(!force)continue;
-      }
+        // Rebuilding a base translation may require text overlays again, never replay DB fixes.
+        if(!force||WorldDataFix.IsFix(item))continue;
+      }else if(rows.Count>0)throw new InvalidDataException("기존 DB 적용 기록보다 앞선 번호를 추가할 수 없습니다. 파일 번호를 확인하세요.");
       result.Add(item);
     }
-    if(rows.Count!=0)throw new InvalidDataException("이미 적용한 추가 번역 일부가 배포본에 없습니다.");
+    if(rows.Count!=0)throw new InvalidDataException("이미 적용한 번역 또는 DB 수정 일부가 배포본에 없습니다.");
     return result;
   }
+  void ApplyWorldFix(string id,byte[] data){
+    string sql=E81Bundle.Utf.GetString(data);
+    var fix=WorldDataFix.Parse(sql);
+    foreach(string table in fix.Tables.Concat(new[]{"pandaria_ko_updates"})){
+      string engine=Q("SELECT ENGINE FROM information_schema.tables WHERE table_schema='world' AND table_name='"+table+"'");
+      if(!string.Equals(engine,"InnoDB",StringComparison.OrdinalIgnoreCase)&&
+         (table=="pandaria_ko_updates"||!string.Equals(engine,"MyISAM",StringComparison.OrdinalIgnoreCase)))
+        throw new IOException("DB 수정 "+id+" 중단   ·   world."+table+" 테이블과 저장 형식을 확인하세요.");
+    }
+    // InnoDB commits the change and ledger together. A failed check puts
+    // NULL into a NOT NULL column in strict mode. The batch exits before COMMIT.
+    // MyISAM and earlier steps are covered by the offline whole-database restore.
+    string hash="'"+E81Bundle.Digest(data)+"'";
+    string verified=fix.Verification==null?hash:"IF(("+fix.Verification+")=1,"+hash+",NULL)";
+    string batch="SET SESSION sql_mode='STRICT_ALL_TABLES,NO_BACKSLASH_ESCAPES';\nSTART TRANSACTION;\n"+sql+
+      "\nINSERT INTO "+Ledger+" (script_id,sha256) VALUES ('"+id+"',"+verified+");\nCOMMIT;\n";
+    if(Run("world",new MemoryStream(E81Bundle.Utf.GetBytes(batch),false))==null)
+      throw new IOException("월드 DB 수정 "+id+" 실행 또는 검증 실패   ·   적용 중단   "+Error);
+    if(Q("SELECT COUNT(*) FROM "+Ledger+" WHERE script_id='"+id+"' AND sha256="+hash)!="1")
+      throw new IOException("월드 DB 수정 "+id+"의 저장 기록을 확인할 수 없습니다.");
+  }
   void WriteMoreKo(){
-    if(!HasFullBackup)throw new IOException("DB 백업 후에만 추가 번역을 적용할 수 있습니다.");
+    if(!HasFullBackup)throw new IOException("DB 전체 백업 후에만 번역과 DB 수정을 적용할 수 있습니다.");
     var files=MoreKo(reapply.Contains("updates"));
     if(files.Count==0)return;
     if(Q("CREATE TABLE IF NOT EXISTS "+Ledger+" (script_id CHAR(4) CHARACTER SET ascii PRIMARY KEY,sha256 CHAR(64) CHARACTER SET ascii NOT NULL,applied TIMESTAMP DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB")==null)
-      throw new IOException("추가 번역 기록 준비 실패 "+Error);
+      throw new IOException("번역 및 DB 수정 기록 준비 실패 "+Error);
     foreach(string f in files){
       var data=Releases["ko"].Files[f];
       string id=Path.GetFileName(f).Substring(0,4);
+      if(WorldDataFix.IsFix(f)){
+        Tell("월드 DB 오류 수정   ·   "+Path.GetFileName(f));
+        ApplyWorldFix(id,data);
+        Backup.Note("월드 DB 수정 완료   "+Path.GetFileName(f)+"   SHA-256 "+E81Bundle.Digest(data));
+        continue;
+      }
       Tell("추가 번역 적용   ·   "+Path.GetFileName(f));
       if(Run("world",new MemoryStream(data,false))==null || Q("INSERT IGNORE INTO "+Ledger+" (script_id,sha256) VALUES ('"+id+"','"+E81Bundle.Digest(data)+"')")==null)
         throw new IOException("추가 번역 "+id+" 적용 실패 "+Error);

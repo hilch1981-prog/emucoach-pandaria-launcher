@@ -70,6 +70,31 @@ static class WorldOptions {
     string nl=text.Contains("\r\n") || !text.Contains("\n")?"\r\n":"\n";
     return text+(text.Length==0||text.EndsWith("\n")?"":nl)+key+" = "+value+nl;
   }
+  // Korean clients check the realm time zone independently of the server's name filter.
+  // Zone 6 selects Korea. A zero strictness preserves both Hangul and existing non-Korean player names.
+  internal static string KoreanNames(string text) {
+    return Put(Put(text,"RealmZone","6"),"StrictPlayerNames","0");
+  }
+  internal static void EnsureNamesBeforeStart(ServerRuntime rt) {
+    if(!rt.World.Off)return;
+    ServerFiles.RequireBase(rt.Root,false);
+    string file=rt.WorldConf;
+    SafeFiles.NoLinks(rt.Root,file);
+    string original=Read(file);
+    if(string.IsNullOrWhiteSpace(original))throw new IOException("월드 설정 파일을 확인하세요.");
+    string desired=KoreanNames(original);
+    if(desired==original)return;
+    rt.Poll();
+    if(!rt.World.Off||rt.Issue!=null||Read(file)!=original)throw new IOException("서버 또는 월드 설정이 변경되어 이름 설정을 보류했습니다.");
+    var backup=new Snapshot(rt.Root,null);
+    backup.Replace(file,Bytes(file,desired));
+    if(Read(file)!=desired)throw new IOException("한글 캐릭터 이름 설정을 검증하지 못했습니다. "+backup.Where);
+    backup.Note("캐릭터 이름   ·   한국 지역 및 한글 이름 허용");
+    rt.Reload(true);
+    if(rt.Issue!=null||rt.Get("RealmZone")!="6"||rt.Get("StrictPlayerNames")!="0")
+      throw new IOException("한글 캐릭터 이름 설정을 다시 확인하세요. "+backup.Where);
+    rt.Log("한글 캐릭터 이름 허용   ·   변경 전 백업 "+backup.Where);
+  }
   internal static string Change(string text,Dictionary<string,string> edits) {
     foreach(var p in edits) {
       Option f=Field(p.Key);

@@ -28,7 +28,7 @@ sealed partial class Hub : Studio {
     "직접 바꾼 값만 저장합니다. 적용 전에 변경 내용을 확인할 수 있습니다.",
     "판다리아 5.4.8 빌드 18414 전용입니다. 게임을 종료한 뒤 설정을 적용하세요.",
     "처음 설치하거나 기존 서버를 연결할 때 필요한 내용을 모았습니다.",
-    "EmuCoach 8.1 전용 정식 릴리즈입니다. 적용할 항목을 선택하거나 런처의 갱신을 누르세요."
+    "EmuCoach 8.1 정식 릴리즈를 자동으로 적용합니다. 게임과 서버는 강제로 끄지 않습니다."
   };
   Label heading,subhead,serverPath,gameBrief,worldBrief,gameFull,gameMeta,koPath,modelStatus,modelLocation,selectionInfo,modelBadge;
   Panel rail,footerOptions;
@@ -36,7 +36,7 @@ sealed partial class Hub : Studio {
   Choice quickKo,quickAi,quickExtras,quickClient,aiEnabled,language,local,gm,chat;
   CheckBox run;
   int page;
-  bool initial,joined;
+  bool joined;
   Bitmap art;
   readonly Dictionary<string,Choice> parts=new Dictionary<string,Choice>();
   readonly Dictionary<string,Control> editors=new Dictionary<string,Control>();
@@ -46,7 +46,7 @@ sealed partial class Hub : Studio {
   string[] extraParts={"zones","guild","ah"};
   internal Hub(Main owner,int index):base("판다리아  ·  통합 설치와 설정",1060,666){
     home=owner;rt=owner.Server;root=rt.Root;game=owner.SelectedGame;
-    initial=owner.LooksNew();world=Main.InitialWorld??Discovery.WorldSource(root);
+    world=Main.InitialWorld??Discovery.WorldSource(root);
     if(!Package.Model.Size(Kanana.Target(root)))model=Discovery.Archive(Package.Model,root);
     rail=Box(this,0,0,216,666,Design.Nav);
     art=new Bitmap(216,155);
@@ -83,7 +83,7 @@ sealed partial class Hub : Studio {
     Quick(panels[0]);Korean(panels[1]);Ai(panels[2]);World(panels[3]);Client(panels[4]);Help(panels[5]);ReleasePage(panels[6]);
     Activity=Put(this,new ActivityView{Visible=false},248,104,PageWidth,434);
     joined=true;
-    Sync(); ShowPage(index);
+    Sync(); ShowPage(index);CheckWithSelection();
     KeyDown+=(s,e)=>{
       if(e.KeyCode==Keys.F1 && !Busy)ShowPage(5);
       else if(e.Control&&e.KeyCode==Keys.U&&!Busy)ShowPage(6);
@@ -120,24 +120,24 @@ sealed partial class Hub : Studio {
     L(p,"한 번에 설치할 항목",0,136,330,35,18,Ui.White,true);
     Link(p,"서버 파일 받기",500,136,137,()=>Browse(Package.ServerUrl));
     Link(p,"게임 다운로드",639,136,139,()=>Browse(Package.ClientUrl));
-    quickKo=C(p,"서버 한글 패치","퀘스트 · NPC · 아이템 · 봇 이름 · 봇 기술",true,0,182,383,76);
+    quickKo=C(p,"서버 한글 패치","번역 · 봇 이름과 기술 · 월드 DB 수정",true,0,182,383,76);
     quickAi=C(p,"KANANA 한국어 AI","모델 설치와 귓속말 설정  ·  약 1.5 GB",true,397,182,383,76);
-    quickExtras=C(p,"봇 활동 확장","지역 분산 · 길드 28개 · 경매장 거래",initial,0,270,383,76);
+    quickExtras=C(p,"봇 활동 확장","지역 분산 · 길드 28개 · 경매장 거래",true,0,270,383,76);
     quickClient=C(p,"게임 연결과 애드온","한국어 자료 확인 · 로컬 접속 · 애드온 2종",game!=null,397,270,383,76);
     quickClient.CheckedChanged+=(s,e)=>{if(joined&&quickClient.Checked&&!Discovery.ValidExe(game)){quickClient.Checked=false;ShowPage(4);}};
     var rail=Box(p,0,363,780,67,Design.Bar);
     L(rail,"기본 포함",17,13,96,40,15,Ui.Teal,true);
-    L(rail,"GitHub 최신 버전  ·  월드 종료 수정본 r1  ·  변경 전 백업",121,6,648,29,15,Ui.White,true);
-    L(rail,"자동 갱신과 릴리즈 정보는 GitHub 업데이트에서 확인하세요.",121,33,641,25,14,Ui.Quiet);
+    L(rail,"한글 캐릭터 이름 허용  ·  월드 종료 수정본 r1  ·  변경 전 백업",121,6,648,29,15,Ui.White,true);
+    L(rail,"자동 점검과 갱신이 항상 켜져 있습니다. GitHub 업데이트에서 진행 상태를 확인하세요.",121,33,641,25,14,Ui.Quiet);
   }
   void Korean(Panel p) {
     string[] name={"서버 전체 번역","한국어 봇 이름","봇 기술 수정","전 지역 봇 배치","한글 길드 28개","경매장 봇"};
-    string[] desc={"퀘스트 · NPC · 아이템 · 도움말 · 지역 · 펫","새로 생성되는 봇의 이름 약 1만 개","주술사 치유와 성기사 기술 4건","레벨에 맞는 지역으로 봇을 분산","기존 길드와 충돌하면 안전하게 건너뜀","판매와 입찰 · 진영마다 물품 600~800개"};
-    for(int i=0;i<koParts.Length;i++)parts.Add(koParts[i],C(p,name[i],desc[i],initial||i<3,(i%2)*397,(i/2)*84,383,74));
+    string[] desc={"퀘스트 · NPC · 아이템 · 월드 DB 수정 포함","새로 생성되는 봇의 이름 약 1만 개","주술사 치유와 성기사 기술 4건","레벨에 맞는 지역으로 봇을 분산","기존 길드와 충돌하면 안전하게 건너뜀","판매와 입찰 · 진영마다 물품 600~800개"};
+    for(int i=0;i<koParts.Length;i++)parts.Add(koParts[i],C(p,name[i],desc[i],true,(i%2)*397,(i/2)*84,383,74));
     var note=Box(p,0,257,780,117,Design.Card);
-    L(note,"한글화 범위",18,8,340,31,16,Ui.Gold,true);
-    L(note,"기본 번역부터 2.1과 2.2 추가 번역, 상점, 시전 막대, 보상 문구, DBC와 설정까지 확인합니다.",18,40,749,29,14,Design.Clear);
-    L(note,"기존 설정값은 보존합니다. 원본 설정 파일이면 설명도 한글로 바꿉니다.",18,70,744,30,14,Design.Clear);
+    L(note,"한글화와 월드 DB 수정",18,8,340,31,16,Ui.Gold,true);
+    L(note,"릴리즈에 DB 오류 수정이 있으면 전체 백업 후 새 번호만 차례로 적용합니다.",18,40,749,29,14,Design.Clear);
+    L(note,"봇 지역·길드·경매장은 기본 선택입니다. 기존 캐릭터와 충돌하는 길드는 건너뜁니다.",18,70,744,30,14,Design.Clear);
     Link(p,"전체 선택",0,388,113,()=>{foreach(var c in parts.Values)c.Checked=true;});
     Link(p,"번역과 이름만",119,388,143,()=>{foreach(var kv in parts)kv.Value.Checked=kv.Key=="ko"||kv.Key=="names";});
     Link(p,"게임 한글화와 애드온",586,388,192,()=>ShowPage(4));

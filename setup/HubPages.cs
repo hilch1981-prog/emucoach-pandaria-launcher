@@ -129,6 +129,7 @@ sealed partial class Hub {
   }
   void Sync(){
     if(!joined)return;
+    PlanCheck();
     SetPath(serverPath,root,"");
     if(rt.WorldProblem==null){worldBrief.Text="worldserver_patched.exe    ·    종료 수정본 r1 확인";worldBrief.ForeColor=Ui.Teal;Tips.SetToolTip(worldBrief,rt.World.PathName);}
     else SetPath(worldBrief,world,"worldserver_patched.7z를 다운로드한 뒤 지정하세요.");
@@ -160,12 +161,14 @@ sealed partial class Hub {
     preview.Visible=page!=5;
     run.Visible=page<=3;
     UpdateButtons();
+    InvalidateCheck();
     if(page==6){ShowUpdates();return;}
-    Status(page==5?"닫기를 누르면 런처로 돌아갑니다.":page==4?"게임 파일을 이 창에 끌어 놓아도 됩니다.":page==3?"원본을 백업한 뒤 선택한 값만 저장합니다.":"점검으로 적용할 내용을 미리 확인하세요.");
+    Status(page==5?"닫기를 누르면 런처로 돌아갑니다.":page==4?"게임 파일을 이 창에 끌어 놓아도 됩니다.":page==3?"원본을 백업한 뒤 선택한 값만 저장합니다.":"자동 점검을 준비합니다.");
+    PlanCheck();
   }
   void UpdateButtons(){
     if(!joined||Busy)return;
-    preview.Text=page==6?"새로고침":"점검";
+    preview.Text=page==6?"새로고침":"재점검";
     if(page==6) {
       int n=releaseChoices.Values.Count(c=>c.Checked&&c.Enabled);
       apply.Text="선택 적용";apply.Enabled=n>0;preview.Enabled=true;
@@ -181,6 +184,7 @@ sealed partial class Hub {
       page==2&&!aiEnabled.Checked?"대화 기능만 끄고 모델은 보관합니다.":on?"변경이 필요할 때만 종료하고 적용 후 서버를 켭니다.":"서버 변경 시 정상 종료 후 꺼진 상태로 둡니다.";
   }
   void SetBusy(WorkReport w) {
+    InvalidateCheck();
     foreach(Control item in rail.Controls)if(item is Button)item.Enabled=false;
     panels[page].Visible=guide.Enabled=preview.Enabled=apply.Enabled=footerOptions.Visible=false;
     Activity.Reset(titles[page]+"   /   진행 상황");

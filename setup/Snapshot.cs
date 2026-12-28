@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading;
 
 // A snapshot is written under the selected repack only. New and replaced files have separate entries.
-sealed class Snapshot {
+sealed partial class Snapshot {
   internal readonly string Root,Client,Where;
   readonly HashSet<string> saved=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
   internal bool Used {get{return Directory.Exists(Where);}}
@@ -55,7 +55,7 @@ sealed class Snapshot {
     Directory.CreateDirectory(Path.GetDirectoryName(target));
     if(File.Exists(target))File.Replace(file,target,null);else File.Move(file,target);
   }
-  internal void Cold(ServerRuntime rt,WorkReport w) {
+  internal void Cold(ServerRuntime rt,WorkReport w,bool protectFixes) {
     Action check=()=>{
       rt.Poll();
       if(rt.Busy||rt.Conflict||rt.Issue!=null)throw new IOException("DB가 완전히 종료된 뒤 다시 시도하세요. "+rt.Issue);
@@ -67,14 +67,17 @@ sealed class Snapshot {
     var files=SafeFiles.Walk(data).Select(p=>new FileInfo(p)).ToArray();
     long size=files.Sum(x=>x.Length),copied=0;
     if(size<=0||files.Length<20)throw new InvalidDataException("백업할 서버 DB가 완전하지 않습니다.");
-    SafeFiles.Space(Root,size);
+    SafeFiles.Space(Root,protectFixes?checked(size*2):size);
     string backup=Path.Combine(Where,@"MOPPREMIUM\Database\_Server\mysql\data");
     SafeFiles.NoLinks(Root,backup);
     if(!Used)Note("원본 파일 백업    "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")+"\r\n서버    "+Root+(Client==null?"":"\r\n게임    "+Client)+"\r\n");
     Note("DB 원본 백업 시작    "+files.Length+"개    "+size+" bytes");
     Directory.CreateDirectory(backup);
-    foreach(string d in Directory.EnumerateDirectories(data,"*",SearchOption.AllDirectories))
-      Directory.CreateDirectory(SafeFiles.Under(backup,d.Substring(data.Length+1)));
+    foreach(string d in Directory.EnumerateDirectories(data,"*",SearchOption.AllDirectories)) {
+      string part=d.Substring(data.Length+1);
+      if(protectFixes)dbFolders.Add(part);
+      Directory.CreateDirectory(SafeFiles.Under(backup,part));
+    }
     var watch=Stopwatch.StartNew();
     foreach(var f in files) {
       w.Check();
@@ -85,12 +88,21 @@ sealed class Snapshot {
           input.CopyTo(output,1<<17);
           if(input.Length!=f.Length || output.Length!=f.Length)throw new IOException("DB 백업 파일 크기가 다릅니다.");
         }
+      if(protectFixes){
+        string hash=ServerFiles.Hash(f.FullName);
+        if(ServerFiles.Hash(dest)!=hash)throw new IOException("DB 백업의 SHA-256이 원본과 다릅니다.");
+        dbHashes.Add(f.FullName.Substring(data.Length+1),hash);
+      }
       copied+=f.Length;
       w.Send("DB 원본 백업",copied,size);
     }
     check();
     if(files.Any(f=>File.GetLastWriteTimeUtc(f.FullName)!=f.LastWriteTimeUtc) || SafeFiles.Walk(data).Count()!=files.Length)
       throw new IOException("백업 중 DB 원본이 변경되었습니다. 서버 상태를 확인하세요.");
+    if(protectFixes){
+      dbSize=copied;
+      File.WriteAllLines(Path.Combine(Where,"DB-sha256.txt"),dbHashes.Select(x=>x.Value+"  "+x.Key),new UTF8Encoding(true));
+    }
     File.WriteAllText(Path.Combine(Where,"DB-backup.ok"),files.Length+" / "+copied);
     Note("DB 원본 백업 완료    MOPPREMIUM\\Database\\_Server\\mysql\\data");
   }

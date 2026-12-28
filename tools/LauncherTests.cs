@@ -23,6 +23,7 @@ static class LauncherTests {
     using (var z = new GZipStream(input,CompressionMode.Decompress))
     using (var data = new MemoryStream()) { z.CopyTo(data); return data.ToArray(); }
   }
+  [STAThread]
   static int Main(string[] arg) {
     if (arg.Length == 1 && arg[0] == "--exit-probe") {
       // Exit after the parent closes the pipe. No dependence on the console's UTF-8 or Korean code page.
@@ -157,7 +158,7 @@ static class LauncherTests {
       Test(File.ReadAllText(test.ExitLog).Contains("Unit 416"),"preserve previous error even if Server.log is overwritten");
       string launcher=Path.Combine(build,"판다리아 통합 런처.exe");
       var a=Assembly.Load(File.ReadAllBytes(launcher));
-      Test(a.GetName().Version.ToString()=="3.1.0.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.1.1.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');
@@ -174,6 +175,33 @@ static class LauncherTests {
       var work=Activator.CreateInstance(a.GetType("WorkReport"),true);
       var c=Activator.CreateInstance(core,true);
       BindingFlags inst=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+      var typeHub=a.GetType("Hub",true);
+      var typeMain=a.GetType("Main",true);
+      discover.GetField("Root",flags).SetValue(null,path);
+      using(var owner=(IDisposable)Activator.CreateInstance(typeMain,true)){
+        var server=typeMain.GetField("runtime",inst).GetValue(owner);
+        foreach(bool fresh in new[]{false,true}){
+          server.GetType().GetField("WorldProblem",inst).SetValue(server,fresh?"fresh":null);
+          using(var h=(IDisposable)Activator.CreateInstance(typeHub,inst,null,new object[]{owner,0},null)){
+            var extra=typeHub.GetField("quickExtras",inst).GetValue(h);
+            var check=extra.GetType().GetProperty("Checked",inst);
+            Func<HashSet<string>> choose=()=>(HashSet<string>)core.GetField("On",inst).GetValue(typeHub.GetMethod("Selection",inst).Invoke(h,new object[]{false}));
+            var ids=new[]{"guild","zones","ah"};
+            var repair=typeHub.GetField("repair",inst).GetValue(h);
+            Test((bool)repair.GetType().GetProperty("Checked",inst).GetValue(repair,null),"GitHub repair selected initially");
+            var opts=(System.Collections.IDictionary)typeHub.GetField("releaseChoices",inst).GetValue(h);
+            Test(new[]{"gm","chat","ko"}.All(id=>(bool)check.GetValue(opts[id],null)),"all three GitHub items selected initially");
+            string label=fresh?"new server":"existing server";
+            Test((bool)check.GetValue(extra,null),"default bot expansion on / "+label);
+            Test(ids.All(choose().Contains),"quick install includes all three bot actions / "+label);
+            check.SetValue(extra,false,null);
+            Test(!ids.Any(choose().Contains),"user may disable bot expansion / "+label);
+            typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{1});
+            Test(ids.All(choose().Contains),"full Korean tab defaults include all three bot actions / "+label);
+          }
+        }
+      }
+      discover.GetField("Root",flags).SetValue(null,null);
       var selected=(HashSet<string>)core.GetField("On",inst).GetValue(c);
       var newconf=core.GetMethod("NewConf",inst);
       string t="# my comment\r\n[worldserver]\r\n  GameType   = 1   # pvp\r\nPlayerBots.PlayerbotAmount = 411\r\nDBC.Locale = 0\r\nRealmZone = 1\r\n";
@@ -187,7 +215,13 @@ static class LauncherTests {
       Test((string)newconf.Invoke(c,new object[]{"worldserver",r})==r,"repeating AI merge is stable");
       selected.Clear();selected.Add("ko");
       r=(string)newconf.Invoke(c,new object[]{"worldserver",t});
-      Test(r==t.Replace("DBC.Locale = 0","DBC.Locale = 1").Replace("RealmZone = 1","RealmZone = 6"),"Korean patch preserves personal settings and comments");
+      Test(r==t.Replace("DBC.Locale = 0","DBC.Locale = 1").Replace("RealmZone = 1","RealmZone = 6")+"StrictPlayerNames = 0\r\n","Korean patch preserves personal settings and comments");
+      var korean=opt.GetMethod("KoreanNames",flags);
+      string locked="RealmZone = 2 # zone\r\nStrictPlayerNames = 1   # Latin only\r\nMinPlayerName = 2\r\nGameType = 1\r\n";
+      var unlocked=(string)korean.Invoke(null,new object[]{locked});
+      Test(unlocked==locked.Replace("RealmZone = 2","RealmZone = 6").Replace("StrictPlayerNames = 1","StrictPlayerNames = 0"),"Korean names on by default without changing other realm settings");
+      Test((string)korean.Invoke(null,new object[]{unlocked})==unlocked,"name defaults are idempotent");
+      Test(((string)korean.Invoke(null,new object[]{"RealmZone=1\nRealmZone=5\nStrictPlayerNames=1\n"}))=="RealmZone=6\nRealmZone=6\nStrictPlayerNames=0\n","duplicate name restrictions normalized");
       string sample="SET locale \"enUS\"\r\nSET realmlist \"example.invalid\"\r\nSET gxWindow \"1\"\r\n";
       var cfg=lang.GetMethod("Config",flags);
       string output=(string)cfg.Invoke(null,new object[]{sample,true,true,3724});
@@ -272,7 +306,7 @@ static class LauncherTests {
           string temp=Path.Combine(path,name+".converted");File.WriteAllText(temp,kr);
           var oldSet=ServerFiles.Settings(Path.Combine(arg[3],name+".conf"));
           var newSet=ServerFiles.Settings(temp);
-          Test(oldSet.All(kv=>kv.Key=="DBC.Locale"||kv.Key=="RealmZone"||newSet.ContainsKey(kv.Key)&&newSet[kv.Key]==kv.Value),"stock transformation retains all unrelated settings");
+          Test(oldSet.All(kv=>kv.Key=="DBC.Locale"||kv.Key=="RealmZone"||kv.Key=="StrictPlayerNames"||newSet.ContainsKey(kv.Key)&&newSet[kv.Key]==kv.Value),"stock transformation retains all unrelated settings");
           Test((string)newconf.Invoke(c,new object[]{name,kr})==kr,"stock upgrade can be repeated");
         }
       }
