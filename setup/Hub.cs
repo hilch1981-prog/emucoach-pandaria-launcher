@@ -90,6 +90,14 @@ sealed partial class Hub : Studio {
       }catch(Exception x){Error(x);}
     };
   }
+  bool discard;
+  protected override bool MayLeave(){
+    if(discard||SwitchRoot!=null||RequestedUpdate!=null||favorites==null||document==null)return true;
+    ReadValues(false);
+    int count=draft.Count+(EnableModel&&!draft.ContainsKey(Kanana.Flag)?1:0);
+    if(count==0)return true;
+    return discard=Confirm("월드 설정에서 바꾼 "+count+"개 항목을 저장하지 않았습니다.\n저장하지 않고 닫을까요?");
+  }
   internal void FocusField(string key){
     if(page!=3)return;
     Control field;

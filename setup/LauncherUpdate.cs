@@ -179,7 +179,10 @@ static class LauncherUpdate {
            "\r\n"+string.Join("\r\n",copies)+"\r\n문제가 생기면 런처를 닫고 같은 파일명으로 되돌리세요.",Encoding.UTF8);
         Log(root,"교체 준비   "+Current+" -> "+info.Version+"   "+backup);
         ready.Set();
-        if(!allow.WaitOne(10000)||!caller.WaitForExit(30000))return 25;
+        if(!allow.WaitOne(10000)||!caller.WaitForExit(30000)){
+          Log(root,"교체 보류   기존 런처가 제한 시간 안에 닫히지 않았습니다. 원본을 유지했습니다. 런처를 다시 실행하세요.");
+          return 25;
+        }
         exited=true;
       }
       foreach(string dest in copies){

@@ -85,6 +85,7 @@ static class Kanana {
     if(Valid(part,w))return part;
     if(File.Exists(part) && new FileInfo(part).Length>=Package.Model.Bytes)File.Delete(part);
     ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
+    long furthest=File.Exists(part)?new FileInfo(part).Length:0L;
     for(int attempt=0;attempt<3;attempt++) {
       w.Check();
       long pos=File.Exists(part)?new FileInfo(part).Length:0L;
@@ -96,13 +97,21 @@ static class Kanana {
         if(File.Exists(part))File.Delete(part);
         if(pos==0)throw new InvalidDataException("KANANA 확인값이 다릅니다. 기존 모델과 설정은 유지했습니다.");
       }catch(WebException) {
+        if(Advanced(part,ref furthest))attempt=0;
         if(attempt==2)throw new IOException("KANANA 다운로드에 연결할 수 없습니다. 인터넷을 확인해 다시 누르거나 모델 페이지에서 받은 Q4_K_M 파일을 선택하세요.");
       }catch(IOException) {
+        if(Advanced(part,ref furthest))attempt=0;
         if(attempt==2)throw new IOException("모델을 끝까지 받지 못했습니다. 네트워크와 저장 공간을 확인한 뒤 이어받으세요.");
       }
       for(int i=0;i<10;i++){w.Check();Thread.Sleep(150);}
     }
     throw new InvalidDataException("보유한 모델 파일을 다시 확인하세요.");
+  }
+  // Only a new furthest point renews the retries, so the loop always ends.
+  internal static bool Advanced(string part,ref long furthest){
+    long now=File.Exists(part)?new FileInfo(part).Length:0L;
+    if(now<=furthest)return false;
+    furthest=now;return true;
   }
   static void Download(string part,long pos,WorkReport w) {
     Uri uri=new Uri(Core.Url);
