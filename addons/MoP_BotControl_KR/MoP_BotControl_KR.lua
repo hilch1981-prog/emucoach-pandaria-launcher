@@ -112,8 +112,58 @@ local function compatible()
     local version,build=GetBuildInfo()
     return version=="5.4.8" and tonumber(build)==18414
 end
+-- 18414 supplies alternating option text and type. Only read a matching
+-- reply after a user request. Leave Blizzard's frames and choices untouched.
+local legend=text(f,236,"GameFontHighlightSmall")
+local hints={
+    role={
+        ["Add DPS"]="공격 담당 추가",["Add healer"]="치유 담당 추가",
+        ["Tank by spec"]="전문화별 방어 담당",["DPS by spec"]="전문화별 공격 담당",
+        ["Healer by spec"]="전문화별 치유 담당",["Party management"]="파티 관리"
+    },
+    party={
+        ["Attack"]="공격",["Flee on"]="후퇴 켜기",["Flee off"]="후퇴 끄기",
+        ["Follow on"]="따라오기 켜기",["Follow off"]="따라오기 끄기",
+        ["Aggressive on"]="공격 태세 켜기",["Aggressive off"]="공격 태세 끄기"
+    }
+}
+local query,expires
+local function clearMenu()
+    query=nil
+    legend:SetText("")
+    f:SetHeight(244)
+end
+local function menuShown()
+    if not query then return end
+    if not f:IsShown() or not compatible() or GetTime()>expires then clearMenu() return end
+    local words=hints[query]
+    if not words or type(GetGossipOptions)~="function" then clearMenu() return end
+    local answer={pcall(GetGossipOptions)}
+    if not answer[1] then clearMenu() return end
+    local lines,seen={},{}
+    for i=2,#answer-1,2 do
+        local label=answer[i]
+        if type(label)=="string" then
+            label=label:gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r",""):match("^%s*(.-)%s*$")
+            if words[label] and not seen[label] then
+                lines[#lines+1]=label.."   ·   "..words[label]
+                seen[label]=true
+            end
+        end
+    end
+    if #lines<2 then clearMenu() return end
+    legend:SetText(table.concat(lines,"\n"))
+    f:SetHeight(244+17*#lines)
+end
+f:SetScript("OnHide",clearMenu)
+local menuEvents=CreateFrame("Frame")
+menuEvents:RegisterEvent("GOSSIP_SHOW")
+menuEvents:RegisterEvent("GOSSIP_CLOSED")
+menuEvents:SetScript("OnEvent",function(_,name)
+    if name=="GOSSIP_SHOW" then menuShown() else clearMenu() end
+end)
 local last=-10
-local function send(cmd, label, guard)
+local function send(cmd,label,guard,menu,hint)
     if not compatible() then feedback:SetText("5.4.8 빌드 18414에서만 사용할 수 있습니다.") return end
     if guard=="enemy" and (not UnitExists("target") or not UnitCanAttack("player","target") or UnitIsDeadOrGhost("target")) then
         feedback:SetText("공격 가능한 적을 먼저 선택하세요.") return
@@ -124,39 +174,64 @@ local function send(cmd, label, guard)
     local now=GetTime()
     if now-last<0.5 then feedback:SetText("잠시 후 다시 눌러 주세요.") return end
     last=now
+    clearMenu()
+    if menu then query,expires=menu,now+8 end
     local ok=pcall(SendChatMessage,cmd,"SAY")
-    feedback:SetText(ok and label.." 요청 전송 · 결과는 서버 응답을 확인하세요." or "명령을 전송하지 못했습니다.")
+    if not ok then clearMenu() end
+    feedback:SetText(ok and (hint or label.." 요청 전송 · 결과는 서버 응답을 확인하세요.") or "명령을 전송하지 못했습니다.")
 end
-local entries={
-    {"봇 추가","add","게임 내 봇 선택 창을 요청합니다."},
-    {"파티 관리","manageparty","파티 관리 창에서 행동과 따라오기를 확인하세요."},
-    {"선택 봇","manageselectedbot","선택한 봇의 장비와 행동을 관리합니다.","player"},
-    {"탱커 +1","addRoleBotsToGroup 3 1","방어 담당 1명"},
-    {"힐러 +1","addRoleBotsToGroup 1 1","치유 담당 1명"},
-    {"딜러 +1","addRoleBotsToGroup 2 1","공격 담당 1명"},
-    {"공격","control attack","선택한 적을 공격하도록 요청합니다.","enemy"},
-    {"따라오기","control follow","파티 봇에게 따라오기 명령을 보냅니다."},
-    {"후퇴","control flee","봇에게 후퇴 명령을 보냅니다."},
-    {"공격 태세","control aggressive","공격 태세 변경을 요청합니다."},
-    {"끌어오기","control pulling","현재 적을 상대로 풀링을 요청합니다.","enemy"},
-    {"딜러 +5","addRoleBotsToGroup 2 5","공격대에 공격 담당 5명 추가 요청"}
-}
+-- The 8.1 handler for adding bots opens a menu. Extra role and quantity
+-- tokens do not choose a role. The three state commands require a number.
 local allowed={}
-for i,item in ipairs(entries) do
-    local cmd=".bot "..item[2]
-    local function act() send(cmd,item[1],item[4]) end
+local function request(suffix,label,tip,guard,menu,hint)
+    local cmd=".bots "..suffix
+    local function act() send(cmd,label,guard,menu,hint) end
     allowed[cmd]=act
-    button(party,item[1],12+101*((i-1)%3),74+31*math.floor((i-1)/3),99,act,item[3].."\n"..cmd)
+    allowed[".bot "..suffix]=act
+    return {label,act,tip.."\n"..cmd}
 end
+local add=request("addRoleBotsToGroup","봇 추가","게임에서 원하는 역할을 직접 선택하세요.",nil,"role","봇 추가 메뉴 요청 · 역할은 게임에서 선택하세요.")
+local manage=request("manageparty","파티 관리","파티 봇 관리 메뉴를 요청합니다.",nil,"party")
+local single=request("manageselectedbot","선택 봇","선택한 봇의 장비와 행동 관리 메뉴를 요청합니다.","player")
+local hit=request("control attack","선택 대상 공격","선택한 적을 공격하도록 요청합니다.","enemy")
+local follow=request("control follow 1","따라오기","파티 봇의 따라오기를 켭니다.")
+local flee=request("control flee 1","후퇴","파티 봇의 후퇴를 켭니다.")
+local aggressive=request("control aggressive 1","공격 태세","파티 봇의 공격 태세를 켭니다.")
+local pull={"끌어오기 안내",function()
+    send(".bots manageparty","파티 관리",nil,"party","끌어오기 직접 명령 미확인 · 파티 관리에서 확인하세요.")
+end,"파티 관리를 엽니다. 끌어오기 전용 명령은 보내지 않습니다.\n.bots manageparty"}
+local rows={
+    {add,manage,single},
+    {hit,pull},
+    {follow,flee,aggressive},
+    {request("control follow 0","따르기 해제","파티 봇의 따라오기를 끕니다."),
+     request("control flee 0","후퇴 해제","파티 봇의 후퇴를 끕니다."),
+     request("control aggressive 0","태세 해제","파티 봇의 공격 태세를 끕니다.")}
+}
+for y,row in ipairs(rows) do
+    local w=#row==3 and 99 or 149
+    for x,item in ipairs(row) do
+        button(party,item[1],12+(w+2)*(x-1),74+31*(y-1),w,item[2],item[3])
+    end
+end
+-- Aliases accept previously shipped strings, never arbitrary arguments.
+for _,old in ipairs({"add","addRoleBotsToGroup 3 1","addRoleBotsToGroup 1 1","addRoleBotsToGroup 2 1","addRoleBotsToGroup 2 5"}) do
+    allowed[".bot "..old]=add[2]
+end
+allowed[".bot control pulling"]=pull[2]
+allowed[".bot control follow"]=follow[2]
+allowed[".bot control flee"]=flee[2]
+allowed[".bot control aggressive"]=aggressive[2]
 button(dungeon,"다음 전투",12,163,99,function()
     local reason=refresh()
     if reason then feedback:SetText(reason) return end
-    allowed[".bot control attack"]()
-end,"파티원 상태를 다시 확인한 뒤 현재 적 공격을 한 번 요청합니다. 경로나 보스를 자동 진행하지 않습니다.")
-button(dungeon,"따라오기",113,163,99,allowed[".bot control follow"],"파티 봇 따라오기 요청")
-button(dungeon,"파티 관리",214,163,99,allowed[".bot manageparty"],"게임 내 파티 관리 열기")
+    hit[2]()
+end,"파티원 상태를 다시 확인한 뒤 현재 적 공격을 한 번 요청합니다. 경로나 보스를 자동 진행하지 않습니다.\n.bots control attack")
+button(dungeon,"따라오기",113,163,99,follow[2],follow[3])
+button(dungeon,"파티 관리",214,163,99,manage[2],manage[3])
 local a,b
 local function tab(d)
+    clearMenu()
     if db then db.dungeon=d end
     if d then
         party:Hide();dungeon:Show();a:Enable();b:Disable();refresh()
@@ -187,7 +262,7 @@ SlashCmdList.MOPBOTCONTROLKR=function(s)
     elseif msg=="던전" or msg=="dungeon" then show(true)
     elseif msg=="파티" or msg=="party" then show(false)
     elseif allowed[msg] then allowed[msg]()
-    else printInfo("/봇 파티 · /봇 던전 · 등록된 .bot 명령만 사용할 수 있습니다.") end
+    else printInfo("/봇 파티 · /봇 던전 · 등록된 .bots 명령만 사용할 수 있습니다.") end
 end
 f:Hide()
 local event=CreateFrame("Frame")

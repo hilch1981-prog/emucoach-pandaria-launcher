@@ -4,7 +4,7 @@
 ## Notes: EmuCoach MoP 5.4.8 (18414). Manual party controls and dungeon readiness.
 ## Notes-koKR: /봇 으로 파티 봇을 관리하고 /봇 던전 으로 다음 전투 전 상태를 확인합니다.
 ## Author: hilch1981-prog
-## Version: 1.1.0
+## Version: 1.1.1
 ## X-EmuCoach: 8.1
 ## X-Build: 18414
 ## SavedVariables: MoPBotControlKRDB
