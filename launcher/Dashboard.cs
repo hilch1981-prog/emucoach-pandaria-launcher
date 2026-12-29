@@ -541,7 +541,8 @@ sealed class DiagnosticsWin : LauncherWindow {
   readonly Label foot;
   readonly string[] logs;
   readonly Func<string> build;
-  readonly CheckBox live;
+  readonly CheckBox live,errors;
+  bool paused;
   readonly System.Windows.Forms.Timer pulse = new System.Windows.Forms.Timer { Interval = 2000 };
   long stamp = -1, lastLength = -1;
   readonly Btn timing;
@@ -571,6 +572,8 @@ sealed class DiagnosticsWin : LauncherWindow {
     };
     pages.Items.AddRange(new object[]{"서버 점검", "월드 서버    ·    Server.log", "로그인 서버    ·    Auth.log", "DB 오류    ·    DBErrors.log", "런처 기록    ·    launcher_v30.log", "MySQL 시작 및 종료 기록", "최근 월드 종료 기록"});
     live = new CheckBox { Text = "자동 갱신", Checked = true, ForeColor = Ui.Quiet, Bounds = new Rectangle(322,17,110,34) };
+    errors = new CheckBox { Text = "오류만", ForeColor = Ui.Quiet, Bounds = new Rectangle(434,17,74,34), Visible = false, AccessibleName = "오류와 실패가 있는 줄만 보기" };
+    errors.CheckedChanged += (s,e) => LoadNow(true);
     var copy = new Btn("내용 복사", "log", 2, new Rectangle(677,12,121,40),15,(s,e) => {
       try { if (view.TextLength > 0) Clipboard.SetText((reading.Visible?reading.Text+Environment.NewLine:"")+view.Text); foot.Text = "표시된 내용을 복사했습니다."; }
       catch (Exception x) { foot.Text = "복사 실패 · " + x.Message; }
@@ -605,9 +608,16 @@ sealed class DiagnosticsWin : LauncherWindow {
       }finally{if(!IsDisposed&&!Disposing){timing.Working=false;timing.Enabled=true;}}
     });
     timing.AccessibleDescription="실행 중인 월드 콘솔에 server info를 1회 요청합니다. 설정은 바꾸지 않습니다.";
-    Controls.AddRange(new Control[] {pages,live,copy,refresh,view,foot,timing,reading});
+    Controls.AddRange(new Control[] {pages,live,errors,copy,refresh,view,foot,timing,reading});
     pages.SelectedIndexChanged += (s,e) => LoadNow(true);
-    pulse.Tick += (s,e) => { if (live.Checked && pages.SelectedIndex > 0 && view.SelectionLength == 0) LoadNow(false); };
+    pulse.Tick += (s,e) => {
+      if (!live.Checked || pages.SelectedIndex <= 0 || view.SelectionLength != 0) return;
+      // Reloading jumps to the end. Wait while an older part is being read.
+      if (!AtEnd()) { paused = true; foot.Text = "위쪽 기록을 보는 동안 자동 갱신을 멈췄습니다. 맨 아래로 내리면 다시 갱신합니다."; return; }
+      bool again = paused;
+      paused = false;
+      LoadNow(again);
+    };
     pulse.Start();
     FormClosed += (s,e) => pulse.Dispose();
     KeyPreview = true;
@@ -617,6 +627,15 @@ sealed class DiagnosticsWin : LauncherWindow {
     int next = logsMode ? 1 : 0;
     if (pages.SelectedIndex == next) LoadNow(true);
     else pages.SelectedIndex = next;
+  }
+  bool AtEnd() {
+    return view.TextLength == 0 || view.GetPositionFromCharIndex(view.TextLength - 1).Y < view.ClientSize.Height;
+  }
+  internal static string ErrorsOnly(string text, out int count) {
+    var hits = text.Split('\n').Select(x => x.TrimEnd('\r')).Where(x => Regex.IsMatch(x,
+      @"(?i)\b(?:error|fatal|fail(?:ed|ure)?|exception|crash(?:ed)?|assert(?:ion)?)\b|오류|실패|충돌|중단")).ToArray();
+    count = hits.Length;
+    return string.Join(Environment.NewLine, hits);
   }
   internal static string Tail(string file, int bytes = 49152) {
     using (var f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) {
@@ -639,6 +658,10 @@ sealed class DiagnosticsWin : LauncherWindow {
     int n = pages.SelectedIndex;
     if (n < 0) return;
     live.Visible = n != 0;
+    // The DB error and exit pages already hold nothing but problems.
+    errors.Visible = n == 1 || n == 2 || n == 4 || n == 5;
+    bool only = errors.Visible && errors.Checked;
+    if (force) paused = false;
     timing.Visible=reading.Visible=n==0;
     int contentTop=n==0?112:66;
     view.SetBounds(20,contentTop,ClientSize.Width-40,ClientSize.Height-contentTop-50);
@@ -658,11 +681,17 @@ sealed class DiagnosticsWin : LauncherWindow {
         if (when == stamp && length == lastLength && !force) return;
         stamp = when;
         lastLength = length;
-        view.Text = File.Exists(file) ? Tail(file) : "아직 로그 파일이 없습니다.";
+        int hits = 0;
+        string body = File.Exists(file) ? Tail(file, only ? 1048576 : 49152) : "아직 로그 파일이 없습니다.";
+        if (only && File.Exists(file)) {
+          body = ErrorsOnly(body, out hits);
+          if (hits == 0) body = "최근 1 MB에서 오류나 실패로 표시된 줄을 찾지 못했습니다.";
+        }
+        view.Text = body;
         view.Select(view.TextLength,0);
         view.ScrollToCaret();
         foot.Text = (File.Exists(file) ? File.GetLastWriteTime(file).ToString("yyyy-MM-dd  HH:mm:ss") + "    ·    " : "") +
-                    Path.GetFileName(file) + "    ·    최근 48 KB까지 표시합니다.";
+                    Path.GetFileName(file) + (only ? "    ·    최근 1 MB에서 " + hits + "줄" : "    ·    최근 48 KB까지 표시합니다.");
       }
     } catch (Exception x) { foot.Text = "표시 실패 · " + x.Message; stamp = -1; }
   }

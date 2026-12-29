@@ -998,6 +998,8 @@ partial class MapWin : LauncherWindow {
     }
   }
   protected override void OnMouseMove(MouseEventArgs e) {
+    // The button can be released while another window has the mouse.
+    if (pan && (e.Button & MouseButtons.Left) == 0) pan = false;
     if (pan) {
       if (!moved && Math.Abs(e.X - down.X) + Math.Abs(e.Y - down.Y) < 5) return;
       moved = true;
@@ -1032,6 +1034,7 @@ partial class MapWin : LauncherWindow {
   protected override void OnKeyDown(KeyEventArgs e) {
     if(e.Control&&e.KeyCode==Keys.F){find.Focus();find.SelectAll();e.SuppressKeyPress=e.Handled=true;return;}
     if (e.KeyCode == Keys.Escape) {
+      if (find.Focused && find.Text != "") { find.Clear(); e.SuppressKeyPress = e.Handled = true; return; }
       if (overview==0&&(sel != 0 || zoneSel != 0 || follow.On)) {
         sel = 0;
         Go(map, true);
