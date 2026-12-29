@@ -63,6 +63,12 @@ partial class ReleaseTests {
      }
      var newer=new E81Info{Channel=c,Version=new Version(info.Version.Major,info.Version.Minor,info.Version.Build+1),Hash="new"};
      E81Feed.Compare(info,newer);Test(true,c.Id+" accepts next version");
+     int requests=0;
+     Test(E81Feed.ConfirmLatest(newer,info,()=>{requests++;return newer;})==newer&&requests==1,c.Id+" retries an older signed redirect once");
+     Test(Reject(()=>E81Feed.ConfirmLatest(newer,info,()=>{requests++;return info;}))&&requests==2,c.Id+" still rejects a downgrade on retry");
+     var otherDigest=new E81Info{Channel=c,Version=info.Version,Hash="changed"};
+     Test(Reject(()=>E81Feed.ConfirmLatest(info,otherDigest,()=>{requests++;return info;}))&&requests==2,c.Id+" never retries a changed digest at same version");
+     Test(E81Feed.ConfirmLatest(info,newer,()=>{requests++;return info;})==newer&&requests==2,c.Id+" no extra request on normal update");
    }
    foreach(string uri in new[]{"http://github.com/a","https://localhost/a","https://github.com.bad.invalid","https://github.com@bad.invalid","https://github.com:8443/a","file:///C:/test"})
      Test(!E81Feed.Trusted(new Uri(uri)),"external redirect rejected "+uri);

@@ -18,6 +18,7 @@ sealed class Package {
   internal Package(string name,long size,string hash,string link) { Name=name; Bytes=size; Digest=hash; Link=link; }
   internal const string ServerUrl = "https://drive.google.com/drive/folders/1tB1i6RfegViMB7uCdjl0HTMMmhH_War4";
   internal const string ClientUrl = "https://cdn.wowlibrary.com/clients/MOP-5.4.8.18414-enUS-Repack-v4.zip";
+  internal const long ServerExpanded = 13301673072L; // All 39,306 files in the 8.1 media.
   internal const long ClientExpanded = 24927088212L; // Uncompressed total of the 214 entries in the pinned v4 ZIP.
   internal const string ClientDriveUrl = "https://drive.google.com/file/d/1lixmTtMqvmJQpQgtEjpXddrwBfx_oyAm/view";
   internal const string ModelUrl = "https://huggingface.co/DevQuasar/kakaocorp.kanana-1.5-2.1b-instruct-2505-GGUF/blob/main/kakaocorp.kanana-1.5-2.1b-instruct-2505.Q4_K_M.gguf";
@@ -110,11 +111,14 @@ static class SafeFiles {
       if(p==null) throw new IOException("폴더 경로를 확인하세요.");
     }
   }
+  internal const long Reserve=268435456L;
+  internal static string NeedGB(long bytes){return (Math.Ceiling(bytes/1e8)/10).ToString("N1")+" GB";}
+  internal static string FreeGB(long bytes){return (Math.Floor(bytes/1e8)/10).ToString("N1")+" GB";}
   internal static void Space(string path,long bytes) {
     string name=Path.GetPathRoot(Full(path));
     if(name.Length!=3) throw new IOException("로컬 드라이브를 선택하세요.");
     long free=new DriveInfo(name).AvailableFreeSpace;
-    if(free<bytes+268435456L) throw new IOException(name+" 드라이브에 여유 공간 "+((bytes+268435456L)/1073741824.0).ToString("N1")+" GB 이상이 필요합니다.");
+    if(free<bytes+Reserve)throw new IOException(name+" 여유 공간 부족  ·  필요 "+NeedGB(bytes+Reserve)+"  /  남음 "+FreeGB(free));
   }
   internal static void Atomic(string target,byte[] b) {
     Directory.CreateDirectory(Path.GetDirectoryName(target));
@@ -125,7 +129,8 @@ static class SafeFiles {
     } finally {if(File.Exists(temp))File.Delete(temp);}
   }
   internal static string StageName(string parent) {
-    return Under(parent,".pandaria-"+Guid.NewGuid().ToString("N").Substring(0,12));
+    // Leave room for the longest 134-character name even at MaxServerPath.
+    return Under(parent,(Full(parent).Length>100?".p":".pandaria-")+Guid.NewGuid().ToString("N").Substring(0,12));
   }
   internal static string Stage(string parent) {
     Directory.CreateDirectory(parent);
@@ -138,7 +143,7 @@ static class SafeFiles {
   internal static void ClearStage(string parent,string stage) {
     try {
       if(!ServerFiles.SamePath(Path.GetDirectoryName(Full(stage)),Full(parent)) ||
-           !Regex.IsMatch(Path.GetFileName(stage),@"^\.pandaria-[a-f0-9]{12}$") || !Directory.Exists(stage)) return;
+           !Regex.IsMatch(Path.GetFileName(stage),@"^\.(?:pandaria-|p)[a-f0-9]{12}\z") || !Directory.Exists(stage)) return;
       NoLinks(parent,stage);
       foreach(var path in Walk(stage)) if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0) return;
       Directory.Delete(stage,true);
@@ -156,44 +161,13 @@ static class SafeFiles {
   }
 }
 static class Install {
-  internal static string Engine() {
-    foreach(var d in new[]{Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86)})
-      if(!string.IsNullOrWhiteSpace(d) && File.Exists(Path.Combine(d,"7-Zip","7z.exe"))) return Path.Combine(d,"7-Zip","7z.exe");
-    var t=Path.Combine(Environment.SystemDirectory,"tar.exe");
-    if(File.Exists(t))return t;
-    throw new FileNotFoundException("7z 압축을 풀려면 7-Zip을 설치하거나 직접 압축을 푼 뒤 서버 폴더를 선택하세요.");
-  }
-  internal static void Seven(Package pkg,string archive,string stage,WorkReport w) {
-    if(pkg!=Package.World && pkg!=Package.Server)throw new ArgumentException("지원하지 않는 압축 형식입니다.");
-    using(pkg.Open(archive,w)) {
-      string exe=Engine(), src=Path.GetFullPath(archive);
-      bool tar=exe.EndsWith(@"\tar.exe",SafeFiles.Ci);
-      string args=tar ? "-xf \""+src+"\" -C \""+stage+"\"" : "x -y -bso0 -bsp0 -bse0 -o\""+stage+"\" \""+src+"\"";
-      var info=new ProcessStartInfo(exe,args){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=stage};
-      w.Check();
-      w.Send(pkg.Name+"  ·  압축을 풀고 있습니다.",-1);
-      using(var p=Process.Start(info)) {
-        var sw=Stopwatch.StartNew();
-        while(!p.WaitForExit(450)) {
-          if(w.Cancel) {
-            // The child has access only to our verified archive and new staging directory.
-            if(!p.HasExited){try{p.Kill();}catch(InvalidOperationException){}p.WaitForExit();}
-            w.Check();
-          }
-          w.Send(pkg.Name+"  ·  압축 푸는 중    "+(int)sw.Elapsed.TotalSeconds+"초",-1);
-        }
-        if(p.ExitCode!=0)throw new IOException("압축 해제에 실패했습니다. 경로를 짧게 선택하고 7-Zip과 남은 공간을 확인하세요. ("+p.ExitCode+")");
-      }
-    }
-  }
   internal static string Server(string archive,string parent,WorkReport w,Action<string,string> prepare) {
     string dest=SafeFiles.Under(parent,"MOPPREMIUM");
     if(Directory.Exists(dest)||File.Exists(dest))throw new IOException("이곳에 이미 MOPPREMIUM이 있습니다. 기존 서버를 연결하거나 다른 상위 폴더를 선택하세요.");
     if(dest.Length>DirectInstall.MaxServerPath)throw new IOException("서버 폴더 이름이 깁니다. 예를 들어 D:\\Pandaria를 선택하세요.");
-    SafeFiles.Space(parent,13301673072L);
-    var s=SafeFiles.Stage(parent);
+    SafeFiles.Space(parent,Package.ServerExpanded);
+    var s=ServerArchive.Server(archive,parent,w);
     try {
-      Seven(Package.Server,archive,s,w);
       var root=Path.Combine(s,"MOPPREMIUM");
       var stock=Path.Combine(root,"Repack","worldserver.exe");
       if(!Discovery.IsServer(root)|| !File.Exists(stock) || !ServerFiles.KnownMapBuild(stock,ServerFiles.Hash(stock)))throw new InvalidDataException("8.1 원본 서버 설치 구성을 확인할 수 없습니다.");
@@ -264,16 +238,13 @@ static class Install {
   }
   internal static byte[] World(string path,string root,WorkReport w) {
     if(string.IsNullOrEmpty(path))throw new FileNotFoundException("서버 다운로드에서 worldserver_patched.7z도 받아 선택하세요.");
-    if(path.EndsWith(".7z",SafeFiles.Ci)) {
-      string temp=SafeFiles.Stage(root);
-      try {
-        Seven(Package.World,path,temp,w);
-        return World(Path.Combine(temp,ServerFiles.World),root,w);
-      } finally {SafeFiles.ClearStage(root,temp);}
+    byte[] b;
+    if(path.EndsWith(".7z",SafeFiles.Ci))b=ServerArchive.World(path,w);
+    else{
+      if(!ServerMedia.IsWorld(path))throw new InvalidDataException("8.1용 worldserver_patched.exe 파일을 다시 확인하세요.");
+      b=File.ReadAllBytes(path);
     }
-    if(!Path.GetFileName(path).Equals(ServerFiles.World,SafeFiles.Ci) || !File.Exists(path) ||
-       (new FileInfo(path).Length!=38254080 && new FileInfo(path).Length!=38255104))throw new InvalidDataException("8.1용 worldserver_patched.exe 파일을 다시 확인하세요.");
-    byte[] b=File.ReadAllBytes(path);
+    w.Check();
     string digest=ServerFiles.Hash(new MemoryStream(b));
     if(digest==ServerFiles.PatchedHash)return b;
     if(digest!=ServerFiles.BeforeShutdownFix)throw new InvalidDataException("지정된 8.1 월드 파일과 확인값이 다릅니다. 기존 파일을 유지했습니다.");

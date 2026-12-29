@@ -41,10 +41,40 @@ static class LauncherUpdate {
   internal static void Begin(string root,E81Info info,bool minimized,bool setup=false){
     BeginSwap(root,info,minimized,setup,false);
   }
+  // The welcome screen has no server root. Only cache a newer signed
+  // launcher, in a private directory bound to this exact launcher path.
+  internal static string SetupCache(string target){
+    CheckName(target);
+    string home=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    if(string.IsNullOrEmpty(home))throw new IOException("사용자 저장 위치를 확인할 수 없습니다.");
+    string id=E81Bundle.Digest(Encoding.UTF8.GetBytes(SafeFiles.Full(target).ToUpperInvariant())).Substring(0,24);
+    string cache=SafeFiles.Under(home,@"PandariaLauncher\Setup\"+id);
+    SafeFiles.NoLinks(home,cache);
+    return cache;
+  }
+  internal static E81Info CheckSetup(WorkReport w){
+    return E81Info.Parse(Channel,E81Feed.Fetch(Channel.Releases+"/latest/download/EmuCoach-8.1.update",0,w,Channel.Title));
+  }
+  internal static E81Info PrepareSetup(E81Info first,WorkReport w){
+    if(first==null||first.Channel!=Channel||first.Version<=Current)throw new InvalidDataException("런처 업데이트 버전을 확인하세요.");
+    string cache=SetupCache(Application.ExecutablePath);
+    if(Blocked(cache,first))throw new IOException("이전 갱신 실패로 새 런처가 필요합니다.");
+    var bundle=E81Feed.Get(cache,Channel,w);
+    if(bundle==null||!bundle.Origin.StartsWith("정식 배포"))throw new IOException("최신 런처를 다시 확인할 수 없습니다.");
+    E81Feed.Compare(first,bundle.Info);
+    if(Blocked(cache,bundle.Info))throw new IOException("이전 갱신 실패로 새 런처가 필요합니다.");
+    return bundle.Info;
+  }
+  internal static void BeginSetup(E81Info info){
+    Swap(SetupCache(Application.ExecutablePath),info,false,false,false,true);
+  }
   internal static void BeginSwap(string root,E81Info info,bool minimized,bool setup,bool resume) {
+    Swap(root,info,minimized,setup,resume,false);
+  }
+  static void Swap(string root,E81Info info,bool minimized,bool setup,bool resume,bool welcome) {
     if(info==null||info.Channel.Id!="launcher"||info.Version<=Current)throw new InvalidDataException("더 높은 정식 버전이 있어야 갱신할 수 있습니다.");
     CheckName(Application.ExecutablePath);
-    ServerFiles.RequireBase(root,false);
+    if(!welcome)ServerFiles.RequireBase(root,false);
     var present=E81Feed.Known(root,Channel);
     if(present==null||present.Hash!=info.Hash)throw new IOException("런처 배포 정보를 다시 확인하세요.");
     string id=Guid.NewGuid().ToString("N");
@@ -58,7 +88,7 @@ static class LauncherUpdate {
     using(var ready=new EventWaitHandle(false,EventResetMode.ManualReset,Evt(id,"ready")))
     using(var allow=new EventWaitHandle(false,EventResetMode.ManualReset,Evt(id,"go")))
     using(var proc=Start(helper,"--release-relay "+Quote(root)+" "+parent.Id+" "+parent.StartTime.ToUniversalTime().Ticks+
-       " "+id+" "+info.Hash+" "+(resume?"3":setup?"2":minimized?"1":"0"),true)){
+       " "+id+" "+info.Hash+" "+(welcome?"4":resume?"3":setup?"2":minimized?"1":"0"),true)){
       var timer=Stopwatch.StartNew();
       while(!ready.WaitOne(120)){
         if(proc.HasExited ||timer.Elapsed.TotalSeconds>25)throw new IOException("런처 교체 준비를 마치지 못했습니다. 백업 폴더 쓰기 권한과 업데이트 기록을 확인하세요.");
@@ -72,29 +102,40 @@ static class LauncherUpdate {
   internal static bool ContinueStart{get;private set;}
   internal static bool Returning {get{return Restarted&&(Environment.GetCommandLineArgs()[3]=="2"||ContinueStart);}}
   internal static bool Minimized {get{ return Restarted&&Environment.GetCommandLineArgs()[3]=="1"; }}
+  internal static void SetupOpened(){
+    var args=Environment.GetCommandLineArgs();
+    if(args.Length==5&&args[1]=="--update-open"&&Regex.IsMatch(args[2],"^[a-f0-9]{32}$")&&args[3]=="4"&&args[4]=="--choose")
+      SignalOpen();
+  }
   internal static void Opened(){
-    if(!Restarted)return;
+    if(Restarted)SignalOpen();
+  }
+  static void SignalOpen(){
     try {
       using(var done=EventWaitHandle.OpenExisting(Evt(Environment.GetCommandLineArgs()[2],"opened"))){
         ContinueStart=done.Set()&&Environment.GetCommandLineArgs()[3]=="3";
       }
     }catch(WaitHandleCannotBeOpenedException){}
   }
-  static Process Reopen(string path,string root,string id,bool small,bool setup=false,bool resume=false){
+  static Process Reopen(string path,string root,string id,bool small,bool setup=false,bool resume=false,bool welcome=false){
+    if(welcome)return Start(path,"--update-open "+id+" 4 --choose",false);
     return Start(path,"--update-open "+id+" "+(resume?"3":setup?"2":small?"1":"0")+" --root "+Quote(root),small);
   }
   internal static int Relay(string[] a) {
     int pid;long ticks;
     if(a.Length!=8||!int.TryParse(a[3],out pid)||!long.TryParse(a[4],out ticks)||
-      !Regex.IsMatch(a[5],"^[a-f0-9]{32}$")||!Regex.IsMatch(a[6],"^[A-F0-9]{64}$")||(a[7]!="0"&&a[7]!="1"&&a[7]!="2"&&a[7]!="3"))return 20;
+      !Regex.IsMatch(a[5],"^[a-f0-9]{32}$")||!Regex.IsMatch(a[6],"^[A-F0-9]{64}$")||(a[7]!="0"&&a[7]!="1"&&a[7]!="2"&&a[7]!="3"&&a[7]!="4"))return 20;
     string root=SafeFiles.Full(a[2]),id=a[5],target=null,backup=null,oldHash=null,staged=null,guide=null;
-    bool small=a[7]=="1",exited=false,changed=false,guideWas=false,guideChanged=false;
+    bool welcome=a[7]=="4",small=a[7]=="1",exited=false,changed=false,guideWas=false,guideChanged=false;
     var copies=new List<string>();
     var updated=new List<string>();
     Process child=null;
     try {
-      if(!Discovery.IsServer(root)||!ServerFiles.SamePath(Application.ExecutablePath,E81Feed.Local(root,"LauncherRelay.exe")))return 21;
-      ServerFiles.RequireBase(root,false);
+      if(!ServerFiles.SamePath(Application.ExecutablePath,E81Feed.Local(root,"LauncherRelay.exe")))return 21;
+      if(!welcome){
+        if(!Discovery.IsServer(root))return 21;
+        ServerFiles.RequireBase(root,false);
+      }
       E81Info info;
       E81Bundle payload;
       using(var caller=Process.GetProcessById(pid))
@@ -103,6 +144,7 @@ static class LauncherUpdate {
         if(caller.StartTime.ToUniversalTime().Ticks!=ticks||caller.SessionId!=Process.GetCurrentProcess().SessionId)return 22;
         target=caller.MainModule.FileName;
         CheckName(target);
+        if(welcome&&!ServerFiles.SamePath(root,SetupCache(target)))return 21;
         oldHash=ServerFiles.Hash(target);
         if(ServerFiles.Hash(Application.ExecutablePath)!=oldHash)return 23;
         info=E81Feed.Known(root,Channel);
@@ -152,7 +194,7 @@ static class LauncherUpdate {
         SafeFiles.Atomic(guide,payload.Files[Guide]);guideChanged=true;
       }
       using(var done=new EventWaitHandle(false,EventResetMode.ManualReset,Evt(id,"opened"))){
-        child=Reopen(target,root,id,small,a[7]=="2",a[7]=="3");
+        child=Reopen(target,root,id,small,a[7]=="2",a[7]=="3",welcome);
         var sw=Stopwatch.StartNew();
         while(!done.WaitOne(250)){
           if(child.HasExited||sw.Elapsed.TotalSeconds>45)throw new IOException("새 런처의 정상 실행을 확인할 수 없습니다.");
@@ -175,7 +217,7 @@ static class LauncherUpdate {
           if(guideChanged&&guideWas)SafeFiles.Atomic(guide,File.ReadAllBytes(Path.Combine(backup,Guide)));
           if(guideChanged&&!guideWas&&File.Exists(guide))File.Delete(guide);
           if(ServerFiles.Hash(target)==oldHash){
-            using(var previous=Reopen(target,root,Guid.NewGuid().ToString("N"),small)){}
+            using(var previous=Reopen(target,root,Guid.NewGuid().ToString("N"),small,false,false,welcome)){}
             Log(root,"이전 버전 복구   "+Current);
           }
         }

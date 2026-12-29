@@ -24,6 +24,13 @@ partial class Core {
   internal string Ini {get{return Path.Combine(Root,"launcher.ini");}}
   string setupWorld,setupAuth,originalWtf,originalIni;
   byte[] worldBytes;
+  // A fresh installation checks the companion before the large download.
+  // Reuse that in-memory result, then recheck its digest immediately before saving.
+  internal void VerifiedCompanion(byte[] bytes){
+    if(PublishRoot==null||bytes==null||ServerFiles.Hash(new MemoryStream(bytes))!=ServerFiles.PatchedHash)
+      throw new InvalidDataException("서버 설치용 월드 파일을 확인하지 못했습니다.");
+    worldBytes=bytes;
+  }
   string modelPrepared;
   readonly List<Language.Item> needed=new List<Language.Item>();
   int sqlId;
@@ -139,7 +146,7 @@ partial class Core {
         throw new InvalidDataException("설치된 worldserver_patched.exe가 지원 버전과 다릅니다. 자동 교체하지 않습니다. 기존 파일을 별도 보관한 후 8.1 원본을 선택하세요.");
       WorldPath=Rt.World.PathName;
     }else if(string.IsNullOrWhiteSpace(WorldPath))WorldPath=Discovery.WorldSource(Root);
-    if(!File.Exists(WorldPath))throw new FileNotFoundException("월드 파일이 필요합니다. '간편 설치'에서 worldserver_patched.7z를 선택하세요.");
+    if(worldBytes==null&&!File.Exists(WorldPath))throw new FileNotFoundException("월드 파일이 필요합니다. '간편 설치'에서 worldserver_patched.7z를 선택하세요.");
     NeedsWorld=true; Change("종료 충돌 수정본 r1  ·  "+ServerFiles.World,true);
   }
   internal void Inspect() {
@@ -244,7 +251,7 @@ partial class Core {
     Work.Check();
     if(NeedsWorld){
       StageName("월드 종료 수정본과 원본 버전을 확인합니다.");
-      worldBytes=Install.World(WorldPath,Root,Work);
+      if(worldBytes==null)worldBytes=Install.World(WorldPath,Root,Work);
     }
     if(NeedsModel)modelPrepared=Kanana.Prepare(Root,ModelPath,Work);
     if(needed.Count>0) {

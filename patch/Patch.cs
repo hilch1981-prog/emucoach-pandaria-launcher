@@ -364,7 +364,7 @@ partial class Core {
       var a = x.Split(':');
       if (a[1] == "bot_guilds" && Q("SELECT COUNT(*) FROM characters.guild WHERE guildid IN (1,2)") != "0") continue;
       Tell(s.Name + " 적용 중입니다...");
-      if (Run(a[0], new MemoryStream(Res(a[1]))) == null) throw new Exception(s.Name + " 적용 실패\n" + Error);
+      if (Run(a[0], new MemoryStream(SqlFor(a[1]))) == null) throw new Exception(s.Name + " 적용 실패\n" + Error);
     }
     if (s.Id == "my") Backup.Replace(Org("my.sha"), Encoding.ASCII.GetBytes(MySha()));
   }

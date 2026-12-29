@@ -14,15 +14,19 @@ sealed class Welcome:Studio {
   readonly InstallRow serverRow,clientRow;
   readonly Panel body;
   readonly Btn go;
-  readonly Label note,koPresence;
+  readonly Label note,koPresence,version;
+  readonly WorkReport firstCheck=new WorkReport();
+  bool touched;
   int attempt;
   internal Welcome(string active):base("판다리아  ·  간편 설치",844,542){
     StartPosition=FormStartPosition.CenterScreen;
     detected=active;
     body=Box(this,32,16,780,432,Design.Canvas);
-    L(body,"판다리아  ·  간편 설치",0,2,560,46,28,Interior.Gold,true);
+    L(body,"판다리아  ·  간편 설치",0,2,283,46,28,Interior.Gold,true);
+    version=L(body,"",288,9,340,38,14,Design.Sub);
+    VersionText(active==null?"업데이트 확인 중":"런처에서 자동 갱신");
     L(body,"‘서버 설치’로 시작하세요. 이미 받은 7z 두 개는 풀지 말고 이 창에 함께 끌어 놓으세요.",2,50,771,29,15,Ui.Quiet);
-    B(body,"다시 찾기","check",3,640,7,139,41,()=>Scan(null),14);
+    B(body,"다시 찾기","check",3,640,7,139,41,()=>{TouchSetup();Scan(null);},14);
     serverRow=Card(body,87,true,()=>InstallNew(true,null),()=>Manual(true));
     clientRow=Card(body,201,false,()=>InstallNew(false,null),()=>Manual(false));
     var detail=Box(body,0,311,780,115,Design.Card);
@@ -37,12 +41,18 @@ sealed class Welcome:Studio {
     go=B(this,"런처 열기","ok",0,506,470,185,52,Connect);
     CloseButton=B(this,"닫기","back",3,701,471,111,50,StopOrClose);
     RefreshFiles();
-    Shown+=(s,e)=>Scan(active);
+    Shown+=(s,e)=>{
+      LauncherUpdate.SetupOpened();
+      Scan(active);
+      if(active==null)CheckFirstUpdate();
+    };
+    FormClosed+=(s,e)=>firstCheck.Cancel=true;
     AllowDrop=true;
     DragEnter+=(s,e)=>{if(!Busy&&e.Data.GetDataPresent(DataFormats.FileDrop))e.Effect=DragDropEffects.Copy;};
     DragDrop+=(s,e)=>{
       if(Busy)return;
       try{
+        TouchSetup();
         var files=(string[])e.Data.GetData(DataFormats.FileDrop);
         var media=ServerMedia.Files(files,!Discovery.IsServer(detected));
         if(media!=null){InstallNew(true,media.Server,media.World);return;}
@@ -56,6 +66,49 @@ sealed class Welcome:Studio {
         RefreshFiles();
       }catch(Exception x){Error(x);}
     };
+  }
+  void VersionText(string state){
+    version.Text="런처 "+LauncherUpdate.Current+"  ·  "+state;
+    version.AccessibleName=version.Text;
+  }
+  void TouchSetup(){touched=true;}
+  // No server or account is needed for this check. Do not restart the
+  // launcher over a user's file choices, a scan, a picker or a running job.
+  async void CheckFirstUpdate(){
+    bool swapping=false,newVersion=false;
+    try{
+      var latest=await Task.Run(()=>LauncherUpdate.CheckSetup(firstCheck));
+      if(IsDisposed||firstCheck.Cancel)return;
+      if(latest.Version<=LauncherUpdate.Current){
+        VersionText(latest.Version==LauncherUpdate.Current?"최신":"현재 버전 유지");return;
+      }
+      newVersion=true;
+      var args=Environment.GetCommandLineArgs().Skip(1);
+      if(args.Any(a=>a!="--choose")){
+        VersionText(latest.Version+" 갱신 대기");return;
+      }
+      VersionText(latest.Version+" 갱신 준비");
+      if(!touched){
+        latest=await Task.Run(()=>LauncherUpdate.PrepareSetup(latest,firstCheck));
+        if(IsDisposed||firstCheck.Cancel)return;
+        VersionText(latest.Version+" 업데이트 예정");
+        while(Busy&&!touched&&!firstCheck.Cancel)await Task.Delay(200);
+        await Task.Delay(1300);
+      }
+      if(IsDisposed||firstCheck.Cancel)return;
+      if(touched||!Visible||!Enabled||Busy||Application.OpenForms.Count!=1){
+        VersionText(latest.Version+" 갱신 대기");return;
+      }
+      swapping=true;body.Enabled=go.Enabled=false;
+      BeginWork(firstCheck,false);Status("런처를 백업한 뒤 새 버전으로 다시 엽니다.",-1);
+      await Task.Run(()=>LauncherUpdate.BeginSetup(latest));
+      EndWork();DialogResult=DialogResult.Cancel;Close();
+    }catch(Exception ex){
+      if(IsDisposed||firstCheck.Cancel)return;
+      if(swapping){EndWork();body.Enabled=true;RefreshFiles();Status("런처 갱신을 보류했습니다. 설치는 계속할 수 있습니다.");}
+      VersionText(newVersion?"자동 갱신 보류":"업데이트 확인 불가");
+      Tips.SetToolTip(version,ex.Message+"\n기존 런처에서 설치를 계속할 수 있습니다.");
+    }
   }
   async void RefreshFiles(){
     int key=++attempt;
@@ -107,6 +160,7 @@ sealed class Welcome:Studio {
     try{
       var found=active==null?await Task.Run(()=>Discovery.Scan(false,null,w)):new[]{active};
       w.Check();
+      if(found.Length>1)TouchSetup();
       if(found.Length>0)detected=PickList(found,"사용할 서버를 선택하세요")??detected;
       if(!pickedGame){
         game=await Task.Run(()=>{
@@ -127,6 +181,7 @@ sealed class Welcome:Studio {
   }
   async void Manual(bool server){
     if(Busy)return;
+    TouchSetup();
     try{
       string dir=PickLocation(server,server?detected:game==null?null:Path.GetDirectoryName(game));
       if(dir==null)return;
@@ -147,6 +202,7 @@ sealed class Welcome:Studio {
   }
   void InstallNew(bool server,string archive,string companion=null){
     if(Busy)return;
+    TouchSetup();
     using(var dlg=new InstallMedia(server,detected,game,archive,server?companion??heldWorld:null)){
       if(dlg.ShowDialog(this)!=DialogResult.OK)return;
       if(!server){
@@ -158,6 +214,7 @@ sealed class Welcome:Studio {
   }
   void Connect(){
     if(Busy)return;
+    TouchSetup();
     if(!Discovery.IsServer(detected))throw new IOException("서버 경로를 확인하세요.");
     ServerFiles.RequireBase(detected,false);
     if(pickedGame&&Discovery.ValidExe(game))DirectInstall.Remember(detected,game);

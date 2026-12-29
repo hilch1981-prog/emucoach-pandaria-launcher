@@ -9,7 +9,27 @@ partial class ReleaseTests {
     try{fn();return false;}
     catch(InvalidDataException){return true;}catch(IOException){return true;}
   }
+  static void ObjectiveTests(){
+    const string header="INSERT INTO `locales_quest_objective` (`id`,`locale`,`description`) VALUES\n";
+    const string update="ON DUPLICATE KEY UPDATE `description`=VALUES(`description`);\n";
+    const string single="INSERT INTO locales_quest_objective (id,locale,description) VALUES (31,1,'기존 문구') ON DUPLICATE KEY UPDATE description=VALUES(description);\n";
+    const string other="INSERT INTO another_table VALUES (31,1,'다른 표');\n";
+    const string rows="(28,1,'앞'),\n(29,1,'문장, 유지'),\n(30,1,'끝')\n";
+    var utf=E81Bundle.Utf;
+    var data=utf.GetBytes(other+header+rows+update+single);
+    int n;
+    Test(ReferenceEquals(Core.FilterObjectives(data,new HashSet<string>{"2"},out n),data)&&n==0,"unaffected signed SQL bytes kept");
+    Test(utf.GetString(Core.FilterObjectives(data,new HashSet<string>{"28","30","31"},out n))==
+         other+header+"(29,1,'문장, 유지')\n"+update&&n==3,"protected first, last and single objective entries omitted");
+    Test(utf.GetString(Core.FilterObjectives(data,new HashSet<string>{"29"},out n))==
+         other+header+"(28,1,'앞'),\n(30,1,'끝')\n"+update+single&&n==1,"middle entry preserves commas and unrelated statements");
+    Test(utf.GetString(Core.FilterObjectives(data,new HashSet<string>{"28","29","30"},out n))==
+         other+single&&n==3,"empty legacy objective group emits no SQL");
+    Test(IoBlocked(()=>Core.FilterObjectives(utf.GetBytes(header+rows),new HashSet<string>{"30"},out n)),
+         "incomplete legacy group rejected before any write");
+  }
   static void HomeAndSetup(string basePath){
+    ObjectiveTests();
     Test(MapWorkers.Candidate("4","300")&&MapWorkers.Candidate("2","1")&&
       !MapWorkers.Candidate("1","300")&&!MapWorkers.Candidate("4","0")&&
       !MapWorkers.Candidate(null,"300")&&!MapWorkers.Candidate("4","unknown"),
@@ -102,7 +122,60 @@ partial class ReleaseTests {
     Test(!ReferenceEquals(doc,WorldDocument.ReadCurrent(conf,doc)),"edited bytes require a fresh parse");
     Test(IoBlocked(()=>doc.EnsureSame(conf))&&IoBlocked(()=>ServerDbc.Target(folder,"AreaTable.dbc")),"external edits and duplicate roots rejected");
   }
+  static void CompressionChecks(string path){
+    string original=Path.Combine(path,LauncherUpdate.Exe);
+    string setupCache=LauncherUpdate.SetupCache(original);
+    Test(setupCache.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)+"\\",SafeFiles.Ci)&&
+      setupCache==LauncherUpdate.SetupCache(original.ToUpperInvariant())&&
+      setupCache!=LauncherUpdate.SetupCache(Path.Combine(path,"other",LauncherUpdate.Exe)),"first-run release cache is private and scoped to the executable");
+    Test(IoBlocked(()=>LauncherUpdate.SetupCache(Path.Combine(path,"unrelated.exe"))),"first-run relay refuses a renamed executable");
+    Test(IoBlocked(()=>LauncherUpdate.PrepareSetup(new E81Info{Channel=E81Channel.For("launcher"),Version=LauncherUpdate.Current},new WorkReport())),
+      "first-run update refuses the current version before downloading");
+    // Synthetic "local-install-81\r\n" repeated 10,000 times. No server data.
+    byte[] stream=Convert.FromBase64String("4r8fAHJdADYbyIzvO8ybUDSz1hHdHgA6Y6y0z/cnv/ZRz0F4SeaQUZFDfYvgHfem21Lmt+em19/Tight1gxrEuUhS7j+Wj4KUVqz6+j2So9ILcojlFA8th04kMVbpshi719b7pqvweYqMJ7KmKH429RGNULbB05DAAA=");
+    byte[] plain=Encoding.ASCII.GetBytes(string.Concat(Enumerable.Repeat("local-install-81\r\n",10000)));
+    var work=new WorkReport();
+    using(var sink=new MemoryStream()){
+      MediaLzma.Block(new MemoryStream(stream),stream.Length,plain.Length,sink.Write,work);
+      Test(sink.ToArray().SequenceEqual(plain),"built-in solid LZMA2 output matches the complete fixture");
+      Test(IoBlocked(()=>MediaLzma.Block(new MemoryStream(stream),stream.Length-1,plain.Length,sink.Write,work)),
+        "reject truncated 7z block without end marker");
+      Test(IoBlocked(()=>MediaLzma.Block(new MemoryStream(stream),stream.Length,plain.Length-1,sink.Write,work)),
+        "reject oversized LZMA2 output before writing");
+      bool canceled=false;
+      try{MediaLzma.Block(new MemoryStream(stream),stream.Length,plain.Length,sink.Write,new WorkReport{Cancel=true});}
+      catch(OperationCanceledException){canceled=true;}
+      Test(canceled&&sink.Length==plain.Length,"cancel a block before writing");
+    }
+    var encoded=new byte[]{0x90,0xe8,0x0a,0,0,0,0xe9,0x04,0,0,0,0xe8,2,3};
+    var decoded=new byte[]{0x90,0xe8,4,0,0,0,0xe9,0xf9,0xff,0xff,0xff,0xe8,2,3};
+    using(var sink=new MemoryStream()){
+      var branch=new MediaBranch(sink.Write);
+      for(int i=0;i<encoded.Length;i++)branch.Write(encoded,i,1);
+      branch.Finish();
+      Test(sink.ToArray().SequenceEqual(decoded)&&encoded[2]==10,"BCJ across buffers preserves source and trailing bytes");
+    }
+    Test(DirectInstall.RequiredSpace(true,0)>16600087417L&&
+      DirectInstall.RequiredSpace(true,Package.World.Bytes)-DirectInstall.RequiredSpace(true,0)==Package.World.Bytes,
+      "size budget covers known installation with model and backup, plus only missing downloads");
+    string longFolder=Path.Combine(Path.GetPathRoot(path),new string('w',105));
+    Test(Path.Combine(longFolder,DirectInstall.ServerName).Length==DirectInstall.MaxServerPath&&
+      SafeFiles.StageName(longFolder).Length+1+134<260,"longest 8.1 archive member fits within allowed installation path");
+    Test(IoBlocked(()=>DirectInstall.CheckFolder(longFolder+"x",true)),"reject overlong installation folders before extraction");
+    string stage=SafeFiles.Stage(path);
+    try{
+      string malformed=Path.Combine(stage,ServerFiles.World);
+      File.WriteAllBytes(malformed,new byte[20]);
+      Test(!ServerMedia.IsWorld(malformed)&&IoBlocked(()=>ServerMedia.Files(new[]{malformed},true)),
+        "unrecognized patched executable is rejected in the file picker");
+      string bad=Path.Combine(stage,Package.World.Name);
+      File.WriteAllBytes(bad,new byte[12]);
+      Test(IoBlocked(()=>Install.World(bad,stage,work))&&File.Exists(bad)&&!Directory.EnumerateDirectories(stage).Any(),
+        "reject incomplete companion without making an extraction folder or deleting the original");
+    }finally{SafeFiles.ClearStage(path,stage);}
+  }
   static void InstallMediaChecks(string path){
+    CompressionChecks(path);
     Uri[] locations=ArchiveSource.Sources(Package.Client);
     Test(locations.Length==2&&locations[0].AbsoluteUri==Package.ClientUrl&&locations[0].Host=="cdn.wowlibrary.com"&&
       ArchiveSource.Allowed(locations[1])&&locations[1].Query.Contains("1lixmTtMqvmJQpQgtEjpXddrwBfx_oyAm"),

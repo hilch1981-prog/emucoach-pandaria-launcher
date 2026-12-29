@@ -21,7 +21,8 @@ sealed class InstallMedia:Studio {
     pickedArchive=local;pickedWorld=companion;
     parent=SuggestedParent(server,root,game);
     options=Box(this,32,14,780,467,Design.Canvas);
-    L(options,server?"서버 설치":"클라이언트 설치",0,2,515,45,28,Interior.Gold,true);
+    L(options,server?"서버 설치":"클라이언트 설치",0,2,248,45,28,Interior.Gold,true);
+    L(options,"통합 런처 "+LauncherUpdate.Current,265,5,204,36,14,Design.Sub);
     guide=L(options,"",2,49,774,35,15,Design.Clear);
     var dest=Box(options,0,94,780,105,Design.Card);
     L(dest,"설치할 폴더",19,9,370,35,17,Ui.White,true);
@@ -109,7 +110,7 @@ sealed class InstallMedia:Studio {
   }
   void SelectMedia(string[] paths){
     if(server){
-      var chosen=ServerMedia.Files(paths,true);
+      var chosen=ServerMedia.Selected(paths,true);
       if(chosen==null)throw new InvalidDataException("MOPPREMIUM.7z 또는 worldserver_patched.7z를 선택하세요.");
       if(chosen.Server!=null)pickedArchive=chosen.Server;
       if(chosen.World!=null)pickedWorld=chosen.World;
@@ -139,6 +140,18 @@ sealed class InstallMedia:Studio {
     parent=p;UpdateSources();
   }
   void UpdateSources(){
+    start.Enabled=false;
+    try{RefreshSources();}
+    catch(Exception ex){
+      if(!(ex is IOException||ex is InvalidDataException||ex is UnauthorizedAccessException||
+        ex is ArgumentException||ex is NotSupportedException))throw;
+      estimate.ForeColor=Ui.Red;
+      estimate.Text=ex.Message.Split('\n')[0];
+      Tips.SetToolTip(estimate,ex.Message);
+      Status("설치 위치와 원본 파일을 확인해 주세요.");
+    }
+  }
+  void RefreshSources(){
     var p=server?Package.Server:Package.Client;
     archive=pickedArchive;world=pickedWorld;
     if(server){
@@ -158,16 +171,19 @@ sealed class InstallMedia:Studio {
     guide.Text=server?ServerMedia.Guidance(archive,world):archive==null?
       "‘설치 시작’을 누르면 WoWLibrary에서 받습니다. 연결이 끊기면 예비 주소로 전환합니다.":
       "받아 둔 게임 ZIP을 찾았습니다. ‘설치 시작’을 누르면 검사 후 압축을 풉니다.";
+    DirectInstall.CheckFolder(parent,server);
+    if(archive!=null&&!p.Size(archive))throw new InvalidDataException(p.Name+" 원본을 다시 선택하거나 ‘자동 선택’을 누르세요.");
+    if(server&&world!=null&&!ServerMedia.IsWorld(world))throw new InvalidDataException("월드 원본을 다시 선택하거나 ‘자동 선택’을 누르세요.");
     long bytes=(archive==null?ArchiveSource.Remaining(p,parent):0)+(server&&world==null?ArchiveSource.Remaining(Package.World,parent):0);
     long free=new DriveInfo(Path.GetPathRoot(parent)).AvailableFreeSpace;
-    long needed=DirectInstall.RequiredSpace(server,bytes)+268435456L;
+    long needed=DirectInstall.Storage(parent,server,bytes)+SafeFiles.Reserve;
     estimate.Text=(bytes==0?"보유한 원본 사용":(server?"서버 파일 ":"게임 ")+"다운로드 약 "+(bytes>=1000000000?(bytes/1e9).ToString("N1")+" GB":(bytes/1e6).ToString("N1")+" MB"))+
-      "     ·     필요 공간 "+(Math.Ceiling(needed/1e8)/10).ToString("N1")+" GB     ·     남은 공간 "+(free/1e9).ToString("N1")+" GB";
+      "     ·     필요 공간 "+SafeFiles.NeedGB(needed)+"     ·     남은 공간 "+SafeFiles.FreeGB(free);
+    Tips.SetToolTip(estimate,estimate.Text+(server?"\n압축 해제, DB 백업, 한글 패치 및 로컬 AI를 포함한 예상치입니다.":""));
     estimate.ForeColor=free<needed?Ui.Red:Design.Clear;
-    bool exists=File.Exists(dest)||Directory.Exists(dest);
-    start.Enabled=!exists&&free>=needed;
-    Status(exists?"이미 있는 폴더입니다. 설치 위치를 변경하세요.":free<needed?"여유 공간이 부족합니다. 설치 위치를 변경하세요.":
-      server?"7z는 자동으로 풀고 한글 패치와 로컬 AI를 설치합니다.":"중단 후 같은 위치를 선택하면 이어받습니다.");
+    start.Enabled=free>=needed;
+    Status(free<needed?"여유 공간이 부족합니다. 설치 위치를 변경하세요.":
+      server?"7-Zip이 없어도 압축을 풀고 한글 패치와 로컬 AI를 설치합니다.":"중단 후 같은 위치를 선택하면 이어받습니다.");
   }
   async void BeginInstall(){
     if(Busy)return;

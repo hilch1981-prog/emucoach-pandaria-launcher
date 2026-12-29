@@ -44,7 +44,7 @@ static partial class Discovery {
     if(!Directory.Exists(Path.Combine(folder,"Data")))return null;
     return GameFiles.Select(n=>Path.Combine(folder,n)).FirstOrDefault(ValidExe);
   }
-  static readonly Regex skip=new Regex(@"^(?:backup.*|백업.*|.*백업|(?:KO_Patch|System Volume Information|Windows|Program Files.*|AppData|Users|ProgramData|PerfLogs|\.git|node_modules|\.pandaria-.*|work|test|old|__MACOSX|data|database|repack|interface|cache|maps|mmaps|vmaps|dbc|addons|logs|bin|boot|crashes))$",RegexOptions.IgnoreCase);
+  static readonly Regex skip=new Regex(@"^(?:backup.*|백업.*|.*백업|(?:KO_Patch|System Volume Information|Windows|Program Files.*|AppData|Users|ProgramData|PerfLogs|\.git|node_modules|\.pandaria-.*|\.p[a-f0-9]{12}|work|test|old|__MACOSX|data|database|repack|interface|cache|maps|mmaps|vmaps|dbc|addons|logs|bin|boot|crashes))$",RegexOptions.IgnoreCase);
   static readonly Regex relevant=new Regex(@"(wow|판다리아|팬더리아|pandaria|emucoach|mop|18414|5[._]4[._]8|클라이언트|서버|client|server|game|게임|블리자드|warcraft|^다운로드|downloads)",RegexOptions.IgnoreCase);
   internal static IEnumerable<string> Children(string dir,bool focused) {
     try {
