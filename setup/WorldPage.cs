@@ -51,8 +51,8 @@ sealed partial class Hub {
     int n=0;
     foreach(var f in WorldOptions.Fields){
       var row=Box(favorites,(n%2)*395,(n/2)*51,385,47,Design.Card);
-      var title=L(row,f.Label,12,0,218,25,15,Ui.White,true);
-      var desc=L(row,f.Key=="PlayerBots.PlayerbotAmount"?"설정값 0~1,000명":f.Hint,12,22,228,23,12,Design.Sub);
+      var title=L(row,f.Label,12,0,218,23,15,Ui.White,true);
+      var desc=L(row,f.Key=="PlayerBots.PlayerbotAmount"?"설정값 0~1,000명":f.Hint,12,23,228,23,12,Design.Sub);
       var key=f.Key;
       Control field;
       if(f.Key=="AllowTwoSide.Interaction.Group"){
@@ -60,6 +60,9 @@ sealed partial class Hub {
         toggle.CheckedChanged+=(s,e)=>MainEdited(key);field=toggle;
       }else if(f.Values!=null){
         var combo=Drop(row,226,8,148,f.Label);
+        // Transparent labels have their own windows and also intercept clicks.
+        title.Width=combo.Left-title.Left-10;
+        desc.Width=combo.Left-desc.Left-10;
         combo.Items.AddRange(f.Names);
         combo.SelectedIndexChanged+=(s,e)=>MainEdited(key);field=combo;
       }else{

@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
+using System.Windows.Forms;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -22,6 +24,28 @@ static class LauncherTests {
     using (var input = a.GetManifestResourceStream(name + ".gz"))
     using (var z = new GZipStream(input,CompressionMode.Decompress))
     using (var data = new MemoryStream()) { z.CopyTo(data); return data.ToArray(); }
+  }
+  // A reused WinForms buffer may still contain text from the last control.
+  // Paint into two deliberately different backgrounds and compare the whole result.
+  [System.Runtime.InteropServices.DllImport("user32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+  static extern IntPtr SendMessage(IntPtr control,int message,IntPtr wparam,IntPtr lparam);
+  static Bitmap PaintCheck(Control control,Color previous) {
+    var result=new Bitmap(control.Width,control.Height,System.Drawing.Imaging.PixelFormat.Format32bppRgb);
+    using(var g=Graphics.FromImage(result)){
+      g.Clear(previous);
+      var dc=g.GetHdc();
+      try{SendMessage(control.Handle,0x0318,dc,new IntPtr(0x0c));} // WM_PRINTCLIENT, client and background
+      finally{g.ReleaseHdc(dc);}
+    }
+    return result;
+  }
+  static bool Repaints(Control control){
+    using(var a=PaintCheck(control,Color.Magenta))
+    using(var b=PaintCheck(control,Color.Green)){
+      for(int y=0;y<a.Height;y++)for(int x=0;x<a.Width;x++)
+        if(a.GetPixel(x,y)!=b.GetPixel(x,y))return false;
+    }
+    return true;
   }
   [STAThread]
   static int Main(string[] arg) {
@@ -162,7 +186,7 @@ static class LauncherTests {
       Test(File.ReadAllText(test.ExitLog).Contains("Unit 416"),"preserve previous error even if Server.log is overwritten");
       string launcher=Path.Combine(build,"판다리아 통합 런처.exe");
       var a=Assembly.Load(File.ReadAllBytes(launcher));
-      Test(a.GetName().Version.ToString()=="3.4.5.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.4.6.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');
@@ -196,6 +220,7 @@ static class LauncherTests {
         var enabled=save.GetType().GetProperty("Enabled",inst);
         var toggle=role.GetType().GetProperty("Checked",inst);
         Func<string> text=()=>(string)save.GetType().GetProperty("Text",inst).GetValue(save,null);
+        Test(Repaints((CheckBox)role),"GM checkbox discards previous content");
         model.GetField("Name",inst).SetValue(entry,"PANDA");
         display();
         Test(!(bool)toggle.GetValue(role,null)&&!(bool)enabled.GetValue(save,null),"new account is ordinary until explicitly changed");
@@ -215,8 +240,14 @@ static class LauncherTests {
         using(var h=(IDisposable)Activator.CreateInstance(typeHub,inst,null,new object[]{owner,0},null)){
           Func<string,object> field=name=>typeHub.GetField(name,inst).GetValue(h);
           Func<string[],HashSet<string>> choose=ids=>(HashSet<string>)core.GetField("On",inst).GetValue(typeHub.GetMethod("ReleaseJob",inst).Invoke(h,new object[]{ids,work}));
-          var repair=field("repair");
-          Test((bool)repair.GetType().GetProperty("Checked",inst).GetValue(repair,null),"addon repair initially selected");
+          var repair=(CheckBox)field("repair");
+          var quick=(CheckBox)field("quickRepair");
+          Test(repair.Checked&&quick.Checked,"addon repair initially selected");
+          Test(Repaints(quick)&&Repaints(repair),"checked repair rows erase previous pixels");
+          quick.Checked=false;
+          Test(!repair.Checked&&Repaints(quick)&&Repaints(repair),"unchecked repair rows synchronized and repainted");
+          repair.Checked=true;
+          Test(quick.Checked,"updates selection also changes easy install");
           foreach(string list in new[]{"compact","releaseChoices"}){
             var rows=(System.Collections.IDictionary)field(list);
             Test(rows.Count==4&&new[]{"launcher","gm","chat","ko"}.All(rows.Contains),"four channels in "+list);
@@ -234,11 +265,28 @@ static class LauncherTests {
           }
           typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{3});
           var ed=(System.Collections.IDictionary)field("editors");
+          var typeBox=(ComboBox)ed["GameType"];
+          var captions=typeBox.Parent.Controls.OfType<Label>().ToArray();
+          Test(captions.Length==2&&captions.All(label=>label.Right+8<=typeBox.Left),
+            "server type title and help leave the full selector clickable");
+          Test(!typeBox.Enabled&&typeBox.Text=="확인 불가","missing server type remains visible and read only");
+          File.AppendAllText(conf,"GameType = 1\n"); // only the isolated test config
+          typeHub.GetMethod("LoadValues",inst).Invoke(h,null);
+          Test(typeBox.Enabled&&typeBox.Text=="전쟁 (PvP)"&&typeBox.Items.Count==6&&typeBox.Items.Cast<string>().All(name=>
+            TextRenderer.MeasureText(name,typeBox.Font,Size.Empty,TextFormatFlags.SingleLine|TextFormatFlags.NoPadding).Width<=typeBox.Width-35),
+            "all server type values fit the closed selector");
           Test(field("aiEnabled")!=null&&ed.Contains("Rate.XP.Kill")&&ed.Contains("PlayerBots.PlayerbotAmount")&&ed.Contains("AllowTwoSide.Interaction.Group"),"world page owns AI, party, XP and bot settings");
           var unchanged=File.ReadAllBytes(conf);
           foreach(string key in new[]{"Rate.XP.Kill","PlayerBots.PlayerbotAmount","PlayerBots.AI.Enabled"})
             typeHub.GetMethod("FocusField",inst).Invoke(h,new object[]{key});
-          Test(File.ReadAllBytes(conf).SequenceEqual(unchanged),"quick links never commit a setting");
+          typeBox.SelectedIndex=0;
+          var draft=(System.Collections.IDictionary)field("draft");
+          Test((string)draft["GameType"]=="0","server type selection changes the draft");
+          typeBox.SelectedIndex=1;
+          Test(!draft.Contains("GameType"),"returning to the current server type clears its draft");
+          typeHub.GetMethod("WorldTab",inst).Invoke(h,new object[]{true});
+          Test(Repaints((CheckBox)field("onlyChanges")),"world changes filter repaints its background");
+          Test(File.ReadAllBytes(conf).SequenceEqual(unchanged),"quick links and selection never commit a setting");
           typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{6});
           Test(!(bool)field("easy")&&!(bool)typeHub.GetProperty("RequiredKo",inst).GetValue(h,null),"manual updates retain independent selection");
         }

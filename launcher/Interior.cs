@@ -269,16 +269,17 @@ class GoldCheck:CheckBox {
   bool hot;
   internal string Mark;
   internal GoldCheck(){
-    SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer,true);
     FlatStyle=FlatStyle.Flat;AutoSize=false;Cursor=Cursors.Hand;UseMnemonic=false;
+    SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.Opaque,true);
   }
   protected override void OnMouseEnter(EventArgs e){hot=true;Invalidate();base.OnMouseEnter(e);}
   protected override void OnMouseLeave(EventArgs e){hot=false;Invalidate();base.OnMouseLeave(e);}
   protected override void OnGotFocus(EventArgs e){base.OnGotFocus(e);Invalidate();}
   protected override void OnLostFocus(EventArgs e){base.OnLostFocus(e);Invalidate();}
-  protected override void OnPaintBackground(PaintEventArgs e){Interior.Below(e.Graphics,this);}
   protected override void OnPaint(PaintEventArgs e){
     var g=e.Graphics;
+    // A flat CheckBox is opaque. WinForms skips OnPaintBackground and can reuse a dirty buffer.
+    Interior.Below(g,this);
     int d=Font.Size>16?19:15;
     Interior.Tick(g,new Rectangle(3,(Height-d)/2,d,d),CheckState,Enabled,hot||Focused);
     int x=d+11;
