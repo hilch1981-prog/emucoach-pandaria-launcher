@@ -331,6 +331,14 @@ partial class ReleaseTests {
     }
     Test(E81Feed.ReadBody(new MemoryStream(new byte[5000]),5000,5000,new WorkReport(),"test",System.Diagnostics.Stopwatch.StartNew()).Length==5000,"complete download");
     Test(Reject(()=>E81Feed.ReadBody(new MemoryStream(new byte[5001]),5000,5000,new WorkReport(),"test",System.Diagnostics.Stopwatch.StartNew())),"oversized download is still refused");
+    Test(E81Feed.MaxSeconds(0)==200&&E81Feed.MaxSeconds(20*1024*1024)==640,"slow lines get time for large packages only");
+    string part=Path.Combine(path,"part-"+Guid.NewGuid().ToString("N"));long furthest=0;
+    Test(!Kanana.Advanced(part,ref furthest),"no download makes no progress");
+    File.WriteAllBytes(part,new byte[10]);Test(Kanana.Advanced(part,ref furthest)&&furthest==10,"new data renews retries");
+    File.WriteAllBytes(part,new byte[4]);Test(!Kanana.Advanced(part,ref furthest)&&furthest==10,"a restarted download cannot retry forever");
+    int hits;
+    string found=DiagnosticsWin.ErrorsOnly("Loading maps\r\nERROR: bad row\r\nterror birds\r\n서버 시작 실패\r\n",out hits);
+    Test(hits==2&&found.Contains("bad row")&&found.Contains("실패")&&!found.Contains("terror"),"log filter keeps only problem lines");
     const int side=30;
     string maps=Path.Combine(path,"tiles-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(maps);
     var empty=new byte[260];Encoding.ASCII.GetBytes("MAPS").CopyTo(empty,0);
