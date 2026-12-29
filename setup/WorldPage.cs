@@ -171,6 +171,7 @@ sealed partial class Hub {
       if(Lookup("PlayerBots.AI.Model",out modelRow))originals["PlayerBots.AI.Model"]=rt.Get("PlayerBots.AI.Model");
       allTab.Text="전체 설정 "+doc.Rows.Count;allTab.AccessibleName=allTab.Text;
       int duplicate=doc.Rows.Count(x=>x.Duplicate);
+      worldHint.ForeColor=Ui.Quiet; // Clear the red left by an earlier failed read.
       worldHint.Text="금색 칸은 설정값입니다. 실제 접속 봇이 많으면 서버 종료 후 ‘지역 배치’를 확인하세요.";
       if(doc.Other>0)worldHint.Text="별도 형식 "+doc.Other+"줄은 원본에 보존합니다. 전체 설정에서 읽은 항목을 확인하세요.";
       Tips.SetToolTip(allTab,"활성 설정 "+doc.Rows.Count+"줄 · 중복 또는 대소문자 충돌 "+duplicate+"줄 · 주석과 예시는 제외");

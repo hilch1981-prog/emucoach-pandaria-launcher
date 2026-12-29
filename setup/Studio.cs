@@ -111,7 +111,11 @@ partial class Studio : LauncherWindow {
     BackColor=Design.Canvas;ForeColor=Design.Clear;Font=Ui.F(15);DoubleBuffered=true;KeyPreview=true;
     try{Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{}
     KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Escape){e.Handled=true;e.SuppressKeyPress=true;if(!Busy)Close();}};
-    FormClosing+=(s,e)=>{if(Busy && e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Status("진행 중인 작업이 끝날 때까지 기다리세요.",-1);}};
+    FormClosing+=(s,e)=>{
+      if(e.CloseReason!=CloseReason.UserClosing)return;
+      if(Busy){e.Cancel=true;Status("진행 중인 작업이 끝날 때까지 기다리세요.",-1);}
+      else if(!MayLeave())e.Cancel=true;
+    };
     Disposed+=(s,e)=>Tips.Dispose();
   }
   protected T Put<T>(Control p,T control,int x,int y,int w,int h) where T:Control {
@@ -209,8 +213,10 @@ partial class Studio : LauncherWindow {
   protected void EndWork(){
     Busy=false;Worker=null;Meter.Visible=false;CloseButton.Enabled=true;CloseButton.Text="닫기";
   }
+  // Asked before the closing animation, so a refused close leaves the window as it was.
+  protected virtual bool MayLeave(){return true;}
   protected void StopOrClose(){
-    if(!Busy){Dismiss();return;}
+    if(!Busy){if(MayLeave())Dismiss();return;}
     if(Worker!=null){Worker.Cancel=true;CloseButton.Enabled=false;Status("안전하게 중단하는 중입니다.",-1);}
   }
   protected string PickList(string[] list,string caption){

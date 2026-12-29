@@ -339,7 +339,7 @@ class Geo {
       lock (hi) {
         hi[k] = b;
         order.AddLast(k);
-        while (order.Count > 420) {
+        while (order.Count > keep) {
           int o = order.First.Value;
           order.RemoveFirst();
           Bitmap x;
@@ -367,6 +367,11 @@ class Geo {
     }
     return null;
   }
+  // A maximised QHD or 4K view can show more tiles than the usual cache holds.
+  // Keep every visible tile, otherwise they evict and reload each other forever.
+  // Call while holding Lock.
+  int keep = 420;
+  public void Reserve(int visible) { keep = Math.Max(420, visible + 64); }
   public void Forget() {
     lock (hi) {
       foreach (var k in want) asked.Remove(k);
@@ -993,6 +998,8 @@ partial class MapWin : LauncherWindow {
     }
   }
   protected override void OnMouseMove(MouseEventArgs e) {
+    // The button can be released while another window has the mouse.
+    if (pan && (e.Button & MouseButtons.Left) == 0) pan = false;
     if (pan) {
       if (!moved && Math.Abs(e.X - down.X) + Math.Abs(e.Y - down.Y) < 5) return;
       moved = true;
@@ -1027,6 +1034,7 @@ partial class MapWin : LauncherWindow {
   protected override void OnKeyDown(KeyEventArgs e) {
     if(e.Control&&e.KeyCode==Keys.F){find.Focus();find.SelectAll();e.SuppressKeyPress=e.Handled=true;return;}
     if (e.KeyCode == Keys.Escape) {
+      if (find.Focused && find.Text != "") { find.Clear(); e.SuppressKeyPress = e.Handled = true; return; }
       if (overview==0&&(sel != 0 || zoneSel != 0 || follow.On)) {
         sel = 0;
         Go(map, true);
@@ -1072,13 +1080,16 @@ partial class MapWin : LauncherWindow {
               y1 = Math.Min(geo.Gy1, (int)(32 - (cy - w) / Geo.G));
           using (var ia = new ImageAttributes()) {
             ia.SetWrapMode(WrapMode.TileFlipXY);
-            lock (geo.Lock) for (int i = x0; i <= x1; i++) for (int j = y0; j <= y1; j++) {
+            lock (geo.Lock) {
+             geo.Reserve(Math.Max(0, x1 - x0 + 1) * Math.Max(0, y1 - y0 + 1));
+             for (int i = x0; i <= x1; i++) for (int j = y0; j <= y1; j++) {
               var t = geo.Get(i, j);
               if (t == null) continue;
               var c = P((32 - i) * Geo.G, (32 - j) * Geo.G);
               var d = P((31 - i) * Geo.G, (31 - j) * Geo.G);
               int l = (int)Math.Floor(c.X), tp = (int)Math.Floor(c.Y);
               g.DrawImage(t, new Rectangle(l, tp, (int)Math.Floor(d.X) - l, (int)Math.Floor(d.Y) - tp), 0, 0, t.Width, t.Height, GraphicsUnit.Pixel, ia);
+             }
             }
           }
         }

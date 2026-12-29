@@ -179,18 +179,7 @@ static class E81Feed {
           }
           if(code!=200||response.ContentLength>limit || (exact>0&&response.ContentLength>=0&&response.ContentLength!=exact))
             throw new InvalidDataException("배포 파일 크기가 예상과 다릅니다.");
-          using(var src=response.GetResponseStream())
-          using(var ms=new MemoryStream(limit)){
-            var buf=new byte[65536];int n;
-            while((n=src.Read(buf,0,buf.Length))>0){
-              if(ms.Length+n>limit)throw new InvalidDataException("다운로드 크기 제한을 초과했습니다.");
-              if(timer.Elapsed.TotalSeconds>200)throw new WebException("다운로드 시간 초과");
-              ms.Write(buf,0,n);w.Check();
-              if(exact>0)w.Send(label,ms.Length,exact);
-            }
-            if(exact>0 && ms.Length!=exact)throw new InvalidDataException("배포 파일을 끝까지 받지 못했습니다.");
-            return ms.ToArray();
-          }
+          using(var src=response.GetResponseStream())return ReadBody(src,limit,exact,w,label,timer);
         }
       }catch(WebException x){
         if(x.Response!=null)x.Response.Dispose();
@@ -198,6 +187,28 @@ static class E81Feed {
       }
     }
     throw new InvalidDataException("공식 배포 경로를 확인하지 못했습니다.");
+  }
+  // Stalls have their own read timeout. Allow a slow but steady line (32 KB/s)
+  // to finish a large package instead of failing at the same point every time.
+  internal static int MaxSeconds(int exact){return Math.Max(200,exact/32768);}
+  // A connection lost halfway is a network problem, not a damaged release.
+  // Report it as WebException so Get() can fall back to the verified copy.
+  internal static byte[] ReadBody(Stream src,int limit,int exact,WorkReport w,string label,System.Diagnostics.Stopwatch timer){
+    using(var ms=new MemoryStream(limit)){
+      var buf=new byte[65536];
+      while(true){
+        int n;
+        try{n=src.Read(buf,0,buf.Length);}
+        catch(IOException x){throw new WebException("다운로드 중 연결 끊김",x,WebExceptionStatus.ConnectionClosed,null);}
+        if(n<=0)break;
+        if(ms.Length+n>limit)throw new InvalidDataException("다운로드 크기 제한을 초과했습니다.");
+        if(timer.Elapsed.TotalSeconds>MaxSeconds(exact))throw new WebException("다운로드 시간 초과",WebExceptionStatus.Timeout);
+        ms.Write(buf,0,n);w.Check();
+        if(exact>0)w.Send(label,ms.Length,exact);
+      }
+      if(exact>0&&ms.Length!=exact)throw new WebException("배포 파일을 끝까지 받지 못했습니다.",WebExceptionStatus.ConnectionClosed);
+      return ms.ToArray();
+    }
   }
   static byte[] Bounded(string name,int max) {
     using(var input=new FileStream(name,FileMode.Open,FileAccess.Read,FileShare.Read)){

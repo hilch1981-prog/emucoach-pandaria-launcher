@@ -313,7 +313,51 @@ partial class ReleaseTests {
     Test(!Native.SelectionActive(0)&&!Native.SelectionActive(4)&&Native.SelectionActive(1)&&Native.SelectionActive(3),
       "only an active console selection blocks command input");
   }
+  // The connection drops after the first bytes have arrived.
+  sealed class DroppedStream:MemoryStream{
+    internal DroppedStream():base(new byte[3000]){}
+    public override int Read(byte[] b,int offset,int count){
+      int n=base.Read(b,offset,count);
+      if(n==0)throw new IOException("connection reset");
+      return n;
+    }
+  }
+  static void NetworkAndMapChecks(string path){
+    foreach(var body in new Stream[]{new DroppedStream(),new MemoryStream(new byte[3000])}){
+      bool network=false;
+      try{E81Feed.ReadBody(body,5000,5000,new WorkReport(),"test",System.Diagnostics.Stopwatch.StartNew());}
+      catch(System.Net.WebException){network=true;}
+      Test(network,"an interrupted download can use the verified copy");
+    }
+    Test(E81Feed.ReadBody(new MemoryStream(new byte[5000]),5000,5000,new WorkReport(),"test",System.Diagnostics.Stopwatch.StartNew()).Length==5000,"complete download");
+    Test(Reject(()=>E81Feed.ReadBody(new MemoryStream(new byte[5001]),5000,5000,new WorkReport(),"test",System.Diagnostics.Stopwatch.StartNew())),"oversized download is still refused");
+    Test(E81Feed.MaxSeconds(0)==200&&E81Feed.MaxSeconds(20*1024*1024)==640,"slow lines get time for large packages only");
+    string part=Path.Combine(path,"part-"+Guid.NewGuid().ToString("N"));long furthest=0;
+    Test(!Kanana.Advanced(part,ref furthest),"no download makes no progress");
+    File.WriteAllBytes(part,new byte[10]);Test(Kanana.Advanced(part,ref furthest)&&furthest==10,"new data renews retries");
+    File.WriteAllBytes(part,new byte[4]);Test(!Kanana.Advanced(part,ref furthest)&&furthest==10,"a restarted download cannot retry forever");
+    int hits;
+    string found=DiagnosticsWin.ErrorsOnly("Loading maps\r\nERROR: bad row\r\nterror birds\r\n서버 시작 실패\r\n",out hits);
+    Test(hits==2&&found.Contains("bad row")&&found.Contains("실패")&&!found.Contains("terror"),"log filter keeps only problem lines");
+    const int side=30;
+    string maps=Path.Combine(path,"tiles-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(maps);
+    var empty=new byte[260];Encoding.ASCII.GetBytes("MAPS").CopyTo(empty,0);
+    for(int x=0;x<side;x++)for(int y=0;y<side;y++)File.WriteAllBytes(Path.Combine(maps,string.Format("0870_{0:00}_{1:00}.map",x,y)),empty);
+    var geo=new Geo(maps,Path.Combine(maps,"cache"),870,()=>{});
+    int held=0;var clock=System.Diagnostics.Stopwatch.StartNew();
+    while(held<side*side&&clock.Elapsed.TotalSeconds<60){
+      System.Threading.Thread.Sleep(40);if(!geo.Ready)continue;
+      held=0;
+      lock(geo.Lock){
+        geo.Reserve(side*side);
+        for(int x=0;x<side;x++)for(int y=0;y<side;y++)if(geo.Get(x,y)!=null)held++;
+      }
+    }
+    geo.Close();
+    Test(held==side*side,"large map windows keep every visible tile");
+  }
   static void States(string path){
+    NetworkAndMapChecks(path);
     FeedbackChecks(path);
     InstallMediaChecks(path);
     HomeAndSetup(path);
