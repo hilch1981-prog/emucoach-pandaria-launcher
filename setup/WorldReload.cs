@@ -147,7 +147,7 @@ sealed class WorldSave {
       b.AppendLine("   "+row.Saved+"    →    "+row.Rule.View(p.Value));
     }
     if(Model)b.AppendLine("\r\nAI 대화용 카나나 모델의 무결성을 확인하고 필요한 파일만 설치합니다. 모델 연결을 저장합니다.");
-    if(Changes.ContainsKey("PlayerBots.PlayerbotAmount"))b.AppendLine("\r\n봇 설정값과 실제 접속 중인 봇 수는 다를 수 있습니다.");
+    if(Changes.ContainsKey("PlayerBots.PlayerbotAmount"))b.AppendLine("\r\n봇 설정값과 실제 접속 수는 다를 수 있습니다. 접속 중인 봇은 메인에서 확인하세요.");
     if(Changes.ContainsKey("StartPlayerLevel"))b.AppendLine("시작 레벨은 새 캐릭터에 적용됩니다.");
     if(!Reload)b.AppendLine().AppendLine(Reason);
     return b.ToString();
@@ -253,7 +253,7 @@ sealed class WorldSave {
       foreach(string k in Waiting)b.AppendLine("   "+k+(Changes.ContainsKey(k)?"    "+Document.Single[k].Rule.View(Changes[k]):"   카나나 모델"));
       b.AppendLine("\r\n다음 서버 재실행 시 적용됩니다");
     }
-    if(Changes.ContainsKey("PlayerBots.PlayerbotAmount"))b.AppendLine("\r\n봇 수는 설정값입니다. 접속 인원 변동까지 보장하지 않습니다.");
+    if(Changes.ContainsKey("PlayerBots.PlayerbotAmount"))b.AppendLine("\r\n접속 봇이 많으면 서버를 끈 뒤 월드 설정 → 지역 배치에서 조정할 수 있습니다.");
     if(Backup.Used)b.AppendLine("\r\n원본 백업\r\n"+Backup.Where);
     return b.ToString();
   }

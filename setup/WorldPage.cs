@@ -52,7 +52,7 @@ sealed partial class Hub {
     foreach(var f in WorldOptions.Fields){
       var row=Box(favorites,(n%2)*395,(n/2)*51,385,47,Design.Card);
       var title=L(row,f.Label,12,0,218,25,15,Ui.White,true);
-      var desc=L(row,f.Key=="PlayerBots.PlayerbotAmount"?"런처 0~1,000명 · 설정 인원":f.Hint,12,22,228,23,12,Design.Sub);
+      var desc=L(row,f.Key=="PlayerBots.PlayerbotAmount"?"설정값 0~1,000명":f.Hint,12,22,228,23,12,Design.Sub);
       var key=f.Key;
       Control field;
       if(f.Key=="AllowTwoSide.Interaction.Group"){
@@ -65,6 +65,10 @@ sealed partial class Hub {
       }else{
         var input=ValueInput(row,258,7,116,f.Label,13);
         if(key=="PlayerBots.PlayerbotAmount"){
+          title.Width=desc.Width=132;
+          var layout=B(row,"지역 배치","",1,146,6,101,35,ChooseBotLayout,14);
+          layout.AccessibleDescription="지역별 봇 인원 미리보기와 저장. 서버 종료 후 사용할 수 있습니다.";
+          Tips.SetToolTip(layout,layout.AccessibleDescription);
           input.Width-=21;
           var rule=f;
           Action<int> step=delta=>{
@@ -99,7 +103,8 @@ sealed partial class Hub {
     B(aiRow,"모델 파일 선택","folder",2,596,7,172,38,ModelFile,14);
     B(favorites,"배율 1배","world",3,0,316,113,38,()=>Preset("Rate.","1"),14);
     B(favorites,"경험치 3배","play",3,119,316,127,38,()=>Preset("Rate.XP.","3"),14);
-    B(favorites,"봇 100명","gm",3,252,316,119,38,()=>PutWorld("PlayerBots.PlayerbotAmount","100"),14);
+    var hundred=B(favorites,"봇 100명","gm",3,252,316,119,38,()=>PutWorld("PlayerBots.PlayerbotAmount","100"),14);
+    Tips.SetToolTip(hundred,"봇 설정값만 100으로 편집합니다. 접속 인원이 많으면 ‘지역 배치’도 확인하세요.");
     var workers=B(favorites,"맵 스레드","conf",3,377,316,124,38,()=>{
       WorldTab(true);onlyChanges.Checked=false;category.SelectedIndex=0;
       searchWorld.Text=MapWorkers.Key;FilterWorld();
@@ -166,7 +171,7 @@ sealed partial class Hub {
       if(Lookup("PlayerBots.AI.Model",out modelRow))originals["PlayerBots.AI.Model"]=rt.Get("PlayerBots.AI.Model");
       allTab.Text="전체 설정 "+doc.Rows.Count;allTab.AccessibleName=allTab.Text;
       int duplicate=doc.Rows.Count(x=>x.Duplicate);
-      worldHint.Text="금색 칸에 숫자를 입력하세요. 버튼을 눌러도 ‘변경 저장’ 전까지 파일은 바뀌지 않습니다.";
+      worldHint.Text="금색 칸은 설정값입니다. 실제 접속 봇이 많으면 서버 종료 후 ‘지역 배치’를 확인하세요.";
       if(doc.Other>0)worldHint.Text="별도 형식 "+doc.Other+"줄은 원본에 보존합니다. 전체 설정에서 읽은 항목을 확인하세요.";
       Tips.SetToolTip(allTab,"활성 설정 "+doc.Rows.Count+"줄 · 중복 또는 대소문자 충돌 "+duplicate+"줄 · 주석과 예시는 제외");
       ModelDescription();

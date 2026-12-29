@@ -296,6 +296,16 @@ partial class ReleaseTests {
     snap.All.Add(new Ent{Name="돌",Map=36,Bot=true,InWorld=true});
     snap.All.Add(new Ent{Name="옮김",Map=36,InWorld=false});
     snap.All.Add(new Ent{Name="대륙",Map=870,Bot=true,InWorld=true});
+    Test(global::Main.BotText(false,snap,snap.At)=="접속 봇 2명"&&global::Main.BotText(false,new Snap{Ok=true,At=snap.At},snap.At)=="접속 봇 0명","online bot text uses only fresh bot records");
+    Test(global::Main.BotText(true,snap,snap.At).Contains("꺼짐")&&global::Main.BotText(false,null,snap.At).Contains("확인 중")&&
+      global::Main.BotText(false,snap,snap.At.AddSeconds(7)).Contains("조회 실패")&&global::Main.BotText(false,new Snap(),snap.At).Contains("실패"),
+      "bot count distinguishes off, pending, failed and stale");
+    Test(BotLayout.Choices.Select(c=>c.Sum).SequenceEqual(new[]{74,155,310})&&BotLayout.Choices.All(c=>
+      c.Update.EndsWith("WHERE zone_type_flags=1")&&!c.Update.Contains("force_enable")&&!c.Update.Contains("DELETE")),"only type 1 counts are edited");
+    Test(IoBlocked(()=>BotLayout.Identify(new List<string>()))&&IoBlocked(()=>BotLayout.Identify(Enumerable.Repeat("1",74).ToList())),
+      "unknown, incomplete or custom layouts never accepted");
+    Test(BotLayout.Explain(BotLayout.Half,BotLayout.Low,"0").Contains("켜지 않습니다")&&
+      BotLayout.Explain(BotLayout.Low,BotLayout.Default,"300").Contains("실제 접속 수"),"explain limits and preserve opt-out");
     var groups=Roster.Groups(snap,true);
     Test(snap.Players==3&&global::Main.PlayerText(false,snap,snap.At)=="접속자 3명","exclude bots, include connected players in transit");
     Test(groups.Count(g=>!g.Head)==1&&groups[0].A.Contains("죽음의 폐광")&&groups[0].B=="유저 2명   ·   봇 1명","same map totals without guessing instance ID");

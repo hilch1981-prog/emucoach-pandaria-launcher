@@ -98,6 +98,8 @@ partial class Main {
     LabelAt(g,runtime.Info[0]+(factor<.75f?" · ":"  ·  최고 ")+runtime.Info[1],57,287,180,39,15,pending?Ui.Gold:Dim);
     if(pending)LabelAt(g,savedState.Unknown?"저장값 · 적용 미확인":"저장값 · 재실행 대기",58,313,187,19,12,Ui.Gold);
     Ui.Rule(g,X(239),Y(300),X(239),Y(314),Mist);
+    string bots=OnlineBots;
+    LabelAt(g,bots,1110,596,170,25,13,bots.EndsWith("명")?Ui.Teal:Dim,true,End);
     string people=OnlineText;
     bool on=runtime.World.Ready;
     string elapsed=on?Clock(DateTime.Now-runtime.World.Since):(factor<.92f?"준비 ":"준비 완료 ")+runtime.All.Count(s=>s.Ready)+" / 3";

@@ -39,7 +39,7 @@ sealed class LocalDatabase : IDisposable {
     rt.Poll();
     if(!rt.Sql.Ready||rt.Sql.Pid!=pid||rt.Sql.Since!=since||rt.Conflict||rt.Problem!=null)
       throw new IOException("서버의 DB 연결이 바뀌었습니다. 다시 시도하세요.");
-    if(offline&&!rt.World.Off)throw new IOException("월드가 켜져 있어 임시 파티 기록을 변경할 수 없습니다.");
+    if(offline&&!rt.World.Off)throw new IOException("월드가 켜져 있어 오프라인 DB 작업을 중단했습니다.");
   }
   internal List<string> Query(string sql,int max) {
     try {

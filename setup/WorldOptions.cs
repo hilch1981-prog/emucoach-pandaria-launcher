@@ -32,7 +32,7 @@ sealed class Option {
 static class WorldOptions {
   internal static readonly Option[] Fields={
     new Option("GameType","서버 유형","일반 또는 전쟁 서버",new[]{"0","1","4","6","8","16"},new[]{"일반 (PvE)","전쟁 (PvP)","일반 (4)","역할 수행","역할 수행 전쟁","자유 전투"}),
-    new Option("PlayerBots.PlayerbotAmount","봇 인원","0~1,000명 · 많을수록 부하 증가",0,1000,0),
+    new Option("PlayerBots.PlayerbotAmount","봇 인원","설정 범위 0~1,000명 · 0은 끄기 · 실제 접속 수는 지역 배치 등에 따라 달라집니다.",0,1000,0),
     new Option("Rate.XP.Kill","처치 경험치","몬스터 처치 보상 배율",0,100,2),
     new Option("Rate.XP.Quest","퀘스트 경험치","퀘스트 완료 보상 배율",0,100,2),
     new Option("Rate.XP.Explore","탐험 경험치","새 지역 발견 보상 배율",0,100,2),

@@ -97,6 +97,7 @@ partial class Main {
     foreach(int i in new[]{2,3,4}){
       var button=links[i];
       string detail=metrics[i]+"  "+runtime.Info[i]+(savedState.Pending(fields[i])?(savedState.Unknown?"  ·  저장값만 확인, 현재 적용 미확인":"  ·  저장값, 재실행 대기"):"")+(i==3?"  ·  "+Health.Label(h.Bot)+"  ·  "+h.Evidence:i==4?"  ·  "+h.ModelLine:"");
+      if(i==3)detail=OnlineBots+"  ·  "+detail+"\n설정값과 접속 수는 다를 수 있습니다. 지역 배치는 서버를 끄고 변경하세요.";
       if(button.AccessibleDescription!=detail){
         button.AccessibleDescription=detail;
         tips.SetToolTip(button,detail+"\n누르면 월드 설정에서 조정합니다. 저장 전에는 바뀌지 않습니다.");

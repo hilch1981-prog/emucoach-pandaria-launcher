@@ -357,10 +357,20 @@ partial class Main {
     if(!snapshot.Ok||snapshot.Stale(now))return "조회 실패";
     return "접속자 "+snapshot.Players.ToString("N0")+"명";
   }
-  string OnlineText {
+  Snap OnlineSample {
+    get {return playerReader!=null&&runtime.World.Ready&&runtime.WorldProblem==null&&runtime.World.Pid==countedPid&&runtime.World.Since==countedSince?playerReader.Last:null;}
+  }
+  internal static string BotText(bool off,Snap snapshot,DateTime now){
+    if(off||snapshot!=null&&snapshot.Off)return "접속 봇  ·  서버 꺼짐";
+    if(snapshot==null||snapshot.Checking)return "접속 봇 확인 중";
+    if(!snapshot.Ok||snapshot.Stale(now))return "접속 봇 조회 실패";
+    return "접속 봇 "+snapshot.All.Count(e=>e.Bot).ToString("N0")+"명";
+  }
+  string OnlineText { get {return PlayerText(runtime.World.Off,OnlineSample,DateTime.UtcNow);} }
+  string OnlineBots {
     get {
-      bool ready=playerReader!=null&&runtime.World.Ready&&runtime.World.Pid==countedPid&&runtime.World.Since==countedSince;
-      return PlayerText(runtime.World.Off,ready?playerReader.Last:null,DateTime.UtcNow);
+      if(runtime.Issue!=null)return "접속 봇 확인 불가";
+      return BotText(runtime.World.Off,OnlineSample,DateTime.UtcNow);
     }
   }
   static string Clock(TimeSpan time) {
@@ -461,7 +471,7 @@ partial class Main {
     b.AppendLine("[ 접속과 부하 ]");
     bool linked;
     b.AppendLine(ClientLine(false,out linked));
-    var people=playerReader!=null&&runtime.World.Ready&&runtime.World.Pid==countedPid&&runtime.World.Since==countedSince?playerReader.Last:null;
+    var people=OnlineSample;
     string counts=PlayerText(runtime.World.Off,people,DateTime.UtcNow);
     if(people!=null&&people.Ok&&!people.Off&&!people.Checking&&!people.Stale(DateTime.UtcNow))
       counts+="   ·   접속 중인 봇 "+people.All.Count(p=>p.Bot)+"명";
