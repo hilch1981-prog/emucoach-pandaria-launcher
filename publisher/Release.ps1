@@ -23,6 +23,7 @@ $out=[IO.Path]::GetFullPath((Join-Path $Output ($Component+'-'+$Version)))
 if($out.StartsWith($src+'\',[StringComparison]::OrdinalIgnoreCase)){throw "Use an output directory outside the repository."}
 [IO.Directory]::CreateDirectory($out)|Out-Null
 $utf=[Text.UTF8Encoding]::new($false,$true)
+$requiredLauncher=$null
 $paths=[Collections.Generic.List[string]]::new()
 if($Component -eq 'launcher'){
  $paths.Add('판다리아 통합 런처.exe')
@@ -44,7 +45,13 @@ if($Component -eq 'launcher'){
       if($seen.ContainsKey($number)){throw "Duplicate SQL number: $number"}
       $seen[$number]=$true
       if([WorldDataFix]::IsFix($file.Name)){
-        $fix=[WorldDataFix]::ForFile($file.Name,[IO.File]::ReadAllText($file.FullName,$utf))
+        $sql=[IO.File]::ReadAllText($file.FullName,$utf)
+        $fix=[WorldDataFix]::ForFile($file.Name,$sql)
+        $floor=[WorldDataFix]::MinimumLauncher($file.Name,$sql)
+        if($floor){
+          Write-Output ("DB fix {0} requires launcher >= {1}" -f $number,$floor)
+          if(!$requiredLauncher -or $requiredLauncher -lt $floor){$requiredLauncher=$floor}
+        }
         Write-Output ("DB fix {0} / world / {1} / verification {2}" -f $number,($fix.Tables -join ','),[bool]$fix.Verification)
       }
       $paths.Add('sql/updates/'+$file.Name)
@@ -113,7 +120,23 @@ try{
 $manifest=Join-Path $out 'EmuCoach-8.1.update'
 $sums=Join-Path $out 'SHA256SUMS.txt'
 [IO.File]::WriteAllText($manifest,($body+[Convert]::ToBase64String($sig)+[char]10),[Text.Encoding]::ASCII)
-[IO.File]::WriteAllText($sums,($hash+'  '+$name+[char]10),[Text.Encoding]::ASCII)
+$sumLines=$hash+'  '+$name+[char]10
+$publishFiles=@($zipPath,$manifest,$sums)
+if($Component -eq 'launcher'){
+ # Forum posts use one evergreen URL. The updater continues to consume the
+ # immutable, versioned file named by the signed manifest.
+ $aliasName='PandariaLauncher-EmuCoach-8.1.zip'
+ $aliasPath=Join-Path $out $aliasName
+ if(Test-Path -LiteralPath $aliasPath){
+   $priorAlias=Get-Item -LiteralPath $aliasPath -Force
+   if($priorAlias.PSIsContainer -or ($priorAlias.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Unsafe alias target'}
+ }
+ [IO.File]::Copy($zipPath,$aliasPath,$true)
+ if((Get-FileHash -LiteralPath $aliasPath -Algorithm SHA256).Hash -cne $hash){throw 'Latest ZIP mismatch'}
+ $publishFiles+=$aliasPath
+ $sumLines+=$hash+'  '+$aliasName+[char]10
+}
+[IO.File]::WriteAllText($sums,$sumLines,[Text.Encoding]::ASCII)
 Write-Output ("{0} {1}  {2} files  {3} bytes  {4}" -f $repo,$tag,$paths.Count,$bytes,$hash)
 if(!$Publish){return}
 if(!$Notes -or !(Test-Path -LiteralPath $Notes -PathType Leaf)){throw 'Release notes are required for -Publish'}
@@ -122,6 +145,12 @@ function Invoke-GitHubReleaseCli {
   $result= & gh @args
   if($LASTEXITCODE -ne 0){throw 'GitHub CLI request failed'}
   return $result
+}
+if($Component -eq 'ko' -and $requiredLauncher){
+ $latestLauncher=Invoke-GitHubReleaseCli api 'repos/hilch1981-prog/emucoach-pandaria-launcher/releases/latest' --jq '.tag_name'
+ if($latestLauncher -cnotmatch '^emucoach-8\.1-v([0-9]+\.[0-9]+\.[0-9]+)$' -or [version]$Matches[1] -lt $requiredLauncher){
+   throw "Publish launcher $requiredLauncher or later before this DB fix"
+ }
 }
 $head=(Invoke-GitHubReleaseCli api "repos/$repo/commits/main" --jq '.sha').Trim()
 if($head -notmatch '^[a-f0-9]{40}$'){throw 'Cannot determine upstream commit'}
@@ -156,11 +185,11 @@ if($Component -eq 'ko' -and $recent){
 }
 $existingDrafts=Invoke-GitHubReleaseCli api "repos/$repo/releases?per_page=100" --jq '.[]|select(.draft==true)|.tag_name'
 if($tag -notin @($existingDrafts)){
-$h=Invoke-GitHubReleaseCli release create $tag $zipPath $manifest $sums --repo $repo --title $title --notes-file $Notes --target $head --draft
+$h=Invoke-GitHubReleaseCli release create $tag @publishFiles --repo $repo --title $title --notes-file $Notes --target $head --draft
 }
 $draft=Invoke-GitHubReleaseCli release view $tag --repo $repo --json "assets,isDraft,targetCommitish"|ConvertFrom-Json
-if(!$draft.isDraft -or $draft.targetCommitish -ne $head -or $draft.assets.Count -ne 3){throw 'Check the draft release'}
-foreach($f in $zipPath,$manifest,$sums){
+if(!$draft.isDraft -or $draft.targetCommitish -ne $head -or $draft.assets.Count -ne $publishFiles.Count){throw 'Check the draft release'}
+foreach($f in $publishFiles){
  $p=Get-Item -LiteralPath $f
  $a=@($draft.assets|Where-Object {$_.name -ceq $p.Name})
  if($a.Count -ne 1 -or $a[0].size -ne $p.Length -or $a[0].digest -ne ('sha256:'+(Get-FileHash -LiteralPath $f).Hash)){throw "Draft verification failed: $($p.Name)"}

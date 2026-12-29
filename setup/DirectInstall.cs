@@ -11,7 +11,7 @@ static class DirectInstall {
   // The server grows during import. Include a cold DB copy, DB growth,
   // the local model and per-file allocation, not just the archive size.
   internal static long RequiredSpace(bool server,long download){
-    return checked((server?Package.ServerExpanded+2300000000L+Package.Model.Bytes:Package.ClientExpanded)+download);
+    return checked((server?Package.ServerExpanded+2300000000L+Package.Model.Bytes+InstallPatch.ExtraStorage:Package.ClientExpanded)+download);
   }
   [DllImport("kernel32.dll",CharSet=CharSet.Unicode)]
   static extern bool GetDiskFreeSpace(string root,out uint sectors,out uint bytes,out uint unused,out uint total);
@@ -50,12 +50,15 @@ static class DirectInstall {
     if(string.IsNullOrEmpty(archive))need+=ArchiveSource.Remaining(Package.Server,parent);
     if(string.IsNullOrEmpty(world))need+=ArchiveSource.Remaining(Package.World,parent);
     SafeFiles.Space(parent,need);
+    var korean=InstallPatch.Prepare(parent,w);
+    w.Check();
     string patch=string.IsNullOrEmpty(world)?ArchiveSource.Resolve(Package.World,null,parent,w):world;
     // Check the small companion before spending time transferring or extracting the server.
     byte[] verifiedWorld=Install.World(patch,parent,w);
     string media=ArchiveSource.Resolve(Package.Server,archive,parent,w);
     return Install.Server(media,parent,w,(root,dest)=>{
       var task=new Core(w){Root=root,WorldPath=patch,PublishRoot=dest,ModelPath=model};
+      korean.Stage(task);
       task.VerifiedCompanion(verifiedWorld);
       task.On.UnionWith(new[]{"world","ko","names","botfix","zones","guild","ah","ai"});
       if(singleWorker)task.Options[MapWorkers.Key]="1";

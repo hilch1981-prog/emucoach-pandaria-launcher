@@ -114,6 +114,7 @@ sealed class ReleaseStatus {
           else{s.Info=b.Info;s.Origin=b.Origin;s.FixCount=b.FixCount;}
         }else s.Info=E81Feed.Known(root,c);
       }catch(OperationCanceledException){throw;}
+      catch(LauncherRequiredException ex){s.Issue="런처 "+ex.Required+" 이상 필요";s.Origin=ex.Message;}
       catch(InvalidDataException ex){s.Issue="검증 실패";s.Origin=ex.Message;}
       catch(Exception ex){s.Issue="확인 필요";s.Origin=ex.Message;}
       s.Confirmed=fetch&&b!=null&&s.Info!=null&&s.Origin!=null&&!s.Origin.StartsWith("연결 대기");

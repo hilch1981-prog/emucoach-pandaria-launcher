@@ -75,8 +75,20 @@ partial class Core {
     E81Feed.Compare(old,b.Info);
     if(old==null||old.Version!=b.Info.Version) {
       SafeFiles.Atomic(E81Feed.Local(Root,"ko.installed"),b.Info.Signed);
+      var saved=Receipt(Root);
+      if(saved==null||saved.Version!=b.Info.Version||saved.Hash!=b.Info.Hash)
+        throw new IOException("한글 패치 설치 기록을 다시 확인하지 못했습니다.");
       Tell("한글/디비오류 패치 "+b.Info.Version+" 설치 기록 저장");
     }
+    ResolveKoHold(Root,b.Info.Hash);
+  }
+  internal static void ResolveKoHold(string root,string hash){
+    // Only a verified receipt can resolve this hold. A marker for another
+    // version must survive. A locked old marker cannot invalidate the receipt.
+    try{
+      string file=E81Feed.Local(root,"ko.deferred");
+      if(File.Exists(file)&&new FileInfo(file).Length==64&&File.ReadAllText(file)==hash)File.Delete(file);
+    }catch(IOException){}catch(UnauthorizedAccessException){}
   }
   byte[] Res(string key){
     E81Bundle b;
@@ -105,6 +117,8 @@ partial class Core {
         rows.Add(fields[0],fields[1]);
       }
     }
+    if(b.Migrations.Any(f=>Path.GetFileName(f)==WorldDataFix.ArchiveFile))
+      CheckArchiveRecord(rows.ContainsKey("0002"),ArchivePresence());
     foreach(var item in b.Migrations) {
       string id=Path.GetFileName(item).Substring(0,4),hash;
       if(rows.TryGetValue(id,out hash)){

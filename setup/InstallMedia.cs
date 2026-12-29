@@ -189,7 +189,7 @@ sealed class InstallMedia:Studio {
     if(Busy)return;
     var w=new WorkReport();
     options.Visible=start.Visible=false;Activity.Visible=true;
-    Activity.Reset(server?"게임 서버와 한글 패치":"게임과 애드온");BeginWork(w,true);
+    Activity.Reset((server?"게임 서버와 한글 패치":"게임과 애드온")+"  ·  런처 "+LauncherUpdate.Current);BeginWork(w,true);
     bool save=copy!=null&&copy.Checked,single=singleMap!=null&&singleMap.Checked;
     Action commit=()=>Invoke(new Action(NoCancel));
     try {
@@ -200,7 +200,8 @@ sealed class InstallMedia:Studio {
       // A previous step may already have completed (e.g. the small world archive).
       // Recheck the cache, keeping manual selections and the original failure text.
       try{UpdateSources();}catch(IOException){}catch(UnauthorizedAccessException){}
-      Error(ex);
+      Error(server&&!(ex is OperationCanceledException)
+        ?new IOException(ex.Message+"\n\n통합 런처 "+LauncherUpdate.Current+"  ·  받은 7z 파일을 그대로 유지하세요.",ex):ex);
     }finally{
       EndWork();Activity.Visible=false;options.Visible=start.Visible=true;
     }

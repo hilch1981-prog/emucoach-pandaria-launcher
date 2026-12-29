@@ -119,7 +119,7 @@ sealed partial class Hub {
           c.IsAddon&&presence.Game!=Present.Yes?"게임 연결 필요":
           s.Issue!=null&&s.Issue!="연결 대기"?s.Issue:
           offline?"보관본 "+s.To:s.Info==null?valid?"내장본 사용":"확인 실패":
-          mandatory?"기본 설치":s.Newer&&s.Published.HasValue?ReleaseDates.LocalDay(s.Published.Value)+" 업데이트":s.Summary;
+          s.Deferred?"보류 · 선택 적용 필요":mandatory?"기본 설치":s.Newer&&s.Published.HasValue?ReleaseDates.LocalDay(s.Published.Value)+" 업데이트":s.Summary;
         if(b.State==Present.Failed&&!versionCheck&&s!=null&&s.Confirmed&&b.Badge=="최신")b.Badge="설치 확인 실패";
         b.Ink=b.Badge=="최신"&&b.State==Present.Yes?Design.Sub:versionCheck?Ui.Quiet:Ui.Gold;
         b.AccessibleDescription=InstallState.Text(b.State)+"   설치 "+b.From+"   최신 "+b.To+"   "+b.Badge;

@@ -60,6 +60,7 @@ sealed partial class Hub {
   void DisplayResult(ReleaseStatus[] data){
     bool failed=data==null||data.Any(x=>!x.Confirmed||x.Issue!=null&&x.Issue!="클라이언트 연결 필요");
     string msg=failed?"일부 확인 실패  ·  다시 확인하세요.":
+      data.Any(x=>x.Deferred)?"DB 복구 후 대기 중  ·  한글 패치 ‘선택 적용’으로 재시도하세요.":
       easy&&RequiredKo?"필수 한글 패치를 적용하세요.":
       data.Any(x=>x.Newer)?data.Count(x=>x.Newer)+"개 새 버전":data.Any(x=>x.Missing)?"파일 복구 필요":"추가 업데이트 없음";
     string label=failed?msg:"자동 점검 완료   ·   "+msg;
@@ -133,6 +134,10 @@ sealed partial class Hub {
         ids=plan.Items.ToArray();
         w.Send(plan.CanRun?"서버를 시작할 준비를 합니다.":plan.Names+" 적용 준비",-1);
       }else{rt.Reload(false);rt.Poll();}
+      var retry=states.FirstOrDefault(s=>s.Channel.Id=="ko"&&s.Deferred&&ids.Contains("ko"));
+      if(retry!=null&&!Confirm("지난번 DB 수정은 복구 후 자동 적용을 보류했습니다.\n"+
+        "런처 "+LauncherUpdate.Current+"에서 한글/디비오류 패치 "+retry.To+" 버전을 다시 적용할까요?\n"+
+        "DB를 변경하기 전에 다시 백업합니다. 받은 7z는 그대로 두세요."))throw new OperationCanceledException();
       var self=states.FirstOrDefault(s=>s.Channel.Id=="launcher"&&ids.Contains("launcher")&&s.Newer);
       if(self!=null&&!Confirm("선택한 항목을 먼저 적용한 뒤 런처 "+self.To+" 버전으로 다시 엽니다."+
         (start?" 새 창에서 설치 상태를 다시 확인한 후 서버를 켭니다.":"")+"\n계속할까요?"))throw new OperationCanceledException();

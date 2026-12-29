@@ -71,7 +71,19 @@ sealed class E81Info {
   }
   internal string Url {get{return Channel.Releases+"/download/emucoach-8.1-v"+Version+"/"+Name;}}
 }
+sealed class LauncherRequiredException:IOException {
+  internal readonly Version Required;
+  internal LauncherRequiredException(string path,Version need,Version current)
+    :base("DB 수정 "+Path.GetFileName(path).Substring(0,4)+"에는 런처 "+need+" 이상이 필요합니다.\n"+
+      "현재 런처 "+current+"에서 설치를 중단했습니다. 최신 런처를 먼저 실행하세요. 받은 7z 두 개는 그대로 사용하세요."){
+    Required=need;
+  }
+}
 sealed class E81Bundle {
+  internal static void CheckLauncher(string path,string sql,Version current){
+    var minimum=WorldDataFix.MinimumLauncher(path,sql);
+    if(minimum!=null&&current<minimum)throw new LauncherRequiredException(path,minimum,current);
+  }
   internal readonly E81Info Info;
   internal readonly Dictionary<string,byte[]> Files=new Dictionary<string,byte[]>(StringComparer.OrdinalIgnoreCase);
   internal string Origin;
@@ -113,7 +125,10 @@ sealed class E81Bundle {
             throw new InvalidDataException("설정 양식에 대상 PC의 기존 값만 사용할 수 있습니다.");
           if(path.EndsWith(".sql")){
             if(Regex.IsMatch(t,@"(?im)^[ \t]*(?:source\b|system\b|\\[!.]|load\s+data\b|install\s+plugin\b|set\s+global\b|grant\b|create\s+user\b|alter\s+user\b)"))throw new InvalidDataException("이 패치에서 지원하지 않는 SQL 명령입니다.");
-            if(path.StartsWith("sql/updates/")&&WorldDataFix.IsFix(path))WorldDataFix.ForFile(path,t);
+            if(path.StartsWith("sql/updates/")&&WorldDataFix.IsFix(path)){
+              CheckLauncher(path,t,LauncherUpdate.Current);
+              WorldDataFix.ForFile(path,t);
+            }
             if(data[0]==239)data=Utf.GetBytes(t);
           }
         }else if(data.Length<20||Encoding.ASCII.GetString(data,0,4)!="WDBC")throw new InvalidDataException("DBC 형식이 맞지 않습니다.");
@@ -214,6 +229,12 @@ static class E81Feed {
   internal static E81Info Known(string root,E81Channel c) {
     var meta=Local(root,c.Id+".update");
     return File.Exists(meta)?E81Info.Parse(c,Bounded(meta,2048)):null;
+  }
+  internal static byte[] VerifiedPackage(string root,E81Info info){
+    var bytes=Bounded(Local(root,info.Name),info.Size);
+    if(bytes.Length!=info.Size||E81Bundle.Digest(bytes)!=info.Hash)
+      throw new InvalidDataException("보관한 패치 파일이 변경되었습니다. 다시 확인하세요.");
+    return bytes;
   }
   internal static E81Bundle Cached(string root,E81Info info,WorkReport w){
     var zip=Local(root,info.Name);

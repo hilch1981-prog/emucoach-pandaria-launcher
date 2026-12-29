@@ -14,12 +14,24 @@ partial class Core {
     if(result==null)throw new IOException("퀘스트 목표 번역의 보존 상태를 읽지 못했습니다.");
     return result;
   }
+  // Check both halves before Cold() or earlier migrations run. A fresh
+  // install has neither. Never recreate a missing archive from an empty set.
+  internal static void CheckArchiveRecord(bool applied,string present){
+    if(present!="0"&&present!="1")
+      throw new IOException("DB 수정 0002의 보관 테이블을 조회하지 못했습니다. 서버 점검을 확인하세요.");
+    if(applied!=(present=="1"))throw new IOException(
+      "DB 수정 0002의 적용 기록과 번역 보관본이 일치하지 않습니다.\n"+
+      (applied?"적용 기록만 있습니다.":"보관 테이블만 있습니다.")+
+      " 테이블을 직접 삭제하거나 만들지 마세요. 백업 폴더의 복구 목록을 확인하세요.");
+  }
+  string ArchivePresence(){
+    return Q("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='world' AND table_name='"+WorldDataFix.ArchiveTable+"'");
+  }
   string BeginObjectiveArchive(string id){
     if(!InCommit||!HasFullBackup||id!="0002"||ServerFiles.Hash(Rt.World.PathName)!=ServerFiles.PatchedHash)
       throw new IOException("8.1 월드 실행 파일과 DB 전체 백업을 확인할 수 없어 목표 번역을 유지했습니다.");
     VerifySql();
-    if(Q("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='world' AND table_name='"+WorldDataFix.ArchiveTable+"'")!="0")
-      throw new IOException("퀘스트 목표 번역 보관본과 적용 기록을 확인하세요. 기존 보관본은 덮어쓰지 않습니다.");
+    CheckArchiveRecord(false,ArchivePresence());
     string original=ObjectiveInventory(false);
     // Older clients require ALL target tables to exist and will fail closed if
     // asked to install this fix without first updating the launcher.

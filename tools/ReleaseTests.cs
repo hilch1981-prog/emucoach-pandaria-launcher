@@ -24,6 +24,9 @@ partial class ReleaseTests {
        Test(info.Version==LauncherUpdate.Current,"latest public launcher matches this release build");
        var setup=LauncherUpdate.CheckSetup(w);
        Test(setup.Version==info.Version&&setup.Hash==info.Hash,"setup and existing install agree on latest signed launcher");
+       var link=c.Releases+"/latest/download/PandariaLauncher-EmuCoach-8.1.zip";
+       Test(E81Bundle.Digest(E81Feed.Fetch(link,info.Size,w,"최신 ZIP 확인"))==info.Hash,
+            "forum download is identical to the signed versioned launcher");
      }
      var publication=ReleaseDates.Published(info,w);
      Test(publication.HasValue,c.Id+" exact stable release date "+publication);
@@ -35,6 +38,21 @@ partial class ReleaseTests {
      Test(Reject(()=>E81Info.Parse(c,bad)),c.Id+" bad signature");
      Test(Reject(()=>E81Info.Parse(c,Encoding.ASCII.GetBytes(Encoding.ASCII.GetString(info.Signed).Replace("18414\n","18415\n")))),c.Id+" rejects wrong build");
      byte[] zip=File.ReadAllBytes(E81Feed.Local(path,info.Name));
+     if(c.Id=="ko"){
+       var early=Path.Combine(path,"verify-before-extraction");
+       var first=E81Feed.Local(early,info.Name);
+       SafeFiles.Atomic(first,zip);
+       Test(E81Feed.VerifiedPackage(early,info).SequenceEqual(zip),"pin signed Korean package for long extraction");
+       var damaged=zip.ToArray();damaged[0]^=1;SafeFiles.Atomic(first,damaged);
+       Test(Reject(()=>E81Feed.VerifiedPackage(early,info)),"changed local copy blocked before extracting server");
+       const string archive="sql/updates/"+WorldDataFix.ArchiveFile;
+       if(info.Version>=new Version(2,4,3)){
+         string content=E81Bundle.Utf.GetString(b.Files[archive]);
+         Test(WorldDataFix.ForFile(archive,content).Archive&&
+             IoBlocked(()=>E81Bundle.CheckLauncher(archive,content,new Version(3,4,4))),
+              "real signed objective migration requires archive support");
+       }
+     }
      zip[zip.Length/2]^=1;
      Test(Reject(()=>new E81Bundle(info,zip,w)),c.Id+" tampered zip");
      Test(Reject(()=>E81Feed.Compare(info,new E81Info{Channel=c,Version=new Version(0,1,0),Hash=info.Hash})),c.Id+" downgrade");

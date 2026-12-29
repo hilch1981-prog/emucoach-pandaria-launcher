@@ -14,6 +14,25 @@ public sealed class WorldDataFix {
   public const string ArchiveFile="0002_dbfix_objective_locales.sql";
   const string ArchiveDigest="A6A88629561544B42FFC03F6B5BF281BC23C61E1091F10869BC8C7AA059C4B18";
   public bool Archive {get; private set;}
+  // The 0002 file predates explicit version headers. It is immutable and its
+  // exact content is checked below. New fixes may declare a higher floor.
+  public static Version MinimumLauncher(string path,string sql){
+    Version floor=Path.GetFileName(path)==ArchiveFile?new Version(3,4,5):null;
+    bool seen=false;
+    foreach(string source in sql.TrimStart('\uFEFF').Split('\n')){
+      string line=source.Trim();
+      if(!line.StartsWith("--",StringComparison.Ordinal))continue;
+      string marker=line.Substring(2).TrimStart();
+      if(!marker.StartsWith("requires-launcher",StringComparison.OrdinalIgnoreCase))continue;
+      var match=Regex.Match(marker,@"^requires-launcher:\s*((?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){2})$",RegexOptions.IgnoreCase);
+      Version value;
+      if(seen||!match.Success||!Version.TryParse(match.Groups[1].Value,out value))
+        throw Invalid("최소 런처 버전 표기를 확인하세요.");
+      seen=true;
+      if(floor==null||value>floor)floor=value;
+    }
+    return floor;
+  }
   public static WorldDataFix ForFile(string path,string sql){
     var fix=Parse(sql);
     if(fix.Archive!=(Path.GetFileName(path)==ArchiveFile))throw Invalid("목표 번역 보관 파일의 이름과 내용을 확인하세요.");

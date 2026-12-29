@@ -75,6 +75,11 @@ sealed class ReleaseNotice {
     bool incomplete=data.Length!=E81Channel.All.Length||data.Any(s=>!s.Confirmed||
       s.Info==null||s.Issue!=null&&s.Issue!="클라이언트 연결 필요");
     var fresh=data.Where(s=>s.Confirmed&&s.Newer).ToArray();
+    if(fresh.Any(s=>s.Deferred)){
+      var held=fresh.First(s=>s.Deferred);
+      string date=held.Published.HasValue?ReleaseDates.LocalDay(held.Published.Value)+" ":"";
+      return new ReleaseNotice(date+"패치 보류 · "+(incomplete?"일부 확인 실패":"선택 적용 필요"),true,true);
+    }
     if(fresh.Length!=0){
       var dates=fresh.Where(s=>s.Published.HasValue).Select(s=>s.Published.Value).ToArray();
       string text=dates.Length==0?"업데이트 있음 · 게시일 확인 실패":

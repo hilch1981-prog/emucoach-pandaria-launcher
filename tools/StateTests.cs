@@ -9,6 +9,38 @@ partial class ReleaseTests {
     try{fn();return false;}
     catch(InvalidDataException){return true;}catch(IOException){return true;}
   }
+  static void InstallCompatibilityTests(string path){
+    const string file="0003_dbfix_future.sql", sql="UPDATE sample SET x=1 WHERE id=7;";
+    Test(WorldDataFix.MinimumLauncher(WorldDataFix.ArchiveFile,sql)==new Version(3,4,5),
+      "0002 requires the launcher with the local objective archive");
+    Test(WorldDataFix.MinimumLauncher(file,sql)==null,
+      "no launcher floor inferred from an unrelated SQL value");
+    Test(WorldDataFix.MinimumLauncher(file,"-- requires-launcher: 3.5.4\r\n"+sql)==new Version(3,5,4),
+      "numbered DB fixes can declare a minimum launcher in signed bytes");
+    Test(IoBlocked(()=>E81Bundle.CheckLauncher(WorldDataFix.ArchiveFile,sql,new Version(3,4,4))),
+      "3.4.4 cannot start a DB fix that creates an objective archive");
+    E81Bundle.CheckLauncher(WorldDataFix.ArchiveFile,sql,new Version(3,4,5));
+    Test(IoBlocked(()=>E81Bundle.CheckLauncher(file,"-- requires-launcher: 9.0.0\n"+sql,LauncherUpdate.Current)),
+      "an unsupported future migration stops before installation");
+    foreach(string header in new[]{"-- requires-launcher: tomorrow","-- requires-launcher: 3.5","-- requires-launcher: 3.5.4\n-- requires-launcher: 3.5.4","-- requires-launcher: 3.5.4.1"})
+      Test(Reject(()=>WorldDataFix.MinimumLauncher(file,header+"\n"+sql)),"bad launcher marker rejected");
+    Core.CheckArchiveRecord(false,"0");
+    Core.CheckArchiveRecord(true,"1");
+    Test(IoBlocked(()=>Core.CheckArchiveRecord(false,"1"))&&IoBlocked(()=>Core.CheckArchiveRecord(true,"0"))&&
+      IoBlocked(()=>Core.CheckArchiveRecord(false,null))&&IoBlocked(()=>Core.CheckArchiveRecord(true,"2")),
+      "orphan archive, missing archive and unreadable state stop before DB writes");
+    string target=Path.Combine(path,"ko-hold");
+    string hold=E81Feed.Local(target,"ko.deferred");
+    string match=new string('A',64),other=new string('B',64);
+    SafeFiles.Atomic(hold,Encoding.ASCII.GetBytes(other));
+    Core.ResolveKoHold(target,match);
+    Test(File.ReadAllText(hold)==other,"never remove another package's deferral");
+    Core.ResolveKoHold(target,other);
+    Test(!File.Exists(hold),"only resolve the matching deferred package");
+    var w=new WorkReport{Cancel=true};bool canceled=false;
+    try{InstallPatch.Prepare(target,w);}catch(OperationCanceledException){canceled=true;}
+    Test(canceled&&!Directory.Exists(ArchiveSource.Cache(target)),"cancel before server download leaves no scratch files");
+  }
   static void ObjectiveTests(){
     foreach(string name in new[]{"pandaria_ko_objective_0002","WORLD.PANDARIA_KO_OBJECTIVE_0002","world.`pandaria_ko_objective_0002`"}){
       Test(Reject(()=>WorldDataFix.Parse("DELETE FROM "+name+" WHERE objective_id=1;")),
@@ -134,6 +166,13 @@ partial class ReleaseTests {
     var chat=data.Single(x=>x.Channel.Id=="chat");
     var ko=data.Single(x=>x.Channel.Id=="ko");
     Test(next().CanRun,"off does not require an AI model");
+    ko.Info.Version=new Version(2,4,3);ko.Deferred=true;
+    Test(!ko.Pending&&ko.Available&&ko.Newer&&next().Problem.Contains("선택 적용"),
+      "a recovered DB waits for an explicit retry, never auto-starts or loops");
+    var heldNotice=ReleaseNotice.Describe(data,false,false,false,null);
+    Test(heldNotice.Caution&&heldNotice.Update&&heldNotice.Text.Contains("보류"),
+      "a deferred upgrade is not advertised as an ordinary available update");
+    ko.Deferred=false;ko.Info.Version=ko.Channel.Floor;
     st.FreshAI=true;Test(next().Items.SequenceEqual(new[]{"ai"}),"first stock installation requires a model");
     st.FreshAI=false;st.EnabledAI=true;Test(!next().CanRun,"enabled AI needs a validated model");
     st.EnabledAI=false;
@@ -453,6 +492,7 @@ partial class ReleaseTests {
     }
   }
   static void States(string path){
+    InstallCompatibilityTests(path);
     WorldWaitChecks();
     FeedbackChecks(path);
     InstallMediaChecks(path);

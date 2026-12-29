@@ -48,7 +48,11 @@ $settings = @{
 .\publisher\Release.ps1 @settings -Notes 'D:\Publish\release-notes.md' -Publish
 ```
 
-도구는 main의 커밋과 패키지를 대조하고, 초안에 올린 세 파일을 서버가 보고한 크기·SHA-256과 비교합니다. 검증이 끝나면 정식 릴리즈로 공개하고 Latest로 지정합니다. 이미 발행한 버전을 대체할 수 없습니다. GitHub CLI가 너무 오래되어 asset digest를 읽지 못하면 검증 단계에서 멈춥니다.
+새 DB 수정이 특정 런처 기능에 의존한다면 해당 `NNNN_dbfix_*.sql` 파일에 `-- requires-launcher: 3.5.4`처럼 세 자리 최소 버전을 한 번 표시하세요. 기존 0002는 내용과 해시를 유지하며 3.4.5를 요구합니다. 발행기는 필요한 런처가 공개되었는지 먼저 확인합니다. 이 표기를 읽는 기능은 3.5.4부터 지원하므로 구버전의 안전성은 별도로 확인하세요.
+
+런처를 안내할 때는 [항상 최신 ZIP을 받는 주소](https://github.com/hilch1981-prog/emucoach-pandaria-launcher/releases/latest/download/PandariaLauncher-EmuCoach-8.1.zip)를 사용하세요. 버전명 ZIP과 고정 이름 ZIP의 내용 및 SHA-256은 같습니다. 자동 업데이트는 서명한 버전별 이름을 계속 사용합니다.
+
+도구는 main의 커밋과 패키지를 대조하고, 초안에 올린 모든 파일을 서버가 보고한 크기·SHA-256과 비교합니다. 검증이 끝나면 정식 릴리즈로 공개하고 Latest로 지정합니다. 이미 발행한 버전을 대체할 수 없습니다. GitHub CLI가 너무 오래되어 asset digest를 읽지 못하면 검증 단계에서 멈춥니다.
 
 ## 런처에서 갱신되는 조건
 
