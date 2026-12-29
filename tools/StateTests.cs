@@ -10,6 +10,25 @@ partial class ReleaseTests {
     catch(InvalidDataException){return true;}catch(IOException){return true;}
   }
   static void HomeAndSetup(string basePath){
+    Test(MapWorkers.Candidate("4","300")&&MapWorkers.Candidate("2","1")&&
+      !MapWorkers.Candidate("1","300")&&!MapWorkers.Candidate("4","0")&&
+      !MapWorkers.Candidate(null,"300")&&!MapWorkers.Candidate("4","unknown"),
+      "single worker review is limited to a known multi-worker and positive bot configuration");
+    Test(WorldOptions.Change("MapUpdate.Threads = 4\r\n",new Dictionary<string,string>{{MapWorkers.Key,"1"}}).Trim()=="MapUpdate.Threads = 1"&&
+      IoBlocked(()=>WorldOptions.Change("MapUpdate.Threads = 4\r\n",new Dictionary<string,string>{{MapWorkers.Key,"2"}})),
+      "new installer allows only the documented single-worker alternative");
+    Test(WorldRule.Get(MapWorkers.Key).Default=="4"&&!WorldReload.Can(MapWorkers.Key),
+      "preserve shipped 8.1 default and do not imply live reload");
+    string diff="Diff: 171 ms (loop period) | World::Update cost: 0.00 ms last, 182.56 ms avg over 300 ticks";
+    string answer=WorldTiming.Parse(new[]{"EC> server info","private text",diff,"EC>"});
+    Test(answer!=null&&answer.Contains("171 ms")&&answer.Contains("300회")&&answer.Contains("182.56 ms")&&!answer.Contains("private"),
+      "world timing extracts only numeric fields");
+    Test(WorldTiming.Parse(new[]{"server info",diff,"EC>"})!=null&&
+      WorldTiming.Parse(new[]{"EC>",diff,"EC>"})==null&&WorldTiming.Parse(new[]{"server info",diff,""})==null&&
+      WorldTiming.Parse(new[]{"server info",diff,diff,"EC>"})==null&&WorldTiming.Parse(new[]{"server info",diff,"EC> server info","EC>"})==null&&
+      WorldTiming.Parse(new[]{"server info",diff.Replace("300 ticks","0 ticks"),"EC>"})==null&&
+      WorldTiming.Parse(new[]{"server info","Diff: ----","EC>"})==null,
+      "reject incomplete, mixed, empty or unrecognized world statistics");
     var st=new InstallState{Server=Present.Yes,Game=Present.Yes,Korean=Present.Yes,Model=Present.No};
     var data=E81Channel.All.Select(c=>new ReleaseStatus{Channel=c,Installed=c.Floor,Info=new E81Info{Channel=c,Version=c.Floor},Confirmed=true}).ToArray();
     Func<EasyPlan> next=()=>EasyPlan.Check(st,data);
@@ -153,7 +172,76 @@ partial class ReleaseTests {
            ServerMedia.Guidance("s","w").Contains("설치 시작"),"explain exactly which archive will be fetched");
     }finally{SafeFiles.ClearStage(path,scratch);}
   }
+  static void FeedbackChecks(string path){
+    Test(ArchiveSource.FilePage(Package.Server)=="https://drive.google.com/file/d/1XmeN7EIF3_epwv0sPWY9dZhYzDOesZvC/view"&&
+      ArchiveSource.FilePage(Package.World)=="https://drive.google.com/file/d/1aMwB8IO3oS4BH5cusIJdWshpmE03NzpY/view",
+      "manual file links use exactly the existing two server sources");
+    Test(ArchiveSource.QuotaText("<title>Google Drive - Quota exceeded</title>")&&
+      ArchiveSource.QuotaText("Too many users have viewed or downloaded this file recently.")&&
+      ArchiveSource.QuotaText("너무 많은 사용자가 이 파일을 보거나 다운로드했습니다."),"recognize known quota responses");
+    Test(!ArchiveSource.QuotaText("permission denied")&&!ArchiveSource.QuotaText("")&&
+      !ArchiveSource.QuotaText("<html>Sign in</html>"),"generic HTML or access errors are not evidence of exhausted quota");
+    var scratch=SafeFiles.Stage(path);
+    try{
+      var exe=Path.Combine(scratch,"Wow-SF-64.exe");
+      Test(GameConnection.ErrorFiles(exe).Contains("폴더 없음"),"missing client crash folder is not a diagnosis");
+      var errors=Directory.CreateDirectory(Path.Combine(scratch,"Errors"));
+      File.WriteAllText(Path.Combine(errors.FullName,"private-log.txt"),"example-local");
+      var report=GameConnection.ErrorFiles(exe);
+      Test(report.Contains("최근 기록")&&!report.Contains("private")&&!report.Contains("example-local"),
+        "game error reporting uses timestamps without file names or content");
+      var data=Path.Combine(scratch,"Data","koKR");
+      Directory.CreateDirectory(data);
+      Test(Language.Items.Length==24&&Language.Missing(scratch,null).Contains("영문판 ZIP"),"empty koKR explains English media");
+      File.WriteAllBytes(Path.Combine(data,Language.Items[0].Name),new byte[1]);
+      Test(Language.Missing(scratch,null).Contains("누락 23개, 크기 불일치 1개")&&Language.Supplement(scratch,null)==null,
+        "distinguish wrong size and missing Korean resources");
+      File.WriteAllBytes(Path.Combine(scratch,Package.Server.Name+".crdownload"),new byte[1]);
+      Test(IoBlocked(()=>ServerMedia.Folder(scratch,false)),"unfinished browser download does not count as an installed archive");
+    }finally{SafeFiles.ClearStage(path,scratch);}
+    string orig="SET realmlist \"logon.stormforge.gg\"\r\nSET portal \"logon.stormforge.gg:1118\"\r\n"+
+      "SET locale \"enUS\"\r\nSET installLocale \"enUS\"\r\nSET gxResolution \"1920x1080\"\r\n";
+    string old=orig.Replace("logon.stormforge.gg\"","127.0.0.1\"");
+    var before=GameConnection.Parse(old);
+    Test(!before.Local(3724)&&before.CanRepair&&before.Summary(3724).Contains("SF"),"3.4.1 mixed endpoint is not described as local");
+    var next=Language.Config(old,false,true,3724);
+    Test(next==Language.Config(orig,false,true,3724)&&!next.Contains("portal")&&next.Contains("gxResolution")&&
+      next.Contains("enUS")&&GameConnection.Parse(next).Local(3724),"new install and repair agree without changing graphics or language");
+    Test(Language.Config(next,false,true,3724)==next&&Language.Config(old,false,false,3724)==old,
+      "repeat is a no-op and declining local mode preserves both settings");
+    string korean=Language.Config(orig,true,true,36724);
+    Test(GameConnection.Parse(korean).Local(36724)&&!GameConnection.Parse(korean).Local(3724)&&
+      Language.Setting(korean,"locale")=="koKR"&&Language.Setting(korean,"installLocale")=="koKR","honor configured login port and selected locale");
+    var standard=GameConnection.Parse(next);
+    var changedPort=GameConnection.Parse(korean);
+    Test(standard.Local(3724)&&!standard.CanFix(3724)&&standard.CanFix(36724)&&!standard.Local(36724)&&
+      standard.Summary(36724).Contains("포트 다름"),"detect a local client using the default port against a different login port");
+    Test(!changedPort.CanFix(36724)&&changedPort.CanFix(3724)&&!standard.SameTarget(changedPort)&&
+      GameConnection.Parse(Language.Config(korean,false,true,3724)).Local(3724),"changed local port requires a new confirmation, verified return to default");
+    Test(!standard.CanFix(0)&&!standard.Local(0)&&!standard.CanFix(65536)&&!before.CanFix(0)&&
+      !GameConnection.Parse("SET realmlist localhost:0").CanFix(3724)&&!GameConnection.Parse("SET realmlist localhost:65536").CanFix(3724),"invalid client or login port cannot be repaired automatically");
+    Test(!GameConnection.Parse("SET realmlist other.invalid:3724").CanFix(36724)&&
+      !GameConnection.Parse(next+"SET portal localhost:3724\n").CanFix(36724)&&
+      !GameConnection.Parse(next+"SET portal localhost:1118\n").Local(3724)&&
+      !GameConnection.Parse(next+"SET realmlist localhost:4242\n").CanFix(36724),"custom, conflicting or mixed profiles never trigger a local port rewrite");
+    var broken=GameConnection.Parse(next+"SET portal \"truncated\n");
+    Test(broken.Conflicting&&!broken.Local(3724)&&!broken.CanFix(36724),"malformed portal blocks local confirmation and repair");
+    var custom=old.Replace("logon.stormforge.gg:1118","example.invalid:1118");
+    Test(Language.Config(custom,false,true,3724)==custom&&!GameConnection.Parse(custom).Local(3724)&&
+      !GameConnection.Parse(custom).CanRepair,"retain a custom portal and do not imply local login");
+    Test(!GameConnection.Parse(old+"SET realmlist \"different.invalid\"\n").CanRepair&&
+      !GameConnection.Parse(old.Replace("127.0.0.1","example.invalid")).CanRepair,"no automatic repair of mixed custom realms");
+    var comments=Language.Config("# SET portal \"unchanged\"\n set PoRtAl LOGON.STORMFORGE.GG:1118   # note\n",false,true,3724);
+    Test(comments.Contains("# SET portal \"unchanged\"")&&comments.Contains("# note")&&!comments.Contains("STORMFORGE")&&
+       !comments.Contains("\r"),"portal cleanup preserves comments and line endings");
+    Test(!GameConnection.Parse("SET portal \"logon.stormforge.gg:1118.invalid\"\n").CanRepair,
+      "no substring match of similar portal names");
+    Test(GameConnection.IsSF("Wow-SF_wod-64.exe")&&!GameConnection.IsSF("Wow-64.exe"),"tell SF and standard file names apart");
+    Test(!Native.SelectionActive(0)&&!Native.SelectionActive(4)&&Native.SelectionActive(1)&&Native.SelectionActive(3),
+      "only an active console selection blocks command input");
+  }
   static void States(string path){
+    FeedbackChecks(path);
     InstallMediaChecks(path);
     HomeAndSetup(path);
     var v=new InstallState{Server=Present.Yes,Game=Present.Yes,Korean=Present.Yes,Model=Present.Yes,EnabledAI=true,Ai=true};

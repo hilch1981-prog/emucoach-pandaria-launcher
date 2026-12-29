@@ -212,9 +212,50 @@ static class Language {
     }
   }
   internal static bool Installed(string dir){return !string.IsNullOrEmpty(dir)&&Complete(Folder(dir));}
+  static IEnumerable<string> Locations(string dir) {
+    if(string.IsNullOrWhiteSpace(dir))yield break;
+    foreach(string p in new[]{Folder(dir),Path.Combine(dir,"koKR"),dir})
+      if(Directory.Exists(p))yield return p;
+  }
   internal static string Source(string dir) {
-    if(string.IsNullOrEmpty(dir))return null;
-    return new[]{Folder(dir),Path.Combine(dir,"koKR"),dir}.FirstOrDefault(Complete);
+    return Locations(dir).FirstOrDefault(Complete);
+  }
+  // A partial source can repair an existing installation. The actual missing
+  // set is recalculated by hash in Core, before copying or changing the locale.
+  internal static string Supplement(string dir,string target){
+    return Locations(dir).FirstOrDefault(p=>Items.Any(i=>CorrectSize(p,i))&&
+      Items.All(i=>CorrectSize(p,i)||target!=null&&CorrectSize(target,i)));
+  }
+  internal static string Missing(string dir,string target){
+    var source=Locations(dir).OrderByDescending(p=>Items.Count(i=>File.Exists(Path.Combine(p,i.Name)))).FirstOrDefault();
+    var needed=Items.Where(i=>target==null||!CorrectSize(target,i)).ToArray();
+    var absent=needed.Where(i=>source==null||!File.Exists(Path.Combine(source,i.Name))).ToArray();
+    var wrong=needed.Where(i=>source!=null&&File.Exists(Path.Combine(source,i.Name))&&!CorrectSize(source,i)).ToArray();
+    if(absent.Length==Items.Length)
+      return "이 위치에서 18414용 한국어 게임 자료를 찾지 못했습니다.\n영문판 ZIP과 서버 한글 패치에는 게임의 한글 화면·음성 파일이 없습니다.\n\n‘한글 자료 찾기’를 누르거나 보유한 한글판 게임의 Data\\koKR 폴더를 선택하세요.\n자료가 없으면 ‘한국어로 실행’을 끄고 영문판으로 이용할 수 있습니다.";
+    if(absent.Length+wrong.Length==0)return "한글 자료의 실제 내용을 확인해야 합니다. ‘재점검’을 누르거나 다른 18414용 Data\\koKR 폴더를 선택하세요.";
+    return "한국어 자료 "+Items.Length+"개 중 누락 "+absent.Length+"개, 크기 불일치 "+wrong.Length+"개입니다.\n"+
+      string.Join("\n",absent.Concat(wrong).Take(3).Select(i=>"  ·  "+i.Name))+
+      "\n\n‘한글 자료 찾기’를 누르거나 18414용 한글판 게임의 Data\\koKR 폴더를 선택하세요.";
+  }
+  internal static string[] FindSources(string root,string file,WorkReport w){
+    string target=Discovery.ValidExe(file)?Folder(Path.GetDirectoryName(file)):null;
+    var candidates=new List<string>();
+    if(target!=null){
+      var parent=Directory.GetParent(Path.GetDirectoryName(file));
+      if(parent!=null)candidates.AddRange(Discovery.Folders(parent.FullName,2,120,false));
+    }
+    string near=Discovery.Game(root);
+    if(near!=null)candidates.Add(Path.GetDirectoryName(near));
+    candidates.AddRange(Discovery.MainDirs(root));
+    candidates.AddRange(Discovery.Scan(true,null,w).Select(Path.GetDirectoryName));
+    var found=new List<string>();
+    foreach(var folder in candidates.Distinct(StringComparer.OrdinalIgnoreCase)){
+      w.Check();
+      var src=Source(folder);
+      if(src!=null&&(target==null||!ServerFiles.SamePath(target,src)))found.Add(src);
+    }
+    return found.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
   }
   internal static string Setting(string text,string name) {
     var matches=Regex.Matches(text,"(?im)^[ \\t]*SET[ \\t]+"+Regex.Escape(name)+"[ \\t]+\"?([^\"\\s]+)");
@@ -227,17 +268,32 @@ static class Language {
     return re.Replace(text,m=>m.Groups[1].Value+"\""+value+"\"");
   }
   internal static string Config(string current,bool ko,bool local,int auth) {
-    if(ko)current=Set(current,"locale","koKR");
-    if(local)current=Set(current,"realmlist",auth==3724?"127.0.0.1":"127.0.0.1:"+auth);
+    if(ko){
+      current=Set(current,"locale","koKR");
+      if(Setting(current,"installLocale").Equals("enUS",SafeFiles.Ci))
+        current=Set(current,"installLocale","koKR");
+    }
+    if(local){
+      current=GameConnection.RemoveVendorPortal(current);
+      current=Set(current,"realmlist",auth==3724?"127.0.0.1":"127.0.0.1:"+auth);
+    }
     return current;
   }
+  static readonly HashSet<string> Executables=new HashSet<string>(
+    Discovery.GameFiles.Select(Path.GetFileNameWithoutExtension),StringComparer.OrdinalIgnoreCase);
   internal static bool Running(string folder) {
     if(string.IsNullOrWhiteSpace(folder))return false;
-    foreach(string n in Discovery.GameFiles.Select(Path.GetFileNameWithoutExtension))
-      foreach(var p in Process.GetProcessesByName(n))using(p){
-        try{if(ServerFiles.SamePath(Path.GetDirectoryName(p.MainModule.FileName),folder))return true;}
-        catch(InvalidOperationException){}catch {return true;}
+    // A single fresh process snapshot covers all seven compatible client names.
+    // Release every handle, including unvisited processes when a match is found.
+    var processes=Process.GetProcesses();
+    try{
+      foreach(var p in processes){
+        try{
+          if(!Executables.Contains(p.ProcessName))continue;
+          if(ServerFiles.SamePath(Path.GetDirectoryName(p.MainModule.FileName),folder))return true;
+        }catch(InvalidOperationException){}catch {return true;}
       }
-    return false;
+      return false;
+    }finally{foreach(var p in processes)p.Dispose();}
   }
 }

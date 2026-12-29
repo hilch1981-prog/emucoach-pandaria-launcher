@@ -153,7 +153,7 @@ partial class Core {
     if(!StandaloneGame){Rt=new ServerRuntime(Root,PublishRoot!=null);Rt.Poll();}
     if(!ServerSelected&&!ClientSelected&&!WillStart)throw new InvalidOperationException("적용할 항목을 하나 이상 선택하세요.");
     if(ClientSelected) {
-      if(!Discovery.ValidExe(ClientExe))throw new InvalidDataException("클라이언트 메뉴에서 빌드 18414의 게임 실행 파일을 먼저 선택하세요.");
+      if(!Discovery.ValidExe(ClientExe))throw new InvalidDataException("간편 설치의 ‘게임 받기’에서 빌드 18414의 게임 폴더를 먼저 선택하세요.");
       Client=Path.GetDirectoryName(ClientExe);
       if(!CheckOnly && Language.Running(Client))throw new IOException("게임이 열려 있습니다. 게임을 종료하고 적용하거나 게임 연결과 애드온을 끄고 서버만 선택하세요. 점검은 게임을 켠 채로 할 수 있습니다.");
     }
@@ -205,6 +205,7 @@ partial class Core {
   }
   void InspectClient() {
     originalIni=WorldOptions.Read(Ini);
+    SafeFiles.NoLinks(Client,ConfigFile);
     originalWtf=WorldOptions.Read(ConfigFile);
     if(On.Contains("remember")){
       string saved=File.Exists(Ini)?ServerFiles.Value(ServerFiles.Settings(Ini),"client",""):"";
@@ -221,13 +222,19 @@ partial class Core {
         catch(IOException){throw new IOException(item.Name+" 자료가 사용 중이거나 변경되었습니다. 게임을 종료하고 점검을 다시 눌러 주세요.");}
       }
       if(needed.Count>0){
-        var src=Language.Source(KoSource);
-        if(src==null||ServerFiles.SamePath(src,dir))
-          throw new InvalidDataException("한국어 게임 자료 "+needed.Count+"개를 확인하지 못했습니다. 클라이언트 메뉴에서 보유한 18414용 Data\\koKR 폴더를 선택하거나 한국어 전환을 해제하세요.");
+        var src=Language.Supplement(KoSource,dir);
+        if(src==null||ServerFiles.SamePath(src,dir)||needed.Any(item=>!Language.CorrectSize(src,item)))
+          throw new InvalidDataException("한국어 게임 자료 "+needed.Count+"개가 더 필요합니다.\n"+
+            string.Join("\n",needed.Take(3).Select(entry=>"  ·  "+entry.Name))+
+            "\n\n‘간편 설치 → 게임 설정 → 한글 자료 찾기’에서 다른 한글판을 찾거나 Data\\koKR를 선택하세요.\n한글 자료가 없다면 ‘한국어로 실행’을 끄고 영문판으로 이용하세요.");
         KoSource=src; Change("한국어 게임 자료 "+needed.Count+"개를 보유 폴더에서 복사",false);
       }else Checked.Add("한국어 게임 자료 24개");
     }
-    if(Wtf(originalWtf)!=originalWtf)Change("Config.wtf  ·  "+(On.Contains("locale")?"한국어 ":"")+(On.Contains("local")?"로컬 접속":""),false);
+    string proposed=Wtf(originalWtf);
+    if(proposed!=originalWtf)Change("Config.wtf  ·  "+(On.Contains("locale")?"한국어 ":"")+(On.Contains("local")?"로컬 주소":"")+
+      (On.Contains("local")&&GameConnection.Parse(originalWtf).VendorPortal?"  ·  SF portal 제거":""),false);
+    if(On.Contains("local")&&GameConnection.Parse(proposed).OtherPortal)
+      Skips.Add("다른 portal 설정을 유지했습니다. 로컬 접속 여부는 게임 설정에서 확인하세요.");
     foreach(var s in Steps.Where(x=>!x.Server&&Includes(x)))if(Pending(s))Change(s.Name+" 애드온",false);
     if(NeedsClient && !CheckOnly && Language.Running(Client))throw new IOException("게임을 먼저 종료한 뒤 클라이언트에 적용하세요.");
   }
@@ -261,6 +268,7 @@ partial class Core {
   void WriteClient(){
     if(!NeedsClient)return;
     if(!Discovery.ValidExe(ClientExe)||Language.Running(Client))throw new InvalidOperationException("클라이언트 실행 상태가 변경되었습니다.");
+    SafeFiles.NoLinks(Client,ConfigFile);
     if(originalWtf!=WorldOptions.Read(ConfigFile)||originalIni!=WorldOptions.Read(Ini))throw new IOException("클라이언트 설정이 변경되었습니다. 다시 확인하세요.");
     foreach(var item in needed) {
       string file=SafeFiles.Under(Language.Folder(Client),item.Name);

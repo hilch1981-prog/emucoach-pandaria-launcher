@@ -109,6 +109,7 @@ partial class Main {
     var h=view;var s=h.Data;
     var t=new StringBuilder();
     t.AppendLine("측정 당시 상태   ·   "+h.Headline).AppendLine(h.Evidence).AppendLine();
+    t.AppendLine("접속이 느리면 F5 → 월드 지연 조회에서 실제 서버의 갱신 간격과 평균 처리 시간을 확인하세요.").AppendLine();
     t.AppendLine("PC 전체");
     t.AppendLine("CPU "+Health.Percent(s.Cpu,s.CpuPending)+"    ·    시스템 RAM "+Health.Percent(s.Ram)+"   "+Health.Bytes(s.RamUsed)+" / "+Health.Bytes(s.RamTotal>0?(double?)s.RamTotal:null));
     t.AppendLine((s.Card??"GPU 확인 불가")+"   ·   "+Health.Percent(s.Gpu,s.GpuPending));

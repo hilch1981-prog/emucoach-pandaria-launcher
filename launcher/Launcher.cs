@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.4.1.0")]
-[assembly:AssemblyFileVersion("3.4.1.0")]
+[assembly:AssemblyVersion("3.4.2.0")]
+[assembly:AssemblyFileVersion("3.4.2.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -32,7 +32,8 @@ static class Pal {
   }
 }
 
-static class Native {
+static partial class Native {
+  static readonly object ConsoleLock=new object();
   [StructLayout(LayoutKind.Explicit, CharSet = CharSet.Unicode)]
   struct Rec {
     [FieldOffset(0)]
@@ -87,22 +88,44 @@ static class Native {
       if (ignore) SetConsoleCtrlHandler(IntPtr.Zero, false);
     }
   }
-  // 다른 프로그램의 콘솔 창에 한 줄을 입력한다
-  public static bool TypeLine(int pid, string line) {
-    FreeConsole();
-    if (!AttachConsole((uint)pid)) return false;
-    try {
-      if (!Dedicated(pid)) return false;
+  [StructLayout(LayoutKind.Sequential)]
+  struct ConsoleSelection {
+    public uint Flags;
+    public short AnchorX,AnchorY,Left,Top,Right,Bottom;
+  }
+  [DllImport("kernel32", SetLastError=true)]
+  static extern bool GetConsoleSelectionInfo(out ConsoleSelection info);
+  internal static bool SelectionActive(uint flags){return (flags&3)!=0;}
+  public static bool TypeLine(int pid,string line){
+    bool selected;
+    return TryLine(pid,line,out selected);
+  }
+  // Never dismiss a selection or send a second command to a waiting console.
+  internal static bool TryLine(int pid, string line,out bool selected) {
+    selected=false;
+    lock(ConsoleLock){
+      FreeConsole();
+      if (!AttachConsole((uint)pid)) return false;
+      try { return Dedicated(pid)&&WriteAttached(line,false,out selected); }
+      finally { FreeConsole(); }
+    }
+  }
+  static bool WriteAttached(string line,bool quiet,out bool selected){
+      selected=false;
+      ConsoleSelection info;
+      if(!GetConsoleSelectionInfo(out info)){if(quiet)return false;}
+      else if(SelectionActive(info.Flags)){selected=true;return false;}
       var h = CreateFile("CONIN$", 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
       if (h == new IntPtr(-1)) return false;
       try {
+        uint count;
+        if(quiet&&(!GetNumberOfConsoleInputEvents(h,out count)||count!=0))return false;
         var l = new List<Rec>();
         foreach (char c in line + "\r")
           for (int d = 1; d >= 0; d--) l.Add(new Rec { Type = 1, Down = d, Rep = 1, Ch = c, Vk = (ushort)(c == '\r' ? 13 : 0) });
         uint w;
         return WriteConsoleInputW(h, l.ToArray(), (uint)l.Count, out w) && w == l.Count;
       } finally { CloseHandle(h); }
-    } finally { FreeConsole(); }
   }
 }
 
@@ -120,6 +143,9 @@ partial class Main : LauncherWindow {
   bool stopping { get { return phase >= 9; } }
   int watchedPid;
   DateTime worldBorn, shutdownAt;
+  int stopReportAt;
+  bool stopMarker;
+  const string SelectionHint="월드 콘솔에서 선택 중입니다. Esc로 해제한 뒤 ‘서버 끄기’를 다시 누르세요.";
   int[] shutdownPids;
   DateTime[] shutdownTimes;
   string exitWarning;
@@ -264,6 +290,7 @@ partial class Main : LauncherWindow {
   }
   string RecordWorldExit() {
     int? code = Service.ReadExit(watchedWorld) ?? (phase == 10 ? Service.ReadExit(pending) : null);
+    if(phase==10)runtime.Log("월드 종료 요청 후 "+Seconds+"초 경과  ·  종료 코드 "+(code.HasValue?"0x"+code.Value.ToString("X8"):"확인 불가"));
     ReleaseWatch();
     return runtime.WorldExitProblem(worldBorn,code);
   }
@@ -290,6 +317,14 @@ partial class Main : LauncherWindow {
       if (runtime.Issue != null) { Fail(runtime.Issue); return; }
       if (runtime.Ready) { Say("이미 세 서버가 모두 준비되었습니다."); return; }
       Snapshot.CheckInterrupted(runtime.Root);
+      if(!MapWorkers.BeforeStart(runtime,text=>{
+        prompting=true;
+        try{
+          Form owner=currentHub!=null&&currentHub.Visible?(Form)currentHub:this;
+          return MessageBox.Show(owner,text,"판다리아  ·  서버 시작 전 맵 설정",MessageBoxButtons.YesNoCancel,
+            MessageBoxIcon.Question,MessageBoxDefaultButton.Button2);
+        }finally{prompting=false;}
+      })){Fail("서버 켜기를 취소했습니다. 맵 처리 설정을 유지했습니다.");return;}
       WorldOptions.EnsureNamesBeforeStart(runtime);
       try { ServerFiles.SaveIni(Ini, null); }
       catch (Exception x) { runtime.Log("설정 저장 실패  " + x.Message); }
@@ -309,7 +344,7 @@ partial class Main : LauncherWindow {
       Go(index + 1, proc);
       return;
     }
-    Complete("세 서버가 모두 준비되었습니다. 게임을 시작할 수 있습니다.");
+    Complete("월드·로그인·데이터베이스가 준비되었습니다.");
   }
   void Advance() {
     if (runtime.Conflict) { Fail(runtime.Issue); return; }
@@ -342,7 +377,13 @@ partial class Main : LauncherWindow {
         runtime.Log(exitWarning ?? "월드 정상 종료 기록 확인");
         StopLogin();
       }
-      else if (Seconds > 180) Fail("월드 저장이 3분 넘게 걸리고 있습니다. 로그인 서버와 DB는 유지했습니다.");
+      else if (Seconds > 180) Fail("월드 종료 대기 3분 초과 · 로그인 서버와 DB 유지. 콘솔 선택 상태와 서버 로그를 확인하세요.");
+      else if(Seconds>=stopReportAt){
+        stopReportAt=Seconds+15;
+        try{stopMarker=ServerRuntime.HasEnding(Path.Combine(runtime.Repack,"Server.log"),since,"Halting process...");}
+        catch(IOException){}catch(UnauthorizedAccessException){}
+        runtime.Log("월드 종료 대기  "+Seconds+"초  ·  PID "+watchedPid+"  ·  Halting "+(stopMarker?"기록 확인":"미확인")+"  ·  로그인 서버와 DB 유지");
+      }
     } else if (phase == 11) {
       if (!runtime.World.Off) { Fail("월드가 다시 실행되어 DB를 유지했습니다."); return; }
       if (runtime.Auth.Off) {
@@ -387,7 +428,7 @@ partial class Main : LauncherWindow {
     shutdownPids = runtime.All.Select(x => x.Pid).ToArray();
     shutdownTimes = runtime.All.Select(x => x.Since).ToArray();
     string detail = runtime.World.Ready ?
-      "\n저장 요청 후 5초 동안 취소할 수 있습니다.\n월드, 로그인 서버, DB를 순서대로 종료합니다." : "";
+      "\n저장 요청 후 5초 동안 취소할 수 있습니다.\n월드, 로그인 서버, DB를 순서대로 종료합니다.\n종료가 끝날 때까지 콘솔 창을 닫거나 Ctrl+C를 누르지 마세요." : "";
     if (!alreadyApproved && !Ask("이 런처의 서버를 모두 종료할까요?" + detail, true)) return;
     try {
       runtime.Poll();
@@ -409,8 +450,9 @@ partial class Main : LauncherWindow {
   }
   void SaveWorld() {
     using (var w = runtime.World.Current()) {
-      if (w == null || !runtime.World.Ready || !runtime.Sql.Ready || !Native.TypeLine(w.Id, "saveall")) {
-        Fail("월드 저장 요청을 보내지 못해 서버를 유지했습니다. 월드 콘솔을 확인하세요.");
+      bool selected=false;
+      if (w == null || !runtime.World.Ready || !runtime.Sql.Ready || !Native.TryLine(w.Id, "saveall",out selected)) {
+        Fail(selected?SelectionHint:"월드 저장 요청을 보내지 못해 서버를 유지했습니다. 월드 콘솔을 확인하세요.");
         return;
       }
     }
@@ -419,12 +461,14 @@ partial class Main : LauncherWindow {
   }
   void ShutdownWorld() {
     var w = runtime.World.Current();
-    if (w == null || !runtime.World.Ready || !Native.TypeLine(w.Id, "server shutdown 5")) {
+    bool selected=false;
+    if (w == null || !runtime.World.Ready || !Native.TryLine(w.Id, "server shutdown 5",out selected)) {
       if (w != null) w.Dispose();
-      Fail("월드 콘솔에 server shutdown 5 를 입력하세요. 종료 후 다시 서버 끄기를 누르세요.");
+      Fail(selected?SelectionHint:"월드 콘솔에 server shutdown 5 를 입력하세요. 종료 후 다시 서버 끄기를 누르세요.");
       return;
     }
-    runtime.Log("월드 종료 요청  server shutdown 5");
+    stopReportAt=15;stopMarker=false;
+    runtime.Log("월드 종료 요청  server shutdown 5  ·  PID "+w.Id+"  ·  봇 설정 "+runtime.Get("PlayerBots.PlayerbotAmount"));
     Go(10,w);
   }
   void FinishStop() {
@@ -473,7 +517,7 @@ partial class Main : LauncherWindow {
   }
   void OpenDiagnostics(bool logs) {
     if (diagnostics == null || diagnostics.IsDisposed) {
-      diagnostics = new DiagnosticsWin(runtime, DiagnosticText);
+      diagnostics = new DiagnosticsWin(runtime, DiagnosticText,()=>!IsDisposed&&phase==0&&!prompting&&!hubOpen&&!releaseWriting&&!switching&&!opening);
       diagnostics.Show(this);
     }
     diagnostics.SelectPage(logs);
@@ -499,31 +543,27 @@ partial class Main : LauncherWindow {
   static bool Is548(string exe) { return Discovery.ValidExe(exe); }
   string FindClient() { return Discovery.Game(root); }
   void Pick() { OpenHub(0); }
-  bool LocalClient(string address) {
-    return ServerRuntime.Local(address) && runtime.Auth.Port==3724 ||
-           address=="127.0.0.1:"+runtime.Auth.Port || address=="localhost:"+runtime.Auth.Port;
-  }
-  string RealmAddress() {
-    if (client == null) return null;
-    try {
-      foreach (var line in File.ReadAllLines(Path.Combine(Path.GetDirectoryName(client), "WTF", "Config.wtf"))) {
-        var m = System.Text.RegularExpressions.Regex.Match(line, "^\\s*SET\\s+realmlist\\s+\"?([^\"\\s]+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-        if (m.Success) return m.Groups[1].Value;
-      }
-    } catch (IOException) {} catch (UnauthorizedAccessException) {}
-    return null;
+  bool LocalGame(){
+    if(!Discovery.ValidExe(client))return false;
+    return GameConnection.Read(client).Local(runtime.Auth.Port);
   }
   async void StartGame() {
     if (!Discovery.ValidExe(client)) { Pick(); return; }
     if(Language.Running(Path.GetDirectoryName(client))) {Say("선택한 게임이 이미 실행 중입니다.");return;}
     runtime.Poll();
-    var a = RealmAddress();
-    if (!LocalClient(a) && !Ask("게임의 로컬 접속 주소를 확인할 수 없습니다.\n현재 주소  " + (a ?? "미설정") + "\n그래도 실행할까요?", true)) return;
-    if (!runtime.Ready && LocalClient(a)) {
+    GameConnection link;
+    try{link=GameConnection.Read(client);}
+    catch(Exception ex){Say("게임 설정 확인 실패  ·  "+ex.Message,true);return;}
+    bool local=link.Local(runtime.Auth.Port);
+    if(link.CanFix(runtime.Auth.Port)){Say("접속 설정이 변경되었습니다. 게임 시작을 다시 눌러 주세요.",true);return;}
+    if (!local && !Ask(link.Summary(runtime.Auth.Port)+"\n로컬 서버 접속을 확인할 수 없습니다.\n‘간편 설치 → 게임 설정’에서 확인할 수 있습니다.\n현재 설정을 유지하고 실행할까요?", true)) return;
+    if (!runtime.Ready && local) {
       if(runtime.Issue!=null) {OpenHub(0);return;}
       if (!Ask("서버를 켜고 준비되는 대로 게임을 시작할까요?", false)) return;
       try{await Power(new WorkReport());}catch(Exception ex){if(!IsDisposed)Say(ex.Message,true);return;}
-      if(IsDisposed||!Discovery.ValidExe(client)||!LocalClient(RealmAddress())||Language.Running(Path.GetDirectoryName(client)))return;
+      try{
+        if(IsDisposed||!LocalGame()||Language.Running(Path.GetDirectoryName(client)))return;
+      }catch(Exception ex){Say("게임 설정 재확인 실패  ·  "+ex.Message,true);return;}
     }
     if (Run(client, Path.GetDirectoryName(client))) {
       runtime.Log("게임 실행 요청  "+Path.GetFileName(client)+"  빌드 18414");

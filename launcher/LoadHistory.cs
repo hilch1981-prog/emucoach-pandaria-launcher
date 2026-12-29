@@ -48,7 +48,7 @@ sealed class Health {
       if(Overall==Level.Checking)return "현재 부하 확인 중";
       if(Server==Level.Idle)return "PC 상태 양호";
       if(Data.Model==ModelState.MemoryError||Data.Model==ModelState.VideoMemoryError||Data.Model==ModelState.Error)return "현재 부하 양호 · AI 확인 필요";
-      return "현재 구동이 원활합니다";
+      return "현재 자원 사용량 양호";
     }
   }
   internal string Evidence {

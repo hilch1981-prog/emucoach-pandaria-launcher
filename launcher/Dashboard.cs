@@ -238,6 +238,7 @@ partial class Main {
   readonly ToolTip tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 10000, ReshowDelay = 150 };
   bool checkingGame;
   string currentStage, clientStatus;
+  bool clientReady;
   DateTime nextClientRead;
   readonly string[] metrics = { "서버 유형", "최고 레벨", "처치 경험치", "봇 설정", "AI 대화" };
 
@@ -289,8 +290,9 @@ partial class Main {
   void Buttons() {
     bool idle = phase == 0&&!opening, ok = runtime.Ready && runtime.Issue == null;
     currentStage = phase == 3 ? WorldStage() : null;
+    if (!ok) nextClientRead=DateTime.MinValue;
     if (ok && DateTime.UtcNow >= nextClientRead) {
-      clientStatus = ClientLine();
+      clientStatus = ClientLine(true,out clientReady);
       nextClientRead = DateTime.UtcNow.AddSeconds(5);
     }
     bServer.Enabled = idle && !runtime.Ready;
@@ -382,16 +384,19 @@ partial class Main {
       text = "서버를 계속 사용하려면 종료 취소를 누르세요.";
       tone = Ui.Gold;
     } else if (stopping) {
-      title = phase == 10 ? "캐릭터 저장 및 월드 종료 중" : phase == 11 ? "로그인 서버 종료 중" : "데이터베이스 종료 중";
-      text = "서비스가 순서대로 종료될 때까지 런처를 열어 두세요.";
+      title = phase == 10 ? "월드 종료 대기  ·  "+Clock(DateTime.UtcNow-since) : phase == 11 ? "로그인 서버 종료 중" : "데이터베이스 종료 중";
+      text = phase!=10?"서비스가 순서대로 종료될 때까지 런처를 열어 두세요.":
+        stopMarker?"종료 기록 확인 · 프로세스가 끝날 때까지 기다려 주세요.":
+        Seconds>=30?"콘솔에서 글자를 선택했다면 Esc로 해제하세요. 창은 닫지 마세요.":
+        "콘솔 창을 닫지 마세요. 월드가 꺼진 뒤 로그인 서버와 DB를 종료합니다.";
       tone = Ui.Gold;
     } else if (runtime.Issue != null || (noteBad && notice != null)) {
       title = runtime.Conflict ? "실행 상태를 확인하세요" : "점검이 필요합니다";
       text = runtime.Issue ?? notice;
       tone = Ui.Red;
     } else if (runtime.Ready) {
-      title = "게임 접속 준비 완료";
-      tone = Ui.Teal;
+      title = clientReady?"게임 접속 준비 완료":"접속 설정 확인";
+      tone = clientReady?Ui.Teal:Ui.Gold;
       text = clientStatus;
     } else if (runtime.Busy) {
       title = runtime.All.Any(x => x.State == ServiceState.Starting) ? "서버가 준비 중입니다" : "일부 서버가 꺼져 있습니다";
@@ -427,11 +432,21 @@ partial class Main {
     } catch (IOException) {} catch (UnauthorizedAccessException) {}
     return fallback;
   }
-  string ClientLine() {
-    if (client == null || !File.Exists(client)) return "클라이언트 메뉴에서 게임을 설치하거나 연결하세요.";
-    var address = RealmAddress();
-    return Path.GetFileName(client) + "   ·   " + (Is548(client) ? "빌드 18414" : "빌드 미확인") + "   ·   " +
-           (address == null ? "접속 주소 미설정" : LocalClient(address) ? "로컬 접속   " + address : "외부 접속   " + address);
+  string ClientLine(bool compact,out bool ready) {
+    ready=false;
+    if (client == null || !File.Exists(client)) return "간편 설치의 ‘게임 받기’에서 게임을 설치하거나 연결하세요.";
+    string address;
+    bool valid=Is548(client);
+    try{
+      var link=GameConnection.Read(client);
+      ready=valid&&link.Local(runtime.Auth.Port);
+      address=link.Summary(runtime.Auth.Port);
+    }catch(Exception){address="접속 설정 확인 불가";}
+    if(compact){
+      if(!valid)return "빌드 미확인 · 간편 설치에서 게임을 다시 선택하세요.";
+      return ready?Path.GetFileName(client)+"  ·  빌드 18414\n"+address:address;
+    }
+    return Path.GetFileName(client) + "   ·   " + (valid ? "빌드 18414" : "빌드 미확인") + "   ·   " + address;
   }
   string DiagnosticText() {
     if (phase == 0) runtime.Reload(true);
@@ -442,6 +457,24 @@ partial class Main {
     var b = new StringBuilder();
     b.AppendLine("판다리아 5.4.8 (18414)    /    EmuCoach Premium 8.1    /    통합 런처 "+LauncherUpdate.Label);
     b.AppendLine("점검 시각    " + DateTime.Now.ToString("yyyy-MM-dd  HH:mm:ss"));
+    b.AppendLine();
+    b.AppendLine("[ 접속과 부하 ]");
+    bool linked;
+    b.AppendLine(ClientLine(false,out linked));
+    var people=playerReader!=null&&runtime.World.Ready&&runtime.World.Pid==countedPid&&runtime.World.Since==countedSince?playerReader.Last:null;
+    string counts=PlayerText(runtime.World.Off,people,DateTime.UtcNow);
+    if(people!=null&&people.Ok&&!people.Off&&!people.Checking&&!people.Stale(DateTime.UtcNow))
+      counts+="   ·   접속 중인 봇 "+people.All.Count(p=>p.Bot)+"명";
+    b.AppendLine(counts);
+    if(runtime.Problem==null)b.AppendLine("저장된 설정    맵 처리 스레드 "+runtime.Get(MapWorkers.Key)+"개    ·    봇 "+runtime.Get(MapWorkers.Bots)+"명");
+    var measure=view.Data;
+    if(measure.At>0&&LoadSampler.Now-measure.At<=7&&new LiveWorld(runtime,savedState).Same(measure.World)){
+      b.AppendLine("PC    CPU "+Health.Percent(measure.Cpu,measure.CpuPending)+"    ·    RAM "+Health.Percent(measure.Ram)+"    ·    "+view.ModelLine);
+      if(runtime.World.Ready)b.AppendLine("월드 프로세스    전체 CPU 중 "+Health.Percent(measure.WorldCpu,measure.WorldPending)+"   ·   전체 RAM 중 "+Health.Percent(measure.WorldRam,measure.WorldPending));
+    }else b.AppendLine("현재 부하    측정값 확인 중 또는 확인 불가");
+    b.AppendLine("접속이 느리면 ‘월드 지연 조회’로 서버의 처리 시간을 비교하세요. 게임 화면과 네트워크 지연은 측정하지 않습니다.");
+    b.AppendLine("서버가 막 켜졌다면 봇 접속 수가 안정된 뒤 다시 확인하세요. 봇 인원과 AI 대화는 월드 설정에서 직접 조정합니다.");
+    b.AppendLine();
     b.AppendLine("서버 폴더    " + root);
     b.AppendLine();
     b.AppendLine("[ 월드 실행 파일 ]");
@@ -479,8 +512,15 @@ partial class Main {
     }
     b.AppendLine();
     b.AppendLine("[ 게임 클라이언트 ]");
-    b.AppendLine(ClientLine());
-    if (client != null) b.AppendLine(client);
+    if (client != null) {
+      b.AppendLine(client);
+      if(Discovery.ValidExe(client)){
+        b.AppendLine(GameConnection.ErrorFiles(client));
+        if(GameConnection.IsSF(client))
+          b.AppendLine("SF 실행 파일입니다. 접속 실패가 계속되면 보유한 일반 18414 게임 폴더를 선택해 보세요.");
+        b.AppendLine("한글 화면과 음성은 게임의 Data\\koKR 자료가 필요합니다. 서버 한글 패치와 별개입니다.");
+      }
+    }
     return b.ToString();
   }
 }
@@ -494,7 +534,10 @@ sealed class DiagnosticsWin : LauncherWindow {
   readonly CheckBox live;
   readonly System.Windows.Forms.Timer pulse = new System.Windows.Forms.Timer { Interval = 2000 };
   long stamp = -1, lastLength = -1;
-  internal DiagnosticsWin(ServerRuntime rt, Func<string> describe) {
+  readonly Btn timing;
+  readonly Label reading;
+  int generation;
+  internal DiagnosticsWin(ServerRuntime rt, Func<string> describe,Func<bool> allowed) {
     build = describe;
     logs = new[] { "", Path.Combine(rt.Repack,"Server.log"), Path.Combine(rt.Repack,"Auth.log"), Path.Combine(rt.Repack,"DBErrors.log"), rt.LogPath,
                    Path.Combine(rt.Db,"mysql","data","launcher-mysql.err"),rt.ExitLog };
@@ -503,15 +546,23 @@ sealed class DiagnosticsWin : LauncherWindow {
     StartPosition = FormStartPosition.CenterParent;
     AutoScaleMode = AutoScaleMode.None;
     ClientSize = new Size(950,616);
-    MinimumSize = new Size(720,450);
+    MinimumSize = new Size(782,450);
     BackColor = Ui.Dark;
     ForeColor = Ui.White;
     try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch {}
-    pages = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Bounds = new Rectangle(20,22,285,30), Font = Ui.F(16,true), AccessibleName = "보기 선택" };
+    pages = new FieldCombo {DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,
+      DrawMode=DrawMode.OwnerDrawFixed,ItemHeight=25,BackColor=Design.Shade,ForeColor=Ui.White,
+      Bounds=new Rectangle(20,17,285,32),Font=Ui.F(14,true), AccessibleName="보기 선택"};
+    pages.DrawItem+=(s,e)=>{
+      if(e.Index<0)return;
+      using(var b=new SolidBrush((e.State&DrawItemState.Selected)!=0?Color.FromArgb(105,84,54):Design.Shade))e.Graphics.FillRectangle(b,e.Bounds);
+      TextRenderer.DrawText(e.Graphics,pages.Items[e.Index].ToString(),pages.Font,e.Bounds,Ui.White,TextFormatFlags.NoPrefix|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
+      if((e.State&DrawItemState.Focus)!=0)e.DrawFocusRectangle();
+    };
     pages.Items.AddRange(new object[]{"서버 점검", "월드 서버    ·    Server.log", "로그인 서버    ·    Auth.log", "DB 오류    ·    DBErrors.log", "런처 기록    ·    launcher_v30.log", "MySQL 시작 및 종료 기록", "최근 월드 종료 기록"});
     live = new CheckBox { Text = "자동 갱신", Checked = true, ForeColor = Ui.Quiet, Bounds = new Rectangle(322,17,110,34) };
     var copy = new Btn("내용 복사", "log", 2, new Rectangle(677,12,121,40),15,(s,e) => {
-      try { if (view.TextLength > 0) Clipboard.SetText(view.Text); foot.Text = "표시된 내용을 복사했습니다."; }
+      try { if (view.TextLength > 0) Clipboard.SetText((reading.Visible?reading.Text+Environment.NewLine:"")+view.Text); foot.Text = "표시된 내용을 복사했습니다."; }
       catch (Exception x) { foot.Text = "복사 실패 · " + x.Message; }
     }) { Anchor = AnchorStyles.Right | AnchorStyles.Top };
     var refresh = new Btn("새로 고침", "check", 2, new Rectangle(807,12,123,40),15,(s,e) => LoadNow(true)) { Anchor = AnchorStyles.Right | AnchorStyles.Top };
@@ -522,7 +573,29 @@ sealed class DiagnosticsWin : LauncherWindow {
     };
     foot = new Label { ForeColor = Ui.Quiet, Bounds = new Rectangle(20,578,910,28), AutoEllipsis = true,
                        Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom };
-    Controls.AddRange(new Control[] {pages,live,copy,refresh,view,foot});
+    reading=new Label{Bounds=new Rectangle(20,66,910,38),Font=Ui.F(15,true),AutoEllipsis=true,Padding=new Padding(10,0,8,0),
+      TextAlign=ContentAlignment.MiddleLeft,ForeColor=Interior.Gold,BackColor=Design.Shade,AccessibleName="월드 지연 조회 결과",
+      Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right};
+    timing=new Btn("월드 지연 조회","check",2,new Rectangle(318,12,146,40),15,async(s,e)=>{
+      if(timing.Working||pages.SelectedIndex!=0)return;
+      int token=++generation;
+      Func<bool> current=()=>!IsDisposed&&!Disposing&&token==generation&&pages.SelectedIndex==0;
+      timing.Enabled=false;timing.Working=true;
+      try{
+        reading.Text="월드 응답 확인 중…";
+        foot.Text="응답을 기다리는 동안 월드 콘솔에 입력하지 마세요.";
+        var answer=await WorldTiming.Query(rt,()=>current()&&allowed());
+        if(!current())return;
+        reading.Text=answer;
+        view.Text=build();
+        view.Select(0,0);view.ScrollToCaret();
+        foot.Text="월드 갱신 간격에는 대기도 포함됩니다. 한 번의 수치만으로 부하 원인을 판단할 수 없습니다.";
+      }catch(Exception){
+        if(current()){reading.Text="월드 응답 확인 불가";foot.Text="서버 상태와 로그를 확인하세요.";}
+      }finally{if(!IsDisposed&&!Disposing){timing.Working=false;timing.Enabled=true;}}
+    });
+    timing.AccessibleDescription="실행 중인 월드 콘솔에 server info를 1회 요청합니다. 설정은 바꾸지 않습니다.";
+    Controls.AddRange(new Control[] {pages,live,copy,refresh,view,foot,timing,reading});
     pages.SelectedIndexChanged += (s,e) => LoadNow(true);
     pulse.Tick += (s,e) => { if (live.Checked && pages.SelectedIndex > 0 && view.SelectionLength == 0) LoadNow(false); };
     pulse.Start();
@@ -556,12 +629,17 @@ sealed class DiagnosticsWin : LauncherWindow {
     int n = pages.SelectedIndex;
     if (n < 0) return;
     live.Visible = n != 0;
+    timing.Visible=reading.Visible=n==0;
+    int contentTop=n==0?112:66;
+    view.SetBounds(20,contentTop,ClientSize.Width-40,ClientSize.Height-contentTop-50);
+    generation++;
     try {
       if (n == 0) {
+        reading.Text="접속이 느릴 때 ‘월드 지연 조회’를 눌러 현재 갱신 간격과 평균 처리 시간을 확인하세요.";
         view.Text = build();
         view.Select(0,0);
         view.ScrollToCaret();
-        foot.Text = "파일과 포트, 현재 설정을 확인합니다. 설정값을 바꾸려면 런처의 월드 설정을 여세요.";
+        foot.Text = "‘월드 지연 조회’를 누르면 월드 콘솔에 server info를 한 번 요청합니다. 설정은 바뀌지 않습니다.";
       } else {
         string file = logs[n];
         long when = File.GetLastWriteTimeUtc(file).Ticks, length = -1;

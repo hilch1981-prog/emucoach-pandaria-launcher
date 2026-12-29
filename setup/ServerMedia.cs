@@ -16,10 +16,14 @@ sealed class ServerMedia {
       Server=Discovery.ArchiveIn(Package.Server,folder),
       World=Discovery.ArchiveIn(Package.World,folder)
     };
+    foreach(var p in new[]{Package.Server,Package.World}){
+      if((p==Package.Server?media.Server:media.World)!=null)continue;
+      var path=Path.Combine(folder,p.Name);
+      if(File.Exists(path))throw new InvalidDataException(p.Name+" 크기가 다릅니다. 다운로드를 마친 8.1 원본을 선택하세요.");
+      if(File.Exists(path+".crdownload")||File.Exists(path+".part")||File.Exists(path+".download"))
+        throw new InvalidDataException(p.Name+" 다운로드가 끝나지 않았습니다. 완료 후 같은 폴더를 선택하세요.");
+    }
     if(media.Server!=null||media.World!=null)return media;
-    foreach(var p in new[]{Package.Server,Package.World})
-      if(File.Exists(Path.Combine(folder,p.Name)))
-        throw new InvalidDataException(p.Name+" 크기가 다릅니다. 다운로드를 마친 8.1 원본을 선택하세요.");
     return null;
   }
   internal static ServerMedia Files(string[] files,bool allowWorldOnly){

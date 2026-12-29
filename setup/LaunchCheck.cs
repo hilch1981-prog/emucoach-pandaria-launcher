@@ -155,6 +155,35 @@ partial class Main {
     try{MessageBox.Show(this,message,"판다리아  ·  실행 전 확인",MessageBoxButtons.OK,MessageBoxIcon.Information);}
     finally{prompting=false;}
   }
+  async Task<bool> ConfirmConnection(string file,WorkReport w){
+    if(!Discovery.ValidExe(file)||!Discovery.IsServer(root))return true;
+    var connection=GameConnection.Read(file);
+    int port=runtime.Auth.Port;
+    if(!connection.CanFix(port))return true;
+    string problem=connection.CanRepair?"게임에 SF 접속 설정이 남아 있습니다.":"게임의 로컬 로그인 포트가 서버와 다릅니다.";
+    if(!Ask(problem+"\nConfig.wtf를 백업하고 이 PC의 로그인 주소(127.0.0.1:"+port+")로 수정할까요?\n다른 설정과 언어는 유지합니다. 거절하면 게임을 실행하지 않습니다.",true)){
+      Say("접속 설정 수정을 취소했습니다. 게임을 실행하지 않았습니다.");return false;
+    }
+    Say("접속 설정을 백업하고 확인합니다.");
+    releaseWriting=true;RenderUpdates();
+    try {
+      if(!ServerFiles.SamePath(file,client))throw new IOException("게임 경로가 변경되었습니다.");
+      var fix=new Core(w){Root=root,ClientExe=file};
+      fix.On.Add("local");
+      await Task.Run(()=>{
+        fix.Inspect();w.Check();
+        if(fix.Rt.Problem!=null||fix.Rt.Auth.Port!=port||runtime.Auth.Port!=port)
+          throw new IOException("서버의 로그인 포트를 확인하지 못했습니다.");
+        if(!connection.SameTarget(GameConnection.Read(file)))throw new IOException("접속 설정이 변경되었습니다. 다시 확인하세요.");
+        fix.Prepare();w.Check();fix.Commit();
+        if(!GameConnection.Read(file).Local(fix.Rt.Auth.Port))
+          throw new IOException("로컬 주소 저장 결과를 확인하지 못했습니다. 게임 설정을 확인하세요.");
+      });
+      nextClientRead=DateTime.MinValue;
+      runtime.Log("게임 접속 주소 수정 및 검증 완료  ·  Config.wtf 백업");
+      return true;
+    }finally{releaseWriting=false;if(!IsDisposed)RenderUpdates();}
+  }
   async void OpenAfterCheck(bool game){
     if(opening||phase!=0||prompting||switching||hubOpen||releaseWriting)return;
     if(recoveryRequired){Say("자동 갱신 중단   ·   백업과 적용 기록을 먼저 확인하세요.",true);return;}
@@ -170,7 +199,10 @@ partial class Main {
       w.Progress=(line,p)=>{
         if(!IsDisposed&&IsHandleCreated&&opening)BeginInvoke(new Action(()=>{if(opening&&launchWork==w&&!IsDisposed)Say(line);}));
       };
-      bool requiresServer=!game||!runtime.Ready&&LocalClient(RealmAddress());
+      if(game&&!await ConfirmConnection(file,w))return;
+      w.Check();
+      if(IsDisposed)return;
+      bool requiresServer=!game||!runtime.Ready&&LocalGame();
       var plan=await Examine(file,game,requiresServer,w);
       w.Check();
       if(IsDisposed)return;

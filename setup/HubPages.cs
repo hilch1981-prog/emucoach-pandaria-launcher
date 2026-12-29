@@ -14,25 +14,27 @@ sealed partial class Hub {
     gameFull=PathLabel(top,game,"연결된 게임이 없습니다. 자동으로 찾거나 직접 선택하세요.",17,41,742,31);
     B(top,"자동 찾기","check",2,13,78,128,40,FindGame,14);
     B(top,"파일 선택","folder",3,147,78,128,40,PickGame,14);
-    B(top,"간편 설치","get",2,570,78,195,40,()=>ShowPage(0),14);
+    B(top,"일반 18414 찾기","check",3,282,78,186,40,()=>SearchGame(true),14);
+    B(top,"게임 오류 기록","log",2,570,78,195,40,GameErrors,14);
     local=C(Box(p,0,139,383,72,Design.Card),"내 서버로 연결","Config.wtf의 접속 주소를 이 PC로 설정",true,2,2,379,68);
     language=C(Box(p,397,139,383,72,Design.Card),"한국어로 실행","koKR 자료를 확인하고 언어를 변경",false,2,2,379,68);
     var ko=Box(p,0,225,780,50,Design.Bar);
-    koPath=PathLabel(ko,null,"보유한 한국어 자료가 있으면 Data\\koKR 폴더를 선택하세요.",15,7,542,36);
-    B(ko,"한글 자료 선택","folder",3,565,5,203,40,()=>ChooseKo(null),14);
+    koPath=PathLabel(ko,null,"보유한 18414용 한글판 게임 폴더를 선택하세요.",15,7,421,36);
+    B(ko,"한글 자료 찾기","check",2,446,5,161,40,FindKo,14);
+    B(ko,"폴더 선택","folder",3,613,5,155,40,()=>ChooseKo(null),14).AccessibleName="한글 자료 폴더 선택";
     var how=Box(p,0,289,780,126,Design.Card);
-    L(how,"화면과 음성은 보유한 5.4.8 한글 게임 자료를 사용합니다.",13,8,750,31,15,Design.Clear,true);
-    L(how,"애드온은 간편 설치에서 관리합니다. 봇 대화는 채팅을, GM 미니바는 관리 메뉴를 한글로 표시합니다.",13,44,755,29,14,Design.Sub);
-    L(how,"게임 안의 모든 글과 음성을 번역하는 기능은 아닙니다. 계정, 그래픽, 키 설정은 그대로 유지합니다.",13,77,755,29,14,Ui.Quiet);
+    L(how,"서버 한글 패치와 게임의 한글 화면·음성은 별개입니다.",13,8,750,31,15,Design.Clear,true);
+    L(how,"영문판에는 Data\\koKR가 없습니다. 한글 자료가 없다면 ‘한국어로 실행’을 끄고 이용하세요.",13,44,755,29,14,Design.Sub);
+    L(how,"SF판으로 접속이 안 되면 ‘내 서버로 연결’을 저장하세요. 계속 실패하면 일반 18414 게임을 선택하세요.",13,77,755,29,14,Ui.Quiet);
     language.Checked=source!=null||game!=null&&Language.Installed(Path.GetDirectoryName(game));
     foreach(var option in new[]{language,local})option.CheckedChanged+=(s,e)=>{if(page==4)PlanCheck();};
   }
   void Help(Panel p){
     string[] titles={"서버 준비","패치와 AI","게임 연결","접속과 종료"};
     string[] notes={
-      "‘서버 설치’에서 서버와 한글 패치를 받으세요.\n이미 받은 7z 두 개는 풀지 말고 함께 끌어 놓으세요.\n기존 서버는 MOPPREMIUM 폴더를 선택하세요.",
-      "로컬 AI 모델은 약 1.5 GB입니다.\n간편 설치 후 월드는 종료 오류를 고친\nworldserver_patched.exe로 실행됩니다.",
-      "‘클라이언트 설치’로 게임과 애드온을 받으세요.\n기존 18414 게임은 ‘폴더 선택’으로 연결하세요.\n영문판은 게임 설정에서 보유한 한글 자료를 연결하세요.",
+      "‘서버 설치’에서 두 파일을 자동으로 받습니다.\n이미 받은 7z는 풀지 말고 함께 끌어 놓으세요.\n한도 초과 시 받은 파일은 두고 나중에 시도하세요.",
+      "로컬 AI 모델은 약 1.5 GB입니다.\n한글 패치는 서버에 자동으로 적용됩니다.\n월드는 worldserver_patched.exe로 켭니다.",
+      "‘클라이언트 설치’로 영문판과 애드온을 받으세요.\n보유한 18414 게임은 ‘폴더 선택’으로 연결하세요.\n한글판이 있다면 게임 설정 → 한글 자료 찾기",
       "계정을 만든 뒤 ‘게임 시작’을 누르세요.\n기존 계정의 GM 권한을 바꾸면 다시 로그인하세요.\n게임을 종료한 후 ‘서버 끄기’를 누르세요."
     };
     for(int i=0;i<4;i++){
@@ -88,6 +90,14 @@ sealed partial class Hub {
     if(p.EndsWith(".7z",SafeFiles.Ci)&&!Package.World.Size(p))throw new InvalidDataException("월드 압축 파일 크기가 다릅니다.");
     world=p;Sync();Status("월드 파일을 선택했습니다. 설치 전에 확인합니다.");
   }
+  void GameErrors(){
+    if(!HasGame){Info("먼저 빌드 18414 게임을 선택하세요.");return;}
+    string dir=Path.Combine(Path.GetDirectoryName(game),"Errors");
+    string note=GameConnection.ErrorFiles(game)+"\n\n게임 종료 시각과 기록 시각을 비교해 주세요. 기록만으로 오류 원인을 단정할 수 없습니다.\n캐시와 설정은 삭제하지 않습니다.";
+    if(!Directory.Exists(dir)){Info(note);return;}
+    SafeFiles.NoLinks(Path.GetDirectoryName(game),dir);
+    if(Confirm(note+"\n\n이 게임의 Errors 폴더를 열까요?"))Browse(dir);
+  }
   void PickGame(){
     var p=FilePick("판다리아 5.4.8 게임 실행 파일","게임 실행 파일|"+string.Join(";",Discovery.GameFiles),game??Path.GetDirectoryName(root));
     if(p!=null)GameChosen(p);
@@ -100,20 +110,42 @@ sealed partial class Hub {
   void ChooseKo(string existing){
     var p=existing??Folder("같은 버전의 한글판 게임 또는 Data\\koKR 폴더를 선택하세요.",game==null?Path.GetDirectoryName(root):Path.GetDirectoryName(game));
     if(p==null)return;
-    string src=Language.Source(p);
-    if(src==null)throw new InvalidDataException("koKR 파일 24개가 모두 있는 빌드 18414용 한글 폴더가 필요합니다.");
-    source=src;if(language!=null)language.Checked=true;Sync();Status("보유한 한국어 자료를 선택했습니다.");
+    string target=HasGame?Language.Folder(Path.GetDirectoryName(game)):null;
+    string src=Language.Supplement(p,target);
+    if(src==null)throw new InvalidDataException(Language.Missing(p,target));
+    source=src;if(language!=null)language.Checked=true;Sync();Status("한글 자료 선택  ·  ‘연결 저장’ 전에 실제 파일을 확인합니다.");
   }
-  async void FindGame(){
+  async void FindKo(){
+    if(Busy)return;
+    var w=new WorkReport();SetBusy(w);Status("이 PC의 18414용 한글 자료를 찾고 있습니다.",-1);
+    string chosen=null;
+    try{
+      var matches=await Task.Run(()=>Language.FindSources(root,game,w));
+      w.Check();
+      if(matches.Length==0){
+        Info("다른 18414용 한글 자료를 자동으로 찾지 못했습니다.\n\n보유한 한글판 게임의 Data\\koKR 폴더를 직접 선택할 수 있습니다.\n영문판 ZIP과 서버 한글 패치에는 게임의 한글 화면·음성이 포함되지 않습니다.");
+        Status("다른 한글 자료를 찾지 못했습니다.");
+      }else chosen=PickList(matches,"한글 자료 선택  ·  저장 전에 파일 확인");
+      if(matches.Length>0&&chosen==null)Status("한글 자료 선택을 취소했습니다.");
+    }catch(Exception x){Error(x);}finally{Unlock();}
+    if(chosen!=null)try{ChooseKo(chosen);}catch(Exception x){Error(x);}
+  }
+  void FindGame(){SearchGame(false);}
+  async void SearchGame(bool standard){
     if(Busy)return;
     var w=new WorkReport();SetBusy(w);Status("판다리아 5.4.8 게임을 찾고 있습니다.",-1);
     try {
       var all=await Task.Run(()=>{
         string first=Discovery.Game(root);
         var results=Discovery.Scan(true,null,w);
-        return new[]{first}.Concat(results).Where(c=>c!=null).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        return new[]{first}.Concat(results).Where(c=>c!=null&&(!standard||!GameConnection.IsSF(c)))
+          .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
       });
       w.Check();
+      if(standard&&all.Length==0){
+        Info("일반 실행 파일을 자동으로 찾지 못했습니다. 보유한 5.4.8 빌드 18414의 Wow-64.exe 또는 Wow.exe를 선택하세요.");
+        Status("기존 게임 연결을 유지합니다.");return;
+      }
       string p=PickList(all,"빌드 18414 게임 선택");
       if(p!=null)GameChosen(p);else Status("파일 선택 또는 ZIP 설치를 이용하세요.");
     }catch(Exception x){Error(x);}finally{Unlock();}
@@ -175,9 +207,12 @@ sealed partial class Hub {
     bool ok=HasGame;
     SetPath(gameFull,game,"게임을 찾지 못했습니다. 자동 찾기 또는 파일 선택을 이용하세요.");
     bool kr=ok&&Language.Installed(Path.GetDirectoryName(game));
-    gameMeta.Text=ok?"빌드 18414    ·    "+(kr?"koKR 자료 24개 감지":"게임 언어 유지"):"연결 대기";
-    gameMeta.ForeColor=kr?Ui.Teal:Ui.Gold;
-    SetPath(koPath,source??(kr?Language.Folder(Path.GetDirectoryName(game)):null),"영문판이라면 보유 중인 Data\\koKR 폴더를 선택하세요.");
+    string connection="";
+    if(ok)try{connection=GameConnection.Read(game).Summary(rt.Auth.Port);}catch(Exception){connection="접속 설정 확인 불가";}
+    gameMeta.Text=ok?(GameConnection.IsSF(game)&&!connection.StartsWith("SF ")?"SF 18414":"빌드 18414")+"   ·   "+connection:"연결 대기";
+    gameMeta.ForeColor=ok&&connection.StartsWith("로컬 주소")?Ui.Teal:Ui.Gold;
+    Tips.SetToolTip(gameMeta,gameMeta.Text);
+    SetPath(koPath,source??(kr?Language.Folder(Path.GetDirectoryName(game)):null),"한글 자료가 있으면 ‘한글 자료 찾기’를 누르세요.");
     }
     ModelDescription();UpdateButtons();PlanCheck();
   }

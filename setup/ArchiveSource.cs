@@ -13,6 +13,10 @@ static class ArchiveSource {
     if(p==Package.Client)return "1lixmTtMqvmJQpQgtEjpXddrwBfx_oyAm";
     throw new ArgumentException("지원하지 않는 설치 파일입니다.");
   }
+  // Public viewer for the exact missing file, opened only by a user click.
+  internal static string FilePage(Package p) {
+    return "https://drive.google.com/file/d/"+DriveId(p)+"/view";
+  }
   internal static string Cache(string parent){return SafeFiles.Under(parent,"Pandaria-Downloads");}
   static string Partial(Package p,string parent){
     return SafeFiles.Under(Cache(parent),p.Name+"."+p.Digest.Substring(0,12)+".part");
@@ -121,7 +125,9 @@ static class ArchiveSource {
         using(var response=ex.Response as HttpWebResponse){
           int code=response==null?0:(int)response.StatusCode;
           blocked[index]=code>=400&&code<500&&code!=408;
-          errors[index]=host+" "+(code==403||code==429?"접속 또는 다운로드 제한":code==0?"연결 실패":"HTTP "+code);
+          bool quota=Allowed(uri)&&response!=null&&QuotaReply(response);
+          if(quota)blocked[index]=true;
+          errors[index]=host+" "+(quota?DriveQuota:code==403?"접근 거부 (HTTP 403)":code==429?"요청 제한 (HTTP 429)":code==0?"연결 실패":"HTTP "+code);
         }
       }catch(SourceFailure ex){
         blocked[index]=true;errors[index]=host+" "+ex.Message;
@@ -133,16 +139,48 @@ static class ArchiveSource {
   }
   static IOException Failure(Package p,string[] reasons){
     var errors=string.Join(" / ",Array.FindAll(reasons,x=>!string.IsNullOrEmpty(x)));
-    return new IOException(p.Name+" 다운로드를 완료하지 못했습니다.\n"+errors+
-      "\n같은 위치에서 다시 시작하면 이어받습니다.\n"+
-      (p==Package.Client?"직접 받은 원본 ZIP은 ‘파일 선택’, 압축을 푼 게임은 ‘폴더 선택’으로 연결하세요.":
-        "이미 받은 7z 파일은 풀지 말고 ‘받은 폴더 선택’으로 지정하세요."));
+    string next=errors.Contains(DriveQuota)
+      ? "한도가 풀린 뒤 같은 위치에서 다시 시도하세요. 이미 받은 파일은 유지됩니다."+
+        (p==Package.Client?"":"\n‘직접 받기’도 같은 제공처의 한도가 적용됩니다.")
+      : "같은 설치 위치에서 다시 시도하세요. 받은 부분이 있으면 이어받습니다.";
+    return new IOException(p.Name+" 다운로드를 완료하지 못했습니다.\n"+errors+"\n\n"+next+"\n"+
+      (p==Package.Client?"받아 둔 원본 ZIP은 ‘파일 선택’, 압축을 푼 게임은 ‘폴더 선택’으로 연결하세요.":
+        "이미 받은 "+p.Name+" 파일은 풀지 말고 ‘파일 선택’으로 연결하세요.\n두 파일이 함께 있다면 ‘받은 폴더 선택’을 누르세요."));
+  }
+  const string DriveQuota="다운로드 한도 초과";
+  internal static bool QuotaText(string body) {
+    if(string.IsNullOrEmpty(body))return false;
+    foreach(string marker in new[]{"quota exceeded","downloadQuotaExceeded","too many users have viewed or downloaded",
+      "다운로드 한도 초과","다운로드 할당량 초과","너무 많은 사용자가 이 파일을 보거나 다운로드"})
+      if(body.IndexOf(marker,SafeFiles.Ci)>=0)return true;
+    return false;
+  }
+  // Drive can return a 200 HTML notice for a full GET even if a range probe worked.
+  // Inspect a bounded prefix of text responses only. Do not store or show response bodies.
+  static bool QuotaReply(HttpWebResponse reply) {
+    string type=reply.ContentType??"";
+    if(!(type.StartsWith("text/",SafeFiles.Ci)||type.IndexOf("html",SafeFiles.Ci)>=0||
+        type.IndexOf("json",SafeFiles.Ci)>=0))return false;
+    try {
+      var s=reply.GetResponseStream();
+      if(s==null)return false;
+      if(s.CanTimeout)s.ReadTimeout=3500;
+      byte[] buf=new byte[12288];int read=0;
+      var elapsed=System.Diagnostics.Stopwatch.StartNew();
+      while(read<buf.Length&&elapsed.ElapsedMilliseconds<3500){
+        int n=s.Read(buf,read,buf.Length-read);
+        if(n==0)break;
+        read+=n;
+        if(QuotaText(System.Text.Encoding.UTF8.GetString(buf,0,read)))return true;
+      }
+    }catch(IOException){}catch(WebException){}catch(InvalidOperationException){}
+    return false;
   }
   internal static void CheckReply(int code,string content,string range,long length,long pos,long expected){
     content=content??"";
     if(content.StartsWith("text/",SafeFiles.Ci)||content.IndexOf("html",SafeFiles.Ci)>=0||
        content.IndexOf("json",SafeFiles.Ci)>=0||content.IndexOf("xml",SafeFiles.Ci)>=0)
-      throw new SourceFailure("다운로드 제한 또는 안내 페이지");
+      throw new SourceFailure("파일 대신 안내 페이지를 받았습니다. 접근 권한이나 다운로드 상태를 확인하세요.");
     if(!ValidRange(code,range,length,pos,expected))
       throw new SourceFailure("파일 크기 또는 이어받기 위치 불일치");
   }
@@ -163,6 +201,7 @@ static class ArchiveSource {
           if(string.IsNullOrEmpty(next)||!Uri.TryCreate(uri,next,out uri))throw new SourceFailure("주소 이동 오류");
           continue;
         }
+        if(Allowed(uri)&&QuotaReply(reply))throw new SourceFailure(DriveQuota);
         CheckReply(code,reply.ContentType,reply.Headers["Content-Range"],reply.ContentLength,pos,p.Bytes);
         w.Check();
         SafeFiles.NoLinks(Path.GetDirectoryName(part),part);

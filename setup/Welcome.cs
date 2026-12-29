@@ -78,7 +78,7 @@ sealed class Welcome:Studio {
           string world7z=Discovery.Archive(Package.World,null);
           if(server7z!=null||world7z!=null)downloaded=server7z!=null&&world7z!=null?
             "서버 7z 파일 2개를 찾았습니다. ‘서버 설치’ → ‘설치 시작’을 누르세요.":
-            (server7z==null?Package.World.Name:Package.Server.Name)+"만 찾았습니다. ‘서버 설치’에서 나머지 파일을 받거나 선택하세요.";
+            (server7z==null?Package.Server.Name:Package.World.Name)+" 필요  ·  ‘서버 설치’에서 받거나 직접 선택하세요.";
         }catch(IOException){}catch(UnauthorizedAccessException){}
       }
       return InstallState.Review(root,file,new WorkReport());

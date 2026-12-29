@@ -97,11 +97,17 @@ sealed partial class Hub {
     aiEnabled.CheckedChanged+=(s,e)=>{ModelDescription();MainEdited(Kanana.Flag);};
     aiEnabled.Enter+=(s,e)=>DescribeKey(Kanana.Flag);
     B(aiRow,"모델 파일 선택","folder",2,596,7,172,38,ModelFile,14);
-    B(favorites,"배율 1배","world",3,0,316,130,38,()=>Preset("Rate.","1"),14);
-    B(favorites,"경험치 3배","play",3,137,316,145,38,()=>Preset("Rate.XP.","3"),14);
-    B(favorites,"봇 100명","gm",3,289,316,137,38,()=>PutWorld("PlayerBots.PlayerbotAmount","100"),14);
-    Link(favorites,"설정 파일 위치",472,318,157,()=>Browse(rt.Repack));
-    Link(favorites,"백업 폴더",639,318,141,OpenBackup);
+    B(favorites,"배율 1배","world",3,0,316,113,38,()=>Preset("Rate.","1"),14);
+    B(favorites,"경험치 3배","play",3,119,316,127,38,()=>Preset("Rate.XP.","3"),14);
+    B(favorites,"봇 100명","gm",3,252,316,119,38,()=>PutWorld("PlayerBots.PlayerbotAmount","100"),14);
+    var workers=B(favorites,"맵 스레드","conf",3,377,316,124,38,()=>{
+      WorldTab(true);onlyChanges.Checked=false;category.SelectedIndex=0;
+      searchWorld.Text=MapWorkers.Key;FilterWorld();
+      Status("봇 이용 시 1개 권장  ·  변경 저장 후 다음 실행부터 사용합니다.");
+    },14);
+    Tips.SetToolTip(workers,"맵 처리 스레드를 확인합니다. 봇 사용 중 멈춤이 생기면 1개로 설정해 보세요.");
+    Link(favorites,"설정 파일 위치",513,318,148,()=>Browse(rt.Repack));
+    Link(favorites,"백업 폴더",667,318,113,OpenBackup);
     worldHint=L(favorites,"",1,359,778,29,13,Ui.Quiet);
     LoadValues();
   }

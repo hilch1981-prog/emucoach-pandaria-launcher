@@ -132,6 +132,10 @@ static class LauncherTests {
       File.WriteAllText(logPath,"Halting process...\r\n");
       Test(test.WorldExitProblem(now,0)==null,"clean shutdown with log marker and zero exit code");
       Test(test.WorldExitProblem(now,1)!=null,"nonzero exit code rejected");
+      string interrupted=test.WorldExitProblem(now,unchecked((int)0xC000013A));
+      Test(interrupted!=null&&interrupted.Contains("0xC000013A")&&interrupted.Contains("종료 신호"),
+        "control interrupt is distinct from a clean shutdown or an application crash");
+      Test(File.ReadAllText(test.ExitLog).Contains("STATUS_CONTROL_C_EXIT"),"preserve the actual control exit status");
       Test(test.WorldExitProblem(now,null)!=null,"missing exit status is never proof of clean shutdown");
       Test(test.WorldExitProblem(now,unchecked((int)0xC0000374)).Contains("0xC0000374"),"heap failure after Halting remains visible");
       Test(File.ReadAllText(test.ExitLog).Contains("0xC0000374"),"persist native exit status in hexadecimal");
@@ -158,7 +162,7 @@ static class LauncherTests {
       Test(File.ReadAllText(test.ExitLog).Contains("Unit 416"),"preserve previous error even if Server.log is overwritten");
       string launcher=Path.Combine(build,"판다리아 통합 런처.exe");
       var a=Assembly.Load(File.ReadAllBytes(launcher));
-      Test(a.GetName().Version.ToString()=="3.4.1.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.4.2.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');

@@ -71,8 +71,16 @@ sealed partial class Hub {
         if(presence.Server==Present.Checking)presence.Server=presence.Game=presence.Korean=Present.Failed;
         UseStatus(null);
       }
-      AfterSwap=false;Status("확인 실패  ·  다시 확인하세요.");Tips.SetToolTip(MessageLine,x.Message);
-    }finally{if(key==revision){previewWork=null;retryEasy.Enabled=true;}}
+      AfterSwap=false;
+      Status(page==4&&x.Message.StartsWith("한국어 게임 자료")?"한글 자료가 필요합니다. ‘한글 자료 찾기’를 누르세요.":"확인 실패  ·  다시 확인하세요.");
+      Tips.SetToolTip(MessageLine,x.Message);
+    }finally{
+      if(key==revision){
+        previewWork=null;
+        // The game page can open before the easy-install controls are created.
+        if(updates&&retryEasy!=null&&!retryEasy.IsDisposed)retryEasy.Enabled=true;
+      }
+    }
   }
   internal void NewReleases(ReleaseStatus[] info){
     if(IsDisposed||Disposing||Busy||!Visible||!joined||info==null||versionCheck)return;

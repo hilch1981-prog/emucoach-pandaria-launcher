@@ -77,7 +77,7 @@ sealed partial class Hub : Studio {
         foreach(string f in files){
           if(Discovery.ValidExe(f)){GameChosen(f);if(!easy)ShowPage(4);}
           else if(Directory.Exists(f)&&Discovery.ClientAt(f)!=null){GameChosen(Discovery.ClientAt(f));if(!easy)ShowPage(4);}
-          else if(Directory.Exists(f)&&Language.Source(f)!=null){ChooseKo(f);if(!easy)ShowPage(4);}
+          else if(Directory.Exists(f)&&(Language.Source(f)!=null||Path.GetFileName(f).Equals("koKR",SafeFiles.Ci))){ChooseKo(f);ShowPage(4);}
           else if(Directory.Exists(f)&&Discovery.Normalize(f)!=null){
             ConnectDroppedServer(f);return;
           }

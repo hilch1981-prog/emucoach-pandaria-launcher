@@ -333,6 +333,8 @@ sealed class ServerRuntime {
         problem = "월드 서버 충돌이 감지됐습니다. 서버 로그에서 최근 월드 종료 기록을 확인하세요.";
       } else if (!code.HasValue)
         problem = "월드 프로세스 종료 코드를 확인하지 못했습니다. 최근 월드 종료 기록을 확인하세요.";
+      else if (code.Value==unchecked((int)0xC000013A))
+        problem="월드 종료 중단 (0xC000013A) · 콘솔 종료 신호 감지. 종료 중 창을 닫지 마세요.";
       else if (code.Value != 0)
         problem = "월드 비정상 종료 (0x" + code.Value.ToString("X8") + ") · 서버 로그에서 종료 기록을 확인하세요.";
       else if (!halted) problem = "월드 종료 완료 기록을 찾지 못했습니다. 서버 로그를 확인하세요.";
@@ -344,6 +346,8 @@ sealed class ServerRuntime {
       report.AppendLine("시작    " + startUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") + "    ·    파일    " + ServerFiles.World);
       report.AppendLine("종료 코드    " + (code.HasValue ? code.Value.ToString() : "확인 불가") + "    ·    종료 완료 기록    " + (halted ? "있음" : "없음"));
       if (code.HasValue && code.Value != 0) report.AppendLine("종료 상태    0x" + code.Value.ToString("X8"));
+      if (code==unchecked((int)0xC000013A))
+        report.AppendLine("Windows STATUS_CONTROL_C_EXIT · Ctrl+C 계열 종료 신호입니다. 신호의 출처나 봇 관련 여부는 이 코드만으로 확인할 수 없습니다.");
       if (crash != null) report.AppendLine("충돌 파일    Repack\\Crashes\\" + crash);
       if (problem != null && File.Exists(path) && File.GetLastWriteTimeUtc(path) >= startUtc.AddSeconds(-2)) {
         using (var f = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) {

@@ -22,6 +22,9 @@ static class DirectInstall {
     return path;
   }
   internal static string Server(string parent,string archive,string world,bool copy,string client,WorkReport w,Action committing,string model=null) {
+    return ServerWithMapChoice(parent,archive,world,copy,client,w,committing,model,true);
+  }
+  internal static string ServerWithMapChoice(string parent,string archive,string world,bool copy,string client,WorkReport w,Action committing,string model,bool singleWorker) {
     Destination(parent,true);
     Directory.CreateDirectory(parent);
     long need=RequiredSpace(true,0);
@@ -35,6 +38,7 @@ static class DirectInstall {
     return Install.Server(media,parent,w,(root,dest)=>{
       var task=new Core(w){Root=root,WorldPath=patch,PublishRoot=dest,ModelPath=model};
       task.On.UnionWith(new[]{"world","ko","names","botfix","zones","guild","ah","ai"});
+      if(singleWorker)task.Options[MapWorkers.Key]="1";
       w.Send("한글/디비오류 패치와 카나나 모델, 월드 수정본을 준비합니다.",-1);
       task.Inspect();
       task.Prepare();
@@ -45,6 +49,9 @@ static class DirectInstall {
          task.Rt.Get("RealmZone")!="6"||task.Rt.Get("StrictPlayerNames")!="0"||
          task.skipped.Contains("ko")||!Kanana.Configured(task.Rt))
         throw new IOException("한글 패치와 월드 서버 설정을 검증하지 못했습니다. 설치 위치를 확인하세요.");
+      if(singleWorker&&task.Rt.Get(MapWorkers.Key)!="1")
+        throw new IOException("맵 처리 스레드 저장 결과를 확인하지 못했습니다.");
+      MapWorkers.Remember(root,singleWorker?"single":"keep");
       if(copy){
         string target=Path.Combine(root,"판다리아 통합 런처.exe");
         File.Copy(Application.ExecutablePath,target,false);

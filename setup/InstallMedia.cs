@@ -11,7 +11,7 @@ sealed class InstallMedia:Studio {
   readonly bool server;
   readonly Panel options;
   readonly Label target,source,patch,estimate,guide;
-  readonly Choice copy;
+  readonly Choice copy,singleMap;
   readonly Btn start;
   string parent,archive,world,pickedArchive,pickedWorld;
   internal string Installed;
@@ -36,16 +36,18 @@ sealed class InstallMedia:Studio {
       Link(files,"예비 주소",451,5,160,()=>Browse(Package.ClientDriveUrl));
     }
     Link(files,"자동 선택",620,5,142,()=>{pickedArchive=pickedWorld=null;UpdateSources();});
-    source=Row(files,43,server?"서버":"게임",()=>Choose(false));
-    if(server)patch=Row(files,92,"월드",()=>Choose(true));
+    source=Row(files,43,server?"서버":"게임",server?Package.Server:Package.Client,()=>Choose(false));
+    if(server)patch=Row(files,92,"월드",Package.World,()=>Choose(true));
     else {
       var language=Box(options,0,312,780,44,Interior.Well);
       L(language,"영문판 18414  ·  GM 미니바와 봇 대화 포함  ·  보유한 한글 자료는 ‘게임 설정’에서 연결하세요.",18,4,745,36,14,Design.Clear);
     }
     estimate=L(Box(options,0,361,780,40,Interior.Well),"",18,0,745,40,14,Design.Clear);
-    if(server)copy=C(options,"서버 폴더에 런처도 저장","",true,0,406,309,49);
-    L(options,server?"한글 패치와 봇 설정, 로컬 AI 모델도 준비합니다.":
-      "기존 게임은 새로 받지 않아도 됩니다. 간편 설치에서 ‘폴더 선택’을 누르세요.",server?326:2,408,server?452:768,44,14,Ui.Quiet);
+    if(server){
+      copy=C(options,"서버 폴더에 런처도 저장","",true,0,406,307,49);
+      singleMap=C(options,"맵 처리 스레드 1개  ·  봇 사용 시 권장","",true,316,406,464,49);
+      Tips.SetToolTip(singleMap,"맵 처리 중 멈춤을 줄이기 위한 설정입니다. 해제하면 8.1 원본의 4개를 유지합니다.");
+    }else L(options,"기존 게임은 새로 받지 않아도 됩니다. 간편 설치에서 ‘폴더 선택’을 누르세요.",2,408,768,44,14,Ui.Quiet);
     Activity=Put(this,new ActivityView{Visible=false},32,25,780,434);
     Box(this,32,482,780,1,Design.Line);
     Footer(32,508,465);
@@ -81,9 +83,14 @@ sealed class InstallMedia:Studio {
     }
     return dir;
   }
-  Label Row(Panel box,int y,string text,Action pick){
+  Label Row(Panel box,int y,string text,Package package,Action pick){
     L(box,text,19,y,69,39,14,Design.Sub,true);
-    var label=PathLabel(box,null,"",88,y,518,39);
+    var label=PathLabel(box,null,"",82,y,server?402:524,39);
+    if(server){
+      var get=Link(box,"직접 받기",490,y+3,121,()=>Browse(ArchiveSource.FilePage(package)));
+      get.AccessibleName=package.Name+" 직접 받기";
+      Tips.SetToolTip(get,package.Name+" 원본을 브라우저에서 열기 · 자동 받기와 같은 제공처입니다.");
+    }
     B(box,"파일 선택","folder",3,618,y,144,39,pick,14).AccessibleName=text+" 원본 파일 선택";
     return label;
   }
@@ -96,7 +103,9 @@ sealed class InstallMedia:Studio {
   void SelectSourceFolder(string folder){
     var pair=ServerMedia.Folder(folder,false);
     if(pair==null)throw new InvalidDataException("이 폴더에 MOPPREMIUM.7z 또는 worldserver_patched.7z가 없습니다.\n이미 설치한 서버는 간편 설치의 ‘폴더 선택’을 이용하세요.");
-    pickedArchive=pair.Server;pickedWorld=pair.World;UpdateSources();
+    if(pair.Server!=null)pickedArchive=pair.Server;
+    if(pair.World!=null)pickedWorld=pair.World;
+    UpdateSources();
   }
   void SelectMedia(string[] paths){
     if(server){
@@ -158,20 +167,23 @@ sealed class InstallMedia:Studio {
     bool exists=File.Exists(dest)||Directory.Exists(dest);
     start.Enabled=!exists&&free>=needed;
     Status(exists?"이미 있는 폴더입니다. 설치 위치를 변경하세요.":free<needed?"여유 공간이 부족합니다. 설치 위치를 변경하세요.":
-      server?"7z 파일은 직접 풀지 않아도 됩니다.":"중단 후 같은 위치를 선택하면 이어받습니다.");
+      server?"7z는 자동으로 풀고 한글 패치와 로컬 AI를 설치합니다.":"중단 후 같은 위치를 선택하면 이어받습니다.");
   }
   async void BeginInstall(){
     if(Busy)return;
     var w=new WorkReport();
     options.Visible=start.Visible=false;Activity.Visible=true;
     Activity.Reset(server?"게임 서버와 한글 패치":"게임과 애드온");BeginWork(w,true);
-    bool save=copy!=null&&copy.Checked;
+    bool save=copy!=null&&copy.Checked,single=singleMap!=null&&singleMap.Checked;
     Action commit=()=>Invoke(new Action(NoCancel));
     try {
       Installed=await Task.Run(()=>server
-        ?DirectInstall.Server(parent,archive,world,save,client,w,commit,Discovery.Archive(Package.Model,root))
+        ?DirectInstall.ServerWithMapChoice(parent,archive,world,save,client,w,commit,Discovery.Archive(Package.Model,root),single)
         :DirectInstall.Client(parent,archive,root,w,commit));
     }catch(Exception ex){
+      // A previous step may already have completed (e.g. the small world archive).
+      // Recheck the cache, keeping manual selections and the original failure text.
+      try{UpdateSources();}catch(IOException){}catch(UnauthorizedAccessException){}
       Error(ex);
     }finally{
       EndWork();Activity.Visible=false;options.Visible=start.Visible=true;
