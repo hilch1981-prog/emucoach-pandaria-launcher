@@ -121,6 +121,7 @@ partial class Core {
   void ApplyWorldFix(string id,byte[] data){
     string sql=E81Bundle.Utf.GetString(data);
     var fix=WorldDataFix.Parse(sql);
+    string original=fix.Archive?BeginObjectiveArchive(id):null;
     foreach(string table in fix.Tables.Concat(new[]{"pandaria_ko_updates"})){
       string engine=Q("SELECT ENGINE FROM information_schema.tables WHERE table_schema='world' AND table_name='"+table+"'");
       if(!string.Equals(engine,"InnoDB",StringComparison.OrdinalIgnoreCase)&&
@@ -136,6 +137,7 @@ partial class Core {
       "\nINSERT INTO "+Ledger+" (script_id,sha256) VALUES ('"+id+"',"+verified+");\nCOMMIT;\n";
     if(Run("world",new MemoryStream(E81Bundle.Utf.GetBytes(batch),false))==null)
       throw new IOException("월드 DB 수정 "+id+" 실행 또는 검증 실패   ·   적용 중단   "+Error);
+    if(fix.Archive)VerifyObjectiveArchive(original);
     if(Q("SELECT COUNT(*) FROM "+Ledger+" WHERE script_id='"+id+"' AND sha256="+hash)!="1")
       throw new IOException("월드 DB 수정 "+id+"의 저장 기록을 확인할 수 없습니다.");
   }

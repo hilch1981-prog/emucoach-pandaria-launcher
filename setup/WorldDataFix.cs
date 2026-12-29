@@ -2,11 +2,23 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 
 // Shared with the publisher. Signed world-data fixes are intentionally a small SQL subset.
 // A file may contain several DML statements and one optional scalar postcondition.
 public sealed class WorldDataFix {
+  // No DDL is accepted from a package. Only this reviewed migration can use the
+  // local objective archive. A later edit requires a new reviewed migration.
+  public const string ArchiveTable="pandaria_ko_objective_0002";
+  public const string ArchiveFile="0002_dbfix_objective_locales.sql";
+  const string ArchiveDigest="A6A88629561544B42FFC03F6B5BF281BC23C61E1091F10869BC8C7AA059C4B18";
+  public bool Archive {get; private set;}
+  public static WorldDataFix ForFile(string path,string sql){
+    var fix=Parse(sql);
+    if(fix.Archive!=(Path.GetFileName(path)==ArchiveFile))throw Invalid("목표 번역 보관 파일의 이름과 내용을 확인하세요.");
+    return fix;
+  }
   public readonly List<string> Tables=new List<string>();
   public string Verification {get; private set;}
   public static bool IsFix(string path) {
@@ -69,6 +81,13 @@ public sealed class WorldDataFix {
       if(!fix.Tables.Contains(name))fix.Tables.Add(name);
     }
     if(fix.Tables.Count==0)throw Invalid("적용할 내용이 없습니다.");
+    if(fix.Tables.Exists(t=>t.Equals(ArchiveTable,StringComparison.OrdinalIgnoreCase))){
+      using(var sha=SHA256.Create()){
+        string digest=BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(sql))).Replace("-","");
+        if(digest!=ArchiveDigest)throw Invalid("목표 번역 보관 테이블은 보호되어 있습니다.");
+      }
+      fix.Archive=true;
+    }
     return fix;
   }
 }

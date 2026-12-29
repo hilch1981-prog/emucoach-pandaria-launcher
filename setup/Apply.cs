@@ -14,8 +14,7 @@ sealed partial class Hub {
     if(page==0) {
       c.On.Add("world");
       if(HasGame&&presence.Game==Present.Yes&&!Language.Running(Path.GetDirectoryName(game))) {
-        c.On.UnionWith(new[]{"remember","local"});
-        if(Language.Installed(Path.GetDirectoryName(game))||source!=null)c.On.Add("locale");
+        c.ClientDefaults(true);
       }
     }else if(page==4){
       c.On.Add("remember");

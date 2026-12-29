@@ -387,7 +387,8 @@ partial class Main {
     Color tone = Ui.Quiet;
     if (starting) {
       title = phase + " / 3     " + runtime.All[phase-1].Name + " 시작 중     " + Clock(DateTime.UtcNow-since);
-      text = phase == 3 ? currentStage : "포트와 실행 파일을 확인한 뒤 다음 단계로 넘어갑니다.";
+      text = phase == 3 ? (Seconds>600?"최근 월드 파일 읽기 확인  ·  접속 준비 대기 중":currentStage)
+                        : "포트와 실행 파일을 확인한 뒤 다음 단계로 넘어갑니다.";
       tone = Ui.Gold;
     } else if (phase == 9) {
       title = "캐릭터 저장 요청    ·    " + Grace + "초 후 종료 시작";

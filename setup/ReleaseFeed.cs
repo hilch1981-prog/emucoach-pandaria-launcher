@@ -110,7 +110,7 @@ sealed class E81Bundle {
             throw new InvalidDataException("설정 양식에 대상 PC의 기존 값만 사용할 수 있습니다.");
           if(path.EndsWith(".sql")){
             if(Regex.IsMatch(t,@"(?im)^[ \t]*(?:source\b|system\b|\\[!.]|load\s+data\b|install\s+plugin\b|set\s+global\b|grant\b|create\s+user\b|alter\s+user\b)"))throw new InvalidDataException("이 패치에서 지원하지 않는 SQL 명령입니다.");
-            if(path.StartsWith("sql/updates/")&&WorldDataFix.IsFix(path))WorldDataFix.Parse(t);
+            if(path.StartsWith("sql/updates/")&&WorldDataFix.IsFix(path))WorldDataFix.ForFile(path,t);
             if(data[0]==239)data=Utf.GetBytes(t);
           }
         }else if(data.Length<20||Encoding.ASCII.GetString(data,0,4)!="WDBC")throw new InvalidDataException("DBC 형식이 맞지 않습니다.");

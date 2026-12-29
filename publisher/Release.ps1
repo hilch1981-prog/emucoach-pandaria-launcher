@@ -44,7 +44,7 @@ if($Component -eq 'launcher'){
       if($seen.ContainsKey($number)){throw "Duplicate SQL number: $number"}
       $seen[$number]=$true
       if([WorldDataFix]::IsFix($file.Name)){
-        $fix=[WorldDataFix]::Parse([IO.File]::ReadAllText($file.FullName,$utf))
+        $fix=[WorldDataFix]::ForFile($file.Name,[IO.File]::ReadAllText($file.FullName,$utf))
         Write-Output ("DB fix {0} / world / {1} / verification {2}" -f $number,($fix.Tables -join ','),[bool]$fix.Verification)
       }
       $paths.Add('sql/updates/'+$file.Name)

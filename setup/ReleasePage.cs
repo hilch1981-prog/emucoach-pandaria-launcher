@@ -81,8 +81,7 @@ sealed partial class Hub {
     return job;
   }
   void ConnectClient(Core job){
-    job.On.UnionWith(new[]{"remember","local"});
-    if(Language.Installed(Path.GetDirectoryName(game))||source!=null)job.On.Add("locale");
+    job.ClientDefaults(true);
   }
   async Task<EasyPlan> BeforeInstall(WorkReport w){
     string file=game;
@@ -165,8 +164,6 @@ sealed partial class Hub {
         if(job.NeedsServer&&job.Rt.Busy&&!Confirm("서버를 정상 종료하고 적용합니다."+(restart||start?" 완료 후 서버를 다시 켭니다.":" 완료 후 ‘서버 켜기’를 누르세요.")+"\n계속할까요?"))throw new OperationCanceledException();
         if(job.skipped.Contains("ko")||job.skipped.Contains("gm")||job.skipped.Contains("chat"))
           throw new IOException(string.Join("\n",job.Skips));
-        if(start&&job.NeedsClient&&job.On.Overlaps(new[]{"local","locale"})&&
-          job.Todo.Any(x=>x.StartsWith("Config.wtf")||x.StartsWith("한국어 게임 자료"))&&!EasyConfirm(job))throw new OperationCanceledException();
         await Task.Run(()=>job.Prepare());
         w.Check();NoCancel();
         if(job.NeedsClient&&Language.Running(job.Client))throw new IOException("게임을 종료한 뒤 다시 적용하세요.");

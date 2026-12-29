@@ -211,6 +211,29 @@ static class Language {
       return same;
     }
   }
+  // One session only. A cache hit can skip a repeated launch check, never an
+  // installation, a language switch, or the hash of a file being copied.
+  static readonly Dictionary<string,string> verified=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+  static string Stamp(string file){
+    var f=new FileInfo(file);
+    if(!f.Exists||(f.Attributes&FileAttributes.ReparsePoint)!=0)return null;
+    return f.Length+"/"+f.LastWriteTimeUtc.Ticks+"/"+f.CreationTimeUtc.Ticks;
+  }
+  internal static bool ProfileMatch(string folder,Item item,bool reuse){
+    string file=Path.Combine(folder,item.Name);
+    string before=Stamp(file),stored;
+    if(before==null)return false;
+    lock(verified){
+      if(reuse&&verified.TryGetValue(file,out stored)&&stored==before)return true;
+      verified.Remove(file);
+    }
+    if(!Matches(folder,item,false)||before!=Stamp(file))return false;
+    lock(verified){
+      if(verified.Count>=128)verified.Clear();
+      verified[file]=before;
+    }
+    return true;
+  }
   internal static bool Installed(string dir){return !string.IsNullOrEmpty(dir)&&Complete(Folder(dir));}
   static IEnumerable<string> Locations(string dir) {
     if(string.IsNullOrWhiteSpace(dir))yield break;
@@ -257,23 +280,39 @@ static class Language {
     }
     return found.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
   }
+  // Match one setting at a time. Never consume the next line or change comments,
+  // graphics, account names, or the spelling/spacing of other settings.
+  static Regex Assignment(string name,bool values){
+    string pattern=@"^(?<key>[ \t]*SET[ \t]+"+Regex.Escape(name)+@")(?=[ \t""\r\n]|$)";
+    if(values)pattern+=@"(?<gap>[ \t]+|(?=""))(?:""(?<value>[^""\r\n]*)""|(?<value>[^""\s#;]+))(?<tail>[ \t]*(?:(?:#|;|//)[^\r\n]*)?)(?=\r?$)";
+    return new Regex(pattern,RegexOptions.IgnoreCase|RegexOptions.Multiline|RegexOptions.CultureInvariant);
+  }
   internal static string Setting(string text,string name) {
-    var matches=Regex.Matches(text,"(?im)^[ \\t]*SET[ \\t]+"+Regex.Escape(name)+"[ \\t]+\"?([^\"\\s]+)");
-    return matches.Count==0 ? "" : matches[matches.Count-1].Groups[1].Value;
+    var matches=Assignment(name,true).Matches(text);
+    return matches.Count==0?"":matches[matches.Count-1].Groups["value"].Value;
   }
   internal static string Set(string text,string name,string value) {
-    string nl=text.Contains("\r\n") || !text.Contains("\n")?"\r\n":"\n";
-    var re=new Regex("(?im)^([ \\t]*SET[ \\t]+"+Regex.Escape(name)+"[ \\t]+)(?:\"[^\"\\r\\n]*\"|[^\\s]+)");
-    if(!re.IsMatch(text)) return text+(text.Length==0 || text.EndsWith("\n")?"":nl)+"SET "+name+" \""+value+"\""+nl;
-    return re.Replace(text,m=>m.Groups[1].Value+"\""+value+"\"");
+    var re=Assignment(name,true);
+    int count=Assignment(name,false).Matches(text).Count;
+    if(text.IndexOf('\0')>=0||re.Matches(text).Count!=count)
+      throw new InvalidDataException("Config.wtf의 "+name+" 설정을 읽지 못했습니다. 원본을 보존했습니다.");
+    if(count==0){
+      string nl=text.Contains("\r\n") || !text.Contains("\n")?"\r\n":"\n";
+      return text+(text.Length==0 || text.EndsWith("\n")?"":nl)+"SET "+name+" \""+value+"\""+nl;
+    }
+    return re.Replace(text,m=>{
+      string gap=m.Groups["gap"].Value;
+      if(gap.Length>0&&m.Groups["value"].Value==value)return m.Value;
+      return m.Groups["key"].Value+(gap.Length==0?" ":gap)+"\""+value+"\""+m.Groups["tail"].Value;
+    });
   }
   internal static string Config(string current,bool ko,bool local,int auth) {
     if(ko){
       current=Set(current,"locale","koKR");
-      if(Setting(current,"installLocale").Equals("enUS",SafeFiles.Ci))
-        current=Set(current,"installLocale","koKR");
+      if(Assignment("installLocale",false).IsMatch(current))current=Set(current,"installLocale","koKR");
     }
     if(local){
+      if(auth<1||auth>65535)throw new InvalidDataException("서버 로그인 포트를 확인하세요.");
       current=GameConnection.RemoveVendorPortal(current);
       current=Set(current,"realmlist",auth==3724?"127.0.0.1":"127.0.0.1:"+auth);
     }

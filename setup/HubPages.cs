@@ -24,8 +24,8 @@ sealed partial class Hub {
     B(ko,"폴더 선택","folder",3,613,5,155,40,()=>ChooseKo(null),14).AccessibleName="한글 자료 폴더 선택";
     var how=Box(p,0,289,780,126,Design.Card);
     L(how,"서버 한글 패치와 게임의 한글 화면·음성은 별개입니다.",13,8,750,31,15,Design.Clear,true);
-    L(how,"영문판에는 Data\\koKR가 없습니다. 한글 자료가 없다면 ‘한국어로 실행’을 끄고 이용하세요.",13,44,755,29,14,Design.Sub);
-    L(how,"SF판으로 접속이 안 되면 ‘내 서버로 연결’을 저장하세요. 계속 실패하면 일반 18414 게임을 선택하세요.",13,77,755,29,14,Ui.Quiet);
+    L(how,"이 PC에서 18414용 한글 자료를 찾으면 자동으로 적용합니다. 자료가 없으면 기존 언어를 유지합니다.",13,44,755,29,14,Design.Sub);
+    L(how,"게임 시작 시 Config.wtf를 확인해 이 PC로 연결합니다. 변경 전에 기존 설정을 백업합니다.",13,77,755,29,14,Ui.Quiet);
     language.Checked=source!=null||game!=null&&Language.Installed(Path.GetDirectoryName(game));
     foreach(var option in new[]{language,local})option.CheckedChanged+=(s,e)=>{if(page==4)PlanCheck();};
   }
@@ -34,7 +34,7 @@ sealed partial class Hub {
     string[] notes={
       "‘서버 설치’에서 두 파일을 자동으로 받습니다.\n이미 받은 7z는 풀지 말고 함께 끌어 놓으세요.\n한도 초과 시 받은 파일은 두고 나중에 시도하세요.",
       "로컬 AI 모델은 약 1.5 GB입니다.\n한글 패치는 서버에 자동으로 적용됩니다.\n월드는 worldserver_patched.exe로 켭니다.",
-      "‘클라이언트 설치’로 영문판과 애드온을 받으세요.\n보유한 18414 게임은 ‘폴더 선택’으로 연결하세요.\n한글판이 있다면 게임 설정 → 한글 자료 찾기",
+      "‘클라이언트 설치’로 영문판과 애드온을 받으세요.\n보유한 18414 게임은 ‘폴더 선택’으로 연결하세요.\n한글 자료가 있으면 자동으로 한국어를 설정합니다.",
       "계정을 만든 뒤 ‘게임 시작’을 누르세요.\n기존 계정의 GM 권한을 바꾸면 다시 로그인하세요.\n게임을 종료한 후 ‘서버 끄기’를 누르세요."
     };
     for(int i=0;i<4;i++){
@@ -162,7 +162,8 @@ sealed partial class Hub {
       if(dlg.ShowDialog(this)!=DialogResult.OK){PlanCheck();return;}
       if(server){SwitchRoot=dlg.Installed;SwitchWorld=null;Close();return;}
       GameChosen(dlg.Installed);
-      Status("클라이언트와 GM 미니바, 봇 대화 설치 완료",100);
+      home.ResetView();
+      Status(Language.Installed(Path.GetDirectoryName(game))?"한국어 게임과 애드온 2종 설치 완료":Core.MissingLanguage,100);
     }
   }
   async void ConnectDroppedServer(string path){
@@ -185,18 +186,19 @@ sealed partial class Hub {
   }
   async Task ConnectFolder(bool server,string folder){
     var w=new WorkReport();SetBusy(w);
-    string path;
+    string path,profileNote=null;
     try{
       Status("폴더와 빌드 버전을 확인합니다.",-1);
       path=await ResolveFolder(server,folder,w);
       if(path==null)return;
       if(!server){
         if(InstallState.CheckGame(path)!=Present.Yes)throw new IOException("빌드 18414 실행 파일과 공통 및 언어 자료가 모두 있는 폴더를 선택하세요.");
-        NoCancel();await Task.Run(()=>DirectInstall.Remember(root,path));
+        NoCancel();profileNote=await Task.Run(()=>Core.ConnectGame(root,path,w,true,0));
+        home.ResetView();
       }
     }finally{Unlock();}
     if(!server){
-      GameChosen(path);Status("클라이언트 폴더를 연결하고 경로를 저장했습니다.",100);return;
+      GameChosen(path);Status(profileNote??"한국어와 이 PC의 접속 주소를 확인했습니다.",100);return;
     }
     if(ServerFiles.SamePath(path,root)){Sync();Status("현재 서버 폴더를 확인했습니다.",100);return;}
     SwitchRoot=path;SwitchWorld=Discovery.WorldSource(path);Close();
@@ -209,8 +211,8 @@ sealed partial class Hub {
     bool kr=ok&&Language.Installed(Path.GetDirectoryName(game));
     string connection="";
     if(ok)try{connection=GameConnection.Read(game).Summary(rt.Auth.Port);}catch(Exception){connection="접속 설정 확인 불가";}
-    gameMeta.Text=ok?(GameConnection.IsSF(game)&&!connection.StartsWith("SF ")?"SF 18414":"빌드 18414")+"   ·   "+connection:"연결 대기";
-    gameMeta.ForeColor=ok&&connection.StartsWith("로컬 주소")?Ui.Teal:Ui.Gold;
+    gameMeta.Text=ok?(kr?"한글 자료 있음":"한글 자료 필요")+"   ·   "+connection:"연결 대기";
+    gameMeta.ForeColor=ok&&kr&&connection.StartsWith("로컬 주소")?Ui.Teal:Ui.Gold;
     Tips.SetToolTip(gameMeta,gameMeta.Text);
     SetPath(koPath,source??(kr?Language.Folder(Path.GetDirectoryName(game)):null),"한글 자료가 있으면 ‘한글 자료 찾기’를 누르세요.");
     }

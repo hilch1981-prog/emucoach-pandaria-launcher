@@ -90,9 +90,6 @@ sealed partial class Hub {
     if(plan.Problem!=null){Status(plan.Problem);Info(plan.Problem);PlanCheck(true);return;}
     await InstallSelected(true);
   }
-  bool EasyConfirm(Core job){
-    return !job.NeedsChanges||Confirm("접속 설정을 백업하고 적용한 뒤 서버를 켭니다. 계속할까요?");
-  }
   void Primary(){
     if(easy||page==6){ApplyReleases();return;}
     Do(true);

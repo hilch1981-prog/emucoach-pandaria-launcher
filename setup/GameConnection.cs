@@ -7,9 +7,9 @@ using System.Text.RegularExpressions;
 // Inspect both without logging the contents of the user's Config.wtf.
 sealed class GameConnection {
   static readonly Regex Lines=new Regex(
-    @"^[ \t]*SET[ \t]+(?<name>realmlist|portal)[ \t]+(?:""(?<v>[^""\r\n]*)""|(?<v>[^""\s]+))(?<rest>[^\r\n]*)(?<end>\r?\n|$)",
+    @"^[ \t]*SET[ \t]+(?<name>realmlist|portal)(?:[ \t]+|(?=""))(?:""(?<v>[^""\r\n]*)""|(?<v>[^""\s]+))(?<rest>[^\r\n]*)(?<end>\r?\n|$)",
     RegexOptions.IgnoreCase|RegexOptions.CultureInvariant|RegexOptions.Multiline);
-  static readonly Regex Endpoint=new Regex(@"^[ \t]*SET[ \t]+(?:realmlist|portal)(?=[ \t\r\n]|$)",
+  static readonly Regex Endpoint=new Regex(@"^[ \t]*SET[ \t]+(?:realmlist|portal)(?=[ \t""\r\n]|$)",
     RegexOptions.IgnoreCase|RegexOptions.CultureInvariant|RegexOptions.Multiline);
   internal string Address;
   string localPortal;
@@ -92,8 +92,8 @@ sealed class GameConnection {
   internal string Summary(int port){
     if(Conflicting)return "여러 접속 설정이 달라 확인 필요";
     if(port<1||port>65535)return "서버 로그인 포트 확인 불가";
-    if(CanRepair)return "SF 접속 설정 남음 · 게임 시작 시 수정 가능";
-    if(CanFix(port))return "로그인 포트 다름 · 게임 시작 시 수정 가능";
+    if(CanRepair)return "SF 접속 설정 남음 · 게임 시작 시 자동 적용";
+    if(CanFix(port))return "로그인 포트 다름 · 게임 시작 시 자동 적용";
     if(localPortal!=null&&!Matches(localPortal,port))return "로컬 portal 포트 확인 필요";
     if(ExternalPortal)return "외부 portal 설정 있음 · 로컬 연결 확인 필요";
     if(string.IsNullOrEmpty(Address))return "접속 주소 미설정";

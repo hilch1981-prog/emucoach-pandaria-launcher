@@ -206,19 +206,28 @@ sealed class Welcome:Studio {
     using(var dlg=new InstallMedia(server,detected,game,archive,server?companion??heldWorld:null)){
       if(dlg.ShowDialog(this)!=DialogResult.OK)return;
       if(!server){
-        game=dlg.Installed;pickedGame=true;RefreshFiles();Status("게임과 애드온 2종 설치 완료",100);
+        game=dlg.Installed;pickedGame=true;RefreshFiles();Status(Language.Installed(Path.GetDirectoryName(game))?"한국어 게임과 애드온 2종 설치 완료":Core.MissingLanguage,100);
       }else{
         detected=dlg.Installed;heldWorld=null;NewlyInstalled=true;RefreshFiles();Connect();
       }
     }
   }
-  void Connect(){
+  async void Connect(){
     if(Busy)return;
     TouchSetup();
-    if(!Discovery.IsServer(detected))throw new IOException("서버 경로를 확인하세요.");
-    ServerFiles.RequireBase(detected,false);
-    if(pickedGame&&Discovery.ValidExe(game))DirectInstall.Remember(detected,game);
-    Selected=detected;SelectedWorld=heldWorld??Discovery.WorldSource(Selected);
-    DialogResult=DialogResult.OK;Close();
+    try{
+      if(!Discovery.IsServer(detected))throw new IOException("서버 경로를 확인하세요.");
+      ServerFiles.RequireBase(detected,false);
+      if(pickedGame&&Discovery.ValidExe(game)){
+        var w=new WorkReport();Lock(w);
+        try{
+          NoCancel();
+          string note=await Task.Run(()=>Core.ConnectGame(detected,game,w,true,0));
+          if(note!=null)Status(note,100);
+        }finally{Unlock();}
+      }
+      Selected=detected;SelectedWorld=heldWorld??Discovery.WorldSource(Selected);
+      DialogResult=DialogResult.OK;Close();
+    }catch(Exception ex){Error(ex);}
   }
 }

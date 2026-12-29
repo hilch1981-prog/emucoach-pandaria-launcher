@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.4.4.0")]
-[assembly:AssemblyFileVersion("3.4.4.0")]
+[assembly:AssemblyVersion("3.4.5.0")]
+[assembly:AssemblyFileVersion("3.4.5.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -238,8 +238,10 @@ partial class Main : LauncherWindow {
     if (pending != null) pending.Dispose();
     pending = null;
   }
+  readonly WorldStartup worldStartup=new WorldStartup();
   void Go(int next, Process p = null) {
     DropProcess();
+    worldStartup.Reset();
     phase = next;
     pending = p;
     since = DateTime.UtcNow;
@@ -360,7 +362,8 @@ partial class Main : LauncherWindow {
       if (s.Ready) {
         if (pending != null && s.Pid != pending.Id) { Fail(s.Name + " PID가 변경되었습니다."); return; }
         StartNext();
-      } else if (Seconds > (phase == 3 ? 600 : phase == 1 ? 120 : 90)) {
+      } else if (phase==3? !worldStartup.StillWaiting(Seconds,pending!=null&&s.Pid==pending.Id?pending:null)
+                          : Seconds>(phase==1?120:90)) {
         Fail(s.Name + " 응답이 늦습니다. 프로세스는 유지했습니다. 콘솔과 로그를 확인하세요.");
       }
       return;
@@ -567,7 +570,7 @@ partial class Main : LauncherWindow {
     }
     if (Run(client, Path.GetDirectoryName(client))) {
       runtime.Log("게임 실행 요청  "+Path.GetFileName(client)+"  빌드 18414");
-      Say("게임을 실행했습니다.");
+      Say(languageNotice??"게임을 실행했습니다.");
     }
   }
   bool Run(string f, string cwd, string args = "") {

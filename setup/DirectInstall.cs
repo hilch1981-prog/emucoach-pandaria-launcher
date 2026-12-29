@@ -99,8 +99,8 @@ static class DirectInstall {
       Root=root??ArchiveSource.Cache(parent),StandaloneGame=root==null,
       ClientExe=exe,PublishClient=Path.GetDirectoryName(published),RepairAddons=true
     };
-    task.On.UnionWith(new[]{"gm","chat","local"});
-    if(Language.Installed(Path.GetDirectoryName(exe)))task.On.Add("locale");
+    task.On.UnionWith(new[]{"gm","chat"});
+    task.ClientDefaults(false);
     w.Send("GM 미니바와 봇 대화의 최신 버전을 확인합니다.",-1);
     task.Inspect();
     if(task.Skips.Count!=0)throw new IOException(string.Join("\n",task.Skips));
@@ -109,8 +109,7 @@ static class DirectInstall {
     foreach(string id in new[]{"gm","chat"})
       if(task.Addon(id,false)!=0)throw new IOException(E81Channel.For(id).Title+" 설치를 확인하지 못했습니다.");
   }
-  // A folder selection changes only the launcher preference. Changing Config.wtf or
-  // addons on a pre-existing client stays in the normal backed-up Apply workflow.
+  // A new client was configured in its staging folder. Save the final path only after publication.
   internal static void Remember(string root,string exe) {
     if(!Discovery.ValidExe(exe)||!Discovery.IsServer(root))throw new IOException("서버와 게임의 설치 경로를 확인하세요.");
     ServerFiles.RequireBase(root,false);

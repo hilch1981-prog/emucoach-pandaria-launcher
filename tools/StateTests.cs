@@ -10,6 +10,12 @@ partial class ReleaseTests {
     catch(InvalidDataException){return true;}catch(IOException){return true;}
   }
   static void ObjectiveTests(){
+    foreach(string name in new[]{"pandaria_ko_objective_0002","WORLD.PANDARIA_KO_OBJECTIVE_0002","world.`pandaria_ko_objective_0002`"}){
+      Test(Reject(()=>WorldDataFix.Parse("DELETE FROM "+name+" WHERE objective_id=1;")),
+           "unrelated corrections cannot overwrite archived objective translations");
+    }
+    Test(WorldDataFix.Parse("UPDATE sample SET label='pandaria_ko_objective_0002' WHERE id=1;").Tables.SequenceEqual(new[]{"sample"}),
+         "a literal table name in translated text is harmless");
     const string header="INSERT INTO `locales_quest_objective` (`id`,`locale`,`description`) VALUES\n";
     const string update="ON DUPLICATE KEY UPDATE `description`=VALUES(`description`);\n";
     const string single="INSERT INTO locales_quest_objective (id,locale,description) VALUES (31,1,'기존 문구') ON DUPLICATE KEY UPDATE description=VALUES(description);\n";
@@ -285,6 +291,20 @@ partial class ReleaseTests {
     string korean=Language.Config(orig,true,true,36724);
     Test(GameConnection.Parse(korean).Local(36724)&&!GameConnection.Parse(korean).Local(3724)&&
       Language.Setting(korean,"locale")=="koKR"&&Language.Setting(korean,"installLocale")=="koKR","honor configured login port and selected locale");
+    string gb="  SeT locale \"enGB\"  # UK\nSET installLocale \"enGB\"\nSET gxWindow \"1\"\n";
+    string converted=Language.Config(gb,true,true,3724);
+    Test(converted=="  SeT locale \"koKR\"  # UK\nSET installLocale \"koKR\"\nSET gxWindow \"1\"\nSET realmlist \"127.0.0.1\"\n"&&
+      Language.Config(converted,true,true,3724)==converted,"UK locale and installLocale, insert default local realm, preserve LF and comments");
+    string compact="SET locale\"enUS\"\r\nSET realmlist\"old.example\"\r\n";
+    Test(Language.Config(compact,true,true,3724)=="SET locale \"koKR\"\r\nSET realmlist \"127.0.0.1\"\r\n",
+        "normalize quoted settings with a missing space, without creating a duplicate");
+    Test(Language.Config("",true,true,3724)=="SET locale \"koKR\"\r\nSET realmlist \"127.0.0.1\"\r\n"&&
+      Language.Config(gb,false,true,3724).StartsWith(gb),"new profile, or no Korean assets leaves the original language");
+    Test(Reject(()=>Language.Config("SET locale \"enUS\n",true,true,3724))&&
+         Reject(()=>Language.Config("SET realmlist \"x\" extra",true,true,3724))&&
+         Reject(()=>Language.Config(gb,true,true,65536)),"broken setting or invalid port fails before write");
+    Test(Language.Config("SET locale \"enUS\"\nSET Locale \"enGB\"\n",true,true,3724)
+      =="SET locale \"koKR\"\nSET Locale \"koKR\"\nSET realmlist \"127.0.0.1\"\n","all duplicated language assignments agree");
     var standard=GameConnection.Parse(next);
     var changedPort=GameConnection.Parse(korean);
     Test(standard.Local(3724)&&!standard.CanFix(3724)&&standard.CanFix(36724)&&!standard.Local(36724)&&
@@ -304,6 +324,9 @@ partial class ReleaseTests {
       !GameConnection.Parse(custom).CanRepair,"retain a custom portal and do not imply local login");
     Test(!GameConnection.Parse(old+"SET realmlist \"different.invalid\"\n").CanRepair&&
       !GameConnection.Parse(old.Replace("127.0.0.1","example.invalid")).CanRepair,"no automatic repair of mixed custom realms");
+    Test(GameConnection.Parse("SET portal\"other.example:1118\"\n").OtherPortal&&
+      !Language.Config("SET portal\"logon.stormforge.gg:1118\"\n",false,true,3724).Contains("stormforge"),
+      "recognize compact quoted portal settings before confirming local login");
     var comments=Language.Config("# SET portal \"unchanged\"\n set PoRtAl LOGON.STORMFORGE.GG:1118   # note\n",false,true,3724);
     Test(comments.Contains("# SET portal \"unchanged\"")&&comments.Contains("# note")&&!comments.Contains("STORMFORGE")&&
        !comments.Contains("\r"),"portal cleanup preserves comments and line endings");
@@ -313,7 +336,27 @@ partial class ReleaseTests {
     Test(!Native.SelectionActive(0)&&!Native.SelectionActive(4)&&Native.SelectionActive(1)&&Native.SelectionActive(3),
       "only an active console selection blocks command input");
   }
+  static void WorldStartupChecks(){
+    var timed=new WorldStartup();
+    Test(timed.Wait(0,0)&&timed.Wait(600,0)&&!timed.Wait(601,0),"no disk progress retains normal world timeout");
+    timed.Reset();
+    Test(timed.Wait(0,null)&&!timed.Wait(601,null),"unknown I/O cannot extend startup");
+    timed.Reset();
+    Test(timed.Wait(1,30000)&&timed.Wait(580,100000)&&timed.Wait(612,210000)&&
+      timed.Wait(725,310000)&&timed.Wait(892,600000),"recent measured world reads extend a slow launch");
+    Test(!timed.Wait(1073,600000),"stalled world does not wait indefinitely");
+    timed.Reset();
+    Test(!timed.Wait(601,50000000),"new process cannot inherit an earlier read delta");
+    timed.Reset();
+    Test(timed.Wait(0,0)&&timed.Wait(600,1)&&!timed.Wait(601,2),"tiny transfers do not imply progress");
+    timed.Reset();
+    Test(timed.Wait(10,1)&&timed.Wait(590,600000)&&!timed.Wait(1801,9000000),"hard limit even when reading");
+    using(var p=System.Diagnostics.Process.GetCurrentProcess()){
+      Test(WorldStartup.ReadBytes(p).HasValue,"process read measurement available");
+    }
+  }
   static void States(string path){
+    WorldStartupChecks();
     FeedbackChecks(path);
     InstallMediaChecks(path);
     HomeAndSetup(path);
