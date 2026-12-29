@@ -398,6 +398,8 @@ partial class Main {
       title = phase == 10 ? "월드 종료 대기  ·  "+Clock(DateTime.UtcNow-since) : phase == 11 ? "로그인 서버 종료 중" : "데이터베이스 종료 중";
       text = phase!=10?"서비스가 순서대로 종료될 때까지 런처를 열어 두세요.":
         stopMarker?"종료 기록 확인 · 프로세스가 끝날 때까지 기다려 주세요.":
+        runtime.World.State==ServiceState.Starting?"월드 포트 닫힘  ·  종료 확인 전까지 DB를 유지합니다.":
+        Seconds>180?"월드 종료 대기를 연장했습니다. 창을 닫지 마세요.":
         Seconds>=30?"콘솔에서 글자를 선택했다면 Esc로 해제하세요. 창은 닫지 마세요.":
         "콘솔 창을 닫지 마세요. 월드가 꺼진 뒤 로그인 서버와 DB를 종료합니다.";
       tone = Ui.Gold;

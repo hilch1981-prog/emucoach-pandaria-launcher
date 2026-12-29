@@ -336,8 +336,8 @@ partial class ReleaseTests {
     Test(!Native.SelectionActive(0)&&!Native.SelectionActive(4)&&Native.SelectionActive(1)&&Native.SelectionActive(3),
       "only an active console selection blocks command input");
   }
-  static void WorldStartupChecks(){
-    var timed=new WorldStartup();
+  static void WorldWaitChecks(){
+    var timed=new WorldWait();
     Test(timed.Wait(0,0)&&timed.Wait(600,0)&&!timed.Wait(601,0),"no disk progress retains normal world timeout");
     timed.Reset();
     Test(timed.Wait(0,null)&&!timed.Wait(601,null),"unknown I/O cannot extend startup");
@@ -351,12 +351,36 @@ partial class ReleaseTests {
     Test(timed.Wait(0,0)&&timed.Wait(600,1)&&!timed.Wait(601,2),"tiny transfers do not imply progress");
     timed.Reset();
     Test(timed.Wait(10,1)&&timed.Wait(590,600000)&&!timed.Wait(1801,9000000),"hard limit even when reading");
+    timed.Reset(true);
+    Test(timed.Wait(0,0)&&timed.Wait(180,0)&&!timed.Wait(181,0),"idle shutdown keeps the 3 minute cutoff");
+    timed.Reset(true);
+    Test(timed.Wait(0,null)&&!timed.Wait(181,null),"unmeasurable shutdown does not invent progress");
+    timed.Reset(true);
+    Test(timed.Wait(0,0)&&timed.Wait(165,100000)&&timed.Wait(300,120000)&&timed.Wait(360,120000),
+      "same world reading after a shutdown request can finish normally");
+    Test(!timed.Wait(481,120000),"shutdown expires when sustained reads stop");
+    timed.Reset(true);
+    Test(timed.Wait(175,null,true)&&timed.Wait(354,null,true)&&!timed.Wait(356,null,true),
+      "port closing grants one grace period, never a new one for every tick");
+    timed.Reset(true);
+    Test(timed.Wait(150,null,true)&&timed.Wait(310,null,true,true)&&timed.Wait(360,null,true,true)&&
+         !timed.Wait(491,null,true,true),"shutdown log marker counts exactly once");
+    timed.Reset(true);
+    Test(timed.Wait(0,0)&&timed.Wait(180,500)&&!timed.Wait(181,550),"tiny shutdown reads do not count");
+    timed.Reset(true);
+    bool slow=timed.Wait(0,0);
+    for(int i=5;i<=1800;i+=5)slow&=timed.Wait(i,(ulong)i*20000);
+    Test(slow&&!timed.Wait(1801,46000000,true,true),"busy world shutdown has a hard 30 minute cutoff");
+    timed.Reset(true);
+    Test(!timed.Wait(181,20000000),"a different PID cannot inherit previous shutdown activity");
+    timed.Reset();
+    Test(timed.Wait(600,null,true,true)&&!timed.Wait(601,null,true,true),"stale shutdown signals never extend launch");
     using(var p=System.Diagnostics.Process.GetCurrentProcess()){
-      Test(WorldStartup.ReadBytes(p).HasValue,"process read measurement available");
+      Test(WorldWait.ReadBytes(p).HasValue,"process read measurement available");
     }
   }
   static void States(string path){
-    WorldStartupChecks();
+    WorldWaitChecks();
     FeedbackChecks(path);
     InstallMediaChecks(path);
     HomeAndSetup(path);

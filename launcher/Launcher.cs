@@ -238,10 +238,10 @@ partial class Main : LauncherWindow {
     if (pending != null) pending.Dispose();
     pending = null;
   }
-  readonly WorldStartup worldStartup=new WorldStartup();
+  readonly WorldWait worldWait=new WorldWait();
   void Go(int next, Process p = null) {
     DropProcess();
-    worldStartup.Reset();
+    worldWait.Reset(next==10);
     phase = next;
     pending = p;
     since = DateTime.UtcNow;
@@ -362,7 +362,7 @@ partial class Main : LauncherWindow {
       if (s.Ready) {
         if (pending != null && s.Pid != pending.Id) { Fail(s.Name + " PID가 변경되었습니다."); return; }
         StartNext();
-      } else if (phase==3? !worldStartup.StillWaiting(Seconds,pending!=null&&s.Pid==pending.Id?pending:null)
+      } else if (phase==3? !worldWait.StillWaiting(Seconds,pending!=null&&s.Pid==pending.Id?pending:null)
                           : Seconds>(phase==1?120:90)) {
         Fail(s.Name + " 응답이 늦습니다. 프로세스는 유지했습니다. 콘솔과 로그를 확인하세요.");
       }
@@ -380,12 +380,18 @@ partial class Main : LauncherWindow {
         runtime.Log(exitWarning ?? "월드 정상 종료 기록 확인");
         StopLogin();
       }
-      else if (Seconds > 180) Fail("월드 종료 대기 3분 초과 · 로그인 서버와 DB 유지. 콘솔 선택 상태와 서버 로그를 확인하세요.");
-      else if(Seconds>=stopReportAt){
-        stopReportAt=Seconds+15;
-        try{stopMarker=ServerRuntime.HasEnding(Path.Combine(runtime.Repack,"Server.log"),since,"Halting process...");}
-        catch(IOException){}catch(UnauthorizedAccessException){}
-        runtime.Log("월드 종료 대기  "+Seconds+"초  ·  PID "+watchedPid+"  ·  Halting "+(stopMarker?"기록 확인":"미확인")+"  ·  로그인 서버와 DB 유지");
+      else {
+        int elapsed=Seconds;
+        if(elapsed>=stopReportAt){
+          stopReportAt=elapsed+15;
+          try{stopMarker=ServerRuntime.HasEnding(Path.Combine(runtime.Repack,"Server.log"),since,"Halting process...");}
+          catch(IOException){}catch(UnauthorizedAccessException){}
+          runtime.Log("월드 종료 대기  "+elapsed+"초  ·  PID "+watchedPid+"  ·  Halting "+(stopMarker?"기록 확인":"미확인")+"  ·  로그인 서버와 DB 유지");
+        }
+        var original=pending!=null&&runtime.World.Pid==pending.Id?pending:null;
+        if(!worldWait.StillWaiting(elapsed,original,runtime.World.State==ServiceState.Starting,stopMarker))
+          Fail((elapsed>1800?"월드 종료 대기 30분 초과":"최근 3분간 월드 종료 진행을 확인하지 못했습니다.")+
+            "  ·  로그인 서버와 DB 유지. 콘솔 선택 상태와 서버 로그를 확인하세요.");
       }
     } else if (phase == 11) {
       if (!runtime.World.Off) { Fail("월드가 다시 실행되어 DB를 유지했습니다."); return; }
