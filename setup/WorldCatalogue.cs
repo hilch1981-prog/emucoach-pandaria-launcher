@@ -21,7 +21,9 @@ sealed partial class Hub {
   bool filling,selecting;
   bool AllVisible{get{return catalogue!=null&&catalogue.Visible;}}
   void MakeCatalogue(Panel host){
-    catalogue=Box(host,0,45,780,389,Design.Canvas);
+    // Build the catalogue off-screen. Only realize native handles for visible
+    // fields after the first filter and the final card sizes are known.
+    catalogue=Put(host,new WallPane{Visible=false,BackColor=Design.Canvas},0,45,780,389);
     L(catalogue,"검색",0,0,40,34,14,Ui.Quiet,true);
     var shell=Box(catalogue,40,0,260,33,Design.Shade);
     shell.Paint+=(s,e)=>{
@@ -116,6 +118,7 @@ sealed partial class Hub {
       case 5:if(!row.Editable||WorldReload.Can(row.Key))return false;break;
       default:if(category.SelectedIndex>=6&&row.Rule.Group!=category.Text)return false;break;
     }
+    if(terms.Length==0)return true;
     var opt=WorldOptions.Field(row.Key);
     string text=row.Key+" "+row.Rule.Caption+" "+row.Rule.Group+" "+row.Rule.Description+" "+(opt==null?"":opt.Label+" "+opt.Hint)+" "+row.Line;
     return terms.All(x=>text.IndexOf(x,StringComparison.OrdinalIgnoreCase)>=0);

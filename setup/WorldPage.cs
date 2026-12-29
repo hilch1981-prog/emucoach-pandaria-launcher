@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 sealed partial class Hub {
   Panel favorites,catalogue;
-  Btn favoriteTab,allTab,resetWorld,openChanges;
+  Btn favoriteTab,allTab,resetWorld,openChanges,reloadWorld;
   Label worldHint;
   WorldDocument document;
   bool bindingWorld;
@@ -43,9 +43,9 @@ sealed partial class Hub {
     favoriteTab=B(p,"주요 설정","conf",1,0,0,132,37,()=>WorldTab(false),14);
     allTab=B(p,"전체 설정","log",3,137,0,164,37,()=>WorldTab(true),14);
     openChanges=B(p,"변경 0","check",3,306,0,119,37,()=>{WorldTab(true);PickTopic("전체");searchWorld.Clear();category.SelectedIndex=0;onlyChanges.Checked=true;FilterWorld();},14);
-    var read=B(p,"다시 읽기","refresh",3,443,0,135,37,Reread,14);
+    reloadWorld=B(p,"다시 읽기","refresh",3,443,0,135,37,Reread,14);
     resetWorld=B(p,"기본값 되돌리기","back",3,589,0,191,37,()=>ResetDefaults(false),14);
-    foreach(var tab in new[]{favoriteTab,allTab,openChanges,resetWorld,read})tab.TabFace=true;
+    foreach(var tab in new[]{favoriteTab,allTab,openChanges,resetWorld,reloadWorld})tab.TabFace=true;
     p.Paint+=(s,e)=>Ui.Rule(e.Graphics,0,36,p.Width,36,Interior.Edge);
     favorites=Box(p,0,45,780,389,Design.Canvas);
     int n=0;
@@ -124,11 +124,11 @@ sealed partial class Hub {
     if(botsOnly)ShowFields(!all);
     if(all&&catalogue==null)MakeCatalogue(panels[3]);
     favorites.Visible=!all&&!botsOnly;
-    if(catalogue!=null)catalogue.Visible=all;
+    if(!all&&catalogue!=null)catalogue.Visible=false;
     favoriteTab.Kind=all?3:1;allTab.Kind=all?1:3;
     favoriteTab.Invalidate();allTab.Invalidate();
     if(!TopLevel)ArrangeInside();else LayoutCatalogue();
-    if(all){FilterWorld();searchWorld.Focus();}
+    if(all){FilterWorld();catalogue.Visible=true;searchWorld.Focus();}
     WorldButtons();
   }
   void Reread(){

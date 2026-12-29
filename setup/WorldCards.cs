@@ -132,7 +132,7 @@ sealed partial class Hub {
     settingsGrid.Columns[1].Width=270+more;
     cardColumns=width>=1060?3:2;
     cardSize=cardColumns*Math.Min(5,Math.Max(2,(rect.Height+6)/77));
-    RenderCards();
+    if(catalogue.Visible||tiles.Count!=0)RenderCards();
   }
   void AddTile(){
     var t=new SettingTile();

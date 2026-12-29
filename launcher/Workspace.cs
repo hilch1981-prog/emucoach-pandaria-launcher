@@ -163,6 +163,7 @@ sealed partial class Hub {
     int edge=(ClientSize.Width-inner)/2;
     guide.Visible=page==4||page==5;
     if(page==3)x=edge;
+    bool shifted=page==3&&Visible&&panels[3].Location!=new Point(x,top);
     heading.Bounds=new Rectangle(x,y,176,45);
     if(heading.Font.Size!=24)heading.Font=Ui.F(24,true);
     subhead.Bounds=new Rectangle(x+(compact?173:0),y+(compact?1:40),compact?466:640,compact?44:29);
@@ -182,6 +183,9 @@ sealed partial class Hub {
     CloseButton.Bounds=new Rectangle(x+677,buttons,103,48);
     if(page==3){
       panels[3].Bounds=new Rectangle(edge,top,inner,434+extra+regionSpace);
+      if(resetWorld!=null&&reloadWorld!=null){
+        reloadWorld.Left=inner-337;resetWorld.Left=inner-191;
+      }
       if(catalogue!=null)LayoutCatalogue();
       if(botsOnly){
         SizeFields();
@@ -194,6 +198,13 @@ sealed partial class Hub {
       MessageLine.Width=Meter.Width=inner-414;
       Activity.Left=(ClientSize.Width-780)/2;
       subhead.Width=compact?inner-178:inner;
+      // WinForms copies child pixels when a panel moves. The custom controls
+      // paint an absolute crop of the room, so those pixels have a new origin.
+      if(shifted){
+        foreach(Control c in panels[3].Controls)if(c is Btn&&c.Visible)c.Invalidate();
+        foreach(Control c in new Control[]{heading,subhead,footerOptions,MessageLine,preview,apply,CloseButton})
+          if(c.Visible)c.Invalidate(true);
+      }
     }else{
       divider.Width=780;footerOptions.Width=786;
     }
