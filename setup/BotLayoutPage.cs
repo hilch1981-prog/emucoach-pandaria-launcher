@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -32,7 +33,8 @@ sealed class BotLayoutPicker : Studio {
 }
 
 sealed partial class Hub {
-  async void ChooseBotLayout(){
+  void ChooseBotLayout(){ApplyBotLayout(null);}
+  async void ApplyBotLayout(BotLayout preset){
     if(Busy||page!=3)return;
     Core writer=null;
     try{
@@ -40,20 +42,21 @@ sealed partial class Hub {
       if(!Lookup(MapWorkers.Bots,out row)||!row.Editable||!row.Rule.Valid(row.Value))
         throw new IOException("저장된 봇 설정값을 확인할 수 없습니다. 월드 설정을 다시 읽어 주세요.");
       ReadValues(false);
-      if(draft.ContainsKey(MapWorkers.Bots)){
-        Info("편집 중인 봇 인원은 아직 저장되지 않았습니다. 먼저 ‘변경 저장’을 누르거나 편집을 취소하세요.");return;
+      if(draft.ContainsKey(MapWorkers.Bots)||draft.Keys.Any(k=>k=="PlayerBots.DynamicManagement"||k=="PlayerBots.ForceActive"||k=="PlayerBots.PlayerbotEnableWorld")){
+        Info("편집 중인 봇 인원·동적 관리 설정은 아직 저장되지 않았습니다. 먼저 ‘변경 저장’을 누르거나 편집을 취소하세요.");return;
       }
       var state=new ServerRuntime(root);state.Poll();
       if(state.Issue!=null)throw new IOException(state.Issue);
       if(state.Busy){
         Info("지역 배치는 서버를 완전히 끈 뒤에 변경할 수 있습니다.\n메인에서 ‘서버 끄기’를 누르고 종료 후 다시 열어 주세요.\n봇 설정값과 실제 접속 인원은 다를 수 있습니다.");return;
       }
-      BotLayout chosen;
-      using(var dialog=new BotLayoutPicker(row.Value)){
+      BotLayout chosen=preset;
+      if(chosen==null)using(var dialog=new BotLayoutPicker(row.Value)){
         if(dialog.ShowDialog(this)!=DialogResult.OK||dialog.Requested==null)return;
         chosen=dialog.Requested;
       }
       var doc=document;
+      if(chosen.Dynamic&&!BotLayout.ReadyForDynamic(doc)){Info("봇 설정 → 필드·인원에서 필드 봇과 필드 봇 동적 관리를 켜고 봇 강제 활성화를 끈 뒤 저장해 주세요.");return;}
       var work=new WorkReport();
       SetBusy(work);Status("현재 봇 배치를 확인합니다.",-1);
       var current=await Task.Run(()=>new Core(work){Root=root}.BotZones(doc,null,null));
@@ -72,12 +75,15 @@ sealed partial class Hub {
       writer=new Core(work){Root=root};
       var result=await Task.Run(()=>writer.BotZones(doc,current,chosen));
       if(!writer.ZoneVerified||result!=chosen)throw new IOException("배치 저장 결과를 확인할 수 없습니다.");
+      home.ActiveLayout=result.Name;
+      readZones=writer.VerifiedFields;fieldsRefresh=DateTime.MinValue;fieldFailure=null;
+      if(density!=null&&result.Dynamic)density.SelectedIndex=Array.IndexOf(BotLayout.DynamicChoices,result);
       Status("배치 저장 확인  ·  다음 서버 실행 시 적용",100);
       using(var done=new Review("다음 서버 재실행 시 적용됩니다","지역별 인원 저장을 확인했습니다. 점검용 DB는 종료했습니다.",
         "저장한 배치    "+result.Summary+"\r\n이전 배치    "+current.Summary+
         "\r\n\r\n메인 화면에서 ‘서버 켜기’를 누른 뒤 부가 설정 옆의 접속 봇 수를 확인하세요."+
-        "\r\n활성 지역과 봇 설정값, AI 대화는 그대로 유지했습니다."+
-        "\r\n\r\n이전 배치는 월드 설정 → 지역 배치에서 ‘"+current.Name+"’을 선택해 복구할 수 있습니다.",null,writer.Backup.Where))
+        "\r\n레벨·진영 제한과 봇 설정값, AI 대화는 그대로 유지했습니다."+
+        "\r\n\r\n이전 배치는 봇 설정 → 지역 배치에서 ‘"+current.Name+"’을 선택해 복구할 수 있습니다.",null,writer.Backup.Where))
         done.ShowDialog(this);
     }catch(Exception ex){
       if(writer!=null&&writer.Backup!=null&&writer.Backup.Used){
@@ -85,6 +91,6 @@ sealed partial class Hub {
           writer.ZoneCommitRequested?"DB 저장 여부를 확인할 수 없습니다. 미리보기에서 다시 확인하세요.":"저장 전 작업을 중단했습니다.";
         Error(new IOException(stage+"\n"+ex.Message+"\n백업 폴더    "+writer.Backup.Where));
       }else Error(ex);
-    }finally{if(Busy)Unlock();}
+    }finally{if(Busy)Unlock();if(!IsDisposed&&!Disposing&&botsOnly)PulseFields();}
   }
 }

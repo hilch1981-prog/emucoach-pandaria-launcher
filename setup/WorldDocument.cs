@@ -12,7 +12,7 @@ using System.Text.RegularExpressions;
 // b,t / i / f are the 8.1 boolean, integer and float readers. Upper-case tags
 // mean the stock representation only; the binary's usage is not established.
 sealed class WorldRule {
-  internal string Key,Kind,Default,Group,Description,Bounds;
+  internal string Key,Kind,Default,Group,Description,Bounds,Caption;
   internal int Slot;
   internal static readonly Dictionary<string,WorldRule> Index=ReadIndex();
   static Dictionary<string,WorldRule> ReadIndex(){
@@ -24,8 +24,8 @@ sealed class WorldRule {
         while((line=reader.ReadLine())!=null){
           if(string.IsNullOrWhiteSpace(line))continue;
           var s=line.Split('\t');
-          if(s.Length!=7)throw new InvalidDataException("8.1 설정 기준표를 확인하세요.");
-          all.Add(s[0],new WorldRule{Key=s[0],Kind=s[1],Default=s[2],Group=s[3],Description=s[4],Bounds=s[5],Slot=s[6]=="-"?0:int.Parse(s[6],NumberStyles.HexNumber,CultureInfo.InvariantCulture)});
+          if(s.Length!=8||s[7].Length==0)throw new InvalidDataException("8.1 설정 기준표를 확인하세요.");
+          all.Add(s[0],new WorldRule{Key=s[0],Caption=s[7],Kind=s[1],Default=s[2],Group=s[3],Description=s[4],Bounds=s[5],Slot=s[6]=="-"?0:int.Parse(s[6],NumberStyles.HexNumber,CultureInfo.InvariantCulture)});
         }
       }
     }
@@ -33,7 +33,7 @@ sealed class WorldRule {
   }
   internal static WorldRule Get(string key){
     WorldRule item;
-    return Index.TryGetValue(key,out item)?item:new WorldRule{Key=key,Kind="?",Group="별도 항목",Default="",Description="",Bounds=""};
+    return Index.TryGetValue(key,out item)?item:new WorldRule{Key=key,Caption="별도 항목",Kind="?",Group="별도 항목",Default="",Description="",Bounds=""};
   }
   internal bool Switch {get{return Kind=="b"||Kind=="t"||Kind=="B";}}
   internal bool Int {get{return Kind=="i"||Kind=="I";}}

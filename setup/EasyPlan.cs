@@ -25,7 +25,7 @@ sealed class EasyPlan {
     if(v.Model==Present.Failed){plan.Problem="AI 대화 설정이나 모델을 확인할 수 없습니다. 월드 설정을 확인하세요.";return plan;}
     if(v.Game==Present.Failed){plan.Problem="선택한 게임을 확인할 수 없습니다. 기존 게임 폴더를 확인하세요.";return plan;}
     foreach(var ch in E81Channel.All){
-      bool addon=ch.Id=="gm"||ch.Id=="chat";
+      bool addon=ch.IsAddon;
       if(addon&&v.Game!=Present.Yes)continue;
       var s=releases==null?null:releases.FirstOrDefault(x=>x.Channel==ch);
       if(s==null||!s.Confirmed||s.Info==null||s.Issue!=null||s.Deferred){
@@ -61,7 +61,7 @@ partial class Core {
     if(local.EnabledAI!=(current.Get(Kanana.Flag)=="1")||local.EnabledAI&&!Kanana.Configured(current))
       throw new IOException("AI 대화 설정이 변경되었습니다. 다시 확인하세요.");
     if(local.Game==Present.Yes&&(InstallState.CheckGame(ClientExe)!=Present.Yes||
-       statuses.Any(x=>(x.Channel.Id=="gm"||x.Channel.Id=="chat")&&(!x.Confirmed||x.Modified||x.Missing||x.Issue!=null))))
+       statuses.Any(x=>x.Channel.IsAddon&&(!x.Confirmed||x.Modified||x.Missing||x.Issue!=null))))
       throw new IOException("게임 또는 애드온 파일이 바뀌었습니다. 다시 확인하세요.");
     Work.Check();
   }

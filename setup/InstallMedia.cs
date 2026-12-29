@@ -41,7 +41,7 @@ sealed class InstallMedia:Studio {
     if(server)patch=Row(files,92,"월드",Package.World,()=>Choose(true));
     else {
       var language=Box(options,0,312,780,44,Interior.Well);
-      L(language,"영문판 18414  ·  GM 미니바와 봇 대화 포함  ·  보유한 한글 자료는 ‘게임 설정’에서 연결하세요.",18,4,745,36,14,Design.Clear);
+      L(language,"영문판 18414  ·  애드온 3종 포함  ·  보유한 한글 자료는 ‘게임 설정’에서 연결하세요.",18,4,745,36,14,Design.Clear);
     }
     estimate=L(Box(options,0,361,780,40,Interior.Well),"",18,0,745,40,14,Design.Clear);
     if(server){

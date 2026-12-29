@@ -26,7 +26,7 @@ sealed partial class Hub {
     serverLink.Visible=rt.WorldProblem!=null;
     ShowPresence(clientRow,presence.Game);
     bool gameOk=HasGame;
-    RenderFolder(clientRow.Path,gameOk?Path.GetDirectoryName(game):null,"클라이언트를 설치하면 GM 미니바와 봇 대화도 함께 설치됩니다.");
+    RenderFolder(clientRow.Path,gameOk?Path.GetDirectoryName(game):null,"클라이언트를 설치하면 GM 미니바, 봇 대화, 봇 제어도 함께 설치됩니다.");
     settingsLink.Visible=gameOk;
     koSummary.Text=InstallState.Text(presence.Korean);
     koSummary.ForeColor=InstallState.Ink(presence.Korean);
@@ -55,7 +55,7 @@ sealed partial class Hub {
   void SizeHub(bool working){
     int h=667;
     var size=new Size(844,h);
-    if(ClientSize!=size){
+    if(TopLevel&&ClientSize!=size){
       Point center=new Point(Left+Width/2,Top+Height/2);
       ClientSize=size;
       if(Visible){
@@ -81,6 +81,7 @@ sealed partial class Hub {
     apply.Visible=!working;
     if(easy)easyPage.BringToFront();
     if(working)Activity.BringToFront();
+    if(!TopLevel)ArrangeInside();
   }
   internal async void StartEasy(){
     if(Busy||!easy||versionCheck||!easyStart.Enabled)return;

@@ -25,25 +25,26 @@ partial class Main {
       SafeFiles.NoLinks(root,MotionFile);
       SafeFiles.Atomic(MotionFile,Encoding.ASCII.GetBytes(SceneMoves?"off":"on"));
       SceneMoves=!SceneMoves;UpdateMotion();
-      Say(SceneMoves?"전당 배경의 움직임을 켰습니다.":"배경 움직임을 껐습니다.");
+      Say(SceneMoves?"배경 움직임을 켰습니다.":"배경 움직임을 껐습니다.");
     }catch(Exception ex){Say("배경 설정 저장 실패  "+ex.Message,true);}
   }
   void UpdateMotion(){
     if(scene==null||scene.IsDisposed||Disposing||IsDisposed)return;
     bool visible=SceneMoves&&Enabled&&Visible&&WindowState!=FormWindowState.Minimized&&
       (ActiveForm==null||ActiveForm==this)&&!hubOpen&&!prompting&&!releaseWriting&&!opening&&phase==0&&!SystemInformation.HighContrast;
-    if(visible&&DateTime.UtcNow>=nextMotionCheck){
+    if((visible||reduce!=null&&reduce.Checked)&&DateTime.UtcNow>=nextMotionCheck){
       nextMotionCheck=DateTime.UtcNow.AddSeconds(3);
       try{gameActive=client!=null&&Language.Running(Path.GetDirectoryName(client));}catch{gameActive=true;}
     }
     scene.Interval=ActiveForm==this?40:90;
-    scene.Play(visible&&!gameActive);
+    if(reduce!=null)Conserve(ShouldConserve(reduce.Checked,opening||starting,runtime.World.Ready||runtime.World.State==ServiceState.Starting,gameActive,WindowState==FormWindowState.Minimized));
+    scene.Play(visible&&!gameActive&&!light);
   }
 }
 
 // This surface contains only the diorama. Its timer invalidates the centre
 // of the hall, never the form, text, side panels, charts, server or network.
-sealed class HallScene:Control {
+sealed partial class HallScene:Control {
   readonly Timer pulse=new Timer{Interval=40};
   readonly Stopwatch clock=new Stopwatch();
   Bitmap ground;
@@ -64,10 +65,17 @@ sealed class HallScene:Control {
     SetStyle(ControlStyles.Selectable,false);
     pulse.Tick+=(s,e)=>{if(!Visible||IsDisposed||Disposing)Play(false);else Invalidate();};
   }
-  internal void Reset(Bitmap image,Rectangle area,float scale,int x,int y,bool live){
+  internal void Reset(Bitmap image,Rectangle area,float scale,int x,int y,bool live,bool second=false){
     var backdrop=image.Clone(area,PixelFormat.Format32bppPArgb);
     if(ground!=null)ground.Dispose();
     ground=backdrop;zoom=scale*1344f/1672f;ox=x-area.X;oy=y-area.Y;animated=live;
+    raid=second&&live;
+    if(raid){
+      var r=SceneCycle.Stage;
+      zoom=scale*r.Width/1600f;ox+=scale*r.X;oy+=scale*r.Y;
+      if(guardian!=null){guardian.Dispose();guardian=null;}
+    }
+    AccessibleName=!live?"사용자 배경":raid?"공성전 배경":"고대 전당 배경";
     if(!live)Play(false);
     Invalidate();
   }
@@ -80,7 +88,7 @@ sealed class HallScene:Control {
   protected override void Dispose(bool disposing){
     if(disposing){
       pulse.Dispose();clock.Stop();if(guardian!=null)guardian.Dispose();guardian=null;if(ground!=null)ground.Dispose();ground=null;
-      amber.Dispose();core.Dispose();blue.Dispose();spray.Dispose();dust.Dispose();
+      violet.Dispose();rose.Dispose();amber.Dispose();core.Dispose();blue.Dispose();spray.Dispose();dust.Dispose();
     }
     base.Dispose(disposing);
   }
@@ -225,6 +233,7 @@ sealed class HallScene:Control {
     g.ScaleTransform(zoom,zoom);
     g.SmoothingMode=SmoothingMode.AntiAlias;
     g.InterpolationMode=InterpolationMode.Bilinear;
+    if(raid){RaidFrame(g,t);g.Restore(state);return;}
     // Narrow shafts of dust under the vault, spaced deterministically.
     for(int i=0;i<55;i++){
       float u=Frac(i*.17831+t*(.035+.003*(i%6))),a=Wave(u*Math.PI);

@@ -133,7 +133,7 @@ partial class Main {
       job.On.UnionWith(new[]{"world","ko","names","botfix","zones","guild","ah"});
       if(Kanana.DefaultOn(runtime))job.On.Add("ai");
       if(Discovery.ValidExe(client)){
-        job.On.UnionWith(new[]{"gm","chat","remember","local"});
+        job.On.UnionWith(E81Channel.AddonIds);job.On.UnionWith(new[]{"remember","local"});
         if(Language.Installed(Path.GetDirectoryName(client)))job.On.Add("locale");
       }
       await Task.Run(()=>job.Inspect());

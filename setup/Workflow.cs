@@ -37,7 +37,7 @@ partial class Core {
   DateTime sqlStart;
   bool sqlStarted,InspectionFinished,saveGamePath;
   internal bool ServerSelected {get{return On.Overlaps(new[]{"world","ko","names","guild","botfix","zones","ah","ai"})||Options.Count>0;}}
-  internal bool ClientSelected {get{return On.Overlaps(new[]{"local","locale","gm","chat","remember"});}}
+  internal bool ClientSelected {get{return On.Overlaps(new[]{"local","locale","remember"})||On.Overlaps(E81Channel.AddonIds);}}
   internal bool Includes(Step s) {
     if(s.Id=="updates")return On.Contains("ko")&&Releases.ContainsKey("ko")&&Releases["ko"].Migrations.Any();
     if(s.Id=="conf")return On.Overlaps(new[]{"ko","ai","ah"})||Options.Count>0;

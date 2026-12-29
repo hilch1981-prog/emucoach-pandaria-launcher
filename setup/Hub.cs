@@ -60,6 +60,10 @@ sealed partial class Hub : Studio {
     Activity=Put(this,new ActivityView{Visible=false},248,104,PageWidth,434);
     joined=true;
     ShowPage(index);CheckWithSelection();
+    FormClosing+=(s,e)=>{
+      if(Busy||e.Cancel||e.CloseReason!=CloseReason.UserClosing||TopLevel)return;
+      if(document!=null&&(draft.Count>0||manualModel)&&!Confirm("저장하지 않은 월드 설정을 버리고 이동할까요?"))e.Cancel=true;
+    };
     KeyDown+=(s,e)=>{
       if(page==3&&e.Control&&e.KeyCode==Keys.F&&!Busy){e.SuppressKeyPress=true;WorldTab(true);searchWorld.SelectAll();}
       else if(page==3&&e.Control&&e.KeyCode==Keys.S&&!Busy){e.SuppressKeyPress=true;if(apply.Enabled)Do(true);}
@@ -89,6 +93,11 @@ sealed partial class Hub : Studio {
         Sync();
       }catch(Exception x){Error(x);}
     };
+  }
+  internal bool CanChangePage(int index){
+    if(Busy)return true;
+    if(index!=3&&page!=3){if(index!=page)ShowPage(index);return true;}
+    return false;
   }
   internal void FocusField(string key){
     if(page!=3)return;

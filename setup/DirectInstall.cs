@@ -99,14 +99,14 @@ static class DirectInstall {
       Root=root??ArchiveSource.Cache(parent),StandaloneGame=root==null,
       ClientExe=exe,PublishClient=Path.GetDirectoryName(published),RepairAddons=true
     };
-    task.On.UnionWith(new[]{"gm","chat"});
+    task.On.UnionWith(E81Channel.AddonIds);
     task.ClientDefaults(false);
-    w.Send("GM 미니바와 봇 대화의 최신 버전을 확인합니다.",-1);
+    w.Send("GM 미니바, 봇 대화, 봇 제어의 최신 버전을 확인합니다.",-1);
     task.Inspect();
     if(task.Skips.Count!=0)throw new IOException(string.Join("\n",task.Skips));
     task.Prepare();w.Check();committing();w.Check();
     task.Commit();
-    foreach(string id in new[]{"gm","chat"})
+    foreach(string id in E81Channel.AddonIds)
       if(task.Addon(id,false)!=0)throw new IOException(E81Channel.For(id).Title+" 설치를 확인하지 못했습니다.");
   }
   // A new client was configured in its staging folder. Save the final path only after publication.

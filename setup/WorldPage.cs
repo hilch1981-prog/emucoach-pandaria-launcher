@@ -42,7 +42,7 @@ sealed partial class Hub {
   void World(Panel p){
     favoriteTab=B(p,"주요 설정","conf",1,0,0,132,37,()=>WorldTab(false),14);
     allTab=B(p,"전체 설정","log",3,137,0,164,37,()=>WorldTab(true),14);
-    openChanges=B(p,"변경 0","check",3,306,0,119,37,()=>{WorldTab(true);searchWorld.Clear();category.SelectedIndex=0;onlyChanges.Checked=true;FilterWorld();},14);
+    openChanges=B(p,"변경 0","check",3,306,0,119,37,()=>{WorldTab(true);PickTopic("전체");searchWorld.Clear();category.SelectedIndex=0;onlyChanges.Checked=true;FilterWorld();},14);
     var read=B(p,"다시 읽기","refresh",3,443,0,135,37,Reread,14);
     resetWorld=B(p,"기본값 되돌리기","back",3,589,0,191,37,()=>ResetDefaults(false),14);
     foreach(var tab in new[]{favoriteTab,allTab,openChanges,resetWorld,read})tab.TabFace=true;
@@ -109,7 +109,7 @@ sealed partial class Hub {
     var hundred=B(favorites,"봇 100명","gm",3,252,316,119,38,()=>PutWorld("PlayerBots.PlayerbotAmount","100"),14);
     Tips.SetToolTip(hundred,"봇 설정값만 100으로 편집합니다. 접속 인원이 많으면 ‘지역 배치’도 확인하세요.");
     var workers=B(favorites,"맵 스레드","conf",3,377,316,124,38,()=>{
-      WorldTab(true);onlyChanges.Checked=false;category.SelectedIndex=0;
+      WorldTab(true);PickTopic("전체");onlyChanges.Checked=false;category.SelectedIndex=0;
       searchWorld.Text=MapWorkers.Key;FilterWorld();
       Status("봇 이용 시 1개 권장  ·  변경 저장 후 다음 실행부터 사용합니다.");
     },14);
@@ -120,18 +120,21 @@ sealed partial class Hub {
     LoadValues();
   }
   void WorldTab(bool all){
+    showCatalogue=all;
+    if(botsOnly)ShowFields(!all);
     if(all&&catalogue==null)MakeCatalogue(panels[3]);
-    favorites.Visible=!all;
+    favorites.Visible=!all&&!botsOnly;
     if(catalogue!=null)catalogue.Visible=all;
     favoriteTab.Kind=all?3:1;allTab.Kind=all?1:3;
     favoriteTab.Invalidate();allTab.Invalidate();
+    if(!TopLevel)ArrangeInside();else LayoutCatalogue();
     if(all){FilterWorld();searchWorld.Focus();}
     WorldButtons();
   }
   void Reread(){
     if((draft.Count!=0||manualModel)&&!Confirm("저장하지 않은 편집을 버리고 현재 파일을 다시 읽을까요?"))return;
     LoadValues();
-    if(document!=null)Status("파일을 다시 읽었습니다. "+document.Rows.Count+"개 설정");
+    if(document!=null)Status("파일을 다시 읽었습니다. "+TotalRows+"개 설정");
   }
   bool EnableModel {get{return aiEnabled!=null&&aiEnabled.Enabled&&aiEnabled.Checked&&
     (manualModel||originals.ContainsKey(Kanana.Flag)&&originals[Kanana.Flag]!="1");}}
@@ -172,7 +175,7 @@ sealed partial class Hub {
       }
       WorldRow modelRow;
       if(Lookup("PlayerBots.AI.Model",out modelRow))originals["PlayerBots.AI.Model"]=rt.Get("PlayerBots.AI.Model");
-      allTab.Text="전체 설정 "+doc.Rows.Count;allTab.AccessibleName=allTab.Text;
+      allTab.Text=(botsOnly?"봇 설정 ":"전체 설정 ")+TotalRows;allTab.AccessibleName=allTab.Text;
       int duplicate=doc.Rows.Count(x=>x.Duplicate);
       worldHint.Text="금색 칸은 설정값입니다. 실제 접속 봇이 많으면 서버 종료 후 ‘지역 배치’를 확인하세요.";
       if(doc.Other>0)worldHint.Text="별도 형식 "+doc.Other+"줄은 원본에 보존합니다. 전체 설정에서 읽은 항목을 확인하세요.";
@@ -253,13 +256,15 @@ sealed partial class Hub {
     var invalid=draft.FirstOrDefault(p=>!document.Single[p.Key].Rule.Valid(p.Value));
     bool trouble=invalid.Key!=null;
     openChanges.Text="변경 "+count;openChanges.AccessibleName=openChanges.Text;openChanges.Enabled=draft.Count>0;
-    resetWorld.Enabled=valid;
+    resetWorld.Enabled=valid&&(!botsOnly||showCatalogue);
     apply.Text="변경 저장";apply.Enabled=valid&&count>0&&!trouble;
     preview.Text="미리보기";preview.Enabled=apply.Enabled;
     selectionInfo.ForeColor=trouble?Ui.Red:count>0?Ui.Gold:Design.Sub;
     selectionInfo.Text=!valid?"월드 설정 확인 실패. 파일을 변경하지 않았습니다.":trouble?invalid.Key+"   입력 확인 필요   "+document.Single[invalid.Key].Rule.LimitInfo:
       count>0?count+"개 변경 예정    저장 전에 적용 방식과 변경값을 확인합니다.":
       "8.1 원본은 배포 파일 기준입니다.  중복·보호 항목은 보기 전용입니다.";
+    if(botsOnly&&!showCatalogue)FieldFooter();
+    if(botsOnly&&!TopLevel){bool edits=showCatalogue||count>0;footerOptions.Visible=apply.Visible=preview.Visible=edits;}
     if(settingsGrid!=null)settingsGrid.Invalidate();
   }
   async Task SaveWorld(bool execute){

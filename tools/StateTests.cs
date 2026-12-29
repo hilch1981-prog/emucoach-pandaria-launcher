@@ -34,7 +34,80 @@ partial class ReleaseTests {
     Test(IoBlocked(()=>Core.FilterObjectives(utf.GetBytes(header+rows),new HashSet<string>{"30"},out n)),
          "incomplete legacy group rejected before any write");
   }
+  static void ResourceAndPlacementChecks(string basePath){
+    var s=new LoadSample{Cpu=12,Ram=42,Gpu=8,Vram=20,RamTotal=32*1073741824d,VramTotal=8*1073741824d};
+    var h=new Health(s){Pc=Level.Good,Server=Level.Idle};
+    string reason;
+    Test(TuningProfile.Suggest(h,12,out reason)==2&&TuningProfile.Suggest(h,6,out reason)==1&&TuningProfile.Suggest(h,4,out reason)==0,"explicit three-tier comparison");
+    h.Pc=Level.Medium;
+    Test(TuningProfile.Suggest(h,12,out reason)==1,"sustained pressure lowers suggested tier");
+    h.Pc=Level.Good;h.Server=Level.High;
+    Test(TuningProfile.Suggest(h,12,out reason)==0,"world pressure considered separately");
+    h.Server=Level.Idle;s.Model=ModelState.VideoMemoryError;
+    Test(TuningProfile.Suggest(h,12,out reason)==0&&!TuningProfile.Choices[0].AI,"AI memory failure suggests a non-AI comparison");
+    s.Model=ModelState.Off;s.VramTotal=0;s.SharedLimit=16*1073741824d;
+    Test(TuningProfile.Suggest(h,12,out reason)==-1,"shared GPU memory never replaces a dedicated budget");
+    s.VramTotal=8*1073741824d;s.Gpu=null;
+    Test(TuningProfile.Suggest(h,12,out reason)==-1&&PerformanceJournal.Percent(s.Gpu,true)=="확인 중"&&PerformanceJournal.Percent(s.Gpu)=="확인 불가","absent metrics are not zero");
+    s.Gpu=double.NaN;
+    Test(TuningProfile.Suggest(h,12,out reason)==-1&&PerformanceJournal.Percent(s.Gpu)=="확인 불가","invalid sample cannot recommend high");
+    Test(TuningState.CanSet("","farclip")&&!TuningState.CanSet("","realmlist")&&
+       !TuningState.CanSet("SET farclip \"500\"\nSET FARCLIP \"800\"","farclip")&&!TuningState.CanSet("SET farclip \"broken","farclip"),"graphics keys allow-listed, duplicate and malformed values preserved");
+    var options=TuningKeys.Options("SET accountName \"PRIVATE\"\nSET farclip \"500\"\nSET shadowTextureSize \"800\"\nSET particleDensity \"40\"\nSET PARTICLEDENSITY \"20\"");
+    Test(options.SequenceEqual(new[]{"500","—","—","800"})&&!String.Join(" ",options).Contains("PRIVATE"),"history excludes secrets and ambiguous settings");
+    Test(!global::Main.ShouldConserve(false,true,true,true,true)&&!global::Main.ShouldConserve(true,false,false,false,false)&&
+      global::Main.ShouldConserve(true,true,false,false,false)&&global::Main.ShouldConserve(true,false,true,false,false)&&
+      global::Main.ShouldConserve(true,false,false,true,false)&&global::Main.ShouldConserve(true,false,false,false,true),"opt-in and idle restoration");
+    string root=Path.Combine(basePath,"journal-"+Guid.NewGuid().ToString("N"));
+    Test(IoBlocked(()=>PerformanceJournal.Append(root,"ignored"))&&!Directory.Exists(root),"no log in an unlinked folder");
+    Directory.CreateDirectory(Path.Combine(root,"Repack"));
+    string[] names=PerformanceJournal.Header.Split('\t');
+    Test(names.Length==39&&names[19]==MapWorkers.Bots&&names[20]==Kanana.Flag&&names[33]=="farclip"&&names[36]=="shadowTextureSize","persisted schema matches viewer");
+    string a=String.Join("\t",names.Select(col=>"1")),b=String.Join("\t",names.Select(col=>"2"));
+    PerformanceJournal.Append(root,a);PerformanceJournal.Append(root,"incomplete");
+    string log=PerformanceJournal.Target(root);
+    using(var file=new FileStream(log,FileMode.Append))file.SetLength(PerformanceJournal.Limit);
+    PerformanceJournal.Append(root,b);
+    Test(File.Exists(Path.Combine(PerformanceJournal.Folder(root),"system-previous.tsv"))&&PerformanceJournal.Tail(root,2).SequenceEqual(new[]{b}),"bounded log rolls without malformed rows");
+    File.WriteAllText(log,"custom");
+    Test(IoBlocked(()=>PerformanceJournal.Append(root,a))&&File.ReadAllText(log)=="custom","foreign log file never overwritten");
+    Test(WorldTopics.In(new WorldRow{Key="Rate.XP.Kill"},"경험치",false)&&!WorldTopics.In(new WorldRow{Key="Expensive"},"경험치",false)&&
+      WorldTopics.In(new WorldRow{Key="Instance.IgnoreRaid"},"인던",false)&&WorldTopics.In(new WorldRow{Key="Rate.Health"},"생명력",false),"world card topic shortcuts");
+    Test(WorldTopics.In(new WorldRow{Key=MapWorkers.Bots},"필드·인원",true)&&WorldTopics.In(new WorldRow{Key="PlayerBots.GearScale.85to90"},"장비·레벨",true)&&
+      !WorldTopics.In(new WorldRow{Key="Rate.XP.Kill"},"전체",true),"bot-only filtered even on all");
+    var field=new BotField{Map=870,Zone=5785,Min=85,Max=87,Lower=8,Upper=12};
+    Test(field.Split(12,50)=="6 / 6"&&field.Split(12,60)=="7 / 5"&&field.Split(12,40)=="5 / 7","split examples preserve totals");
+    field.Disabled=67;Test(field.Split(12,40)=="12 / 0","Horde excluded by field rule");
+    field.Disabled=469;Test(field.Split(12,60)=="0 / 12","Alliance excluded by field rule");
+    field.Disabled=1;Test(field.Split(12,50)=="미확인","unknown team policy not guessed");field.Disabled=0;
+    var f=new FieldReport();f.Fields.Add(field);
+    var snap=new Snap{Ok=true};var now=snap.At;
+    Test(FieldReport.Rows(f,snap,now,870,false,12,50).Single()[3]=="0"&&
+      FieldReport.Rows(f,snap,now.AddSeconds(7),870,false,12,50).Single()[3]=="—"&&
+      FieldReport.Rows(f,new Snap{Off=true},now,870,false,12,50).Single()[3]=="—"&&
+      FieldReport.Rows(f,new Snap(),now,870,false,12,50).Single()[3]=="—","offline, failed and stale differ from confirmed empty");
+    var user=new Ent{Map=870,Zone=5785,Level=86,Team=469,InWorld=true};
+    snap.All.Add(user);
+    foreach(int team in new[]{67,469,67,0})snap.All.Add(new Ent{Bot=true,Map=870,Zone=5785,Team=team,InWorld=true});
+    snap.All.Add(new Ent{Bot=true,Map=870,Zone=5785,Team=67,InWorld=false});
+    var row=FieldReport.Rows(f,snap,now,-1,true,12,50).Single();
+    Test(row[2].Contains("86")&&row[3]=="1"&&row[4]=="2"&&row[5]=="1"&&row[8]=="6 / 6","live users and bots separated by field and faction, in-transit excluded");
+    user.Level=80;Test(FieldReport.Rows(f,snap,now,-1,true,12,50).Single()[8]=="레벨 확인","out-of-range users not assumed compatible");
+    var watch=new FieldWatch();watch.Observe(snap,now,false);
+    user.Zone=5841;snap.At=now.AddMinutes(19);watch.Observe(snap,snap.At,false);
+    Test(watch.At==now,"no early movement comparison");
+    snap.At=now.AddMinutes(20);watch.Observe(snap,snap.At,false);
+    Test(watch.Summary.Contains("변경")&&FieldReport.Rows(f,snap,snap.At,-1,true,12,50).Single()[3]=="0","user moved, old field bot counts do not follow");
+    watch.Minutes=30;watch.Observe(snap,now.AddMinutes(51),false);
+    Test(watch.At==now.AddMinutes(20),"stale roster never advances comparison");
+    snap.At=now.AddMinutes(50);watch.Observe(snap,snap.At,false);
+    Test(watch.At==snap.At&&watch.Summary.Contains("동일"),"30 minute comparison");
+    watch.Clear();Test(watch.At==default(DateTime),"end of server session clears observations");
+    Test(BotLayout.DynamicChoices.All(x=>x.WriteAfter(BotLayout.Default).Contains("force_enable=0")&&x.WriteAfter(BotLayout.Default).EndsWith("WHERE zone_type_flags=1")&&
+      !x.WriteAfter(BotLayout.Default).Contains("team_disabled")&&BotLayout.Default.WriteAfter(x).Contains("force_enable=1")),"field presets do not change faction, map or permanent characters");
+  }
   static void HomeAndSetup(string basePath){
+    ResourceAndPlacementChecks(basePath);
     ObjectiveTests();
     Test(MapWorkers.Candidate("4","300")&&MapWorkers.Candidate("2","1")&&
       !MapWorkers.Candidate("1","300")&&!MapWorkers.Candidate("4","0")&&
@@ -400,6 +473,10 @@ partial class ReleaseTests {
     Test(gate(false)==BeforeStart.InstallModel,"server needs the configured AI model");
     v.Model=Present.Failed;Test(gate(true)==BeforeStart.Failed&&gate(false)==BeforeStart.Failed,"failed AI check");
     v.Model=Present.Yes;v.Ai=true;
+    var controller=r.Single(k=>k.Channel.Id=="control");
+    controller.Installed=null;
+    Test(LaunchCheck.Inspect(v,r,true,true).Required.SequenceEqual(new[]{"control"}),"install the missing controller only");
+    controller.Installed=controller.Info.Version;
     r[1].Installed=null;r[2].Missing=true;
     Test(LaunchCheck.Inspect(v,r,true,true).Required.SequenceEqual(new[]{"gm","chat"}),"both addon packages requested, no extras");
     r[1].Installed=r[1].Info.Version;r[2].Missing=false;r[2].Modified=true;

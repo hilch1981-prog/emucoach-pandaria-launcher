@@ -26,7 +26,7 @@ class Step {
 }
 
 partial class Core {
-  public const string Ver = "3.3.0";
+  public const string Ver = "3.5.0";
   public string Root, Client, Error = "";
   public HashSet<string> On = new HashSet<string>();
   public Action<string> Say = s => {};
@@ -42,6 +42,7 @@ partial class Core {
                                           new Part { Id = "gm", Name = "GM 미니바 애드온", Info = "GM 계정용 도구 모음. 일반 유저는 필요 없음" },
                                           new Part { Id = "chat", Name = "봇 대화 애드온", Info = "실제 퀘스트로 나누는 채팅. 자기 화면에만 보임" },
 
+                                          new Part { Id = "control", Name = "봇 제어와 던전 도우미", Info = "파티 관리, 전투 요청, 던전 상태 확인" },
                                           new Part { Id = "ai", Name = "한국어 AI 대화 모델", Info = "귓속말에 한국어로 답함. 약 1.5GB 내려받음" } };
   const string T0 =
       "locales_creature locales_quest locales_quest_objective locales_npc_text locales_gossip_menu_option locales_page_text db_script_string locales_item locales_gameobject locales_creature_text locales_points_of_interest";
@@ -105,6 +106,7 @@ partial class Core {
     new Step { Part = "ko", Id = "conf", Name = "설정 파일", Server = true },
     new Step { Part = "gm", Id = "gm", Name = "GM 미니바" },
     new Step { Part = "chat", Id = "chat", Name = "봇 대화" },
+    new Step { Part = "control", Id = "control", Name = "봇 제어 · 던전" },
   };
   internal const string Model = "kanana-1.5-2.1b-instruct-Q4_K_M.gguf", Sha = "24d3db59d0af2c85c0afc0bbc99da1174b73ef6728bce2650bd91bec28ad1c81";
   public const string Url = "https://huggingface.co/DevQuasar/kakaocorp.kanana-1.5-2.1b-instruct-2505-GGUF/resolve/main/kakaocorp.kanana-1.5-2.1b-instruct-2505.Q4_K_M.gguf";
@@ -310,8 +312,21 @@ partial class Core {
       return MyEmpty() || (File.Exists(Org("my.sha")) && File.ReadAllText(Org("my.sha")).Trim() == MySha());
     case "gm":
     case "chat":
+    case "control":
       if (Client == null) throw new Skip("게임 폴더 없음");
       return Addon(s.Id, false) == 0;
+    case "zones":
+      // The 8.1 Korean profile normally forces every field. A recognized
+      // user-selected alternative must survive an install check or update.
+      var forced=Q(s.Check);
+      if(forced=="1")return true;
+      if(forced!="0")throw new IOException("봇 지역 배치 확인 실패");
+      using(var db=new LocalDatabase(Rt,false)){
+        db.Exec("START TRANSACTION READ ONLY");
+        bool done=BotLayout.AlreadyConfigured(db.Query(BotLayout.Select,100),db.Query(BotLayout.Fields,100),db.Query(BotLayout.Cities,8));
+        db.Exec("ROLLBACK");db.Check();
+        return done;
+      }
     case "guild":
       if (Q(s.Check) == "1") return true;
       if (Q("SELECT COUNT(*) FROM characters.guild WHERE guildid<=28") != "0") throw new Skip("건너뜀: 이미 길드가 있음");
@@ -355,6 +370,7 @@ partial class Core {
       return;
     case "gm":
     case "chat":
+    case "control":
       Addon(s.Id, true);
       return;
     }

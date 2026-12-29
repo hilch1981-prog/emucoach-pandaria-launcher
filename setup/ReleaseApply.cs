@@ -28,7 +28,7 @@ partial class Core {
       } else {
         if(ReleaseOnly)throw new IOException(c.Title+" 업데이트를 받지 못했습니다. 인터넷 연결을 확인하세요.");
         var version=c.Floor;
-        if(c.Id=="gm"||c.Id=="chat"){
+        if(c.IsAddon){
           var rel=c.Folder+"/"+c.Folder+".toc";
           version=E81Channel.ReadToc(E81Bundle.Utf.GetString(AddonFiles(c)[rel]));
           if(version==null)throw new InvalidDataException(c.Title+" 내장 버전을 확인할 수 없습니다.");
@@ -166,7 +166,15 @@ partial class Core {
     if(Releases.TryGetValue(c.Id,out b))return b.Files;
     return ListOf("A/").Where(x=>x[0].StartsWith(c.Folder+"/",StringComparison.Ordinal)).ToDictionary(x=>x[0],x=>BuiltIn(x[1]));
   }
-  internal static bool OwnAddon(E81Channel c,string toc) {
+  // The pre-channel 1.0 helper did not have a build tag. Only upgrade the exact
+  // pair of files we shipped, never another core or someone's edited helper.
+  internal static bool OwnAddon(E81Channel c,string toc,string file=null) {
+    if(c.Id=="control"&&file!=null&&E81Channel.ReadToc(toc)==new Version(1,0,0)){
+      string script=Path.ChangeExtension(file,".lua");
+      return File.Exists(script)&&(File.GetAttributes(script)&FileAttributes.ReparsePoint)==0&&
+        new FileInfo(script).Length==5871&&ServerFiles.Hash(file)=="008B9FABC8E18756A90A3740298B09F65F17A50EFD0A451F7FBFE14A0E4CABB4"&&
+        ServerFiles.Hash(script)=="D4624B2B13973DB691845675929603C93C1CFA6F0796F91C4C4EFB099D87B104";
+    }
     if(!Regex.IsMatch(toc.TrimStart('\uFEFF'),@"(?m)^## Interface:\s*50400\s*$"))return false;
     if(Regex.IsMatch(toc,@"(?m)^## X-EmuCoach:")&&!Regex.IsMatch(toc,@"(?m)^## X-EmuCoach: 8\.1\r?$"))return false;
     if(Regex.IsMatch(toc,@"(?m)^## X-Build:")&&!Regex.IsMatch(toc,@"(?m)^## X-Build: 18414\r?$"))return false;
@@ -186,7 +194,7 @@ partial class Core {
       if(new FileInfo(toc).Length>65536)throw new IOException("애드온 설명 파일을 확인하세요.");
       string text=File.ReadAllText(toc,Encoding.UTF8);
       var cur=E81Channel.ReadToc(text);
-      if(cur==null||!OwnAddon(c,text))throw new Skip(c.Title+" 폴더에 호환 버전이 아닌 애드온이 있습니다. 별도 보관 후 설치하세요.");
+      if(cur==null||!OwnAddon(c,text,toc))throw new Skip(c.Title+" 폴더에 호환 버전이 아닌 애드온이 있습니다. 별도 보관 후 설치하세요.");
       if(cur>next)throw new Skip(c.Title+" "+cur+" 유지  ·  설치된 버전이 더 높습니다.");
       replace=cur<next||RepairAddons;
     }

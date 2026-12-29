@@ -87,9 +87,9 @@ class Choice : CheckBox {
     Interior.Below(g,this);
     if(Enabled&&(hot||Focused))Design.Shape(g,new RectangleF(1,1,Width-3,Height-3),Color.FromArgb(17,Interior.Gold),Color.Transparent,12);
     if(Focused&&ShowFocusCues)Design.FocusRing(g,new RectangleF(1,1,Width-3,Height-3),false);
-    int h=Height/2, y=Detail==""?h-15:8;
+    int h=Height/2, y=Detail==""?h-15:Math.Max(0,h-24);
     Ui.T(g,Text,16,y,Width-73,28,16,Enabled?Ui.White:Ui.Quiet,true);
-    if(Detail!="")Ui.T(g,Detail,16,y+27,Width-31,24,13,Design.Sub);
+    if(Detail!="")Ui.T(g,Detail,16,y+24,Width-31,24,13,Design.Sub);
     if(Toggle){
       int x=Width-53,j=(Height-20)/2;
       Interior.Switch(g,new Rectangle(x,j,39,20),Checked,Enabled,hot||Focused);

@@ -109,7 +109,8 @@ sealed class LoadSampler:IDisposable {
 // All measurements run off the UI thread. Disposal never waits for a driver.
 sealed class MonitorLoop:IDisposable {
   readonly ManualResetEvent finish=new ManualResetEvent(false);
-  internal volatile LiveWorld Target;
+  internal volatile MeterPoint Context;
+  internal readonly PerformanceJournal Journal=new PerformanceJournal();
   internal volatile Health Last;
   internal MonitorLoop(){
     new Thread(Watch){IsBackground=true,Name="Pandaria resource monitor"}.Start();
@@ -118,7 +119,8 @@ sealed class MonitorLoop:IDisposable {
     using(var sampler=new LoadSampler()){
       var history=new LoadHistory();
       while(!finish.WaitOne(0)){
-        try{Last=history.Add(sampler.Measure(Target));}
+        var point=Context;
+        try{Last=history.Add(sampler.Measure(point==null?null:point.World));Journal.Write(point,Last);}
         catch{history=new LoadHistory();Last=new Health(new LoadSample{At=LoadSampler.Now,Model=ModelState.Unknown});}
         if(finish.WaitOne(2000))break;
       }

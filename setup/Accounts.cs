@@ -5,26 +5,46 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 partial class Main {
-  async void ManageAccount(){
-    if(prompting||hubOpen||opening||switching||phase!=0||releaseWriting||!Enabled)return;
+  void ManageAccount(){
+    if(!Navigate())return;
     CancelAudit();
-    bool ownsDialog=false;
     try{
       runtime.Reload(true);RefreshStatus();
       if(!runtime.Sql.Ready){
         if(runtime.Issue!=null){Say("간편 설치에서 서버를 먼저 준비해 주세요.",true);OpenHub(0);return;}
-        if(!Ask("계정을 관리하려면 서버 연결이 필요합니다.\n서버를 켜고 계정 생성 화면을 열까요?",false))return;
-        OpenAfterCheck(false);
-        while(!IsDisposed&&(opening||starting))await Task.Delay(180);
-        if(IsDisposed||switching||hubOpen||phase!=0||!runtime.Sql.Ready)return;
+        var wait=new AccountConnection();
+        ShowTab(wait,bAccount,()=>{if(wait.Accepted)BeginInvoke(new Action(StartForAccount));});
+        return;
       }
-      hubOpen=ownsDialog=true;
-      using(var dialog=new AccountDialog(root)){
-        dialog.ShowDialog(this);
+      var dialog=new AccountDialog(root);
+      ShowTab(dialog,bAccount,()=>{
+        RefreshStatus();
         if(dialog.Saved)Say("계정 설정을 저장했습니다. 다음 로그인부터 적용됩니다.");
-      }
+      });
     }catch(Exception x){if(!IsDisposed)Say(x.Message,true);}
-    finally{if(ownsDialog&&!IsDisposed){hubOpen=false;RefreshStatus();nextReleaseAttempt=DateTime.MinValue;}}
+  }
+  async void StartForAccount(){
+    if(IsDisposed||InTab||phase!=0||opening)return;
+    if(!Ask("계정을 관리하려면 서버 연결이 필요합니다.\n서버를 켜고 계정 생성 화면을 열까요?",false)){
+      if(!IsDisposed&&!InTab)ManageAccount();return;
+    }
+    OpenAfterCheck(false);
+    while(!IsDisposed&&(opening||starting))await Task.Delay(180);
+    if(!IsDisposed&&!switching&&!hubOpen&&phase==0&&runtime.Sql.Ready)ManageAccount();
+  }
+}
+
+sealed class AccountConnection:Studio {
+  internal bool Accepted;
+  internal AccountConnection():base("계정 생성",664,333){
+    L(this,"계정 생성",24,9,590,47,29,Ui.White,true);
+    L(this,"계정을 만들거나 기존 계정의 GM 권한을 변경합니다.",26,58,606,34,16,Ui.Quiet);
+    var pane=Box(this,26,114,612,98,Design.Card);
+    L(pane,"서버 연결이 필요합니다",20,11,558,34,18,Interior.Gold,true);
+    L(pane,"서버가 준비되면 계정 이름과 비밀번호를 입력할 수 있습니다.",20,48,573,34,15,Ui.White);
+    AcceptButton=B(this,"서버 켜고 계속","power",0,295,246,210,50,()=>{Accepted=true;Close();},16);
+    CloseButton=B(this,"닫기","back",2,519,246,119,50,Close);
+    CancelButton=CloseButton;
   }
 }
 
@@ -40,6 +60,7 @@ sealed class AccountDialog : Studio {
   int revision;
   AccountInfo current;
   internal bool Saved;
+  internal void Conceal(){Reveal(false);}
   Btn eye;
   internal AccountDialog(string folder):base("판다리아  ·  계정 생성",640,594){
     root=folder;

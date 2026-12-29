@@ -81,6 +81,13 @@ sealed class WorldSwitch:CheckBox {
   }
 }
 sealed class SettingsGrid:DataGridView{
+  protected override void OnHandleCreated(EventArgs e){
+    base.OnHandleCreated(e);
+    // Prepare the native scrollbar before a virtual grid gets its first rows.
+    // Creating its handle lazily during the first scroll/paint can stall a redraw.
+    foreach(Control c in Controls)
+      if(c is VScrollBar&&!c.IsDisposed&&!c.IsHandleCreated&&c.Handle!=IntPtr.Zero)c.Invalidate();
+  }
   internal SettingsGrid(){
     DoubleBuffered=true;VirtualMode=true;AutoGenerateColumns=false;
     ReadOnly=true;AllowUserToAddRows=false;AllowUserToDeleteRows=false;
@@ -101,7 +108,7 @@ sealed class SettingsGrid:DataGridView{
        SortMode=DataGridViewColumnSortMode.Programmatic,Width=widths[i],ReadOnly=true});
     RowPostPaint+=(s,e)=>{
       if((e.State&DataGridViewElementStates.Selected)==0)return;
-      using(var line=new Pen(Interior.Gold))e.Graphics.DrawRectangle(line,0,e.RowBounds.Top,Math.Min(Width-2,756),e.RowBounds.Height-1);
+      using(var line=new Pen(Interior.Gold))e.Graphics.DrawRectangle(line,0,e.RowBounds.Top,Math.Max(1,Width-2),e.RowBounds.Height-1);
     };
     foreach(Control c in Controls)if(c is VScrollBar)new TableScroll((VScrollBar)c);
     CellMouseEnter+=(s,e)=>Cursor=e.RowIndex<0&&e.ColumnIndex>=0?Cursors.Hand:Cursors.Default;

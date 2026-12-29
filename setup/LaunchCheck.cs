@@ -43,7 +43,7 @@ sealed class LaunchCheck {
     var needs=new List<string>();
     var missing=new List<string>();
     foreach(var c in E81Channel.All){
-      bool addon=c.Id=="gm"||c.Id=="chat";
+      bool addon=c.IsAddon;
       if(addon&&!game&&v.Game!=Present.Yes||c.Id=="ko"&&!server)continue;
       var status=all.FirstOrDefault(s=>s.Channel==c);
       if(status==null||!status.Confirmed||status.Info==null||status.Issue!=null){
@@ -77,7 +77,7 @@ sealed class LaunchCheck {
         job.ModelPath=Discovery.Archive(Package.Model,root);
         job.PreserveEnabledAI=true;
       }else{
-        if(id!="gm"&&id!="chat")throw new InvalidOperationException();
+        if(!E81Channel.AddonIds.Contains(id))throw new InvalidOperationException();
         var item=Versions.Single(s=>s.Channel.Id==id&&s.Confirmed&&s.Issue==null);
         job.Releases.Add(id,E81Feed.Cached(root,item.Info,w));
       }

@@ -21,15 +21,14 @@ partial class Main {
   }
   void OpenHub(int index){OpenTarget(index,null);}
   void OpenTarget(int index,string focus,bool resume=false){
-    if(prompting || hubOpen || phase!=0|| !Enabled||releaseWriting||switching||opening){Say("서버 작업을 마친 뒤 다시 열어 주세요.");return;}
+    if(currentHub!=null&&focus==null&&!resume&&currentHub.CanChangePage(index))return;
+    if(!Navigate())return;
     runtime.Reload(false);RefreshStatus();
     if(!Discovery.ValidExe(client))client=FindClient();
-    CancelAudit();
-    using(var hub=new Hub(this,index)){
-      hub.AfterSwap=resume;
-      if(focus!=null)hub.Shown+=(s,e)=>hub.FocusField(focus);
-      hubOpen=true;currentHub=hub;
-      try{hub.ShowDialog(this);}finally{hubOpen=false;currentHub=null;nextReleaseAttempt=DateTime.MinValue;}
+    var hub=new Hub(this,index){AfterSwap=resume};
+    if(focus=="@bots"||focus=="@placement")hub.BotWorkspace(focus=="@placement");
+    else if(focus!=null)hub.Shown+=(s,e)=>hub.FocusField(focus);
+    ShowTab(hub,index==3?bCheck:index==5?bGuide:index==6?bUpdates:bHub,()=>{
       if(hub.RequestedUpdate!=null){SwitchToRelease(hub.RequestedUpdate,hub.ReturnSetup,hub.ResumeStart);return;}
       if(hub.SwitchRoot!=null&&!ServerFiles.SamePath(hub.SwitchRoot,root)){
         string args="--setup --root \""+hub.SwitchRoot+"\"";
@@ -37,7 +36,7 @@ partial class Main {
         if(Run(Application.ExecutablePath,hub.SwitchRoot,args)){Close();return;}
       }
       runtime.Reload(false);client=null;LoadIni();nextClientRead=DateTime.MinValue;RefreshStatus();
-    }
+    });
   }
   internal void InstallComplete(){Say(Discovery.ValidExe(client)?"설치 완료  ·  처음이라면 계정 생성 후 게임을 시작하세요.":"서버 준비 완료  ·  게임 찾기에서 클라이언트를 연결하세요.");}
   internal void ResetView(){

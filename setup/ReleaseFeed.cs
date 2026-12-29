@@ -21,8 +21,11 @@ sealed class E81Channel {
     new E81Channel("launcher","통합 런처","emucoach-pandaria-launcher","PandariaLauncher","3.1.0"),
     new E81Channel("gm","GM 미니바","emucoach-gm-addon","GMminibar-LoA","1.1.1"),
     new E81Channel("chat","봇 대화","emucoach-botchat-kr","BotChatKR","5.1.1"),
-    new E81Channel("ko","한글/디비오류 패치","emucoach-korean-patch","Pandaria-koKR","2.4.1")
+    new E81Channel("ko","한글/디비오류 패치","emucoach-korean-patch","Pandaria-koKR","2.4.1"),
+    new E81Channel("control","봇 제어 · 던전","emucoach-bot-control-kr","MoP_BotControl_KR","1.1.0")
   };
+  internal bool IsAddon {get{return Id=="gm"||Id=="chat"||Id=="control";}}
+  internal static IEnumerable<string> AddonIds {get{return All.Where(c=>c.IsAddon).Select(c=>c.Id);}}
   internal string Releases {get{return "https://github.com/hilch1981-prog/"+Repo+"/releases";}}
   internal string Asset(Version v){return Folder+"-EmuCoach-8.1-v"+v+".zip";}
   internal string Toc(string game){return Path.Combine(Path.GetDirectoryName(game),@"Interface\AddOns",Folder,Folder+".toc");}

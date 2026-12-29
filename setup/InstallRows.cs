@@ -25,7 +25,7 @@ partial class Studio {
     var pathBand=Box(row.Panel,46,45,720,43,Interior.Well);
     row.Path=PathLabel(pathBand,null,"",6,0,707,43);
     row.Path.AccessibleName=title+" 경로";
-    Tips.SetToolTip(row.Install,server?"새 폴더에 서버와 한글 패치를 설치합니다.":"게임을 설치하고 GM 미니바와 봇 대화를 자동으로 받습니다.");
+    Tips.SetToolTip(row.Install,server?"새 폴더에 서버와 한글 패치를 설치합니다.":"게임을 설치하고 GM 미니바, 봇 대화, 봇 제어를 자동으로 받습니다.");
     Tips.SetToolTip(row.Select,server?"기존 MOPPREMIUM 또는 서버 7z 파일이 있는 폴더를 선택하세요.":"빌드 18414 게임 실행 파일과 Data 폴더가 있는 위치를 선택하세요.");
     return row;
   }

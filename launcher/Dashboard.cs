@@ -300,12 +300,12 @@ partial class Main {
     bStop.Enabled = phase == 9 || (idle && runtime.Busy && !runtime.Conflict && !runtime.All.Any(x => x.State == ServiceState.Starting));
     bStop.Text = phase == 9 ? "종료 취소" : stopping ? "종료 중" : "서버 끄기";
     bool showStop=runtime.Ready||stopping||phase==9;
-    bServer.Visible=!showStop;bStop.Visible=showStop||runtime.Busy&&!starting;
+    bServer.Visible=!InTab&&!showStop;bStop.Visible=!InTab&&(showStop||runtime.Busy&&!starting);
     // If only some services are running, keep both recovery actions available.
     PlacePower(!showStop&&runtime.Busy&&!starting);
     bHome.Enabled=idle;
     bAccount.Enabled=bCheck.Enabled=bMap.Enabled=bHub.Enabled=bGuide.Enabled=bUpdates.Enabled=idle;
-    bGame.Enabled=idle;
+    bGame.Enabled=idle;if(bTuning!=null)bTuning.Enabled=idle;
     bGame.Working=opening&&checkingGame;
     bServer.Working=starting||(opening&&!checkingGame);bStop.Working=stopping&&phase!=9;
     if(healthCard!=null)healthCard.Enabled=idle;
@@ -383,6 +383,7 @@ partial class Main {
     g.DrawImageUnscaled(Back,0,0);
     g.SmoothingMode = SmoothingMode.AntiAlias;
     PaintHome(g);
+    if(InTab)return;
     string title, text;
     Color tone = Ui.Quiet;
     if (starting) {

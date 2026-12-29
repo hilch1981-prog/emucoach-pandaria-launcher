@@ -10,10 +10,21 @@ using System.Windows.Forms;
 // Decode original resources once, while the service paths are being read.
 // No handles, controls or GDI objects are shared with the UI until completion.
 static class HallArt {
-  static readonly System.Threading.Tasks.Task<Bitmap> hall=System.Threading.Tasks.Task.Run(()=>Read("dungeon.png",0));
+  static System.Threading.Tasks.Task<Bitmap> hall,raid;
   static readonly System.Threading.Tasks.Task<Bitmap> brand=System.Threading.Tasks.Task.Run(()=>Read("brand-ko.png",460));
-  internal static void Warm(){GC.KeepAlive(hall);GC.KeepAlive(brand);}
-  internal static Bitmap Hall{get{return hall.GetAwaiter().GetResult();}}
+  static System.Threading.Tasks.Task<Bitmap> Picture(bool second){
+    if(second)return raid??(raid=System.Threading.Tasks.Task.Run(()=>Read("raid.png",0)));
+    return hall??(hall=System.Threading.Tasks.Task.Run(()=>Read("dungeon.png",0)));
+  }
+  internal static long ReleaseIdle(){return Release(ref hall)+Release(ref raid);}
+  static long Release(ref System.Threading.Tasks.Task<Bitmap> t){
+    if(t==null||t.Status!=System.Threading.Tasks.TaskStatus.RanToCompletion)return 0;
+    var bmp=t.Result;t=null;
+    long bytes=4L*bmp.Width*bmp.Height;bmp.Dispose();return bytes;
+  }
+  internal static void Warm(bool showRaid){GC.KeepAlive(Picture(showRaid));GC.KeepAlive(brand);}
+  internal static Bitmap Raid{get{return Picture(true).GetAwaiter().GetResult();}}
+  internal static Bitmap Hall{get{return Picture(false).GetAwaiter().GetResult();}}
   internal static Bitmap Brand{get{return brand.GetAwaiter().GetResult();}}
   static Bitmap Read(string id,int target){
     using(var stream=typeof(HallArt).Assembly.GetManifestResourceStream(id))
@@ -53,6 +64,7 @@ partial class Main {
     if(scene!=null&&Back!=null&&ClientSize!=Back.Size)ArrangeHome();
   }
   HallScene scene;
+  bool raidVisit;
   int S(float size){return (int)Math.Round(size*factor);}
   int X(int x){return originX+S(x);}
   int Y(int y){return originY+S(y);}
@@ -73,6 +85,7 @@ partial class Main {
     Design.Shape(g,new RectangleF(r.Left+.5f,r.Top+.5f,r.Width-1f,r.Height-1f),body,line,S(radius));
   }
   void RefreshHome(){
+    if(InTab&&!Navigate())return;
     if(phase!=0||opening||hubOpen||prompting||releaseWriting||inTick)return;
     nextClientRead=DateTime.MinValue;
     runtime.Reload(false);RefreshStatus();
@@ -88,8 +101,10 @@ partial class Main {
     bExit=CaptionKey("닫기","close",Close);
     bHome.AccessibleName="홈 · 현재 상태 다시 확인";
     bGame.TabIndex=0;bServer.TabIndex=1;bStop.TabIndex=2;
-    int order=3;
-    foreach(var b in new Control[]{bHome,bHub,bAccount,bMap,bCheck,bUpdates,bGuide,links[2],healthCard,links[3],links[4]})b.TabIndex=order++;
+    BuildPerformance();
+    bTuning.TabIndex=3;reduce.TabIndex=4;
+    int order=5;
+    foreach(var b in new Control[]{bHome,bHub,bAccount,bMap,bCheck,bUpdates,bGuide,links[2],healthCard,links[3],links[4],links[5]})b.TabIndex=order++;
     scene=new HallScene();Controls.Add(scene);
     scene.Enabled=false;
     LoadMotion();
@@ -98,12 +113,12 @@ partial class Main {
       if(WindowState==FormWindowState.Minimized)scene.Play(false);
       else ArrangeHome();
     };
-    Shown+=(s,e)=>UpdateMotion();
+    Shown+=(s,e)=>{SceneCycle.Shown(root,raidVisit,LauncherUpdate.Restarted,Landscape);UpdateMotion();};
     VisibleChanged+=(s,e)=>UpdateMotion();
     Activated+=(s,e)=>UpdateMotion();
     Deactivate+=(s,e)=>UpdateMotion();
     tick.Tick+=(s,e)=>UpdateMotion();
-    KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Escape&&WindowState==FormWindowState.Maximized){ToggleSize();e.Handled=true;}};
+    KeyDown+=(s,e)=>{if(!InTab&&e.KeyCode==Keys.Escape&&WindowState==FormWindowState.Maximized){ToggleSize();e.Handled=true;}};
   }
   void ToggleSize(){
     if(WindowState==FormWindowState.Maximized)WindowState=FormWindowState.Normal;
@@ -141,6 +156,7 @@ partial class Main {
       for(int n=0;n<3;n++)new[]{bMin,bMax,bExit}[n].Bounds=new Rectangle(ClientSize.Width-cw*(3-n),0,cw,Math.Max(32,S(45)));
       bGame.Bounds=BoxAt(77,431,272,62);
       PlacePower(bServer.Visible&&bStop.Visible);
+      bTuning.Bounds=BoxAt(79,592,268,43);reduce.Bounds=BoxAt(79,640,268,41);
       bHome.Bounds=BoxAt(423,23,83,88);
       bHub.Bounds=BoxAt(508,23,100,88);
       bAccount.Bounds=BoxAt(609,23,100,88);
@@ -151,12 +167,13 @@ partial class Main {
       int dx=Math.Max(0,bGuide.Right+3-bMin.Left);
       if(dx>0){bGuide.Left-=dx;bUpdates.Width-=dx;}
       links[2].Bounds=BoxAt(244,287,126,39);
-      links[3].Bounds=BoxAt(1026,622,256,35);
-      links[4].Bounds=BoxAt(1026,661,256,35);
-      healthCard.Bounds=BoxAt(1018,377,272,201);
+      links[3].Bounds=BoxAt(1026,589,256,35);
+      links[4].Bounds=BoxAt(1026,628,256,35);
+      links[5].Bounds=BoxAt(1026,667,256,35);
+      healthCard.Bounds=BoxAt(1018,344,272,201);
       scene.Bounds=BoxAt(369,112,641,610);
     }finally{ResumeLayout(false);placing=false;}
-    UpdateMotion();Invalidate(true);
+    FitPage();UpdateMotion();Invalidate(true);
   }
   void MakeBack(){
     if(ClientSize.Width<=0||ClientSize.Height<=0)return;
@@ -172,7 +189,12 @@ partial class Main {
           g.DrawImage(art,(ClientSize.Width-art.Width*z)/2,(ClientSize.Height-art.Height*z)/2,art.Width*z,art.Height*z);
         }
       }catch{original=true;}
-      if(original)g.DrawImage(HallArt.Hall,BoxAt(0,0,1344,756));
+      if(original&&raidVisit){
+        var r=SceneCycle.Stage;
+        g.DrawImage(HallArt.Raid,BoxAt(r.X,r.Y,r.Width,r.Height));
+        Fade(g,BoxAt(150,104,220,621),Ui.Dark,Color.FromArgb(0,Ui.Dark),0);
+        Fade(g,BoxAt(1010,104,249,621),Color.FromArgb(0,Ui.Dark),Ui.Dark,0);
+      }else if(original)g.DrawImage(HallArt.Hall,BoxAt(0,0,1344,756));
       int w=bmp.Width,h=bmp.Height;
       var night=Color.FromArgb(7,15,21);
       Fade(g,new Rectangle(-1,-1,X(393)+2,h+2),Color.FromArgb(237,night),Color.FromArgb(0,night),0);
@@ -204,21 +226,22 @@ partial class Main {
       LabelAt(g,edition,factor<.79f?14:31,111,factor<.79f?323:311,26,12,Dim);
       LabelAt(g,"판다리아의 안개",56,236,335,59,40,Color.FromArgb(11,15,16),true);
       LabelAt(g,"판다리아의 안개",55,234,335,59,40,Sand,true);
-      Pane(g,56,334,313,260,true);
-      Pane(g,1010,160,288,204,false);
-      Pane(g,1010,370,288,215,false);
-      Pane(g,1010,592,288,115,false);
-      LabelAt(g,"서버 현황",1026,166,81,31,16,Ivory,true);
-      LabelAt(g,"부가 설정",1026,596,208,25,15,Ivory,true);
-      for(int i=0;i<3;i++)PanelAt(g,1025,200+37*i,258,32,Color.FromArgb(23,210,214,207),Color.FromArgb(40,201,205,195),12);
-      LineAt(g,1026,315,1281,Mist);
-      LabelAt(g,ServerFiles.World,1026,320,169,33,13,Dim,false,TextFormatFlags.Left,"Segoe UI");
+      Pane(g,56,334,313,358,true);
+      LineAt(g,79,586,347,Mist);
+      Pane(g,1010,127,288,204,false);
+      Pane(g,1010,337,288,215,false);
+      Pane(g,1010,559,288,154,false);
+      LabelAt(g,"서버 현황",1026,133,81,31,16,Ivory,true);
+      LabelAt(g,"부가 설정",1026,563,208,25,15,Ivory,true);
+      for(int i=0;i<3;i++)PanelAt(g,1025,167+37*i,258,32,Color.FromArgb(23,210,214,207),Color.FromArgb(40,201,205,195),12);
+      LineAt(g,1026,282,1281,Mist);
+      LabelAt(g,ServerFiles.World,1026,287,169,33,13,Dim,false,TextFormatFlags.Left,"Segoe UI");
       Fill(g,new Rectangle(0,Y(725),w,h-Y(725)),Color.FromArgb(240,17,26,32));
       Ui.Rule(g,0,Y(725),w,Y(725),Color.FromArgb(93,116,142,149));
       LabelAt(g,"※ 상업적 이용은 금지합니다. 개인 학습·연구 및 로컬 테스트 용도로만 사용해 주세요.",27,726,1290,29,12.5f,Dim,false,Center);
     }
     var old=Back;Back=bmp;
-    if(scene!=null)scene.Reset(bmp,BoxAt(369,112,641,610),factor,X(0),Y(0),original);
+    if(scene!=null)scene.Reset(bmp,BoxAt(369,112,641,610),factor,X(0),Y(0),original,original&&raidVisit);
     if(old!=null)old.Dispose();
   }
   void Pane(Graphics g,int x,int y,int w,int h,bool warm){

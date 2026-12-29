@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.4.6.0")]
-[assembly:AssemblyFileVersion("3.4.6.0")]
+[assembly:AssemblyVersion("3.5.0.0")]
+[assembly:AssemblyFileVersion("3.5.0.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -157,7 +157,8 @@ partial class Main : LauncherWindow {
   static bool AutoStart { get { return Environment.GetCommandLineArgs().Skip(1).Any(a => a.Equals("--start", StringComparison.OrdinalIgnoreCase)); } }
 
   public Main() {
-    HallArt.Warm();
+    raidVisit=SceneCycle.Select(root,LauncherUpdate.Restarted);
+    HallArt.Warm(raidVisit);
     runtime = new ServerRuntime(root);
     LoadIni();
     SetUp();
@@ -195,6 +196,7 @@ partial class Main : LauncherWindow {
     };
     FormClosing += (s, e) => {
       if((releaseWriting||checkingDatabase)&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;return;}
+      ClosingBody(e);if(e.Cancel)return;
       if (phase == 0 || e.CloseReason != CloseReason.UserClosing) return;
       prompting = true;
       try {
@@ -516,22 +518,16 @@ partial class Main : LauncherWindow {
   }
 
   void OpenMap() {
-    if (mapWin == null || mapWin.IsDisposed) {
-      mapWin = new MapWin(root);
-      mapWin.Show();
-    } else {
-      if (mapWin.WindowState == FormWindowState.Minimized) mapWin.WindowState = FormWindowState.Normal;
-      mapWin.Activate();
-    }
+    if(currentPage is MapWin||!Navigate())return;
+    mapWin=new MapWin(root);
+    ShowTab(mapWin,bMap,()=>mapWin=null);
   }
   void OpenDiagnostics(bool logs) {
-    if (diagnostics == null || diagnostics.IsDisposed) {
-      diagnostics = new DiagnosticsWin(runtime, DiagnosticText,()=>!IsDisposed&&phase==0&&!prompting&&!hubOpen&&!releaseWriting&&!switching&&!opening);
-      diagnostics.Show(this);
-    }
+    if(currentPage is DiagnosticsWin){diagnostics.SelectPage(logs);return;}
+    if(!Navigate())return;
+    diagnostics=new DiagnosticsWin(runtime,DiagnosticText,()=>!IsDisposed&&phase==0&&!prompting&&currentPage==diagnostics&&!releaseWriting&&!switching&&!opening);
+    ShowTab(diagnostics,bCheck,()=>diagnostics=null);
     diagnostics.SelectPage(logs);
-    if (diagnostics.WindowState == FormWindowState.Minimized) diagnostics.WindowState = FormWindowState.Normal;
-    diagnostics.Activate();
   }
   void LoadIni() {
     bgFile = Path.Combine(root, "launcher_bg.jpg");

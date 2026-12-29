@@ -55,7 +55,7 @@ sealed class ReleaseStatus {
         if(File.Exists(toc)){
           if(new FileInfo(toc).Length>65536)throw new IOException();
           string t=File.ReadAllText(toc,Encoding.UTF8);
-          if(!Core.OwnAddon(Channel,t)||(Installed=E81Channel.ReadToc(t))==null)Issue="다른 애드온 · 폴더 확인";
+          if(!Core.OwnAddon(Channel,t,toc)||(Installed=E81Channel.ReadToc(t))==null)Issue="다른 애드온 · 폴더 확인";
         }
       }
     }catch{Issue="설치 기록 확인 필요";}
@@ -64,7 +64,7 @@ sealed class ReleaseStatus {
   internal void InspectFiles(string game,E81Bundle b) {
     Missing=Modified=false;
     if(b==null||Installed==null||!Available||Installed!=Info.Version||
-       (Channel.Id!="gm"&&Channel.Id!="chat")||b.Info.Channel!=Channel||b.Info.Hash!=Info.Hash)return;
+       !Channel.IsAddon||b.Info.Channel!=Channel||b.Info.Hash!=Info.Hash)return;
     try{
       string client=Path.GetDirectoryName(game);
       string addons=Path.Combine(client,@"Interface\AddOns");
@@ -88,7 +88,7 @@ sealed class ReleaseStatus {
       var s=(ReleaseStatus)original.MemberwiseClone();
       if(s.Info!=null)s.Issue=null;
       s.Local(root,game);
-      if(s.Info!=null&&s.Installed!=null&&(s.Channel.Id=="gm"||s.Channel.Id=="chat")){
+      if(s.Info!=null&&s.Installed!=null&&s.Channel.IsAddon){
         try{s.InspectFiles(game,E81Feed.Cached(root,s.Info,w));}
         catch(OperationCanceledException){throw;}
         catch(Exception){s.Issue="보관 파일 확인 필요";s.Confirmed=false;}

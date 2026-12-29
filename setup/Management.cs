@@ -3,18 +3,15 @@ using System.Windows.Forms;
 
 partial class Main {
   void OpenTools(){
-    if(phase!=0||hubOpen||prompting||opening||switching||releaseWriting||!Enabled)return;
-    CancelAudit();
-    int action;
-    using(var dialog=new Management()){
-      dialog.ArtSettings(System.IO.File.Exists(bgFile),Landscape,SceneMoves);
-      hubOpen=true;
-      try{dialog.ShowDialog(this);action=dialog.Selected;}
-      finally{hubOpen=false;}
-    }
+    if(currentPage is Management||!Navigate())return;
+    var dialog=new Management();
+    dialog.ArtSettings(System.IO.File.Exists(bgFile),Landscape,SceneMoves);
+    ShowTab(dialog,bCheck,()=>{if(dialog.Selected>=0)OpenTool(dialog.Selected);});
+  }
+  void OpenTool(int action){
     switch(action){
-      case 7:OpenDiagnostics(false);break;
-      case 8:OpenDiagnostics(true);break;
+      case 7:OpenDiagnostics(true);break;
+      case 8:OpenDiagnostics(false);break;
       case 9:Run(root,root);break;
       case 10:SwitchArt();break;
       case 11:ToggleMotion();break;
@@ -38,8 +35,8 @@ sealed class Management:Studio{
     CancelButton=CloseButton;
   }
   internal void ArtSettings(bool custom,bool scene,bool moving){
-    if(custom)Link(this,scene?"기존 배경으로 변경":"전당 배경으로 변경",28,239,262,()=>Choose(10));
-    else L(this,"고대 전당",30,239,248,42,15,Ui.Accent,true);
+    if(custom)Link(this,scene?"기존 배경으로 변경":"교대 배경으로 변경",28,239,262,()=>Choose(10));
+    else L(this,"전당 · 공성전 교대",30,239,248,42,15,Ui.Accent,true);
     if(scene)Link(this,moving?"배경 움직임 끄기":"배경 움직임 켜기",303,239,262,()=>Choose(11));
     else L(this,"기존 배경은 정지 화면입니다.",303,239,261,42,14,Ui.Quiet);
   }

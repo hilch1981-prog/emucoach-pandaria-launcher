@@ -34,7 +34,7 @@ partial class ReleaseTests {
      foreach(string item in new[]{"../bad.lua","foo.exe","CON.lua","folder/../a.lua","x.lua:more","folder\\bad.lua","%2E/b.dll","./a.lua","A//b.lua"})
        Test(!E81Bundle.Allowed(c,c.Folder+"/"+item),c.Id+" invalid name refused "+item);
      Test(b.Files.Keys.All(k=>E81Bundle.Allowed(c,k)),c.Id+" validated "+b.Files.Count+" files");
-     if(c.Id=="gm"||c.Id=="chat") {
+     if(c.IsAddon) {
        string client=Path.Combine(path,"test-"+Guid.NewGuid().ToString("N"));
        string game=Path.Combine(client,"Wow-64.exe");
        string addons=Path.Combine(client,@"Interface\AddOns");

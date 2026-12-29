@@ -63,15 +63,15 @@ sealed partial class Hub {
       var r=visibleWorld[e.RowIndex];
       e.ToolTipText=r.Key+"\n저장 "+r.Saved+"   /   8.1 원본 "+r.DefaultText+"\n"+r.Explanation;
     };
-    var detail=Box(catalogue,0,245,780,143,Design.Bar);
-    L(detail,"선택한 설정",12,3,280,29,16,Interior.Gold,true);
+    detail=Box(catalogue,0,245,780,143,Design.Bar);
+    detailName=L(detail,"선택한 설정",12,3,532,29,16,Interior.Gold,true);
     resetOne=B(detail,"원본값","undo",2,561,3,93,30,()=>ResetDefaults(true),13);
     undoOne=B(detail,"편집 취소","x",2,659,3,111,30,UndoDetail,13);
     selectedKey=L(detail,"",12,34,359,26,15,Ui.White,true);
     description=Put(detail,new TextBox{Font=Ui.F(13),ReadOnly=true,Multiline=true,WordWrap=true,ScrollBars=ScrollBars.None,BorderStyle=BorderStyle.None,
       AccessibleName="선택한 설정의 설명과 검증 기준",BackColor=Design.Bar,ForeColor=Design.Sub},15,66,354,65);
     description.HandleCreated+=(s,e)=>FieldTheme.Scroll(description);
-    detail.Paint+=(s,e)=>Ui.Rule(e.Graphics,378,43,378,132,Interior.Edge);
+    detail.Paint+=(s,e)=>Ui.Rule(e.Graphics,detail.Width-402,43,detail.Width-402,132,Interior.Edge);
     var saved=Box(detail,389,40,110,63,Interior.Well);
     var stock=Box(detail,506,40,110,63,Interior.Well);
     var edit=Box(detail,623,40,145,63,Interior.Well);
@@ -93,7 +93,7 @@ sealed partial class Hub {
       if(!selecting&&detailEnum.SelectedIndex>=0)EditDetail(WorldOptions.Field("GameType").Values[detailEnum.SelectedIndex]);
     };
     detailToggle.CheckedChanged+=(s,e)=>{if(!selecting&&selectedWorld!=null)EditDetail(detailToggle.Checked?selectedWorld.Rule.On:selectedWorld.Rule.Off);};
-    FillGroups();
+    MakeCards();FillGroups();
   }
   void FillGroups(){
     if(category==null)return;
@@ -101,11 +101,12 @@ sealed partial class Hub {
     try{
       string keep=category.Text;category.Items.Clear();
       category.Items.AddRange(new[]{"전체 분류","활성 / 비활성","숫자 입력","보기 전용","리로드 후보","재실행 / 미확인"});
-      if(document!=null)foreach(string group in document.Rows.Select(x=>x.Rule.Group).Distinct())category.Items.Add(group);
+      if(document!=null)foreach(string group in document.Rows.Where(x=>!botsOnly||WorldTopics.Bot(x)).Select(x=>x.Rule.Group).Distinct())category.Items.Add(group);
       category.SelectedIndex=Math.Max(0,category.Items.IndexOf(keep));
     }finally{filling=false;}
   }
   bool Within(WorldRow row,string[] terms){
+    if(!WorldTopics.In(row,topic,botsOnly))return false;
     if(onlyChanges.Checked&&(!row.Editable||!draft.ContainsKey(row.Key)))return false;
     switch(category.SelectedIndex){
       case 1:if(!row.Rule.Switch)return false;break;
@@ -116,7 +117,7 @@ sealed partial class Hub {
       default:if(category.SelectedIndex>=6&&row.Rule.Group!=category.Text)return false;break;
     }
     var opt=WorldOptions.Field(row.Key);
-    string text=row.Key+" "+row.Rule.Group+" "+row.Rule.Description+" "+(opt==null?"":opt.Label+" "+opt.Hint)+" "+row.Line;
+    string text=row.Key+" "+row.Rule.Caption+" "+row.Rule.Group+" "+row.Rule.Description+" "+(opt==null?"":opt.Label+" "+opt.Hint)+" "+row.Line;
     return terms.All(x=>text.IndexOf(x,StringComparison.OrdinalIgnoreCase)>=0);
   }
   void FilterWorld(){
@@ -130,12 +131,12 @@ sealed partial class Hub {
         visibleWorld=reverse?visibleWorld.OrderByDescending(SortValue,StringComparer.CurrentCultureIgnoreCase).ToList():
           visibleWorld.OrderBy(SortValue,StringComparer.CurrentCultureIgnoreCase).ToList();
       }
-      foundCount.Text="검색 결과  "+visibleWorld.Count+" / "+(document==null?"—":document.Rows.Count.ToString())+"개";
+      foundCount.Text=visibleWorld.Count+" / "+(document==null?"—":TotalRows.ToString())+"개";
       settingsGrid.RowCount=visibleWorld.Count;
       if(visibleWorld.Count!=0){
         int i=Math.Max(0,visibleWorld.FindIndex(x=>x.Line==old));
         settingsGrid.CurrentCell=settingsGrid.Rows[i].Cells[1];
-        if(!settingsGrid.Rows[i].Displayed)settingsGrid.FirstDisplayedScrollingRowIndex=i;
+        if(tableMode&&!settingsGrid.Rows[i].Displayed)settingsGrid.FirstDisplayedScrollingRowIndex=i;
       }
       settingsGrid.Invalidate();
     }finally{filling=false;}
@@ -202,6 +203,7 @@ sealed partial class Hub {
     PutWorld(row.Key,row.Rule.Text?v:v.Trim());
     undoOne.Enabled=draft.ContainsKey(row.Key);
     resetOne.Enabled=row.Resettable&&row.Default!=Proposed(row);
+    RenderCards();
     if(onlyChanges.Checked&&!draft.ContainsKey(row.Key)&&!(detailInput.Focused&&detailInput.Visible))FilterWorld();
   }
   void UndoDetail(){
@@ -217,6 +219,7 @@ sealed partial class Hub {
       int index=settingsGrid.CurrentCell==null?-1:settingsGrid.CurrentCell.RowIndex;
       WorldRow r=selectedWorld=index>=0&&index<visibleWorld.Count?visibleWorld[index]:null;
       bool edit=r!=null&&r.Editable;
+      detailName.Text=r==null?"선택한 설정":r.Rule.Caption+"   ·   "+r.Rule.TypeText;
       selectedKey.Text=r==null?"검색 결과가 없습니다":r.Line+"행   "+r.Key;
       Tips.SetToolTip(selectedKey,selectedKey.Text);
       editGuide.Text=r==null?"검색어를 지우거나 분류를 변경하세요.":edit?r.Status+"   ·   ‘변경 저장’을 눌러야 파일에 반영됩니다.":
@@ -246,7 +249,7 @@ sealed partial class Hub {
         detailInput.Text=v;detailInput.SelectionStart=0;
         Tips.SetToolTip(detailInput,r.Rule.LimitInfo);
       }
-    }finally{selecting=false;}
+    }finally{selecting=false;RenderCards();}
   }
   List<WorldRow> ResetScope(bool one){
     if(one)return selectedWorld==null?new List<WorldRow>():new List<WorldRow>{selectedWorld};

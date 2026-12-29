@@ -68,9 +68,9 @@ sealed partial class Hub {
     L(head,"설치 버전",362,0,99,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
     L(head,"최신 버전",485,0,98,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
     L(head,"업데이트",594,0,180,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
-    for(int i=0;i<4;i++){
+    for(int i=0;i<E81Channel.All.Length;i++){
       var c=E81Channel.All[i];
-      var control=Put(head,new UpdateRow(c),2,30+i*44,776,44);
+      var control=Put(head,new UpdateRow(c),2,30+i*35,776,35);
       compact.Add(c.Id,control);
       control.CheckedChanged+=(s,e)=>Mark(c.Id,control.Checked);
     }
@@ -91,7 +91,7 @@ sealed partial class Hub {
     if(s==null)return false;
     string id=s.Channel.Id;
     if(id=="launcher")return s.Newer&&s.Confirmed&&(s.Available||s.Issue=="자동 교체 보류 · 다시 시도 가능");
-    if((id=="gm"||id=="chat")&&presence.Game!=Present.Yes)return false;
+    if(s.Channel.IsAddon&&presence.Game!=Present.Yes)return false;
     if(s.Info==null&&s.Issue=="연결 대기"&&easy&&s.Installed==null)return true; // packaged fallback on first install
     return s.Available;
   }
@@ -116,7 +116,7 @@ sealed partial class Hub {
         b.To=versionCheck?"…":s==null||!s.Confirmed?"—":s.To;
         bool offline=s!=null&&s.Info!=null&&!s.Confirmed;
         b.Badge=versionCheck?"확인 중…":s==null?"확인 실패":
-          (c.Id=="gm"||c.Id=="chat")&&presence.Game!=Present.Yes?"게임 연결 필요":
+          c.IsAddon&&presence.Game!=Present.Yes?"게임 연결 필요":
           s.Issue!=null&&s.Issue!="연결 대기"?s.Issue:
           offline?"보관본 "+s.To:s.Info==null?valid?"내장본 사용":"확인 실패":
           mandatory?"기본 설치":s.Newer&&s.Published.HasValue?ReleaseDates.LocalDay(s.Published.Value)+" 업데이트":s.Summary;

@@ -1,5 +1,5 @@
 ﻿param(
- [Parameter(Mandatory=$true)][ValidateSet("gm","chat","ko","launcher")][string]$Component,
+ [Parameter(Mandatory=$true)][ValidateSet("gm","chat","control","ko","launcher")][string]$Component,
  [Parameter(Mandatory=$true)][ValidatePattern('^(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$')][string]$Version,
  [Parameter(Mandatory=$true)][string]$Repository,
  [Parameter(Mandatory=$true)][string]$SigningKey,
@@ -11,12 +11,12 @@
 $ErrorActionPreference="Stop"
 Add-Type -AssemblyName System.Security
 Add-Type -AssemblyName System.IO.Compression
-$repoNames=@{launcher="emucoach-pandaria-launcher";gm="emucoach-gm-addon";chat="emucoach-botchat-kr";ko="emucoach-korean-patch"}
-$folders=@{launcher="PandariaLauncher";gm="GMminibar-LoA";chat="BotChatKR";ko="Pandaria-koKR"}
+$repoNames=@{launcher="emucoach-pandaria-launcher";gm="emucoach-gm-addon";chat="emucoach-botchat-kr";control="emucoach-bot-control-kr";ko="emucoach-korean-patch"}
+$folders=@{launcher="PandariaLauncher";gm="GMminibar-LoA";chat="BotChatKR";control="MoP_BotControl_KR";ko="Pandaria-koKR"}
 $repo="hilch1981-prog/"+$repoNames[$Component]
 $dir=$folders[$Component]
 $tag="emucoach-8.1-v"+$Version
-$title=@{launcher="판다리아 통합 런처";gm="GM MINI BAR";chat="Bot Chat KR";ko="Pandaria Korean Patch"}[$Component]+" "+$Version+" | EmuCoach 8.1 (18414)"
+$title=@{launcher="판다리아 통합 런처";gm="GM MINI BAR";chat="Bot Chat KR";control="Bot Control KR";ko="Pandaria Korean Patch"}[$Component]+" "+$Version+" | EmuCoach 8.1 (18414)"
 $name=$dir+"-EmuCoach-8.1-v"+$Version+".zip"
 $src=(Resolve-Path -LiteralPath $Repository).Path.TrimEnd('\')
 $out=[IO.Path]::GetFullPath((Join-Path $Output ($Component+'-'+$Version)))

@@ -30,7 +30,7 @@ sealed class HallPaper : IDisposable {
         using(var veil=new LinearGradientBrush(r,Color.Transparent,night,90f)){
           veil.InterpolationColors=new ColorBlend{Positions=new[]{0f,.08f,.18f,.43f,.70f,.84f,1f},
             Colors=new[]{Color.FromArgb(78,night),Color.FromArgb(23,night),Color.FromArgb(146,night),
-              Color.FromArgb(61,night),Color.FromArgb(71,night),Color.FromArgb(245,night),night}};
+              Color.FromArgb(92,night),Color.FromArgb(140,night),Color.FromArgb(245,night),night}};
           if(map)veil.InterpolationColors=new ColorBlend{Positions=new[]{0f,.37f,.92f,1f},
             Colors=new[]{Color.FromArgb(115,night),Color.FromArgb(53,night),Color.FromArgb(32,night),Color.FromArgb(146,night)}};
           g.FillRectangle(veil,r);
@@ -260,6 +260,10 @@ sealed class WallPane:Panel {
 }
 class InkLabel:Label {
   internal InkLabel(){BackColor=Color.Transparent;DoubleBuffered=true;}
+  protected override void OnPaint(PaintEventArgs e){
+    if(Enabled){base.OnPaint(e);return;}
+    TextRenderer.DrawText(e.Graphics,Text,Font,ClientRectangle,Interior.Soft,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix|TextFormatFlags.EndEllipsis);
+  }
   protected override void OnPaintBackground(PaintEventArgs e){Interior.Below(e.Graphics,this);}
 }
 sealed class BadgeLabel:InkLabel {

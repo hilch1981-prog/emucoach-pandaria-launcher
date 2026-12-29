@@ -23,7 +23,7 @@ partial class Main {
         }else g.DrawRectangle(p,x-d,y-d,d*2,d*2);
       }
     }else if(b.Kind==4){
-      bool home=b==bHome;
+      bool home=b==(activePage??bHome);
       float t=home?.84f+.16f*a:a;
       if(t>0){
         Fade(g,new Rectangle(0,0,w,h),Color.FromArgb(0,Sand),Color.FromArgb((int)((down?78:47)*t),Sand),90);
@@ -38,6 +38,7 @@ partial class Main {
       Design.Shape(g,new RectangleF(.7f,S(4)+.5f,w-1.5f,h-S(8)-1f),
                    Design.Mix(Color.FromArgb(141,42,53,60),Color.FromArgb(210,79,85,84),down?1:a),
                    Design.Mix(Color.FromArgb(84,142,157,160),Sand,a),S(12));
+      if(b==activePage)Ui.Rule(g,5,h-4,w-5,h-4,Sand);
       bool refresh=b==bUpdates;
       if(refresh){
         if(releasePolling||releaseWriting)VisualMotion.Spinner(g,S(11),(h-S(14))/2,S(14),Ui.Accent);
@@ -48,7 +49,7 @@ partial class Main {
           updateNotice.Text.Contains("확인 중")?"확인 중":"점검 완료";
         Ui.T(g,status,S(128),sink,w-S(133),h,Math.Max(10.5f,12.2f*factor),updateNotice.Caution?Ui.Gold:ink,false,Center);
       }else Ui.T(g,b.Text,0,sink,w,h,Math.Max(11.5f,13.2f*factor),ink,true,Center);
-    }else if(b==bGame||b==bServer||b==bStop){
+    }else if(b==bGame||b==bServer||b==bStop||b==bTuning){
       bool play=b==bGame,chief=play&&b.Enabled,stop=b==bStop;
       Color tone=stop?Color.FromArgb(247,160,144):Sand;
       if(chief){
@@ -78,7 +79,7 @@ partial class Main {
       }
       ink=chief?Color.FromArgb(58,37,15):!b.Enabled?(working?Sand:Ui.Quiet):Design.Mix(stop?tone:Ivory,tone,a);
       bool small=w<S(190);
-      float size=Math.Max(12f,(play?24:small?15:18)*factor);
+      float size=Math.Max(12f,(play?24:b==bTuning?15:small?15:18)*factor);
       int sw;
       using(var f=Ui.F(size,true))sw=TextRenderer.MeasureText(g,b.Text,f,Size.Empty,TextFormatFlags.NoPadding|TextFormatFlags.SingleLine).Width;
       int iconSize=S(play?26:small?18:21),pad=S(small?6:10),left=Math.Max(S(5),(w-sw-iconSize-pad)/2);
@@ -99,14 +100,14 @@ partial class Main {
     if(pending)LabelAt(g,savedState.Unknown?"저장값 · 적용 미확인":"저장값 · 재실행 대기",58,313,187,19,12,Ui.Gold);
     Ui.Rule(g,X(239),Y(300),X(239),Y(314),Mist);
     string bots=OnlineBots;
-    LabelAt(g,bots,1110,596,170,25,13,bots.EndsWith("명")?Ui.Teal:Dim,true,End);
+    LabelAt(g,bots,1110,563,170,25,13,bots.EndsWith("명")?Ui.Teal:Dim,true,End);
     string people=OnlineText;
     bool on=runtime.World.Ready;
     string elapsed=on?Clock(DateTime.Now-runtime.World.Since):(factor<.92f?"준비 ":"준비 완료 ")+runtime.All.Count(s=>s.Ready)+" / 3";
-    LabelAt(g,people,1104,166,95,31,12.5f,on&&people.EndsWith("명")?Ui.Teal:Dim,true,Center);
-    LabelAt(g,elapsed,1194,166,88,31,12.5f,Dim,false,End);
+    LabelAt(g,people,1104,133,95,31,12.5f,on&&people.EndsWith("명")?Ui.Teal:Dim,true,Center);
+    LabelAt(g,elapsed,1194,133,88,31,12.5f,Dim,false,End);
     for(int i=0;i<3;i++){
-      var s=runtime.All[i];int y=216+37*i;
+      var s=runtime.All[i];int y=183+37*i;
       bool waiting=starting&&i==phase-1&&s.Off||stopping&&i==12-phase&&s.Pid!=0;
       Color ink=s.Blocked?Ui.Red:waiting||s.State==ServiceState.Starting?Ui.Gold:s.Ready?Ui.Teal:Sand;
       if(i==0)Ui.Glyph(g,"db",X(1034),Y(y-8),S(17),ink);else Ui.Dot(g,X(1042),Y(y),ink);
@@ -119,8 +120,8 @@ partial class Main {
     }
     bool good=runtime.WorldProblem==null;
     var fileTint=good?Ui.Teal:Ui.Red;
-    PanelAt(g,1213,325,69,24,Color.FromArgb(24,fileTint),Color.FromArgb(80,fileTint),10);
-    LabelAt(g,good?"파일 확인":"확인 필요",1213,324,69,26,12.5f,fileTint,true,Center);
+    PanelAt(g,1213,292,69,24,Color.FromArgb(24,fileTint),Color.FromArgb(80,fileTint),10);
+    LabelAt(g,good?"파일 확인":"확인 필요",1213,291,69,26,12.5f,fileTint,true,Center);
   }
 
   void ActionMessage(Graphics g,string title,string text,Color tone){

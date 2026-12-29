@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.IO;
 using System.Drawing.Imaging;
 using System.Windows.Forms;
 
@@ -24,6 +25,23 @@ static class SceneTests {
   [STAThread]static int Main(){
     try{
       Application.EnableVisualStyles();
+      var root=Path.Combine(Path.GetTempPath(),"E81-scene-"+Guid.NewGuid().ToString("N"));
+      string folder=Path.Combine(root,"KO_Patch"),file=Path.Combine(folder,"launcher-scene.txt");
+      Directory.CreateDirectory(folder);
+      try{
+        Check(SceneCycle.Select(root,false)&&!File.Exists(file),"first run waits until shown");
+        SceneCycle.Shown(root,true,false,false);
+        Check(!File.Exists(file),"custom art does not advance the rotation");
+        SceneCycle.Shown(root,true,false,true);
+        Check(File.ReadAllText(file)=="raid"&&!SceneCycle.Select(root,false),"next genuine launch uses hall");
+        SceneCycle.Shown(root,false,true,true);
+        Check(File.ReadAllText(file)=="raid"&&SceneCycle.Select(root,true),"updater restart retains last shown scene");
+        SceneCycle.Shown(root,false,false,true);
+        Check(File.ReadAllText(file)=="hall"&&SceneCycle.Select(root,false),"third genuine launch returns to raid");
+      }finally{
+        if(File.Exists(file))File.Delete(file);
+        Directory.Delete(folder);Directory.Delete(root);
+      }
       var original=HallArt.Hall;
       Check(original.Width==1672&&original.Height==941,"hall matches joint coordinates");
       var area=new Rectangle(730,176,355,356);
@@ -51,6 +69,27 @@ static class SceneTests {
         stage.Play(true);
         Render(stage,b,1.91,true);
         Check(!stage.Running&&Changes(a,b,all,1)==0,"static backgrounds do not receive effects");
+      }
+      Check(SceneCycle.Next(null,false)&&!SceneCycle.Next("raid",false)&&SceneCycle.Next("hall",false),"ordinary launches alternate from new to hall");
+      Check(SceneCycle.Next("raid",true)&&!SceneCycle.Next("hall",true),"update restart keeps scene");
+      Check(HallArt.Raid.Width==1600&&HallArt.Raid.Height==900,"raid coordinates match embedded image");
+      using(var baseImage=new Bitmap(1344,756))
+      using(var stage=new HallScene())
+      using(var a=new Bitmap(641,610))
+      using(var b=new Bitmap(641,610)){
+        var crop=new Rectangle(369,112,641,610);
+        using(var g=Graphics.FromImage(baseImage))g.DrawImage(HallArt.Raid,SceneCycle.Stage);
+        stage.Reset(baseImage,crop,1,0,0,true,true);
+        Render(stage,a,.075,true);Render(stage,b,1.82,true);
+        Check(Changes(a,b,new Rectangle(518,88,110,155),18)>290,"heart pulses in its own coordinate system");
+        Check(Changes(a,b,new Rectangle(120,210,209,100),18)>100,"paladin casts in front of the party");
+        Check(Changes(a,b,new Rectangle(308,324,224,75),14)>100,"ice cast and ground effects move");
+        Check(Changes(a,b,new Rectangle(417,179,26,25),80)<35,"boss face stays intact");
+        stage.Play(true);Check(stage.Running,"second scene timer starts");
+        stage.Play(false);Render(stage,a,.075,false);Render(stage,b,3,false);
+        Check(Changes(a,b,new Rectangle(0,0,a.Width,a.Height),1)==0,"second scene pauses without residual effects");
+        stage.Reset(baseImage,crop,1,0,0,false,false);stage.Play(true);
+        Check(!stage.Running,"custom image stays static");
       }
       Console.WriteLine("PASS  "+checks+" scene checks");return 0;
     }catch(Exception e){Console.Error.WriteLine(e);return 1;}

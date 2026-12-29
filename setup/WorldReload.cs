@@ -168,6 +168,7 @@ sealed class WorldSave {
     }
     w.Check();EnsureContext();
   }
+  internal void PrepareLocalOnly(WorkReport work){work.Check();EnsureContext();}
   void EnsureContext(){
     SafeFiles.NoLinks(Rt.Root,Rt.WorldConf);
     Document.EnsureSame(Rt.WorldConf);Rt.Poll();

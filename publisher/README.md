@@ -11,6 +11,7 @@ Windows PowerShell 5.1, Git과 최신 GitHub CLI가 필요합니다. 각 저장�
 | `launcher` | emucoach-pandaria-launcher | launcher/Launcher.cs의 AssemblyVersion과 AssemblyFileVersion을 함께 높이고 사용 안내.html을 갱신한 뒤 1_빌드.bat를 실행합니다. |
 | `gm` | emucoach-gm-addon | GMminibar-LoA/GMminibar-LoA.toc의 Version을 높입니다. Lua 파일은 TOC 순서로 묶습니다. |
 | `chat` | emucoach-botchat-kr | BotChatKR/BotChatKR.toc의 Version을 높입니다. |
+| `control` | emucoach-bot-control-kr | MoP_BotControl_KR/MoP_BotControl_KR.toc의 Version을 높이고 런처 내장본과 대조합니다. |
 | `ko` | emucoach-korean-patch | 기존 릴리즈보다 높은 세 자리 버전을 지정합니다. 업데이트는 아래의 규칙을 따릅니다. |
 
 ## 새 번역과 월드 DB 오류 수정을 넣는 방법

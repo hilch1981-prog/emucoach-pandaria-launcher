@@ -186,11 +186,11 @@ static class LauncherTests {
       Test(File.ReadAllText(test.ExitLog).Contains("Unit 416"),"preserve previous error even if Server.log is overwritten");
       string launcher=Path.Combine(build,"판다리아 통합 런처.exe");
       var a=Assembly.Load(File.ReadAllBytes(launcher));
-      Test(a.GetName().Version.ToString()=="3.4.6.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.5.0.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');
-      Test(entries.Any(x=>x.Contains("/BotChatKR.toc|")) && entries.Any(x=>x.Contains("/GMminibar-LoA.toc|")),"both addon descriptors embedded");
+      Test(entries.Any(x=>x.Contains("/BotChatKR.toc|")) && entries.Any(x=>x.Contains("/GMminibar-LoA.toc|")) && entries.Any(x=>x.Contains("/MoP_BotControl_KR.toc|")),"three addon descriptors embedded");
       Test(entries.All(x=>!x.StartsWith("R/")),"no secondary legacy launcher");
       Test(a.GetManifestResourceNames().Any(x=>x=="Shutdown81.r1") && a.GetManifestResourceNames().Any(x=>x=="koKR.list"),"patch and koKR list available");
       Test(!a.GetManifestResourceNames().Any(x=>new[]{".gguf",".mpq",".exe",".7z",".zip"}.Contains(Path.GetExtension(x).ToLowerInvariant())),"no model, game or server packages inside");
@@ -250,7 +250,7 @@ static class LauncherTests {
           Test(quick.Checked,"updates selection also changes easy install");
           foreach(string list in new[]{"compact","releaseChoices"}){
             var rows=(System.Collections.IDictionary)field(list);
-            Test(rows.Count==4&&new[]{"launcher","gm","chat","ko"}.All(rows.Contains),"four channels in "+list);
+            Test(rows.Count==5&&new[]{"launcher","gm","chat","ko","control"}.All(rows.Contains),"five channels in "+list);
           }
           Test((bool)field("easy")&&field("serverRow")!=null&&field("clientRow")!=null,"easy setup exposes server and game cards");
           var presence=field("presence");
@@ -259,6 +259,7 @@ static class LauncherTests {
           Test((bool)typeHub.GetProperty("RequiredKo",inst).GetValue(h,null),"absent Korean patch mandatory in easy setup");
           Test(new[]{"world","ko","guild","zones","ah","botfix","names"}.All(choose(new[]{"ko"}).Contains),"Korean install includes world, bot names, fixes, guilds, zones and auction");
           Test(!choose(new[]{"gm"}).Contains("chat")&&!choose(new[]{"chat"}).Contains("gm"),"addon selection stays independent");
+          Test(choose(new[]{"control"}).Contains("control")&&!choose(new[]{"control"}).Overlaps(new[]{"gm","chat","ko","ai"}),"bot control alone plus the existing easy-mode connection setup");
           foreach(int i in new[]{1,2,7}){
             typeHub.GetMethod("ShowPage",inst).Invoke(h,new object[]{i});
             Test((bool)field("easy"),"no duplicate page "+i);

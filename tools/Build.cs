@@ -61,7 +61,7 @@ static class Build {
 
       Console.WriteLine("2/3 통합 런처를 컴파일합니다.");
       var assets = Directory.GetFiles(Out + "/res","*.gz").Select(x => x + "," + Path.GetFileName(x))
-        .Concat(new[]{"launcher/dungeon.png,dungeon.png","launcher/brand-ko.png,brand-ko.png","launcher/names.txt,names.txt","setup/koKR.list,koKR.list","setup/World81.tsv,World81.tsv","setup/Shutdown81.r1,Shutdown81.r1","publisher/public.xml,E81.pub"});
+        .Concat(new[]{"launcher/dungeon.png,dungeon.png","launcher/raid.png,raid.png","launcher/brand-ko.png,brand-ko.png","launcher/names.txt,names.txt","setup/koKR.list,koKR.list","setup/World81.tsv,World81.tsv","setup/Shutdown81.r1,Shutdown81.r1","publisher/public.xml,E81.pub"});
       var files = new[]{"launcher","setup","patch"}.SelectMany(d => Directory.GetFiles(d,"*.cs")).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
       Compile(Out + "/launcher.exe","launcher/app.ico",assets,files);
       Console.WriteLine("3/3 결과와 SHA-256을 저장합니다.");

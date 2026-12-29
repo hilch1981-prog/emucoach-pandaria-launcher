@@ -21,16 +21,16 @@ sealed partial class Hub {
     L(top,"자동 갱신 항상 켜짐",45,7,165,43,15,Interior.On,true);
     networkHint=L(top,"",216,6,546,46,14,Design.Sub);
     networkHint.TextAlign=ContentAlignment.MiddleRight;
-    for(int i=0;i<4;i++){
-      var c=E81Channel.All[i];int y=71+76*i;
-      var row=Box(p,0,y,780,68,Design.Bar);
-      string icon=new[]{"home","crown","chat","world"}[i];
-      row.Paint+=(s,e)=>Ui.Glyph(e.Graphics,icon,17,21,24,Interior.Gold);
-      var choice=C(row,c.Title,"설치 버전을 확인합니다.",true,40,2,497,64);
+    for(int i=0;i<E81Channel.All.Length;i++){
+      var c=E81Channel.All[i];int y=64+62*i;
+      var row=Box(p,0,y,780,59,Design.Bar);
+      string icon=new[]{"home","crown","chat","world","bot"}[i];
+      row.Paint+=(s,e)=>Ui.Glyph(e.Graphics,icon,14,17,24,Interior.Gold);
+      var choice=C(row,c.Title,"설치 버전을 확인합니다.",true,40,1,497,57);
       choice.Name="release_"+c.Id;
       choice.CheckedChanged+=(s,e)=>Mark(c.Id,choice.Checked);
       releaseChoices[c.Id]=choice;
-      var badge=Badge(row,548,7,215,54,14);
+      var badge=Badge(row,548,3,215,52,14);
       badge.TextAlign=ContentAlignment.MiddleCenter;
       releaseBadges.Add(c.Id,badge);
     }
@@ -75,7 +75,7 @@ sealed partial class Hub {
       job.On.Add("ai");job.PreserveEnabledAI=rt.Get(Kanana.Flag)=="1";
       job.FirstDefaultAI=!job.PreserveEnabledAI;
     }
-    foreach(var id in new[]{"gm","chat"})if(ids.Contains(id))job.On.Add(id);
+    foreach(var id in E81Channel.AddonIds)if(ids.Contains(id))job.On.Add(id);
     if(job.ClientSelected&&easy)ConnectClient(job);
     job.Journal=line=>{lock(Messages)Messages.Add(line);};
     return job;
@@ -162,7 +162,7 @@ sealed partial class Hub {
       if(job.On.Count!=0){
         restart=!easy&&job.NeedsServer&&job.Rt.Ready;
         if(job.NeedsServer&&job.Rt.Busy&&!Confirm("서버를 정상 종료하고 적용합니다."+(restart||start?" 완료 후 서버를 다시 켭니다.":" 완료 후 ‘서버 켜기’를 누르세요.")+"\n계속할까요?"))throw new OperationCanceledException();
-        if(job.skipped.Contains("ko")||job.skipped.Contains("gm")||job.skipped.Contains("chat"))
+        if(job.skipped.Contains("ko")||E81Channel.AddonIds.Any(job.skipped.Contains))
           throw new IOException(string.Join("\n",job.Skips));
         await Task.Run(()=>job.Prepare());
         w.Check();NoCancel();

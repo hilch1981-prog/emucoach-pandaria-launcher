@@ -1,0 +1,232 @@
+using System;
+using System.Linq;
+using System.IO;
+using System.Text;
+using System.Drawing;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+sealed class TuningPage:Studio {
+  readonly Main owner;
+  readonly string root;
+  readonly Label hardware,reading,reason,profileNote,fileNote,logInfo,logDetail;
+  readonly Panel proposal,log;
+  readonly SettingsGrid grid;
+  readonly Btn refresh,history,criteria,save,folder;
+  readonly Btn[] profiles=new Btn[3];
+  readonly GoldCheck[] use=new GoldCheck[6];
+  readonly Label[] current=new Label[6],target=new Label[6],note=new Label[6];
+  readonly Timer poll=new Timer{Interval=2000};
+  TuningState data;
+  string[] records=new string[0];
+  TuningProfile profile;
+  int suggested=-1;
+  bool choosing,loading,touched;
+  internal TuningPage(Main main):base("판다리아  ·  PC 진단 및 추천 설정",1000,606){
+    owner=main;root=owner.Server.Root;
+    L(this,"PC 진단 및 추천 설정",19,0,490,45,24,Interior.Gold,true);
+    criteria=B(this,"추천 기준","info",2,563,4,125,36,Criteria,14);
+    history=B(this,"부하 기록","log",2,696,4,138,36,SwitchLog,14);
+    refresh=B(this,"다시 진단","refresh",2,842,4,139,36,()=>Diagnose(false),14);
+    var hw=Box(this,19,50,962,62,Design.Bar);
+    hardware=L(hw,"장치 확인 중",14,0,934,30,15,Ui.White,true);
+    reading=L(hw,"",14,29,934,27,14,Interior.Soft);
+    proposal=Box(this,19,118,962,420,Design.Canvas);
+    for(int j=0;j<3;j++){
+      int k=j;
+      profiles[j]=B(proposal,TuningProfile.Choices[j].Name,"",3,j*143,0,137,36,()=>{touched=true;SelectProfile(k);},15);
+      profiles[j].TabFace=true;
+    }
+    reason=L(proposal,"",442,0,519,36,13,Interior.Gold);
+    profileNote=L(proposal,"",2,38,958,27,14,Ui.White,true);
+    var head=Box(proposal,0,69,962,28,Design.Shade);
+    L(head,"선택     변경할 항목",10,0,205,28,13,Design.Sub);
+    L(head,"현재 저장값",259,0,130,28,13,Design.Sub);
+    L(head,"제안값",422,0,115,28,13,Design.Sub);
+    L(head,"적용 범위",566,0,355,28,13,Design.Sub);
+    var names=new[]{"봇 접속 설정 인원","로컬 AI 대화"}.Concat(TuningKeys.Labels).ToArray();
+    for(int i=0;i<6;i++){
+      var row=Box(proposal,0,100+i*44,962,42,Design.Card);
+      use[i]=Put(row,new GoldCheck{Text="     "+names[i],ForeColor=Ui.White,Font=Ui.F(15,true),AccessibleName=names[i],Enabled=false},13,2,233,38);
+      use[i].CheckedChanged+=(s,e)=>{if(!choosing){touched=true;Buttons();}};
+      current[i]=L(row,"확인 중",259,0,135,42,15,Interior.Soft);
+      L(row,"→",386,0,31,42,16,Interior.Soft);
+      target[i]=L(row,"—",422,0,130,42,16,Interior.Gold,true);
+      note[i]=L(row,"",566,0,386,42,13,Design.Sub);
+    }
+    fileNote=L(proposal,"",2,370,958,46,13,Interior.Soft);
+    log=Box(this,19,118,962,420,Design.Canvas);
+    logInfo=L(log,"",2,1,799,38,14,Interior.Gold,true);
+    folder=B(log,"기록 폴더","folder",2,815,0,147,38,()=>{
+      var dir=PerformanceJournal.Folder(root);SafeFiles.NoLinks(root,dir);
+      if(!Directory.Exists(dir))throw new IOException("저장된 기록이 없습니다.");Browse(dir);
+    },14);
+    grid=Put(log,new SettingsGrid(),0,47,962,269);
+    grid.Columns.Clear();
+    string[] titles={"측정 시각","CPU","RAM","GPU","VRAM","월드","게임","접속 봇","설정 봇","AI"};
+    int[] widths={178,85,85,85,85,85,85,83,80,70};
+    for(int i=0;i<titles.Length;i++)grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=titles[i],ReadOnly=true,Width=widths[i],SortMode=DataGridViewColumnSortMode.NotSortable});
+    grid.AccessibleName="측정 기록. 행을 고르면 당시 저장된 서버와 게임 설정이 표시됩니다.";
+    grid.RowTemplate.Height=27;grid.ColumnHeadersHeight=26;
+    grid.CellValueNeeded+=(s,e)=>{
+      if(e.RowIndex<0||e.RowIndex>=records.Length||e.ColumnIndex<0)return;
+      var f=records[e.RowIndex].Split('\t');
+      int k=new[]{0,1,2,3,4,7,8,10,19,20}[e.ColumnIndex];
+      e.Value=k==20?TuningState.Show(1,f[k]):f[k]+(k>=1&&k<=4&&TuningKeys.Number(f[k])!="—"?"%":"");
+    };
+    grid.CurrentCellChanged+=(s,e)=>Detail();
+    logDetail=L(log,"",4,320,954,96,14,Ui.White);
+    log.Visible=false;
+    Footer(21,557,607);
+    save=B(this,"선택 적용","ok",0,650,547,198,48,ApplyProfile,16);save.Enabled=false;
+    CloseButton=B(this,"닫기","back",3,860,547,121,48,StopOrClose,15);
+    Shown+=(s,e)=>{Reading();Diagnose(true);poll.Start();};
+    poll.Tick+=(s,e)=>{Reading();if(log.Visible)UpdateLogText();};
+    Disposed+=(s,e)=>poll.Dispose();
+  }
+  void Reading(){
+    var h=owner.Measures;var s=h.Data;
+    bool startup=s.At<=0&&(s.CpuPending||s.GpuPending);
+    string ram=s.RamTotal>0?Health.Bytes(s.RamTotal):startup?"확인 중":"확인 불가";
+    string vram=s.VramTotal>0?Health.Bytes(s.VramTotal):startup?"확인 중":"확인 불가";
+    hardware.Text="논리 CPU "+Environment.ProcessorCount+"개     ·     시스템 RAM "+ram+"     ·     "+(String.IsNullOrEmpty(s.Card)?(startup?"그래픽 장치 확인 중":"그래픽 장치 확인 불가"):s.Card)+"     ·     전용 VRAM "+vram;
+    reading.Text=h.Headline+"      CPU "+Health.Percent(s.Cpu,s.CpuPending)+"     RAM "+Health.Percent(s.Ram,startup)+"     GPU "+Health.Percent(s.Gpu,s.GpuPending)+"     VRAM "+Health.Percent(s.Vram,startup)+"      ·      "+h.ModelLine;
+    Tips.SetToolTip(reading,h.Evidence+"\n공유 GPU 메모리 사용량  "+Health.Bytes(s.SharedUsed)+"   ·   전용 VRAM과 구분합니다.");
+    if(!touched&&data!=null&&!Busy&&!loading&&!log.Visible){
+      string msg;int n=TuningProfile.Suggest(h,Environment.ProcessorCount,out msg);
+      if(n!=suggested||reason.Text!=msg){
+        suggested=n;reason.Text=msg;Tips.SetToolTip(reason,msg);SelectProfile(n);
+      }
+    }
+  }
+  async void Diagnose(bool first){
+    if(Busy||loading)return;
+    if(log.Visible){ReloadLog();return;}
+    loading=true;refresh.Enabled=proposal.Enabled=save.Enabled=history.Enabled=false;
+    try{
+      Status("설정 파일과 실행 상태를 확인합니다.");
+      string game=owner.SelectedGame;
+      var state=await Task.Run(()=>new TuningState(root,game));
+      if(IsDisposed||Disposing)return;
+      data=state;touched=false;
+      string explanation;
+      suggested=TuningProfile.Suggest(owner.Measures,Environment.ProcessorCount,out explanation);
+      reason.Text=explanation;Tips.SetToolTip(reason,explanation);
+      SelectProfile(suggested);
+    }catch(Exception ex){
+      data=null;profile=null;
+      if(!IsDisposed&&!Disposing)Error(ex);
+    }
+    finally{
+      loading=false;
+      if(!IsDisposed&&!Disposing){refresh.Enabled=history.Enabled=true;proposal.Enabled=data!=null;Buttons();}
+    }
+  }
+  void SelectProfile(int n){
+    if(data==null||Busy)return;
+    choosing=true;
+    try{
+      profile=n>=0?TuningProfile.Choices[n]:null;
+      for(int i=0;i<3;i++){
+        var b=profiles[i];
+        b.Kind=i==n?1:3;
+        b.Text=b.AccessibleName=TuningProfile.Choices[i].Name+(i==suggested?"  · 추천":"");b.Invalidate();
+      }
+      profileNote.Text=n<0?"원하는 사양을 직접 선택해 비교할 수 있습니다.":"선택한 "+profile.Name+" 비교안   ·   "+(suggested<0?"직접 선택":n==suggested?"진단 후보":"직접 선택")+"   ·   실제 FPS와 접속 봇 수는 달라질 수 있습니다.";
+      for(int i=0;i<6;i++){
+        string v=data.Values[i];bool ok=profile!=null&&data.Possible(i,profile);
+        current[i].Text=TuningState.Show(i,v);
+        target[i].Text=profile==null?"—":TuningState.Show(i,profile.Values[i]);
+        bool optIn=i==0&&v=="0"||i==1&&profile!=null&&profile.AI&&(v=="0"||data.Whisper!="1"||data.Chat!="1");
+        use[i].Enabled=ok;use[i].Checked=ok&&!optIn;
+        string text=profile==null?"비교안 선택 대기":!data.Allowed[i]?i>=2&&data.Active?"게임 종료 후 다시 진단":"기존 파일 또는 값 확인 필요":
+          i==1&&profile.AI&&data.OtherModel?"별도 모델 보호 · 월드 설정에서 확인":i==1&&profile.AI&&!data.ModelPresent?"간편 설치에서 모델 먼저 확인":!ok&&i==1&&profile.AI&&(data.Chat==null||data.Whisper==null)?"대화 설정 확인 필요":
+          !ok?"동일 · 유지":optIn?"현재 꺼짐 · 직접 체크해야 켜집니다":i==0?"설정 인원입니다. 실제 접속 수와 다를 수 있습니다.":
+          i==1?profile.AI?"일반 대화·귓속말 응답 포함":"로컬 AI만 끔 · 기존 모델 유지":TuningKeys.Graphics[i-2]+"   ·   다음 게임 실행";
+        note[i].Text=text;Tips.SetToolTip(use[i],text);Tips.SetToolTip(note[i],text);
+      }
+      fileNote.Text=(data.WorldIssue??"서버는 월드 설정과 같은 검증·백업을 거칩니다.")+"    "+(data.GameIssue??"그래픽은 한국어·접속 주소와 별도로 저장합니다.")+
+        "\r\n"+(data.Values[1]=="0"?"기존 AI 끄기를 유지합니다. 켜려면 직접 체크하세요.":"직접 고른 사양과 체크 상태는 다시 진단하기 전까지 유지합니다.");
+    }finally{choosing=false;}
+    Buttons();
+  }
+  void Buttons(){
+    if(Busy||loading||log.Visible)return;
+    if(data==null){save.Enabled=false;Status("진단 결과를 확인할 수 없습니다. 다시 진단하세요.");return;}
+    int count=use.Count(c=>c.Checked&&c.Enabled);
+    save.Enabled=count>0;
+    Status(count>0?count+"개 선택   ·   적용 전에 변경값과 반영 시점을 확인합니다.":"값을 바꾸려면 사양과 적용할 항목을 선택하세요.");
+  }
+  void Criteria(){
+    const string text="실제 성능을 보장하는 등급이 아닙니다. 게임과 서버를 함께 쓸 때 비교를 시작할 기준입니다.\r\n\r\n"+
+      "저사양   ·   봇 100명, 로컬 AI 끄기, 그래픽 400 / 10 / 25 / 512\r\n"+
+      "중사양   ·   논리 CPU 6개, RAM 15 GiB, 전용 VRAM 3.5 GiB 이상\r\n"+
+      "                 봇 200명, 로컬 AI 켜기, 그래픽 600 / 20 / 40 / 1024\r\n"+
+      "고사양   ·   논리 CPU 12개, RAM 30 GiB, 전용 VRAM 7.5 GiB 이상\r\n"+
+      "                 봇 300명, 로컬 AI 켜기, 그래픽 800 / 40 / 60 / 2048\r\n"+
+      "그래픽 순서   시야 거리 / 입자 밀도 / 환경 세부 묘사 / 그림자 해상도\r\n\r\n"+
+      "세 조건을 모두 만족하는 가장 높은 단계에서 시작합니다. 중사양 조건에 못 미치면 저사양입니다. 공유 메모리는 전용 용량에 더하지 않습니다. 부하가 보통이면 한 단계 내리고 과부하나 모델 메모리 오류가 확인되면 낮은 단계부터 비교합니다. 짧은 순간의 사용률로 과부하를 판정하지 않습니다.\r\n\r\n"+
+      "봇 수는 서버 설정값입니다. 여러 지역에 상시 배치된 봇이 많으면 부가 설정의 ‘지역 배치’도 확인하세요. PC 최적화는 실행 중 런처 효과와 이미지 캐시만 줄입니다.";
+    using(var review=new Review("추천 기준","판다리아 통합 런처의 비교 기준입니다.",text,null,null))review.ShowDialog(this);
+  }
+  void SwitchLog(){
+    if(Busy||loading)return;
+    log.Visible=!log.Visible;proposal.Visible=!log.Visible;save.Visible=!log.Visible;
+    history.Text=history.AccessibleName=log.Visible?"추천 설정":"부하 기록";
+    refresh.Text=refresh.AccessibleName=log.Visible?"기록 새로고침":"다시 진단";
+    if(log.Visible)ReloadLog();else Buttons();
+  }
+  void UpdateLogText(){
+    logInfo.Text=(owner.Journal==null?"기록 대기":owner.Journal.Status)+"   ·   2초 주기   ·   최근 "+records.Length+"회 표시   ·   이 PC에만 보관";
+  }
+  async void ReloadLog(){
+    if(loading||Busy)return;
+    loading=true;history.Enabled=refresh.Enabled=false;
+    try{
+      string[] rows=await Task.Run(()=>PerformanceJournal.Tail(root,360).Reverse().ToArray());
+      if(IsDisposed||Disposing)return;
+      records=rows;grid.RowCount=records.Length;
+      if(records.Length>0){grid.CurrentCell=grid.Rows[0].Cells[0];grid.FirstDisplayedScrollingRowIndex=0;}
+      grid.Invalidate();UpdateLogText();Detail();
+      Status("system.tsv   ·   파일당 약 4 MiB, 직전 파일까지 보관합니다.");
+    }catch{
+      if(!IsDisposed){records=new string[0];grid.RowCount=0;logDetail.Text="기록 확인 실패 · 폴더와 파일 형식을 확인하세요.";}
+    }finally{loading=false;if(!IsDisposed)history.Enabled=refresh.Enabled=true;}
+  }
+  void Detail(){
+    int i=grid.CurrentCell==null?-1:grid.CurrentCell.RowIndex;
+    if(i<0||i>=records.Length){logDetail.Text="표시할 측정 기록이 없습니다.";return;}
+    var v=records[i].Split('\t');
+    logDetail.Text="월드 "+v[7]+"  ·  "+v[9]+"  ·  접속 유저 "+v[11]+"  ·  동적 관리 "+TuningState.Show(1,v[23])+"  ·  배치 "+v[18]+"  ·  지도 스레드 "+v[26]+
+      "\r\n봇 설정 "+v[19]+"  ·  AI "+TuningState.Show(1,v[20])+"  ·  일반 대화 "+TuningState.Show(1,v[21])+"  ·  귓속말 "+TuningState.Show(1,v[22])+"  ·  런처 절약 "+v[13]+
+      "\r\n게임 저장값    시야 거리 "+v[33]+"    입자 밀도 "+v[34]+"    환경 세부 묘사 "+v[35]+"    그림자 해상도 "+v[36]+
+      "\r\nPC "+v[37]+"   ·   월드 "+v[38]+"   ·   저장값과 실행 중인 값이 다를 수 있습니다.";
+  }
+  async void ApplyProfile(){
+    if(Busy||profile==null||loading||data==null)return;
+    var w=new WorkReport();
+    bool[] selected=use.Select(c=>c.Enabled&&c.Checked).ToArray();
+    var state=data;var pick=profile;
+    bool applied=false;
+    try{
+      BeginWork(w,true);save.Enabled=proposal.Enabled=history.Enabled=refresh.Enabled=criteria.Enabled=false;
+      Status("변경 전 파일과 상태를 다시 확인합니다.",-1);
+      var plan=await Task.Run(()=>new TuningPlan(state,pick,selected));
+      w.Check();
+      using(var review=new Review("추천 설정 확인","이 값을 적용하시겠습니까?",plan.Preview,"선택 적용",null)){
+        if(review.ShowDialog(this)!=DialogResult.OK){Status("취소했습니다. 설정은 바뀌지 않았습니다.");return;}
+      }
+      await Task.Run(()=>plan.Prepare(w));w.Check();NoCancel();
+      string result=await Task.Run(()=>plan.Commit(w));
+      applied=true;
+      bool unverified=plan.Server!=null&&plan.Server.Reload&&!plan.Server.Verified;
+      string note=unverified?"저장 완료 · 리로드 확인 필요":plan.Server!=null&&plan.Server.Waiting.Count>0?"다음 서버 재실행 시 적용됩니다":"선택한 설정의 저장을 확인했습니다.";
+      Status(note,unverified?0:100);
+      using(var done=new Review("추천 설정 결과",note,result,null,Path.Combine(root,@"KO_Patch\backup")))done.ShowDialog(this);
+    }catch(Exception ex){Error(ex);}
+    finally{
+      EndWork();proposal.Enabled=history.Enabled=refresh.Enabled=criteria.Enabled=true;
+      if(applied)Diagnose(false);else save.Enabled=true;
+    }
+  }
+}

@@ -36,9 +36,9 @@ static class VisualMotion {
 class LauncherWindow : Form {
   Timer transition;
   bool reveal,dismissing;
-  protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);VisualMotion.Caption(this);}
+  protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);if(TopLevel)VisualMotion.Caption(this);}
   protected override void OnLoad(EventArgs e){
-    if(ShowInTaskbar&&Opacity==1&&!DesignMode&&VisualMotion.Enabled&&WindowState!=FormWindowState.Minimized){
+    if(TopLevel&&ShowInTaskbar&&Opacity==1&&!DesignMode&&VisualMotion.Enabled&&WindowState!=FormWindowState.Minimized){
       reveal=true;Opacity=.82;
     }
     base.OnLoad(e);

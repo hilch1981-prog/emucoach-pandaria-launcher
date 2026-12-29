@@ -25,7 +25,7 @@ partial class Main {
     var samples=cpuHistory.ToArray();
     var lines=new PointF[samples.Length];
     for(int i=0;i<lines.Length;i++)
-      lines[i]=new PointF(X(1272)-(samples.Length-1-i)*factor*3.55f,Y(449)-samples[i]*.238f*factor);
+      lines[i]=new PointF(X(1272)-(samples.Length-1-i)*factor*3.55f,Y(416)-samples[i]*.238f*factor);
     using(var p=new Pen(Sand,Math.Max(1,1.3f*factor)){LineJoin=LineJoin.Round})
       g.DrawLines(p,lines);
     using(var b=new SolidBrush(Sand)){
@@ -35,20 +35,20 @@ partial class Main {
   }
   void PaintLoad(Graphics g,bool hot){
     var h=view;var data=h.Data;
-    if(hot)PanelAt(g,1019,378,270,199,Color.FromArgb(11,Sand),Color.FromArgb(90,Sand),14);
-    LabelAt(g,"실시간 시스템 및 부하",1027,378,171,31,15,Ivory,true);
-    LabelAt(g,"측정 기준  ›",1191,378,89,31,13,hot?Ui.Gold:Dim,false,End);
+    if(hot)PanelAt(g,1019,345,270,199,Color.FromArgb(11,Sand),Color.FromArgb(90,Sand),14);
+    LabelAt(g,"실시간 시스템 및 부하",1027,345,171,31,15,Ivory,true);
+    LabelAt(g,"측정 기준  ›",1191,345,89,31,13,hot?Ui.Gold:Dim,false,End);
     Color status=h.Overall==Level.High||h.Overall==Level.Medium||h.Overall==Level.Good?Health.Ink(h.Overall):Ivory;
-    PanelAt(g,1026,414,256,40,Color.FromArgb(18,209,218,219),Color.FromArgb(40,215,213,200),12);
+    PanelAt(g,1026,381,256,40,Color.FromArgb(18,209,218,219),Color.FromArgb(40,215,213,200),12);
     bool graph=h.Headline.Length<14&&cpuHistory.Count>=2;
-    LabelAt(g,h.Headline,1036,414,graph?160:238,40,h.Headline.Length>15?14:15,status,true);
-    if(graph){LabelAt(g,"CPU",1200,415,60,16,10,Dim,false,TextFormatFlags.Left,"Segoe UI");TraceCpu(g);}
-    LabelAt(g,h.ModelLine,1027,456,255,30,h.ModelLine.Length>21?12.3f:13.2f,Health.Ink(h.AI),h.AI==Level.High||h.AI==Level.Medium);
+    LabelAt(g,h.Headline,1036,381,graph?160:238,40,h.Headline.Length>15?14:15,status,true);
+    if(graph){LabelAt(g,"CPU",1200,382,60,16,10,Dim,false,TextFormatFlags.Left,"Segoe UI");TraceCpu(g);}
+    LabelAt(g,h.ModelLine,1027,423,255,30,h.ModelLine.Length>21?12.3f:13.2f,Health.Ink(h.AI),h.AI==Level.High||h.AI==Level.Medium);
     for(int i=0;i<4;i++){
       double? value=i==0?data.Cpu:i==1?data.Ram:i==2?data.Gpu:data.Vram;
       bool checking=i==0?data.CpuPending:i==2?data.GpuPending:data.World==null&&h.Pc==Level.Checking;
       int x=1056+i*65;
-      var rect=BoxAt(x-24,491,48,48);
+      var rect=BoxAt(x-24,458,48,48);
       using(var p=new Pen(Color.FromArgb(68,151,168,171),Math.Max(2,3.5f*factor)))g.DrawEllipse(p,rect);
       if(value.HasValue&&value.Value>0){
         float sweep=(float)(3.6*Math.Min(100,value.Value));
@@ -56,13 +56,13 @@ partial class Main {
       }
       var v=Health.Percent(value,checking);
       if(!value.HasValue&&!checking){
-        LabelAt(g,"확인",x-24,498,48,18,11.2f,Dim,false,Center);
-        LabelAt(g,"불가",x-24,513,48,18,11.2f,Dim,false,Center);
-      }else LabelAt(g,v,x-26,491,52,48,v.Length>=5?11.7f:13,value.HasValue?Ivory:Dim,true,Center);
+        LabelAt(g,"확인",x-24,465,48,18,11.2f,Dim,false,Center);
+        LabelAt(g,"불가",x-24,480,48,18,11.2f,Dim,false,Center);
+      }else LabelAt(g,v,x-26,458,52,48,v.Length>=5?11.7f:13,value.HasValue?Ivory:Dim,true,Center);
       if(i==1&&factor<.91f){
-        LabelAt(g,"시스템",x-33,541,66,16,11.3f,Dim,false,Center);
-        LabelAt(g,"RAM",x-33,556,66,16,11.3f,Dim,false,Center);
-      }else LabelAt(g,usage[i],x-33,542,66,26,i==1?11.8f:13,Dim,false,Center);
+        LabelAt(g,"시스템",x-33,508,66,16,11.3f,Dim,false,Center);
+        LabelAt(g,"RAM",x-33,523,66,16,11.3f,Dim,false,Center);
+      }else LabelAt(g,usage[i],x-33,509,66,26,i==1?11.8f:13,Dim,false,Center);
     }
   }
   void Metric(Graphics g,int index,bool hot){
@@ -76,7 +76,7 @@ partial class Main {
       if(pending)LabelAt(g,savedState.Unknown?"저장값":"재실행 대기",252,307,113,17,11,Ui.Gold);
       return;
     }
-    int y=index==3?622:661;
+    int y=index==3?589:628;
     Level level=index==3?view.Bot:view.AI;
     Color ink=Health.Ink(level);
     var icon=index==3?"bot":"chat";

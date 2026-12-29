@@ -34,7 +34,7 @@ sealed partial class Hub {
     string[] notes={
       "‘서버 설치’에서 두 파일을 자동으로 받습니다.\n이미 받은 7z는 풀지 말고 함께 끌어 놓으세요.\n한도 초과 시 받은 파일은 두고 나중에 시도하세요.",
       "로컬 AI 모델은 약 1.5 GB입니다.\n한글 패치는 서버에 자동으로 적용됩니다.\n월드는 worldserver_patched.exe로 켭니다.",
-      "‘클라이언트 설치’로 영문판과 애드온을 받으세요.\n보유한 18414 게임은 ‘폴더 선택’으로 연결하세요.\n한글 자료가 있으면 자동으로 한국어를 설정합니다.",
+      "‘클라이언트 설치’로 애드온 3종도 설치합니다.\n기존 18414 게임은 ‘폴더 선택’으로 연결하세요.\n한글 자료가 있으면 한국어로 설정합니다.",
       "계정을 만든 뒤 ‘게임 시작’을 누르세요.\n기존 계정의 GM 권한을 바꾸면 다시 로그인하세요.\n게임을 종료한 후 ‘서버 끄기’를 누르세요."
     };
     for(int i=0;i<4;i++){
@@ -163,7 +163,7 @@ sealed partial class Hub {
       if(server){SwitchRoot=dlg.Installed;SwitchWorld=null;Close();return;}
       GameChosen(dlg.Installed);
       home.ResetView();
-      Status(Language.Installed(Path.GetDirectoryName(game))?"한국어 게임과 애드온 2종 설치 완료":Core.MissingLanguage,100);
+      Status(Language.Installed(Path.GetDirectoryName(game))?"한국어 게임과 애드온 3종 설치 완료":Core.MissingLanguage,100);
     }
   }
   async void ConnectDroppedServer(string path){
@@ -234,7 +234,9 @@ sealed partial class Hub {
     SizeHub(false);
     for(int i=0;i<panels.Length;i++)panels[i].Visible=!easy&&i==index;
     heading.Text=titles[page];subhead.Text=prompts[page];
+    if(page==3&&botsOnly)BotHead();
     Text="판다리아  ·  "+heading.Text;
+    if(!TopLevel)home.PageTitle(this,page);
     footerOptions.Visible=preview.Visible=!easy&&page!=5;
     run.Visible=false;
     selectionInfo.Left=page==3?1:203;selectionInfo.Width=page==3?780:579;

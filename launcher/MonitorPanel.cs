@@ -55,17 +55,20 @@ partial class Main {
     }catch{configWritten=DateTime.MinValue;}
   }
   Health view=new Health(new LoadSample{CpuPending=true,GpuPending=true});
-  readonly DashboardButton[] links=new DashboardButton[5];
+  readonly DashboardButton[] links=new DashboardButton[6];
   DashboardButton healthCard;
   readonly string[] usage={"CPU","시스템 RAM","GPU","VRAM"};
   void LiveControls(){
     foreach(int id in new[]{2,3,4}){
       int k=id;
-      string key=k==2?"Rate.XP.Kill":k==3?"PlayerBots.PlayerbotAmount":Kanana.Flag;
+      string key=k==2?"Rate.XP.Kill":k==3?"@bots":Kanana.Flag;
       var target=new DashboardButton(metrics[k]+" 변경",Rectangle.Empty,()=>OpenTarget(3,key));
       target.PaintContent=(g,hot)=>Metric(g,k,hot);
       Controls.Add(target);links[k]=target;
     }
+    links[5]=new DashboardButton("지역별 봇 배치",Rectangle.Empty,()=>OpenTarget(3,"@placement"));
+    links[5].PaintContent=DrawRegions;Controls.Add(links[5]);
+    tips.SetToolTip(links[5],"실제 접속한 봇의 얼라이언스·호드 인원과 지역별 배치를 봅니다.");
     healthCard=new DashboardButton("부하와 AI 측정 기준",Rectangle.Empty,ShowLoadGuide);
     healthCard.PaintContent=PaintLoad;
     Controls.Add(healthCard);
@@ -81,7 +84,8 @@ partial class Main {
     savedState.Refresh(runtime);
     var target=new LiveWorld(runtime,savedState);
     var h=monitor==null?null:monitor.Last;
-    if(monitor!=null)monitor.Target=target;
+    if(monitor!=null)TrackFieldLayout();
+    if(monitor!=null)monitor.Context=new MeterPoint(runtime,target,savedState,FieldSample,client,light,ActiveLayout);
     bool stale=h!=null&&LoadSampler.Now-h.Data.At>7;
     if(h==null||stale||!target.Same(h.Data.World)){
       h=new Health(new LoadSample{CpuPending=!stale,GpuPending=!stale,Model=target.Enabled=="0"?ModelState.Off:
@@ -94,6 +98,10 @@ partial class Main {
     if(healthCard==null)return;
     healthCard.AccessibleDescription=h.Headline+"  "+h.Evidence+"  "+h.ModelLine;
     healthCard.Invalidate();
+    if(runtime.World.Off)FieldMonitor.Clear();
+    else FieldMonitor.Observe(OnlineSample,DateTime.UtcNow,false);
+    links[5].AccessibleDescription=FactionText(false);links[5].Invalidate();
+    if(currentHub!=null)currentHub.PulseFields();
     foreach(int i in new[]{2,3,4}){
       var button=links[i];
       string detail=metrics[i]+"  "+runtime.Info[i]+(savedState.Pending(fields[i])?(savedState.Unknown?"  ·  저장값만 확인, 현재 적용 미확인":"  ·  저장값, 재실행 대기"):"")+(i==3?"  ·  "+Health.Label(h.Bot)+"  ·  "+h.Evidence:i==4?"  ·  "+h.ModelLine:"");

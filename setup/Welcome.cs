@@ -118,7 +118,7 @@ sealed class Welcome:Studio {
     koPresence.Text="확인 중…";koPresence.ForeColor=Ui.Quiet;
     RenderFolder(serverRow.Path,ok?root:null,"새로 받으려면 ‘서버 설치’  ·  기존 서버나 7z 두 개가 있는 폴더는 ‘폴더 선택’");
     RenderFolder(clientRow.Path,has?Path.GetDirectoryName(file):null,"새로 받으려면 ‘클라이언트 설치’  ·  5.4.8 빌드 18414 게임이 있으면 ‘폴더 선택’");
-    note.Text="서버에는 한글 패치와 로컬 AI를, 게임에는 GM 미니바와 봇 대화를 설치합니다.\n"+
+    note.Text="서버에는 한글 패치와 로컬 AI를, 게임에는 GM 미니바, 봇 대화, 봇 제어를 설치합니다.\n"+
       (ok?"‘런처 열기’를 누르면 설치 상태를 확인하고 필요한 항목을 적용할 수 있습니다.":"‘서버 설치’에서 설치 위치를 확인한 뒤 ‘설치 시작’을 누르세요.");
     go.Enabled=false;
     if(!Visible)return;
@@ -206,7 +206,7 @@ sealed class Welcome:Studio {
     using(var dlg=new InstallMedia(server,detected,game,archive,server?companion??heldWorld:null)){
       if(dlg.ShowDialog(this)!=DialogResult.OK)return;
       if(!server){
-        game=dlg.Installed;pickedGame=true;RefreshFiles();Status(Language.Installed(Path.GetDirectoryName(game))?"한국어 게임과 애드온 2종 설치 완료":Core.MissingLanguage,100);
+        game=dlg.Installed;pickedGame=true;RefreshFiles();Status(Language.Installed(Path.GetDirectoryName(game))?"한국어 게임과 애드온 3종 설치 완료":Core.MissingLanguage,100);
       }else{
         detected=dlg.Installed;heldWorld=null;NewlyInstalled=true;RefreshFiles();Connect();
       }
