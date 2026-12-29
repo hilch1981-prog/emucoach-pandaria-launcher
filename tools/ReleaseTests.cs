@@ -14,9 +14,17 @@ partial class ReleaseTests {
    States(path);
    var w=new WorkReport();
    foreach(var c in E81Channel.All){
+     var manifestUri=new Uri(E81Feed.ManifestUrl(c));
+     Test(E81Feed.Trusted(manifestUri)&&manifestUri.GetLeftPart(UriPartial.Path)==c.Releases+"/latest/download/EmuCoach-8.1.update"&&
+          manifestUri.Query.StartsWith("?recheck=")&&manifestUri.AbsoluteUri!=E81Feed.ManifestUrl(c),c.Id+" independent latest metadata request");
      E81Bundle b=E81Feed.Get(path,c,w);
      Test(b!=null&&b.Origin.StartsWith("정식 배포"),c.Title+" release is online");
      var info=b.Info;
+     if(c.Id=="launcher"&&args.Length==2&&args[1]=="--published"){
+       Test(info.Version==LauncherUpdate.Current,"latest public launcher matches this release build");
+       var setup=LauncherUpdate.CheckSetup(w);
+       Test(setup.Version==info.Version&&setup.Hash==info.Hash,"setup and existing install agree on latest signed launcher");
+     }
      var publication=ReleaseDates.Published(info,w);
      Test(publication.HasValue,c.Id+" exact stable release date "+publication);
      Test(E81Feed.Known(path,c).Version==info.Version,c.Id+" signed manifest "+info.Version);

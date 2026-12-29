@@ -53,7 +53,7 @@ static class LauncherUpdate {
     return cache;
   }
   internal static E81Info CheckSetup(WorkReport w){
-    return E81Info.Parse(Channel,E81Feed.Fetch(Channel.Releases+"/latest/download/EmuCoach-8.1.update",0,w,Channel.Title));
+    return E81Info.Parse(Channel,E81Feed.Fetch(E81Feed.ManifestUrl(Channel),0,w,Channel.Title));
   }
   internal static E81Info PrepareSetup(E81Info first,WorkReport w){
     if(first==null||first.Channel!=Channel||first.Version<=Current)throw new InvalidDataException("런처 업데이트 버전을 확인하세요.");

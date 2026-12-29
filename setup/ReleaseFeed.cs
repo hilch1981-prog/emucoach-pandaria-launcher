@@ -234,6 +234,11 @@ static class E81Feed {
       latest.Version==previous.Version && latest.Hash!=previous.Hash)
       throw new InvalidDataException("낮은 버전이나 같은 버전으로 바뀐 파일을 받지 않습니다. 릴리즈를 확인하세요.");
   }
+  // Some intermediary caches reuse the 'latest' redirect even with NoCacheNoStore.
+  // Keep the signed package URL immutable. Refresh only the small manifest lookup.
+  internal static string ManifestUrl(E81Channel channel){
+    return channel.Releases+"/latest/download/EmuCoach-8.1.update?recheck="+Guid.NewGuid().ToString("N");
+  }
   // A latest-release redirect can briefly lag behind a signed package already
   // seen by this PC. Retry that one case only. Never accept a downgrade, a
   // changed digest at the same version, or an invalid signature.
@@ -251,12 +256,11 @@ static class E81Feed {
       if(offline)return old==null?null:Cached(root,old,w);
       w.Send("업데이트   ·   "+c.Title+" 최신 배포 확인",-1);
       try {
-        string url=c.Releases+"/latest/download/EmuCoach-8.1.update";
-        var first=E81Info.Parse(c,Fetch(url,0,w,c.Title));
+        var first=E81Info.Parse(c,Fetch(ManifestUrl(c),0,w,c.Title));
         var info=ConfirmLatest(old,first,()=>{
           w.Check();
           w.Send(c.Title+"   ·   이전 배포 정보가 표시되어 다시 확인합니다.",-1);
-          return E81Info.Parse(c,Fetch(url+"?recheck="+Guid.NewGuid().ToString("N"),0,w,c.Title));
+          return E81Info.Parse(c,Fetch(ManifestUrl(c),0,w,c.Title));
         });
         if(old!=null && old.Version==info.Version){
           try{
