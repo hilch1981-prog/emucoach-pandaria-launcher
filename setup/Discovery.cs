@@ -25,9 +25,14 @@ static partial class Discovery {
       if(IsServer(x))return x;
     return null;
   }
+  // Keep the standard clients first. Both sources of the v4 ZIP ship the SF names.
+  internal static readonly string[] GameFiles = {
+    "Wow-64.exe","Wow.exe","Mists of Pandaria.exe",
+    "Wow-SF-64.exe","Wow-SF.exe","Wow-SF_wod-64.exe","Wow-SF_wod.exe"
+  };
   internal static bool ValidExe(string path) {
     try {
-      if(!File.Exists(path) || !new[]{"Wow-64.exe","Wow.exe","Mists of Pandaria.exe"}.Contains(Path.GetFileName(path),StringComparer.OrdinalIgnoreCase))return false;
+      if(!File.Exists(path) || !GameFiles.Contains(Path.GetFileName(path),StringComparer.OrdinalIgnoreCase))return false;
       var f=FileVersionInfo.GetVersionInfo(path);
       return f.FileMajorPart==5 && f.FileMinorPart==4 && f.FileBuildPart==8 && f.FilePrivatePart==18414 &&
              Directory.Exists(Path.Combine(Path.GetDirectoryName(path),"Data"));
@@ -37,7 +42,7 @@ static partial class Discovery {
     if(string.IsNullOrWhiteSpace(folder))return null;
     if(File.Exists(folder))return ValidExe(folder)?folder:null;
     if(!Directory.Exists(Path.Combine(folder,"Data")))return null;
-    return new[]{"Wow-64.exe","Wow.exe","Mists of Pandaria.exe"}.Select(n=>Path.Combine(folder,n)).FirstOrDefault(ValidExe);
+    return GameFiles.Select(n=>Path.Combine(folder,n)).FirstOrDefault(ValidExe);
   }
   static readonly Regex skip=new Regex(@"^(?:backup.*|백업.*|.*백업|(?:KO_Patch|System Volume Information|Windows|Program Files.*|AppData|Users|ProgramData|PerfLogs|\.git|node_modules|\.pandaria-.*|work|test|old|__MACOSX|data|database|repack|interface|cache|maps|mmaps|vmaps|dbc|addons|logs|bin|boot|crashes))$",RegexOptions.IgnoreCase);
   static readonly Regex relevant=new Regex(@"(wow|판다리아|팬더리아|pandaria|emucoach|mop|18414|5[._]4[._]8|클라이언트|서버|client|server|game|게임|블리자드|warcraft|^다운로드|downloads)",RegexOptions.IgnoreCase);
@@ -63,7 +68,7 @@ static partial class Discovery {
   static int Score(string c) {
     int value=c.IndexOf("EmuCoach",StringComparison.OrdinalIgnoreCase)>=0?50:0;
     if(Language.Installed(Path.GetDirectoryName(c)))value+=100;
-    if(Path.GetFileName(c).Equals("Wow-64.exe",SafeFiles.Ci))value+=5;
+    if(Path.GetFileName(c).EndsWith("-64.exe",SafeFiles.Ci))value+=5;
     return value;
   }
   internal static string FindIn(string dir,int depth) {
@@ -113,18 +118,25 @@ static partial class Discovery {
       foreach(var c in Children(d,true).Take(18))yield return c;
     }
   }
+  // Length is only a candidate filter. The installer validates the pinned digest
+  // before an archive can be extracted, including browser duplicate filenames.
+  internal static string ArchiveIn(Package pkg,string folder) {
+    if(string.IsNullOrEmpty(folder)||!Directory.Exists(folder))return null;
+    string f=Path.Combine(folder,pkg.Name);
+    if(pkg.Size(f))return f;
+    if(pkg==Package.Model) {
+      f=Path.Combine(folder,"kakaocorp.kanana-1.5-2.1b-instruct-2505.Q4_K_M.gguf");
+      if(pkg.Size(f))return f;
+    }
+    try{
+      string pattern=Path.GetFileNameWithoutExtension(pkg.Name)+" (*)"+Path.GetExtension(pkg.Name);
+      return Directory.EnumerateFiles(folder,pattern).Where(x=>x.EndsWith(Path.GetExtension(pkg.Name),SafeFiles.Ci)).FirstOrDefault(pkg.Size);
+    }catch(IOException){return null;}catch(UnauthorizedAccessException){return null;}
+  }
   internal static string Archive(Package pkg,string root) {
     foreach(var d in MainDirs(root)) {
-      string f=Path.Combine(d,pkg.Name);
-      if(pkg.Size(f))return f;
-      if(pkg==Package.Model) {
-        f=Path.Combine(d,"kakaocorp.kanana-1.5-2.1b-instruct-2505.Q4_K_M.gguf");
-        if(pkg.Size(f))return f;
-      }
-      try {
-        var p=Directory.EnumerateFiles(d,Path.GetFileNameWithoutExtension(pkg.Name)+" (*)"+Path.GetExtension(pkg.Name)).FirstOrDefault(pkg.Size);
-        if(p!=null)return p;
-      }catch(IOException){}catch(UnauthorizedAccessException){}
+      string f=ArchiveIn(pkg,d);
+      if(f!=null)return f;
     }
     return null;
   }
@@ -221,7 +233,7 @@ static class Language {
   }
   internal static bool Running(string folder) {
     if(string.IsNullOrWhiteSpace(folder))return false;
-    foreach(string n in new[]{"Wow","Wow-64","Mists of Pandaria"})
+    foreach(string n in Discovery.GameFiles.Select(Path.GetFileNameWithoutExtension))
       foreach(var p in Process.GetProcessesByName(n))using(p){
         try{if(ServerFiles.SamePath(Path.GetDirectoryName(p.MainModule.FileName),folder))return true;}
         catch(InvalidOperationException){}catch {return true;}

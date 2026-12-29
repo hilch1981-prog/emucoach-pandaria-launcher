@@ -21,7 +21,7 @@ sealed class Welcome:Studio {
     detected=active;
     body=Box(this,32,16,780,432,Design.Canvas);
     L(body,"판다리아  ·  간편 설치",0,2,560,46,28,Interior.Gold,true);
-    L(body,"새로 설치하거나 기존 서버와 게임 폴더를 연결하세요.",2,50,771,29,15,Ui.Quiet);
+    L(body,"‘서버 설치’로 시작하세요. 이미 받은 7z 두 개는 풀지 말고 이 창에 함께 끌어 놓으세요.",2,50,771,29,15,Ui.Quiet);
     B(body,"다시 찾기","check",3,640,7,139,41,()=>Scan(null),14);
     serverRow=Card(body,87,true,()=>InstallNew(true,null),()=>Manual(true));
     clientRow=Card(body,201,false,()=>InstallNew(false,null),()=>Manual(false));
@@ -30,7 +30,7 @@ sealed class Welcome:Studio {
     L(detail,"한글화 설치",43,9,129,36,19,Ui.White,true);
     koPresence=Badge(detail,159,9,180,36);
     Link(detail,"서버 원본 보기",485,10,141,()=>Browse(Package.ServerUrl));
-    Link(detail,"게임 원본 보기",626,10,141,()=>Browse(Package.ClientUrl));
+    Link(detail,"게임 ZIP 받기",626,10,141,()=>Browse(Package.ClientUrl));
     note=L(detail,"",39,46,738,54,15,Design.Sub);
     Box(this,32,454,780,1,Design.Line);
     Footer(32,481,456);
@@ -44,9 +44,10 @@ sealed class Welcome:Studio {
       if(Busy)return;
       try{
         var files=(string[])e.Data.GetData(DataFormats.FileDrop);
-        foreach(string p in files)if(Package.World.Size(p)||Path.GetFileName(p).Equals(ServerFiles.World,SafeFiles.Ci))heldWorld=p;
+        var media=ServerMedia.Files(files,!Discovery.IsServer(detected));
+        if(media!=null){InstallNew(true,media.Server,media.World);return;}
         foreach(string p in files){
-          if(Package.Server.Size(p)){InstallNew(true,p);return;}
+          if(ServerMedia.IsWorld(p)){heldWorld=p;continue;}
           if(Package.Client.Size(p)){InstallNew(false,p);return;}
           string exe=Discovery.ClientAt(p),path=Discovery.Normalize(p);
           if(path!=null){ServerFiles.RequireBase(path,false);detected=path;}
@@ -62,16 +63,29 @@ sealed class Welcome:Studio {
     bool ok=Discovery.IsServer(root),has=Discovery.ValidExe(file);
     ShowPresence(serverRow,Present.Checking);ShowPresence(clientRow,Present.Checking);
     koPresence.Text="확인 중…";koPresence.ForeColor=Ui.Quiet;
-    RenderFolder(serverRow.Path,ok?root:null,"서버가 없다면 ‘서버 설치’를 누르세요.");
-    RenderFolder(clientRow.Path,has?Path.GetDirectoryName(file):null,"나중에 게임을 설치하거나 연결할 수도 있습니다.");
+    RenderFolder(serverRow.Path,ok?root:null,"새로 받으려면 ‘서버 설치’  ·  기존 서버나 7z 두 개가 있는 폴더는 ‘폴더 선택’");
+    RenderFolder(clientRow.Path,has?Path.GetDirectoryName(file):null,"새로 받으려면 ‘클라이언트 설치’  ·  5.4.8 빌드 18414 게임이 있으면 ‘폴더 선택’");
     note.Text="서버에는 한글 패치와 로컬 AI를, 게임에는 GM 미니바와 봇 대화를 설치합니다.\n"+
-      (ok?"‘런처 열기’를 누르면 설치 상태를 확인하고 필요한 항목을 적용할 수 있습니다.":"이미 받은 압축 파일은 이 창에 끌어 놓으세요.");
+      (ok?"‘런처 열기’를 누르면 설치 상태를 확인하고 필요한 항목을 적용할 수 있습니다.":"‘서버 설치’에서 설치 위치를 확인한 뒤 ‘설치 시작’을 누르세요.");
     go.Enabled=false;
     if(!Visible)return;
     InstallState v;
-    try{v=await Task.Run(()=>InstallState.Review(root,file,new WorkReport()));}
+    string downloaded=null;
+    try{v=await Task.Run(()=>{
+      if(!ok){
+        try{
+          string server7z=Discovery.Archive(Package.Server,null);
+          string world7z=Discovery.Archive(Package.World,null);
+          if(server7z!=null||world7z!=null)downloaded=server7z!=null&&world7z!=null?
+            "서버 7z 파일 2개를 찾았습니다. ‘서버 설치’ → ‘설치 시작’을 누르세요.":
+            (server7z==null?Package.World.Name:Package.Server.Name)+"만 찾았습니다. ‘서버 설치’에서 나머지 파일을 받거나 선택하세요.";
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+      }
+      return InstallState.Review(root,file,new WorkReport());
+    });}
     catch{v=new InstallState{Server=Present.Failed,Game=Present.Failed,Korean=Present.Failed};}
     if(IsDisposed||Busy||key!=attempt)return;
+    if(downloaded!=null)RenderFolder(serverRow.Path,null,downloaded);
     ShowPresence(serverRow,v.Server);ShowPresence(clientRow,v.Game);
     koPresence.Text=InstallState.Text(v.Korean);koPresence.ForeColor=InstallState.Ink(v.Korean);
     go.Enabled=ok;
@@ -116,6 +130,13 @@ sealed class Welcome:Studio {
     try{
       string dir=PickLocation(server,server?detected:game==null?null:Path.GetDirectoryName(game));
       if(dir==null)return;
+      if(server){
+        var media=ServerMedia.Folder(dir,true);
+        if(media!=null){InstallNew(true,media.Server,media.World);return;}
+      }else if(Discovery.ClientAt(dir)==null){
+        string zip=Discovery.ArchiveIn(Package.Client,dir);
+        if(zip!=null){InstallNew(false,zip);return;}
+      }
       var w=new WorkReport();Lock(w);
       string path=await ResolveFolder(server,dir,w);
       if(path==null)return;
@@ -124,9 +145,9 @@ sealed class Welcome:Studio {
       Status(server?"서버 폴더 확인 완료":"클라이언트 폴더 확인 완료",100);
     }catch(Exception ex){Error(ex);}finally{if(Busy)Unlock();}
   }
-  void InstallNew(bool server,string archive){
+  void InstallNew(bool server,string archive,string companion=null){
     if(Busy)return;
-    using(var dlg=new InstallMedia(server,detected,game,archive,server?heldWorld:null)){
+    using(var dlg=new InstallMedia(server,detected,game,archive,server?companion??heldWorld:null)){
       if(dlg.ShowDialog(this)!=DialogResult.OK)return;
       if(!server){
         game=dlg.Installed;pickedGame=true;RefreshFiles();Status("게임과 애드온 2종 설치 완료",100);

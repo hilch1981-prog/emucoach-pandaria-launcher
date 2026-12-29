@@ -30,9 +30,9 @@ sealed partial class Hub {
   void Help(Panel p){
     string[] titles={"서버 준비","패치와 AI","게임 연결","접속과 종료"};
     string[] notes={
-      "‘서버 설치’로 서버와 한글 패치를 함께 받으세요.\n기존 서버는 MOPPREMIUM 폴더를 선택하세요.",
+      "‘서버 설치’에서 서버와 한글 패치를 받으세요.\n이미 받은 7z 두 개는 풀지 말고 함께 끌어 놓으세요.\n기존 서버는 MOPPREMIUM 폴더를 선택하세요.",
       "로컬 AI 모델은 약 1.5 GB입니다.\n간편 설치 후 월드는 종료 오류를 고친\nworldserver_patched.exe로 실행됩니다.",
-      "‘클라이언트 설치’로 애드온도 함께 받습니다.\n기존 게임은 폴더를 선택하세요. 영문판은 게임 설정에서\n보유한 18414용 Data\\koKR 폴더를 연결하세요.",
+      "‘클라이언트 설치’로 게임과 애드온을 받으세요.\n기존 18414 게임은 ‘폴더 선택’으로 연결하세요.\n영문판은 게임 설정에서 보유한 한글 자료를 연결하세요.",
       "계정을 만든 뒤 ‘게임 시작’을 누르세요.\n기존 계정의 GM 권한을 바꾸면 다시 로그인하세요.\n게임을 종료한 후 ‘서버 끄기’를 누르세요."
     };
     for(int i=0;i<4;i++){
@@ -47,7 +47,7 @@ sealed partial class Hub {
     note.Paint+=(s,e)=>Ui.Glyph(e.Graphics,"info",13,10,16,Interior.Gold);
     L(note,"KO_Patch\\backup 폴더에 적용 시각별로 백업합니다. 복구 전에는 서버와 게임을 먼저 종료하세요.",35,2,733,32,14,Interior.Gold);
     B(p,"서버 파일 받기","get",2,0,330,144,41,()=>Browse(Package.ServerUrl),14);
-    B(p,"게임 받기","controller",2,150,330,115,41,()=>Browse(Package.ClientUrl),14);
+    B(p,"게임 ZIP","controller",2,150,330,115,41,()=>Browse(Package.ClientUrl),14);
     B(p,"모델 페이지","world",2,271,330,128,41,()=>Browse(Package.ModelUrl),14);
     B(p,"백업 폴더","folder",2,405,330,118,41,OpenBackup,14);
     B(p,"복구 안내","info",2,529,330,122,41,RestoreHelp,14);
@@ -89,7 +89,7 @@ sealed partial class Hub {
     world=p;Sync();Status("월드 파일을 선택했습니다. 설치 전에 확인합니다.");
   }
   void PickGame(){
-    var p=FilePick("판다리아 5.4.8 게임 실행 파일","게임 실행 파일|Wow-64.exe;Wow.exe;Mists of Pandaria.exe",game??Path.GetDirectoryName(root));
+    var p=FilePick("판다리아 5.4.8 게임 실행 파일","게임 실행 파일|"+string.Join(";",Discovery.GameFiles),game??Path.GetDirectoryName(root));
     if(p!=null)GameChosen(p);
   }
   void GameChosen(string p){
@@ -141,6 +141,13 @@ sealed partial class Hub {
     try{
       string folder=PickLocation(server,server?root:HasGame?Path.GetDirectoryName(game):Path.GetDirectoryName(root));
       if(folder==null)return;
+      if(server){
+        var media=ServerMedia.Folder(folder,true);
+        if(media!=null){NewInstall(true,media.Server,media.World);return;}
+      }else if(Discovery.ClientAt(folder)==null){
+        string zip=Discovery.ArchiveIn(Package.Client,folder);
+        if(zip!=null){NewInstall(false,zip,null);return;}
+      }
       await ConnectFolder(server,folder);
     }catch(Exception x){Error(x);}
   }

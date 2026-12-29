@@ -19,7 +19,7 @@ sealed partial class Hub : Studio {
   const int PageWidth=780;
   readonly string[] titles={"간편 설치","","","월드 설정","게임 설정","사용 안내","자동 업데이트"};
   readonly string[] prompts={
-    "새로 설치하거나 기존 폴더를 선택하세요.","","",
+    "받아 둔 서버 7z 두 개는 함께 끌어 놓으세요. 기존 설치는 ‘폴더 선택’을 누르세요.","","",
     "변경한 값과 적용 방식은 저장 전에 확인할 수 있습니다.",
     "게임의 접속 주소와 언어를 관리합니다.",
     "간편 설치부터 게임 접속과 종료까지 필요한 내용을 모았습니다.",
@@ -71,11 +71,13 @@ sealed partial class Hub : Studio {
     DragDrop+=(s,e)=>{
       if(Busy)return;
       try {
-        foreach(string f in (string[])e.Data.GetData(DataFormats.FileDrop)){
+        var files=(string[])e.Data.GetData(DataFormats.FileDrop);
+        var media=ServerMedia.Files(files,false);
+        if(media!=null){NewInstall(true,media.Server,media.World);return;}
+        foreach(string f in files){
           if(Discovery.ValidExe(f)){GameChosen(f);if(!easy)ShowPage(4);}
           else if(Directory.Exists(f)&&Discovery.ClientAt(f)!=null){GameChosen(Discovery.ClientAt(f));if(!easy)ShowPage(4);}
           else if(Directory.Exists(f)&&Language.Source(f)!=null){ChooseKo(f);if(!easy)ShowPage(4);}
-          else if(Package.Server.Size(f)){NewInstall(true,f,null);return;}
           else if(Directory.Exists(f)&&Discovery.Normalize(f)!=null){
             ConnectDroppedServer(f);return;
           }

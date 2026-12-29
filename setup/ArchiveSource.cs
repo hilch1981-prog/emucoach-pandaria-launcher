@@ -24,15 +24,26 @@ static class ArchiveSource {
   }
   internal static string Local(Package p,string parent,string root) {
     foreach(string dir in new[]{parent,Cache(parent)}) {
-      string f=SafeFiles.Under(dir,p.Name);
-      if(p.Size(f))return f;
+      string f=Discovery.ArchiveIn(p,dir);
+      if(f!=null)return f;
     }
     return Discovery.Archive(p,root);
   }
+  // Both client origins supply the same v4 ZIP. Only the exact client asset is
+  // allowed on the CDN, including after a redirect. No arbitrary URL input.
+  internal static Uri[] Sources(Package p) {
+    var drive=new Uri("https://drive.usercontent.google.com/download?id="+DriveId(p)+"&export=download&confirm=t");
+    return p==Package.Client?new[]{new Uri(Package.ClientUrl),drive}:new[]{drive};
+  }
   internal static bool Allowed(Uri u) {
-    return u.IsAbsoluteUri && u.Scheme==Uri.UriSchemeHttps && u.IsDefaultPort && u.UserInfo.Length==0 &&
+    return u!=null && u.IsAbsoluteUri && u.Scheme==Uri.UriSchemeHttps && u.IsDefaultPort && u.UserInfo.Length==0 &&
       (u.Host=="drive.usercontent.google.com" || u.Host=="drive.google.com" ||
        u.Host.EndsWith(".googleusercontent.com",StringComparison.OrdinalIgnoreCase));
+  }
+  internal static bool Allowed(Package p,Uri origin,Uri candidate){
+    if(Allowed(origin))return Allowed(candidate);
+    return p==Package.Client && origin!=null && origin.IsAbsoluteUri && origin.AbsoluteUri==Package.ClientUrl &&
+           candidate!=null && candidate.IsAbsoluteUri && candidate.AbsoluteUri==Package.ClientUrl;
   }
   internal static bool ValidRange(int status,string range,long length,long pos,long expected) {
     if(pos<0||expected<=pos||length>=0 && length!=expected-pos)return false;
@@ -41,7 +52,7 @@ static class ArchiveSource {
   }
   internal static string Resolve(Package p,string local,string parent,WorkReport w) {
     w.Check();
-    string id=DriveId(p);
+    Uri[] sources=Sources(p);
     if(!string.IsNullOrWhiteSpace(local)){
       if(!p.Size(local))throw new InvalidDataException(p.Name+" 크기가 다릅니다. 다운로드가 끝난 원본을 선택하세요.");
       return local;
@@ -52,45 +63,94 @@ static class ArchiveSource {
     if(p.Size(ready))return ready;
     if(File.Exists(ready))throw new IOException("같은 이름의 다른 파일이 있습니다. 파일을 옮기거나 다른 설치 위치를 선택하세요.\n"+ready);
     ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
+    long pos=Offset(part,p);
+    SafeFiles.Space(parent,p.Bytes-pos);
+    if(pos<p.Bytes)
+      Transfer(p,part,sources,w,(uri,offset,title)=>Receive(uri,p,part,offset,title,w));
+    w.Check();
+    try{
+      using(p.Open(part,w)){}
+    }catch(InvalidDataException){
+      // Quarantine only our complete, invalid scratch file. Never move user media.
+      if(p.Size(part))File.Move(part,part+"."+Guid.NewGuid().ToString("N").Substring(0,8)+".bad");
+      throw;
+    }
+    w.Check();
+    File.Move(part,ready);
+    return ready;
+  }
+  static long Offset(string part,Package p){
+    long pos=File.Exists(part)?new FileInfo(part).Length:0;
+    if(pos>p.Bytes)throw new InvalidDataException("임시 다운로드의 크기를 확인하세요.\n"+part);
+    return pos;
+  }
+  sealed class SourceFailure:IOException {
+    internal SourceFailure(string message):base(message){}
+  }
+  // Keep the same .part when switching origins. The response must begin at
+  // exactly its current length, and the caller verifies the entire SHA-256.
+  internal static void Transfer(Package p,string part,Uri[] sources,WorkReport w,Action<Uri,long,string> receive){
     string title=p==Package.Client?"게임 클라이언트":p==Package.Server?"게임 서버":"월드 서버";
+    bool[] blocked=new bool[sources.Length];
+    string[] errors=new string[sources.Length];
+    int last=-1;
     for(int turn=0;turn<4;turn++){
       w.Check();
-      long pos=File.Exists(part)?new FileInfo(part).Length:0;
-      if(pos>p.Bytes)throw new InvalidDataException("임시 다운로드의 크기를 확인하세요.\n"+part);
-      SafeFiles.Space(parent,p.Bytes-pos);
+      int index=(last+1)%sources.Length;
+      while(blocked[index]){
+        index=(index+1)%sources.Length;
+        if(index==(last+1)%sources.Length)throw Failure(p,errors);
+      }
+      var uri=sources[index];
+      string host=Allowed(uri)?"Google Drive":"WoWLibrary";
+      if(turn>0&&turn>=sources.Length){
+        for(int i=0;i<turn+1;i++){w.Check();Thread.Sleep(400);}
+      }
+      long pos=Offset(part,p);
+      if(pos==p.Bytes)return;
+      string caption=title+"  ·  "+host;
+      string action=pos>0?"이어받기":"다운로드 연결 중";
+      if(last>=0)action=(last==index?"다시 시도":"다른 주소로 전환")+"  ·  "+action;
+      w.Send(caption+"  ·  "+action,-1);
+      last=index;
       try{
-        if(pos<p.Bytes){
-          w.Send(title+"  ·  "+(pos>0?"이어받기":"다운로드 연결 중")+(turn==0?"":"    재시도 "+turn),-1);
-          Receive(new Uri("https://drive.usercontent.google.com/download?id="+id+"&export=download&confirm=t"),p,part,pos,title,w);
-        }
         w.Check();
-        using(p.Open(part,w)){}
-        w.Check();
-        File.Move(part,ready);
-        return ready;
-      }catch(InvalidDataException){
-        // Preserve a damaged partial separately. It must never become the reusable archive.
-        if(p.Size(part))File.Move(part,part+"."+Guid.NewGuid().ToString("N").Substring(0,8)+".bad");
-        throw;
+        receive(uri,pos,caption);
+        return;
       }catch(WebException ex){
         using(var response=ex.Response as HttpWebResponse){
           int code=response==null?0:(int)response.StatusCode;
-          if(turn==3 || code>=400&&code<500)throw Failure(p);
+          blocked[index]=code>=400&&code<500&&code!=408;
+          errors[index]=host+" "+(code==403||code==429?"접속 또는 다운로드 제한":code==0?"연결 실패":"HTTP "+code);
         }
-      }catch(IOException){
-        if(turn==3)throw Failure(p);
+      }catch(SourceFailure ex){
+        blocked[index]=true;errors[index]=host+" "+ex.Message;
+      }catch(EndOfStreamException){
+        errors[index]=host+" 전송 중단";
       }
-      for(int i=0;i<=turn+1;i++){w.Check();Thread.Sleep(500);}
     }
-    throw Failure(p);
+    w.Check();throw Failure(p,errors);
   }
-  static IOException Failure(Package p){
-    return new IOException(p.Name+"을 받지 못했습니다. 연결과 여유 공간을 확인한 뒤 같은 위치에서 다시 설치하면 이어받습니다.\n직접 받은 원본을 설치 위치에 두고 다시 시도할 수도 있습니다.");
+  static IOException Failure(Package p,string[] reasons){
+    var errors=string.Join(" / ",Array.FindAll(reasons,x=>!string.IsNullOrEmpty(x)));
+    return new IOException(p.Name+" 다운로드를 완료하지 못했습니다.\n"+errors+
+      "\n같은 위치에서 다시 시작하면 이어받습니다.\n"+
+      (p==Package.Client?"직접 받은 원본 ZIP은 ‘파일 선택’, 압축을 푼 게임은 ‘폴더 선택’으로 연결하세요.":
+        "이미 받은 7z 파일은 풀지 말고 ‘받은 폴더 선택’으로 지정하세요."));
   }
-  static void Receive(Uri uri,Package p,string part,long pos,string title,WorkReport w){
+  internal static void CheckReply(int code,string content,string range,long length,long pos,long expected){
+    content=content??"";
+    if(content.StartsWith("text/",SafeFiles.Ci)||content.IndexOf("html",SafeFiles.Ci)>=0||
+       content.IndexOf("json",SafeFiles.Ci)>=0||content.IndexOf("xml",SafeFiles.Ci)>=0)
+      throw new SourceFailure("다운로드 제한 또는 안내 페이지");
+    if(!ValidRange(code,range,length,pos,expected))
+      throw new SourceFailure("파일 크기 또는 이어받기 위치 불일치");
+  }
+  static void Receive(Uri origin,Package p,string part,long pos,string title,WorkReport w){
+    var uri=origin;
     for(int i=0;i<5;i++){
       w.Check();
-      if(!Allowed(uri))throw new InvalidDataException("설치 원본의 주소를 확인할 수 없습니다.");
+      if(!Allowed(p,origin,uri))throw new SourceFailure("허용되지 않은 다운로드 주소");
       var request=(HttpWebRequest)WebRequest.Create(uri);
       request.AllowAutoRedirect=false;
       request.ReadWriteTimeout=35000;request.Timeout=25000;
@@ -100,23 +160,21 @@ static class ArchiveSource {
         int code=(int)reply.StatusCode;
         if(code>=300&&code<400){
           string next=reply.Headers["Location"];
-          if(string.IsNullOrEmpty(next))throw Failure(p);
-          uri=new Uri(uri,next);continue;
+          if(string.IsNullOrEmpty(next)||!Uri.TryCreate(uri,next,out uri))throw new SourceFailure("주소 이동 오류");
+          continue;
         }
-        if((reply.ContentType??"").StartsWith("text/",SafeFiles.Ci))
-          throw new InvalidDataException("Google Drive에서 "+p.Name+" 다운로드를 제한했습니다.\n한도 또는 공유 상태를 확인하고 나중에 다시 시도하세요. 원본이 있으면 ‘파일 선택’으로 설치할 수 있습니다.");
-        if(!ValidRange(code,reply.Headers["Content-Range"],reply.ContentLength,pos,p.Bytes))
-          throw new InvalidDataException(p.Name+"의 다운로드가 제한되었거나 파일 크기가 다릅니다. 직접 받은 원본을 설치 위치에 두고 다시 시도하세요.");
+        CheckReply(code,reply.ContentType,reply.Headers["Content-Range"],reply.ContentLength,pos,p.Bytes);
         w.Check();
+        SafeFiles.NoLinks(Path.GetDirectoryName(part),part);
         using(var stream=reply.GetResponseStream())
         using(var output=new FileStream(part,FileMode.Append,FileAccess.Write,FileShare.None,1<<19,FileOptions.SequentialScan)){
           if(output.Length!=pos)throw new IOException("받는 중인 파일이 변경되었습니다.");
-          w.Pump(stream,output,title+"  ·  다운로드",pos,p.Bytes,p.Bytes-pos);
+          w.Pump(stream,output,title+"  ·  다운로드",pos,p.Bytes,p.Bytes-pos,true);
           output.Flush(true);
         }
         return;
       }
     }
-    throw Failure(p);
+    throw new SourceFailure("주소 이동 횟수 초과");
   }
 }

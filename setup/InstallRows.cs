@@ -26,7 +26,7 @@ partial class Studio {
     row.Path=PathLabel(pathBand,null,"",6,0,707,43);
     row.Path.AccessibleName=title+" 경로";
     Tips.SetToolTip(row.Install,server?"새 폴더에 서버와 한글 패치를 설치합니다.":"게임을 설치하고 GM 미니바와 봇 대화를 자동으로 받습니다.");
-    Tips.SetToolTip(row.Select,server?"기존 MOPPREMIUM 또는 상위 폴더를 선택하세요.":"Wow-64.exe 또는 Wow.exe와 Data 폴더가 있는 위치를 선택하세요.");
+    Tips.SetToolTip(row.Select,server?"기존 MOPPREMIUM 또는 서버 7z 파일이 있는 폴더를 선택하세요.":"빌드 18414 게임 실행 파일과 Data 폴더가 있는 위치를 선택하세요.");
     return row;
   }
   protected void ShowPresence(InstallRow row,Present state){
@@ -48,7 +48,7 @@ partial class Studio {
     if(at>0)l.Text=folder.Substring(0,at+1)+"\r\n"+folder.Substring(at+1);
   }
   protected string PickLocation(bool server,string current){
-    return Folder(server?"기존 MOPPREMIUM 또는 상위 폴더를 선택하세요.":"게임 실행 파일과 Data가 있는 폴더를 선택하세요.",current);
+    return Folder(server?"기존 MOPPREMIUM 또는 서버 7z 파일이 있는 폴더를 선택하세요.":"게임 실행 파일과 Data가 있는 폴더를 선택하세요.",current);
   }
   protected async Task<string> ResolveFolder(bool server,string path,WorkReport w){
     string[] found=await Task.Run(()=>Discovery.InFolder(server,path,w));

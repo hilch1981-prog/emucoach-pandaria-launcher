@@ -83,7 +83,78 @@ partial class ReleaseTests {
     Test(!ReferenceEquals(doc,WorldDocument.ReadCurrent(conf,doc)),"edited bytes require a fresh parse");
     Test(IoBlocked(()=>doc.EnsureSame(conf))&&IoBlocked(()=>ServerDbc.Target(folder,"AreaTable.dbc")),"external edits and duplicate roots rejected");
   }
+  static void InstallMediaChecks(string path){
+    Uri[] locations=ArchiveSource.Sources(Package.Client);
+    Test(locations.Length==2&&locations[0].AbsoluteUri==Package.ClientUrl&&locations[0].Host=="cdn.wowlibrary.com"&&
+      ArchiveSource.Allowed(locations[1])&&locations[1].Query.Contains("1lixmTtMqvmJQpQgtEjpXddrwBfx_oyAm"),
+      "v4 CDN first, original Drive second");
+    Test(ArchiveSource.Sources(Package.Server).Length==1&&ArchiveSource.Sources(Package.World).Length==1,
+      "server and world retain their separate sources");
+    Test(ArchiveSource.Allowed(Package.Client,locations[0],locations[0])&&
+      !ArchiveSource.Allowed(Package.Server,locations[0],locations[0])&&
+      !ArchiveSource.Allowed(Package.Client,locations[1],locations[0])&&
+      !ArchiveSource.Allowed(Package.Client,locations[0],new Uri(Package.ClientUrl.Replace("https:", "http:")))&&
+      !ArchiveSource.Allowed(Package.Client,locations[0],new Uri(Package.ClientUrl.Replace("com/","com.example.invalid/")))&&
+      !ArchiveSource.Allowed(Package.Client,locations[0],new Uri(Package.ClientUrl+"?url=test"))&&
+      !ArchiveSource.Allowed(Package.Client,locations[0],new Uri(Package.ClientUrl.Replace("v4.zip","v2.zip"))),
+      "only the exact public CDN asset is allowed");
+    const long total=24123147237L;
+    Test(Package.Client.Bytes==total&&DirectInstall.RequiredSpace(false,total)>=total+24927088212L,
+      "space accounts for both ZIP and uncompressed v4 files");
+    Test(Discovery.GameFiles.Contains("Wow-SF-64.exe")&&Discovery.GameFiles.Contains("Wow-SF.exe")&&
+      Array.IndexOf(Discovery.GameFiles,"Wow-SF-64.exe")<Array.IndexOf(Discovery.GameFiles,"Wow-SF.exe")&&
+      Discovery.GameFiles[0]=="Wow-64.exe","standard client and v4 SF priority");
+    Test(IoBlocked(()=>ArchiveSource.CheckReply(200,"text/html",null,total,0,total))&&
+      IoBlocked(()=>ArchiveSource.CheckReply(200,"application/json",null,total,0,total))&&
+      IoBlocked(()=>ArchiveSource.CheckReply(206,"application/zip","bytes 8-15/16",8,7,16))&&
+      IoBlocked(()=>ArchiveSource.CheckReply(200,"application/zip",null,total,100,total)),
+      "never append a quota response, wrong range or a full response to partial data");
+    var scratch=SafeFiles.Stage(path);
+    try{
+      var part=Path.Combine(scratch,"fixture.part");
+      var w=new WorkReport();
+      int calls=0;
+      ArchiveSource.Transfer(Package.Client,part,locations,w,(uri,pos,label)=>{
+        calls++;
+        if(calls==1){
+          Test(uri==locations[0]&&pos==0,"fresh transfer starts from CDN");
+          File.WriteAllBytes(part,new byte[]{1,2,3,4});
+          throw new EndOfStreamException();
+        }
+        Test(calls==2&&uri==locations[1]&&pos==4,"interrupted source resumes on Drive without restarting");
+        ArchiveSource.CheckReply(206,"application/octet-stream","bytes 4-7/8",4,pos,8);
+        using(var tail=new FileStream(part,FileMode.Append,FileAccess.Write))
+          w.Pump(new MemoryStream(new byte[]{5,6,7,8}),tail,label,pos,8,4,true);
+      });
+      Test(calls==2&&File.ReadAllBytes(part).SequenceEqual(new byte[]{1,2,3,4,5,6,7,8}),"preserve partial bytes across origins");
+      var media=new Package("fixture.zip",8,ServerFiles.Hash(part),"");
+      using(media.Open(part,w)){}
+      File.WriteAllBytes(part,new byte[8]);
+      Test(IoBlocked(()=>{using(media.Open(part,w)){};}),"same length alone never counts as verification");
+      calls=0;
+      ArchiveSource.Transfer(Package.Client,part,locations,w,(uri,pos,label)=>{
+        calls++;if(uri==locations[0])ArchiveSource.CheckReply(200,"text/html",null,-1,pos,total);
+      });
+      Test(calls==2,"refresh from the other origin after quota page");
+      calls=0;
+      Test(IoBlocked(()=>ArchiveSource.Transfer(Package.Client,part,locations,w,(uri,pos,label)=>{
+        calls++;ArchiveSource.CheckReply(200,"text/html",null,-1,pos,total);
+      }))&&calls==2&&new FileInfo(part).Length==8,"both sources unavailable, no false success or erasure");
+      bool cancelled=false;
+      try{ArchiveSource.Transfer(Package.Client,part,locations,w,(uri,pos,label)=>{w.Cancel=true;throw new EndOfStreamException();});}
+      catch(OperationCanceledException){cancelled=true;}
+      Test(cancelled&&new FileInfo(part).Length==8,"cancel stops failover and retains partial");
+      string invalid=Path.Combine(scratch,Package.Server.Name);
+      File.WriteAllBytes(invalid,new byte[1]);
+      Test(IoBlocked(()=>ServerMedia.Folder(scratch,false))&&IoBlocked(()=>ServerMedia.Files(new[]{invalid},true)),
+        "incomplete 7z is not silently accepted");
+      Test(ServerMedia.Guidance(null,"w").Contains(Package.Server.Name)&&
+           ServerMedia.Guidance("s",null).Contains(Package.World.Name)&&
+           ServerMedia.Guidance("s","w").Contains("설치 시작"),"explain exactly which archive will be fetched");
+    }finally{SafeFiles.ClearStage(path,scratch);}
+  }
   static void States(string path){
+    InstallMediaChecks(path);
     HomeAndSetup(path);
     var v=new InstallState{Server=Present.Yes,Game=Present.Yes,Korean=Present.Yes,Model=Present.Yes,EnabledAI=true,Ai=true};
     var r=E81Channel.All.Select(c=>new ReleaseStatus{Channel=c,Info=new E81Info{Channel=c,Version=c.Floor},Installed=c.Floor,Confirmed=true}).ToArray();

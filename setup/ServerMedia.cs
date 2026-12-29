@@ -1,0 +1,51 @@
+using System;
+using System.IO;
+
+// One selection model for first launch, the installation hub and the source picker.
+// A folder of archives is not a running server. Opening this dialog never installs it.
+sealed class ServerMedia {
+  internal string Server,World;
+  internal static bool IsWorld(string file){
+    return !string.IsNullOrEmpty(file)&&File.Exists(file)&&
+      ((file.EndsWith(".7z",SafeFiles.Ci)&&Package.World.Size(file))||
+       Path.GetFileName(file).Equals(ServerFiles.World,SafeFiles.Ci));
+  }
+  internal static ServerMedia Folder(string folder,bool preferExisting){
+    if(!Directory.Exists(folder) || (preferExisting&&Discovery.Normalize(folder)!=null))return null;
+    var media=new ServerMedia {
+      Server=Discovery.ArchiveIn(Package.Server,folder),
+      World=Discovery.ArchiveIn(Package.World,folder)
+    };
+    if(media.Server!=null||media.World!=null)return media;
+    foreach(var p in new[]{Package.Server,Package.World})
+      if(File.Exists(Path.Combine(folder,p.Name)))
+        throw new InvalidDataException(p.Name+" 크기가 다릅니다. 다운로드를 마친 8.1 원본을 선택하세요.");
+    return null;
+  }
+  internal static ServerMedia Files(string[] files,bool allowWorldOnly){
+    if(files==null||files.Length==0)return null;
+    if(files.Length==1&&Directory.Exists(files[0]))return Folder(files[0],true);
+    var chosen=new ServerMedia();
+    foreach(string file in files){
+      if(string.IsNullOrWhiteSpace(file))continue;
+      if(file.EndsWith(".7z",SafeFiles.Ci)&&Package.Server.Size(file))chosen.Server=file;
+      else if(IsWorld(file))chosen.World=file;
+      else if(file.EndsWith(".7z",SafeFiles.Ci)&&File.Exists(file))
+        throw new InvalidDataException("8.1 원본의 크기와 다릅니다. 다운로드가 끝난 MOPPREMIUM.7z와 worldserver_patched.7z를 선택하세요.");
+    }
+    if(chosen.Server==null&&chosen.World==null)return null;
+    if(chosen.Server==null&&!allowWorldOnly)return null; // A world-only drop on an installed server repairs that server.
+    chosen.Pair();
+    return chosen;
+  }
+  internal void Pair(){
+    if(Server!=null&&World==null)World=Discovery.ArchiveIn(Package.World,Path.GetDirectoryName(Server));
+    if(Server==null&&World!=null)Server=Discovery.ArchiveIn(Package.Server,Path.GetDirectoryName(World));
+  }
+  internal static string Guidance(string server,string world){
+    if(server!=null&&world!=null)return "두 파일을 찾았습니다. ‘설치 시작’을 누르면 원본을 검사하고 압축을 풉니다.";
+    if(server!=null)return "worldserver_patched.7z만 자동으로 받습니다. 이미 받았다면 월드 파일을 선택하세요.";
+    if(world!=null)return "MOPPREMIUM.7z만 자동으로 받습니다. 이미 받았다면 서버 파일을 선택하세요.";
+    return "‘설치 시작’으로 자동 설치합니다. 7z 두 개가 있다면 ‘받은 폴더 선택’을 누르세요.";
+  }
+}

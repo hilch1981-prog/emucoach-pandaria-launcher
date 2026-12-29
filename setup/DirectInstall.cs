@@ -7,6 +7,9 @@ using System.Windows.Forms;
 static class DirectInstall {
   internal const int MaxServerPath=119;
   internal const string ServerName="MOPPREMIUM",ClientName="Pandaria-18414";
+  internal static long RequiredSpace(bool server,long download){
+    return (server?14800000000L+Package.Model.Bytes:Package.ClientExpanded)+download;
+  }
   internal static string Destination(string parent,bool server) {
     if(string.IsNullOrWhiteSpace(parent))throw new IOException("설치 위치를 선택하세요.");
     string path=SafeFiles.Under(parent,server?ServerName:ClientName);
@@ -15,13 +18,13 @@ static class DirectInstall {
     if(path.Length>(server?MaxServerPath:142))throw new IOException("더 짧은 설치 경로를 선택하세요. 예를 들어 D:\\Pandaria를 사용할 수 있습니다.");
     if(Discovery.IsServer(parent)||Discovery.ClientAt(parent)!=null)throw new IOException("기존 서버나 게임 내부에는 새로 설치하지 않습니다. 상위 폴더를 선택하세요.");
     SafeFiles.NoLinks(parent,ArchiveSource.Cache(parent));
-    SafeFiles.Space(parent,server?14800000000L:Package.Client.Bytes);
+    SafeFiles.Space(parent,server?14800000000L:Package.ClientExpanded);
     return path;
   }
   internal static string Server(string parent,string archive,string world,bool copy,string client,WorkReport w,Action committing,string model=null) {
     Destination(parent,true);
     Directory.CreateDirectory(parent);
-    long need=14800000000L+Package.Model.Bytes;
+    long need=RequiredSpace(true,0);
     if(string.IsNullOrEmpty(archive))need+=ArchiveSource.Remaining(Package.Server,parent);
     if(string.IsNullOrEmpty(world))need+=ArchiveSource.Remaining(Package.World,parent);
     SafeFiles.Space(parent,need);
@@ -52,7 +55,7 @@ static class DirectInstall {
   internal static string Client(string parent,string archive,string root,WorkReport w,Action committing) {
     Destination(parent,false);
     Directory.CreateDirectory(parent);
-    if(string.IsNullOrEmpty(archive))SafeFiles.Space(parent,Package.Client.Bytes+ArchiveSource.Remaining(Package.Client,parent));
+    if(string.IsNullOrEmpty(archive))SafeFiles.Space(parent,RequiredSpace(false,ArchiveSource.Remaining(Package.Client,parent)));
     string media=ArchiveSource.Resolve(Package.Client,archive,parent,w);
     using(var verified=Package.Client.Open(media,w))
       return DeployGame(verified,parent,root,w,committing);

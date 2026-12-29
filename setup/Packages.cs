@@ -17,7 +17,9 @@ sealed class Package {
   internal readonly long Bytes;
   internal Package(string name,long size,string hash,string link) { Name=name; Bytes=size; Digest=hash; Link=link; }
   internal const string ServerUrl = "https://drive.google.com/drive/folders/1tB1i6RfegViMB7uCdjl0HTMMmhH_War4";
-  internal const string ClientUrl = "https://drive.google.com/file/d/1lixmTtMqvmJQpQgtEjpXddrwBfx_oyAm/view";
+  internal const string ClientUrl = "https://cdn.wowlibrary.com/clients/MOP-5.4.8.18414-enUS-Repack-v4.zip";
+  internal const long ClientExpanded = 24927088212L; // Uncompressed total of the 214 entries in the pinned v4 ZIP.
+  internal const string ClientDriveUrl = "https://drive.google.com/file/d/1lixmTtMqvmJQpQgtEjpXddrwBfx_oyAm/view";
   internal const string ModelUrl = "https://huggingface.co/DevQuasar/kakaocorp.kanana-1.5-2.1b-instruct-2505-GGUF/blob/main/kakaocorp.kanana-1.5-2.1b-instruct-2505.Q4_K_M.gguf";
   internal static readonly Package Server = new Package("MOPPREMIUM.7z",2856484491L,"705D801ED1BF4A7E301EE25B3A0B2A66360552ED043DC6C98C124E8255FA308E",ServerUrl);
   internal static readonly Package World = new Package("worldserver_patched.7z",7678586,"5A209DA16598CD14C2D434E018424FFAB8AC62B3B0C50C5C1F96578E3EE024AD",ServerUrl);
@@ -64,10 +66,17 @@ sealed class WorkReport {
       return BitConverter.ToString(hash.Hash).Replace("-","");
     }
   }
-  internal void Pump(Stream input,Stream output,string title,long offset,long total,long permitted) {
+  internal void Pump(Stream input,Stream output,string title,long offset,long total,long permitted,bool network=false) {
     int n; long count=0;
     var b=new byte[1<<19];
-    while((n=input.Read(b,0,b.Length))>0) {
+    while(true) {
+      Check();
+      try { n=input.Read(b,0,b.Length); }
+      catch(IOException ex){
+        if(!network)throw;
+        throw new EndOfStreamException("전송 중 연결이 끊겼습니다.",ex);
+      }
+      if(n==0)break;
       Check();
       if(count+n>permitted) throw new InvalidDataException("파일 크기가 예상 범위를 벗어났습니다.");
       output.Write(b,0,n); count+=n; Send(title,offset+count,total);
@@ -218,7 +227,7 @@ static class Install {
     try {
       ExtractZip(verified,s,w);
       string c=Discovery.FindIn(s,5);
-      if(c==null)throw new InvalidDataException("게임 데이터와 5.4.8 (18414) 실행 파일을 찾지 못했습니다. 직접 압축을 풀어 확인하세요.");
+      if(c==null)throw new InvalidDataException("게임 ZIP에서 빌드 18414 실행 파일과 Data 폴더를 찾지 못했습니다. 이미 압축을 풀었다면 ‘폴더 선택’으로 연결하세요.");
       w.Check();
       string published=SafeFiles.Under(dest,c.Substring(s.Length+1));
       prepare(c,published);

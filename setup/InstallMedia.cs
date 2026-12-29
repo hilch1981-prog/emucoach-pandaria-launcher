@@ -10,21 +10,19 @@ sealed class InstallMedia:Studio {
   readonly string root,client;
   readonly bool server;
   readonly Panel options;
-  readonly Label target,source,patch,estimate;
+  readonly Label target,source,patch,estimate,guide;
   readonly Choice copy;
   readonly Btn start;
-  string parent,archive,world;
+  string parent,archive,world,pickedArchive,pickedWorld;
   internal string Installed;
   internal InstallMedia(bool isServer,string serverRoot,string game,string local,string companion)
     :base(isServer?"판다리아  ·  서버 설치":"판다리아  ·  클라이언트 설치",844,570){
     server=isServer;root=serverRoot;client=game;
-    archive=local;world=companion;
-    if(server&&local!=null&&companion==null)SetArchive(local);
+    pickedArchive=local;pickedWorld=companion;
     parent=SuggestedParent(server,root,game);
     options=Box(this,32,14,780,467,Design.Canvas);
     L(options,server?"서버 설치":"클라이언트 설치",0,2,515,45,28,Interior.Gold,true);
-    L(options,server?"한글 패치, 봇 설정, 로컬 AI 모델(약 1.5 GB)을 함께 설치합니다.":
-      "GM 미니바와 봇 대화도 함께 설치합니다.",2,51,765,29,15,Ui.Quiet);
+    guide=L(options,"",2,49,774,35,15,Design.Clear);
     var dest=Box(options,0,94,780,105,Design.Card);
     L(dest,"설치할 폴더",19,9,370,35,17,Ui.White,true);
     target=PathLabel(dest,null,"",19,50,741,42);
@@ -32,13 +30,22 @@ sealed class InstallMedia:Studio {
     int height=server?143:95;
     var files=Box(options,0,211,780,height,Design.Card);
     L(files,"설치 원본",19,5,168,33,16,Ui.Gold,true);
-    Link(files,"자동 선택",622,4,140,()=>{archive=world=null;UpdateSources();});
+    if(server)Link(files,"받은 폴더 선택",448,5,163,PickSourceFolder);
+    else{
+      Link(files,"게임 ZIP 받기",302,5,144,()=>Browse(Package.ClientUrl));
+      Link(files,"예비 주소",451,5,160,()=>Browse(Package.ClientDriveUrl));
+    }
+    Link(files,"자동 선택",620,5,142,()=>{pickedArchive=pickedWorld=null;UpdateSources();});
     source=Row(files,43,server?"서버":"게임",()=>Choose(false));
     if(server)patch=Row(files,92,"월드",()=>Choose(true));
-    else L(options,"영문판 빌드 18414입니다. 한글 게임 자료는 ‘간편 설치 → 게임 설정’에서 연결할 수 있습니다.",2,319,775,34,14,Design.Sub);
-    estimate=L(options,"",2,358,776,40,14,Design.Sub);
+    else {
+      var language=Box(options,0,312,780,44,Interior.Well);
+      L(language,"영문판 18414  ·  GM 미니바와 봇 대화 포함  ·  보유한 한글 자료는 ‘게임 설정’에서 연결하세요.",18,4,745,36,14,Design.Clear);
+    }
+    estimate=L(Box(options,0,361,780,40,Interior.Well),"",18,0,745,40,14,Design.Clear);
     if(server)copy=C(options,"서버 폴더에 런처도 저장","",true,0,406,309,49);
-    L(options,"기존 설치는 그대로 두고 새 폴더에 설치합니다.",server?337:2,408,438,44,14,Ui.Quiet);
+    L(options,server?"한글 패치와 봇 설정, 로컬 AI 모델도 준비합니다.":
+      "기존 게임은 새로 받지 않아도 됩니다. 간편 설치에서 ‘폴더 선택’을 누르세요.",server?326:2,408,server?452:768,44,14,Ui.Quiet);
     Activity=Put(this,new ActivityView{Visible=false},32,25,780,434);
     Box(this,32,482,780,1,Design.Line);
     Footer(32,508,465);
@@ -49,13 +56,9 @@ sealed class InstallMedia:Studio {
     DragDrop+=(s,e)=>{
       if(Busy)return;
       try{
-        foreach(string file in (string[])e.Data.GetData(DataFormats.FileDrop)){
-          if(server&&Package.Server.Size(file))SetArchive(file);
-          else if(server&&IsWorld(file))world=file;
-          else if(!server&&Package.Client.Size(file))archive=file;
-          else throw new IOException("이 설치에 맞는 원본 파일을 선택하세요.");
-        }
-        UpdateSources();
+        var dropped=(string[])e.Data.GetData(DataFormats.FileDrop);
+        if(server&&dropped.Length==1&&Directory.Exists(dropped[0]))SelectSourceFolder(dropped[0]);
+        else SelectMedia(dropped);
       }catch(Exception ex){Error(ex);}
     };
     UpdateSources();
@@ -84,28 +87,42 @@ sealed class InstallMedia:Studio {
     B(box,"파일 선택","folder",3,618,y,144,39,pick,14).AccessibleName=text+" 원본 파일 선택";
     return label;
   }
-  static bool IsWorld(string path){
-    return Package.World.Size(path)||File.Exists(path)&&Path.GetFileName(path).Equals(ServerFiles.World,SafeFiles.Ci);
+  void PickSourceFolder(){
+    string initial=archive??world;
+    string path=Folder("MOPPREMIUM.7z와 worldserver_patched.7z를 받은 폴더를 고르세요.",
+      initial==null?Discovery.Downloads:Path.GetDirectoryName(initial));
+    if(path!=null)SelectSourceFolder(path);
   }
-  void SetArchive(string path){
-    archive=path;
-    string pair=Path.Combine(Path.GetDirectoryName(path),Package.World.Name);
-    if(Package.World.Size(pair))world=pair;
+  void SelectSourceFolder(string folder){
+    var pair=ServerMedia.Folder(folder,false);
+    if(pair==null)throw new InvalidDataException("이 폴더에 MOPPREMIUM.7z 또는 worldserver_patched.7z가 없습니다.\n이미 설치한 서버는 간편 설치의 ‘폴더 선택’을 이용하세요.");
+    pickedArchive=pair.Server;pickedWorld=pair.World;UpdateSources();
   }
-  void Choose(bool companion){
-    string path=FilePick(companion?"월드 원본 선택":server?"서버 원본 선택":"게임 원본 선택",
-      companion?"월드 파일|*.7z;worldserver_patched.exe":server?"서버 압축 파일|*.7z":"게임 압축 파일|*.zip",
-      (companion?world??archive:archive)??Discovery.Downloads);
-    if(path==null)return;
-    if(companion){
-      if(!IsWorld(path))throw new InvalidDataException("worldserver_patched.7z 또는 8.1용 월드 실행 파일을 선택하세요.");
-      world=path;
+  void SelectMedia(string[] paths){
+    if(server){
+      var chosen=ServerMedia.Files(paths,true);
+      if(chosen==null)throw new InvalidDataException("MOPPREMIUM.7z 또는 worldserver_patched.7z를 선택하세요.");
+      if(chosen.Server!=null)pickedArchive=chosen.Server;
+      if(chosen.World!=null)pickedWorld=chosen.World;
     }else{
-      var p=server?Package.Server:Package.Client;
-      if(!p.Size(path))throw new InvalidDataException(p.Name+" 크기가 다릅니다. 다운로드를 마친 파일을 선택하세요.");
-      if(server)SetArchive(path);else archive=path;
+      if(paths==null||paths.Length!=1||!Package.Client.Size(paths[0]))
+        throw new InvalidDataException("게임 ZIP의 크기가 원본과 다릅니다. 다운로드가 끝난 "+Package.Client.Name+"을 선택하세요.\n이미 압축을 풀었다면 간편 설치에서 ‘폴더 선택’을 누르세요.");
+      pickedArchive=paths[0];
     }
     UpdateSources();
+  }
+  void Choose(bool companion){
+    if(server){
+      string current=companion?world??archive:archive??world;
+      using(var pick=new OpenFileDialog{Title="서버 7z 파일을 하나 또는 둘 다 선택하세요",Filter="8.1 서버와 월드 원본|*.7z;worldserver_patched.exe",
+        CheckFileExists=true,Multiselect=true,RestoreDirectory=true,
+        InitialDirectory=string.IsNullOrEmpty(current)?Discovery.Downloads:Path.GetDirectoryName(current)}){
+        if(pick.ShowDialog(this)==DialogResult.OK)SelectMedia(pick.FileNames);
+      }
+    }else{
+      string path=FilePick("게임 원본 선택","게임 압축 파일|*.zip",archive??Discovery.Downloads);
+      if(path!=null)SelectMedia(new[]{path});
+    }
   }
   void ChooseParent(){
     string p=Folder("새 설치 폴더를 만들 상위 폴더를 선택하세요.",Directory.Exists(parent)?parent:Path.GetDirectoryName(parent));
@@ -114,22 +131,34 @@ sealed class InstallMedia:Studio {
   }
   void UpdateSources(){
     var p=server?Package.Server:Package.Client;
+    archive=pickedArchive;world=pickedWorld;
+    if(server){
+      var media=new ServerMedia{Server=archive,World=world};media.Pair();
+      archive=media.Server;world=media.World;
+    }
     if(archive==null)archive=ArchiveSource.Local(p,parent,root);
     if(server&&world==null){
-      world=ArchiveSource.Local(Package.World,parent,root);
+      if(archive!=null)world=Discovery.ArchiveIn(Package.World,Path.GetDirectoryName(archive));
+      if(world==null)world=ArchiveSource.Local(Package.World,parent,root);
       if(world==null&&root!=null)world=Discovery.WorldSource(root);
     }
     string dest=Path.Combine(parent,server?DirectInstall.ServerName:DirectInstall.ClientName);
     RenderFolder(target,dest,"");
     SetPath(source,archive,"자동 다운로드   ·   "+p.Name);
     if(server)SetPath(patch,world,"자동 다운로드   ·   "+Package.World.Name);
+    guide.Text=server?ServerMedia.Guidance(archive,world):archive==null?
+      "‘설치 시작’을 누르면 WoWLibrary에서 받습니다. 연결이 끊기면 예비 주소로 전환합니다.":
+      "받아 둔 게임 ZIP을 찾았습니다. ‘설치 시작’을 누르면 검사 후 압축을 풉니다.";
     long bytes=(archive==null?ArchiveSource.Remaining(p,parent):0)+(server&&world==null?ArchiveSource.Remaining(Package.World,parent):0);
     long free=new DriveInfo(Path.GetPathRoot(parent)).AvailableFreeSpace;
-    estimate.Text=(bytes==0?"보유한 원본 사용":"다운로드 약 "+(bytes>=1000000000?(bytes/1e9).ToString("N1")+" GB":(bytes/1e6).ToString("N1")+" MB"))+
-      "     ·     남은 공간 "+(free/1e9).ToString("N1")+" GB     ·     중단한 다운로드는 같은 위치에서 이어받습니다.";
+    long needed=DirectInstall.RequiredSpace(server,bytes)+268435456L;
+    estimate.Text=(bytes==0?"보유한 원본 사용":(server?"서버 파일 ":"게임 ")+"다운로드 약 "+(bytes>=1000000000?(bytes/1e9).ToString("N1")+" GB":(bytes/1e6).ToString("N1")+" MB"))+
+      "     ·     필요 공간 "+(Math.Ceiling(needed/1e8)/10).ToString("N1")+" GB     ·     남은 공간 "+(free/1e9).ToString("N1")+" GB";
+    estimate.ForeColor=free<needed?Ui.Red:Design.Clear;
     bool exists=File.Exists(dest)||Directory.Exists(dest);
-    start.Enabled=!exists;
-    Status(exists?"이미 있는 폴더입니다. 설치 위치를 변경하세요.":"설치 전에 원본과 여유 공간을 확인합니다.");
+    start.Enabled=!exists&&free>=needed;
+    Status(exists?"이미 있는 폴더입니다. 설치 위치를 변경하세요.":free<needed?"여유 공간이 부족합니다. 설치 위치를 변경하세요.":
+      server?"7z 파일은 직접 풀지 않아도 됩니다.":"중단 후 같은 위치를 선택하면 이어받습니다.");
   }
   async void BeginInstall(){
     if(Busy)return;
