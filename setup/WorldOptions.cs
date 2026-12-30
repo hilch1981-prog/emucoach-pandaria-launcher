@@ -102,7 +102,7 @@ static class WorldOptions {
     foreach(var p in edits) {
       Option f=Field(p.Key);
       if((f==null||!f.Valid(p.Value)) && !(p.Key=="PlayerBots.AI.Enabled"&&p.Value=="0")&&
-         !(p.Key==MapWorkers.Key&&p.Value=="1"))
+         !(p.Key==MapWorkers.Key&&(p.Value=="1"||p.Value=="2"||p.Value=="4")))
         throw new InvalidDataException("허용 범위를 벗어난 설정입니다. "+p.Key);
       text=Put(text,p.Key,p.Value);
     }

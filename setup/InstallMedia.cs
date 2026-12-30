@@ -11,7 +11,7 @@ sealed class InstallMedia:Studio {
   readonly bool server;
   readonly Panel options;
   readonly Label target,source,patch,estimate,guide;
-  readonly Choice copy,singleMap;
+  readonly Choice copy,autoMap;
   readonly Btn start;
   readonly Button resetSource;
   string parent,archive,world,pickedArchive,pickedWorld;
@@ -45,8 +45,8 @@ sealed class InstallMedia:Studio {
     estimate=L(Box(options,0,361,780,40,Interior.Well),"",18,0,745,40,14,Design.Clear);
     if(server){
       copy=C(options,"서버 폴더에 런처도 저장","",true,0,406,307,49);
-      singleMap=C(options,"맵 처리 스레드 1개  ·  봇 사용 시 권장","",true,316,406,464,49);
-      Tips.SetToolTip(singleMap,"맵 처리 중 멈춤을 줄이기 위한 설정입니다. 해제하면 8.1 원본의 4개를 유지합니다.");
+      autoMap=C(options,"맵 스레드 자동  ·  PC 사양과 봇 설정 기준","",true,316,406,464,49);
+      Tips.SetToolTip(autoMap,"서버를 켜기 전에 CPU와 봇 설정을 확인합니다. 봇 사용 시 1개로 제한하고 봇 0명 설정에서는 1·2·4개 중 선택합니다. 해제하면 배포 설정을 유지합니다.");
     }else L(options,"설치 후 새 게임으로 연결합니다. 서버 로그인 호환 여부는 게임에서 확인하세요.",2,408,768,44,14,Ui.Quiet);
     Activity=Put(this,new ActivityView{Visible=false},32,25,780,434);
     Box(this,32,482,780,1,Design.Line);
@@ -202,11 +202,11 @@ sealed class InstallMedia:Studio {
     var w=new WorkReport();
     options.Visible=start.Visible=false;Activity.Visible=true;
     Activity.Reset((server?"게임 서버와 한글 패치":"한국어 게임과 애드온")+"  ·  런처 "+LauncherUpdate.Current);BeginWork(w,true);
-    bool save=copy!=null&&copy.Checked,single=singleMap!=null&&singleMap.Checked;
+    bool save=copy!=null&&copy.Checked,useAuto=autoMap!=null&&autoMap.Checked;
     Action commit=()=>Invoke(new Action(NoCancel));
     try {
       Installed=await Task.Run(()=>server
-        ?DirectInstall.ServerWithMapChoice(parent,archive,world,save,client,w,commit,Discovery.Archive(Package.Model,root),single)
+        ?DirectInstall.ServerWithMapChoice(parent,archive,world,save,client,w,commit,Discovery.Archive(Package.Model,root),useAuto)
         :DirectInstall.Client(parent,archive,root,w,commit,client));
     }catch(Exception ex){
       // A previous step may already have completed (e.g. the small world archive).

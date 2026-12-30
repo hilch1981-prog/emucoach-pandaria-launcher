@@ -269,9 +269,10 @@ partial class ReleaseTests {
       !MapWorkers.Candidate("1","300")&&!MapWorkers.Candidate("4","0")&&
       !MapWorkers.Candidate(null,"300")&&!MapWorkers.Candidate("4","unknown"),
       "single worker review is limited to a known multi-worker and positive bot configuration");
-    Test(WorldOptions.Change("MapUpdate.Threads = 4\r\n",new Dictionary<string,string>{{MapWorkers.Key,"1"}}).Trim()=="MapUpdate.Threads = 1"&&
-      IoBlocked(()=>WorldOptions.Change("MapUpdate.Threads = 4\r\n",new Dictionary<string,string>{{MapWorkers.Key,"2"}})),
-      "new installer allows only the documented single-worker alternative");
+    string baseMap="MapUpdate.Threads = 4\r\n";
+    Test(new[]{"1","2","4"}.All(v=>WorldOptions.Change(baseMap,new Dictionary<string,string>{{MapWorkers.Key,v}}).Trim()=="MapUpdate.Threads = "+v)&&
+      new[]{"0","3","8","-1","2\r\nUseProcessors = 0"}.All(v=>IoBlocked(()=>WorldOptions.Change(baseMap,new Dictionary<string,string>{{MapWorkers.Key,v}}))),
+      "installer only allows planned worker counts");
     Test(WorldRule.Get(MapWorkers.Key).Default=="4"&&!WorldReload.Can(MapWorkers.Key),
       "preserve shipped 8.1 default and do not imply live reload");
     string diff="Diff: 171 ms (loop period) | World::Update cost: 0.00 ms last, 182.56 ms avg over 300 ticks";
@@ -500,6 +501,38 @@ partial class ReleaseTests {
     string chars=stamp+"ClientConnection Completed: COP_GET_CHARACTERS code=44 result=TRUE\r\n";
     Func<string,string> check=log=>LoginTrace.Parse(log,when,when.AddMinutes(-1),3724).Report();
     Func<string,string> stages=log=>string.Join(",",LoginTrace.Parse(log,when,when.AddMinutes(-1),3724).Events());
+    string connected=head+auth+stamp+"ClientConnection Completed: COP_CONNECT code=RESPONSE_CONNECTED result=TRUE\n";
+    string pending=connected+stamp+"ClientConnection Initiating: COP_AUTHENTICATE code=CSTATUS_AUTHENTICATING \n";
+    string entering=stamp+"ClientConnection Initiating: COP_LOGIN_CHARACTER code=78 \r\n";
+    string entered=stamp+"ClientConnection Completed: COP_LOGIN_CHARACTER code=79 result=TRUE\r\n";
+    string listReceived=pending+success+chars;
+    string handoff=listReceived+end+entering+entered;
+    Test(check(handoff).Contains("캐릭터 로그인 완료")&&!check(handoff).Contains("연결 종료 기록")&&
+      stages(handoff)=="login_ok,world_ok,characters","18414: successful character handoff after login socket closure is local evidence only");
+    Test(check(listReceived+entering+entered).Contains("캐릭터 로그인 완료")&&
+      check(listReceived+end+entering).Contains("캐릭터 로그인 응답 대기"),"18414: in-flight is separate from completed entry");
+    Test(!check(listReceived+end+entered).Contains("캐릭터 로그인 완료")&&
+      !check(pending+chars+end+entering+entered).Contains("캐릭터 로그인 완료")&&
+      !check(handoff.Replace("code=78","code=75")).Contains("캐릭터 로그인 완료")&&
+      !check(handoff.Replace("code=79","code=80")).Contains("캐릭터 로그인 완료"),
+      "character login requires the full local authenticated chain and a matching pair");
+    Test(check(handoff.Replace("code=79 result=TRUE","code=80 result=FALSE")).Contains("캐릭터 로그인 단계 · 실패")&&
+      check(handoff.Replace("code=79 result=TRUE","code=RESPONSE_CANCELLED result=FALSE")).Contains("취소"),
+      "actual login disconnect must not hide rejection or user cancellation");
+    Test(!check(listReceived+end+start+entering+entered).Contains("캐릭터 로그인 완료")&&
+      !check(listReceived+end+pending+entering+entered).Contains("캐릭터 로그인 완료")&&
+      !check(listReceived+end.Replace("LOGIN_OK","LOGIN_FAILED")+entering+entered).Contains("캐릭터 로그인 완료")&&
+      !check(listReceived+end+entering+success+entered).Contains("캐릭터 로그인 완료")&&
+      !check(handoff.Replace("3724","2222")).Contains("캐릭터 로그인 완료")&&
+      !check(handoff.Replace("13:43:59","13:41:59")).Contains("캐릭터 로그인 완료"),
+      "no character success inferred across attempts, unrelated operations, stale logs or other endpoints");
+    var waitTrace=LoginTrace.Parse(pending,when.AddSeconds(45),when.AddMinutes(-1),3724);
+    Test(waitTrace.Advice(false).Contains("월드 지연 조회")&&waitTrace.Report().Contains("인증 응답 대기")&&
+      string.Join(",",waitTrace.Events())=="login_ok","local world auth waits need a liveness check, not a failure or port mismatch");
+    Test(!LoginTrace.Parse(pending,when,when.AddMinutes(-1),3724).Report().Contains("지연")&&
+      !LoginTrace.Parse(pending+success,when.AddSeconds(45),when.AddMinutes(-1),3724).Advice(false).Contains("월드 지연 조회")&&
+      !LoginTrace.Parse(pending+end,when.AddSeconds(45),when.AddMinutes(-1),3724).Report().Contains("응답 대기"),
+      "brief, completed or closed authentication must not show as stalled");
     Test(stages(head+auth+success+chars+end)=="login_ok,world_ok,characters","consent: local character list is not a manual entry report");
     Test(stages(head+auth)=="login_ok"&&stages(head+end)=="unclear","consent: no error or success inferred from early close");
     Test(stages(head+auth+success+stamp+"ClientConnection Completed: COP_GET_CHARACTERS code=RESPONSE_CANCELLED result=FALSE\n")=="","consent: no automatic error on cancellation");
@@ -588,7 +621,23 @@ partial class ReleaseTests {
     Test(check(head+auth+success+chars+prefix+"LOGIN_STATE_HANDSHAKING result: LOGIN_OK\n").Contains("최근 시도 미확인"),"log: partial retry even with missing disconnect");
     Test(ThreadAdvice.ForAI(6)==3&&ThreadAdvice.ForAI(12)==6&&ThreadAdvice.ForAI(3)==1&&ThreadAdvice.ForAI(1)==1,"AI worker candidate uses physical cores only");
     Test(ThreadAdvice.ForAI(0)==0&&ThreadAdvice.ForAI(-1)==0,"CPU detection failure is not a single processor");
-    Test(ThreadAdvice.ForMaps(300,4)==1&&ThreadAdvice.ForMaps(300,1)==1&&ThreadAdvice.ForMaps(0,4)==0&&ThreadAdvice.ForMaps(300,0)==0,"map alternative is a bot stability option, not a CPU rating");
+    var siblings=new byte[96];
+    for(int offset=0;offset<96;offset+=48){
+      siblings[offset+4]=48;siblings[offset+30]=1;siblings[offset+32]=(byte)(offset==0?3:12);
+    }
+    Test(ThreadAdvice.Usable(siblings,96,3)==1&&ThreadAdvice.Usable(siblings,96,5)==2&&
+      ThreadAdvice.Usable(siblings,96,16)==0,"affinity counts physical cores, not SMT siblings");
+    siblings[88]=1;
+    Test(ThreadAdvice.Usable(siblings,96,15)==0,"multiple processor groups do not claim an exact usable count");
+    siblings[88]=0;siblings[80]=3;
+    Test(ThreadAdvice.Usable(siblings,96,3)==0&&ThreadAdvice.Usable(siblings,95,3)==0,"overlapping or partial topology is not usable");
+    Test(ThreadAdvice.ForMaps(2,4,4,0,4)==1&&ThreadAdvice.ForMaps(6,12,12,0,4)==2&&
+      ThreadAdvice.ForMaps(12,24,24,0,1)==4&&ThreadAdvice.ForMaps(12,24,2,0,4)==1,
+      "map policy respects physical cores, CPU affinity and a conservative cap");
+    Test(ThreadAdvice.ForMaps(6,12,12,300,4)==1&&ThreadAdvice.ForMaps(16,32,32,1,4)==1&&
+      ThreadAdvice.ForMaps(0,12,12,300,4)==0&&ThreadAdvice.ForMaps(16,8,8,300,4)==0&&
+      ThreadAdvice.ForMaps(4,8,8,-1,4)==0&&ThreadAdvice.ForMaps(4,8,8,300,0)==0,
+      "bot stability has priority and unknown hardware or invalid inputs preserve the saved value");
     var raw=new byte[96];raw[4]=raw[52]=48;
     Test(ThreadAdvice.Count(raw,raw.Length)==2,"variable size topology entries counted once per physical core");
     raw[52]=0;Test(ThreadAdvice.Count(raw,raw.Length)==0&&ThreadAdvice.Count(raw,47)==0,"incomplete CPU data suppressed");
@@ -879,7 +928,22 @@ partial class ReleaseTests {
     var root=Path.Combine(path,"game-start-guard");
     var rt=new ServerRuntime(root);
     Directory.CreateDirectory(rt.Repack);
-    var gate=new PlayGate();
+    Directory.CreateDirectory(Path.Combine(root,"KO_Patch"));
+    string record=Path.Combine(root,@"KO_Patch\map-worker-choice.txt");
+    File.WriteAllText(record,"8.1-map-workers-v1 keep\r\n");
+    Test(MapWorkers.Reviewed(root)&&!MapWorkers.Automatic(root,"4"),"legacy keep stays manual");
+    MapWorkers.SetAutomatic(root,"4",true);
+    Test(MapWorkers.Automatic(root,"4")&&!MapWorkers.Automatic(root,"3")&&MapWorkers.Reviewed(root),
+      "manual adjustment supersedes a previous automatic value");
+    MapWorkers.SetAutomatic(root,"4",false);
+    Test(!MapWorkers.Automatic(root,"4")&&MapWorkers.Reviewed(root),"switching off preserves manual choices");
+    File.WriteAllText(record,"invalid");
+    Test(!MapWorkers.Automatic(root,"4"),"incorrect settings markers must not grant automatic control");
+    WorldWarmup.Probe instant=delegate(ServerRuntime server,ref int row,out string[] lines){
+      lines=new[]{"EC> server info","Diff: 171 ms (loop period) | World::Update cost: 0.00 ms last, 182.56 ms avg over 300 ticks","EC>"};
+      return null;
+    };
+    var gate=new PlayGate(instant);
     rt.ScanProblem=rt.Problem=rt.WorldProblem=null;
     rt.Config["Appender.Server"]="2,2,0,Server.log,w";
     rt.Login["Appender.Auth"]="2,2,0,Auth.log,w";
@@ -914,6 +978,79 @@ partial class ReleaseTests {
     File.WriteAllText(a,login);
     check();Test(!gate.Allows(rt),"first sight of online waits for a stable service set");
     check();Test(gate.Allows(rt),"all three and current login and world evidence enable play");
+
+    // The real 8.1 world can print ONLINE well before its first update finishes.
+    string[] good={"EC> server info","Diff: 171 ms (loop period) | World::Update cost: 0.00 ms last, 182.56 ms avg over 300 ticks","EC>"};
+    int sent=0,reads=0;
+    string[] response=null;
+    string unavailable=null;
+    var cold=new PlayGate(delegate(ServerRuntime server,ref int row,out string[] result){
+      result=null;reads++;
+      if(unavailable!=null)return unavailable;
+      if(row<0){sent++;row=7;return null;}
+      result=response;
+      return null;
+    });
+    cold.Refresh(rt,0);cold.Refresh(rt,800);
+    Test(!cold.Allows(rt)&&cold.Warming&&sent==1&&!cold.BeginMeasurement(),"ONLINE not enough; no parallel F5 command during warm-up");
+    cold.Refresh(rt,11000);cold.Refresh(rt,85000);
+    Test(!cold.Allows(rt)&&cold.Warming&&sent==1&&reads==3&&cold.Hint.Contains("대기"),"single pending startup probe even through long HDD wait");
+    response=good;
+    cold.Refresh(rt,88000);
+    Test(!cold.Allows(rt)&&cold.Warming,"do not count a stale slow reply as immediate readiness");
+    cold.Refresh(rt,91000);cold.Refresh(rt,92000);
+    Test(cold.Allows(rt)&&!cold.Warming&&sent==2&&!cold.NeedsConsent,"fresh quick reply completes cold start");
+    cold.Refresh(rt,120000);
+    Test(sent==2&&reads==6,"no idle polling after startup");
+    cold.Reset();sent=0;response=null;
+    cold.Refresh(rt,130000);cold.Refresh(rt,131000);
+    cold.Refresh(rt,131000+WorldWarmup.Limit+10);
+    Test(cold.Silent(rt)&&!cold.Allows(rt)&&!cold.Warming&&sent==1&&cold.BeginMeasurement(),"unanswered cold start stays blocked and permits F5 recovery");
+    cold.EndMeasurement();
+    cold.WorldAnswer(rt,world.Pid,world.Since,true);
+    cold.Refresh(rt,490000);cold.Refresh(rt,491000);
+    Test(cold.Allows(rt)&&!cold.Silent(rt),"manual fresh response can recover startup");
+    cold.Reset();unavailable="콘솔 사용 불가";
+    cold.Refresh(rt,500000);cold.Refresh(rt,501000);
+    Test(cold.NeedsConsent&&cold.Allows(rt)&&!cold.Warming,"unavailable console is not a verified server answer");
+    cold.Reset();unavailable=null;sent=0;
+    response=new[]{good[0],good[1].Replace("300 ticks","0 ticks"),good[2]};
+    cold.Refresh(rt,510000);cold.Refresh(rt,511000);cold.Refresh(rt,512000);
+    Test(cold.Warming&&!cold.Allows(rt),"zero ticks after startup is not readiness");
+    response=good;cold.Refresh(rt,515000);cold.Refresh(rt,516000);
+    Test(cold.Allows(rt)&&sent==2,"startup retries only after completed, non-measurable reply");
+    cold.Reset();sent=0;response=null;
+    cold.Refresh(rt,520000);cold.Refresh(rt,521000);world.Pid++;
+    response=good;cold.Refresh(rt,522000);cold.Refresh(rt,523000);
+    Test(!cold.Allows(rt)&&sent==2,"pending console row cannot move between processes");
+    world.Pid--;
+    cold.Reset();sent=0;response=null;
+    cold.Refresh(rt,530000);cold.Refresh(rt,531000);
+    File.WriteAllText(a,login.Replace("8085","9085"));File.SetLastWriteTimeUtc(a,born.AddSeconds(5));cold.Refresh(rt,532000);
+    Test(!cold.Warming&&!cold.Allows(rt)&&cold.Unavailable&&cold.BeginMeasurement(),"lost route ends the pending startup probe and releases diagnostics");
+    cold.EndMeasurement();File.WriteAllText(a,login);File.SetLastWriteTimeUtc(a,born.AddSeconds(6));
+    response=good;cold.Refresh(rt,533000);cold.Refresh(rt,534000);
+    Test(sent==2&&!cold.Allows(rt),"a recovered route needs a current answer");
+    cold.Refresh(rt,535000);
+    Test(cold.Allows(rt),"current answer unlocks a recovered route");
+    cold.Reset();sent=0;response=new[]{good[0],good[1].Replace("300 ticks","0 ticks"),good[2]};
+    for(int step=0;step<30;step++)cold.Refresh(rt,540000+1000*step);
+    Test(sent==3&&cold.Silent(rt)&&!cold.Allows(rt)&&!cold.Warming,"three empty responses cap retries and leave recovery to F5");
+    long readySession=gate.Session;
+    gate.WorldAnswer(rt,world.Pid,world.Since,false);
+    check();check();
+    Test(!gate.Allows(rt)&&gate.Unavailable&&gate.Hint.Contains("월드 지연 조회")&&gate.Session!=readySession,
+      "a timed out world is still blocked even when log and TCP remain ready");
+    gate.WorldAnswer(rt,world.Pid,world.Since.AddSeconds(-1),true);
+    gate.WorldAnswer(rt,world.Pid+1,world.Since,true);
+    gate.Reset();check();check();
+    Test(!gate.Allows(rt),"no recovery from stale answers or a UI-only reset");
+    gate.WorldAnswer(rt,world.Pid,world.Since,true);
+    check();check();Test(gate.Allows(rt),"a matching live reply restores play");
+    gate.WorldAnswer(rt,world.Pid,world.Since,false);
+    world.Since=born.AddSeconds(3);check();check();
+    Test(gate.Allows(rt),"a new world does not inherit a hung session");
+    world.Since=born;check();check();
     // The login service publishes the destination the client will use next.
     // A different, valid realm must not mask a bad entry for this world.
     var previous=gate.Session;

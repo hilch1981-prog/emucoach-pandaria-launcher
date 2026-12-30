@@ -3,7 +3,7 @@
 ## Title-koKR: 봇 공개창 대화
 ## Notes-koKR: 봇 대화와 채널, 한국어 클라이언트의 시스템 링크 표시 (EmuCoach 8.1)
 ## Author: 취미연구가
-## Version: 5.1.2
+## Version: 5.1.4
 ## X-EmuCoach: 8.1
 ## X-Build: 18414
 ## SavedVariables: BotChatKRDB

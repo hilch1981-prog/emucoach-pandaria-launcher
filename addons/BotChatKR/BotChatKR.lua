@@ -44,24 +44,138 @@ end)
 
 local function short(n) return n and (n:match("^([^%-]+)") or n) end
 
--- 지금 들어가 있는 공개 채널을 찾는다
+local whoTurn,ding
+-- The zone channel is channel type 1. Its slot can change on travel.
+-- Real membership and the tabs that display the channel are different.
+local channel={last=-100,waiting=false,manual=false,checked=false}
+local function notice(s) DEFAULT_CHAT_FRAME:AddMessage("|cffffd200봇 대화|r  "..s) end
+local function isGeneral(name)
+  if type(name)~="string" then return false end
+  local base,zone=name:match("^([^%-]+)%s+%-%s+(.+)$")
+  base=(base or name):gsub("%s+$",""):lower()
+  if base~="general" and base~="공개" then return false end
+  local here=GetRealZoneText()
+  if zone and here and here~="" and zone:lower()~=here:lower() then
+    -- Do not carry the old area across a loading screen. On mixed-language
+    -- servers GetRealZoneText and the received suffix can use different scripts.
+    if (zone:find("[\128-\255]")~=nil)==(here:find("[\128-\255]")~=nil) then return false end
+    if channel.previous==name then return false end
+  end
+  return true
+end
 local function general()
-  for i=1,10 do local id,name=GetChannelName(i); if id and id>0 and name and (name=="General" or name:match("^General %- ") or name=="공개" or name:match("^공개 %- ")) then return id,name,1 end end
-end
-
-local function trade()
-  for i=1,10 do local id,name=GetChannelName(i); if id and id>0 and name and (name=="Trade" or name:match("^Trade %- ") or name=="거래" or name:match("^거래 %- ")) then return id,name end end
-end
-
-local function show(bot,text,id,name,zoneID)
-  if not id then return end
-  text=text:gsub("|","||"):gsub("%%","%%%%")
-  for i=1,NUM_CHAT_WINDOWS do
-    local f=_G["ChatFrame"..i]
-    if f and f:IsEventRegistered("CHAT_MSG_CHANNEL") then
-      ChatFrame_MessageEventHandler(f,"CHAT_MSG_CHANNEL",text,bot,"",id..". "..name,"","",zoneID,id,name,0,0)
+  if not GetChannelName then return end
+  local unnamed=false
+  local function at(i)
+    local id,name=GetChannelName(i)
+    if type(id)=="number" and id>0 then
+      -- 8.1 can return a positive slot with an empty name (even /chatlist
+      -- prints "[1. ]"). The slot and tab settings do not identify its type.
+      if type(name)~="string" or name:match("^%s*$") then unnamed=true
+      elseif isGeneral(name) then return id,name,1 end
     end
   end
+  for i=1,10 do local id,n,z=at(i);if id then return id,n,z end end
+  if GetChannelList then
+    local items={GetChannelList()}
+    for i=1,#items,2 do
+      if type(items[i])=="number" and items[i]>10 then
+        local id,n,z=at(items[i]);if id then return id,n,z end
+      end
+    end
+  end
+  return nil,nil,nil,unnamed
+end
+local function trade()
+  if not GetChannelName then return end
+  for i=1,10 do local id,name=GetChannelName(i); if id and id>0 and name and (name=="Trade" or name:match("^Trade %- ") or name=="거래" or name:match("^거래 %- ")) then return id,name end end
+end
+local function routes(f,id,name,zone)
+  if not f or not f.IsEventRegistered or not f:IsEventRegistered("CHAT_MSG_CHANNEL") or
+    type(f.channelList)~="table" or not id or not name or not ChatTypeInfo or not ChatTypeInfo["CHANNEL"..id] then return false end
+  for k,v in pairs(f.channelList) do
+    if type(v)=="string" and #v<#(id..". "..name) and
+       ((zone and zone>0 and f.zoneChannelList and f.zoneChannelList[k]==zone) or v:lower()==name:lower()) then return true end
+  end
+  return false
+end
+local function visibleCount(id,name)
+  local n=0
+  for i=1,NUM_CHAT_WINDOWS or 0 do if routes(_G["ChatFrame"..i],id,name,1) then n=n+1 end end
+  return n
+end
+local function show(bot,text,id,name,zoneID)
+  local delivered=false
+  text=text:gsub("|","||")
+  if id and name then
+    for i=1,NUM_CHAT_WINDOWS do
+      local f=_G["ChatFrame"..i]
+      if routes(f,id,name,zoneID) then
+        local message=text:gsub("%%","%%%%")
+        ChatFrame_MessageEventHandler(f,"CHAT_MSG_CHANNEL",message,bot,"",id..". "..name,"","",zoneID,id,name,0,0)
+        delivered=true
+      end
+    end
+  end
+  -- A local line is never a server chat message. Respect channel filters,
+  -- never replay a suppressed line, and don't change the user's tab layout.
+  if not delivered and DB.localChat~=false and DEFAULT_CHAT_FRAME then
+    local here=GetRealZoneText()
+    local suffix=type(here)=="string" and here:find("%S") and " · "..here:gsub("|","||") or ""
+    DEFAULT_CHAT_FRAME:AddMessage("|cff78cbb9[봇 대화 · 로컬"..suffix.."]|r ["..bot.."] "..text)
+  end
+end
+local function repairDone(s)
+  if channel.manual then notice(s) end
+  channel.manual=false;channel.waiting=false;channel.bound=false;channel.due=nil
+end
+local function settleChannel(t)
+  local id,name,_,unnamed=general()
+  if id then
+    if visibleCount(id,name)==0 and not channel.bound and (channel.manual or (channel.requested and DB.watchGeneral)) and
+       ChatFrame_AddChannel and type(DEFAULT_CHAT_FRAME.channelList)=="table" then
+      channel.bound=true
+      pcall(ChatFrame_AddChannel,DEFAULT_CHAT_FRAME,name:match("^[^%s]+"))
+    end
+    if visibleCount(id,name)>0 then
+      channel.current=name
+      if channel.manual then DB.watchGeneral=true end
+      repairDone("공개 채널 복구 완료 · "..id..". "..name);return
+    end
+  end
+  if t>=channel.untilTime then
+    if id then repairDone("채널 참여 중 · 대화창 표시 미확인")
+    elseif unnamed then repairDone("공개 채널 참여 미확인 · 이름이 비어 있는 채널이 있습니다."..(DB.localChat~=false and " 잡담은 내 화면에만 표시합니다." or " 로컬 표시 꺼짐"))
+    else repairDone("공개 채널 참여 미확인 · /봇대화 상태") end
+  end
+end
+local function repair(manual)
+  local t=now()
+  if channel.waiting or t-channel.last<4 then
+    if manual then notice("채널 확인 중입니다. 잠시 뒤 /봇대화 상태로 확인하세요.") end
+    return
+  end
+  channel.due=nil;channel.requested=false;channel.waiting=true;channel.manual=manual;channel.untilTime=t+8;channel.last=t
+  if general() then settleChannel(t);return end
+  local locale=GetLocale and GetLocale()
+  local base=locale=="koKR" and "공개" or ((locale=="enUS" or locale=="enGB") and "General")
+  if not base or not JoinPermanentChannel or not DEFAULT_CHAT_FRAME or not DEFAULT_CHAT_FRAME.GetID then
+    repairDone("공개 채널 참여 기능 확인 불가");return
+  end
+  local ok,z=pcall(JoinPermanentChannel,base,nil,DEFAULT_CHAT_FRAME:GetID(),1)
+  if not ok or z~=1 then repairDone("공개 채널 요청 실패 · 채팅 설정을 확인하세요.");return end
+  channel.requested=true
+  if manual then notice("공개 채널 참여 요청 · 서버 응답과 대화창을 확인 중입니다.") end
+  settleChannel(t)
+end
+local function zoneChanged()
+  if not whoAt or not DB.on then return end
+  local new=GetRealZoneText()
+  if channel.area==new and channel.area then return end
+  channel.area=new;channel.previous=channel.current;channel.current=nil
+  local t=now()
+  if DB.watchGeneral and not channel.waiting then channel.due=math.max(t+3,channel.last+5) end
+  whoAt=math.min(whoAt,t+4);whoTurn=0
 end
 
 -- 길드창: 지금 접속 중인 길드원 이름으로 보여 준다
@@ -84,7 +198,6 @@ local function showGuild(bot,text)
 end
 
 -- 봇 이름: 누구 목록을 조용히 읽는다
-local whoTurn,ding
 local lvOf={}
 local function askWho()
   if FriendsFrame:IsShown() or whoWait then return end
@@ -109,10 +222,11 @@ local function assign(n,guild,race)
   if p<40 then return end
   todo[#todo+1]={n,p<48 and L[1] or L[math.floor(h/100)%#L+1]}
 end
+local isBot
 local function guildStep(t)
   if not gm or gm<5 or fails>=3 or #todo==0 or t<cmdAt then return end
   cmdAt=t+3; lastCmd=t; sentAt=now()
-  local x=table.remove(todo,1); SendChatMessage('.guild invite '..x[1]..' "'..x[2]..'"',"SAY")
+  local x=table.remove(todo,1); if DB.guild==false or not isBot(x[1]) then return end; SendChatMessage('.guild invite '..x[1]..' "'..x[2]..'"',"SAY")
 end
 -- 서버 AI에게 보낼 때만 뒤에 붙이는 짧은 지시문. 내 화면에는 보이지 않는다. 봇마다 말투가 정해져 있다.
 local MARK=" (친구한테 카톡하듯 "
@@ -130,10 +244,14 @@ local function learn(name,guid)
   return true
 end
 -- 캐릭터 번호를 아직 못 봤으면 서버의 봇 이름 목록으로 판단한다
-local function isBot(name)
+isBot=function(name)
   if not name or name=="" or name==me or (DB.human and DB.human[name]) then return false end
   if DB.known and DB.known[name] then return true end
-  return BotChatKRNames and BotChatKRNames:find("|"..name.."|",1,true) and true or false
+  if not channel.index and BotChatKRNames then
+    channel.index={}
+    for n in BotChatKRNames:gmatch("[^|]+") do channel.index[n]=true end
+  end
+  return channel.index and channel.index[name] or false
 end
 
 -- AI 답 다듬기: 이모지, 괄호, 상담원 말투, 끊긴 끝 문장을 없애고 두 문장까지만 남긴다
@@ -264,18 +382,45 @@ if GossipFrameOptionsUpdate then
   end)
 end
 
+local function candidates()
+  local n,seen=0,{}
+  for _,b in ipairs(bots) do
+    if isBot(b.name) and not seen[b.name] then seen[b.name]=true;n=n+1 end
+  end
+  return n
+end
+local function status()
+  local id,name,_,unnamed=general()
+  local zone=GetRealZoneText()
+  local part=not GetChannelName and "확인 불가" or id and (id..". "..name.." 참여 중 · 표시 탭 "..visibleCount(id,name).."개") or
+    channel.waiting and "참여 확인 중" or unnamed and "확인 불가 · 이름이 비어 있는 채널 있음" or "미참여"
+  local n=candidates()
+  notice((DB.on and "켜짐" or "꺼짐").." · "..(zone and zone~="" and zone or "지역 확인 불가").." · 공개 채널 "..part)
+  notice((channel.checked and "대화 후보 "..n.."명" or whoWait and "대화 후보 확인 중" or "대화 후보 미확인")..
+    (n<2 and " · 잡담에는 봇 2명 이상이 필요합니다." or " · 최근 누구 목록 기준")..
+    " · 로컬 표시 "..(DB.localChat==false and "꺼짐" or "켜짐"))
+  notice("/봇대화 복구  ·  /봇대화 로컬끄기 또는 로컬켜기  ·  /봇대화 자동끄기")
+end
 local function readWho()
-  local new={}
+  channel.checked=true;channel.whoStamp=now()
+  local new,seen={},{}
   for i=1,(GetNumWhoResults()) do
     local n,gname,lv,race,class,zone=GetWhoInfo(i)
-    if n and short(n)~=me then new[#new+1]={name=short(n),class=class or "",zone=zone or "",level=lv}
-      if isBot(short(n)) then local o=lvOf[short(n)]; if o and lv and lv>o then ding={short(n),lv} end lvOf[short(n)]=lv end; assign(short(n),gname,race) end
+    n=short(n)
+    if n and n~="" and n~=me and not seen[n] then
+      seen[n]=true
+      new[#new+1]={name=n,class=class or "",zone=zone or "",level=lv,seen=now()}
+      if isBot(n) then
+        local o=lvOf[n]; if o and lv and lv>o then ding={n,lv} end
+        lvOf[n]=lv; assign(n,gname,race)
+      end
+    end
   end
-  if #new>0 then
-    local seen={}; for _,b in ipairs(new) do seen[b.name]=true end
-    for _,b in ipairs(bots) do if not seen[b.name] and #new<150 then new[#new+1]=b end end
-    bots=new
+  -- Alternate area-wide and broad searches. Do not keep offline candidates forever.
+  for _,b in ipairs(bots) do
+    if not seen[b.name] and #new<150 and b.seen and now()-b.seen<=190 then new[#new+1]=b end
   end
+  bots=new
 end
 
 local function pick(skip,g)
@@ -645,6 +790,13 @@ F:SetScript("OnEvent",function(_,e,...)
     BotChatKRDB=BotChatKRDB or {}; DB=BotChatKRDB
     DB.on=true; if DB.v~=5 then DB.v=5; DB.llm=false; DB.deck=nil end  -- 봇끼리 묻고 답하던 짧은 질문은 끈다. 내가 말을 걸면 받는 AI 답은 그대로다  -- 접속할 때는 항상 켜진 채 시작
     DB.gap=DB.gap or 40; if DB.said and #DB.said>200 then DB.said={} end; me=UnitName("player"); whoAt=now()+4; nextTalk=now()+10
+    channel.area=nil;zoneChanged()
+  elseif e=="PLAYER_ENTERING_WORLD" or e=="ZONE_CHANGED_NEW_AREA" then zoneChanged()
+  elseif e=="CHAT_MSG_CHANNEL_NOTICE" then
+    local what,_,_,_,_,_,kind,_,name=...
+    if kind==1 and what=="YOU_LEFT" then
+      DB.watchGeneral=false;channel.due=nil;channel.manual=false;channel.waiting=false;channel.bound=false
+    elseif kind==1 and what=="YOU_JOINED" then channel.current=name end
   elseif e=="PLAYER_TARGET_CHANGED" or e=="UPDATE_MOUSEOVER_UNIT" then
     local u=e=="PLAYER_TARGET_CHANGED" and "target" or "mouseover"; if DB and UnitIsPlayer(u) then learn(short((UnitName(u))),UnitGUID(u)) end
   elseif e=="WHO_LIST_UPDATE" then
@@ -681,7 +833,7 @@ F:SetScript("OnEvent",function(_,e,...)
     if not p and isBot(n) then told[n].wait=true end  -- 직접 귓속말을 건 상대는 그대로 귓속말로
   end
 end)
-for _,e in ipairs{"PLAYER_LOGIN","PLAYER_TARGET_CHANGED","UPDATE_MOUSEOVER_UNIT","WHO_LIST_UPDATE","CHAT_MSG_CHANNEL","CHAT_MSG_GUILD","GUILD_ROSTER_UPDATE","CHAT_MSG_SYSTEM","CHAT_MSG_WHISPER","CHAT_MSG_WHISPER_INFORM"} do F:RegisterEvent(e) end
+for _,e in ipairs{"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","ZONE_CHANGED_NEW_AREA","CHAT_MSG_CHANNEL_NOTICE","PLAYER_TARGET_CHANGED","UPDATE_MOUSEOVER_UNIT","WHO_LIST_UPDATE","CHAT_MSG_CHANNEL","CHAT_MSG_GUILD","GUILD_ROSTER_UPDATE","CHAT_MSG_SYSTEM","CHAT_MSG_WHISPER","CHAT_MSG_WHISPER_INFORM"} do F:RegisterEvent(e) end
 
 -- 내가 직접 쓴 귓속말: 상대가 봇일 때만 보내기 직전에 지시문을 붙인다
 hooksecurefunc("ChatEdit_ParseText",function(box,send)
@@ -696,6 +848,12 @@ F:SetScript("OnUpdate",function(_,dt)
   if not whoAt then return end
   local t=now()
   if whoWait and t-whoWait>6 then endWho() end
+  if channel.whoStamp and t-channel.whoStamp>190 then
+    bots={};channel.checked=false;channel.whoStamp=nil;ding=nil
+    for i=#queue,1,-1 do if not queue[i].guild and not queue[i].id then table.remove(queue,i) end end
+  end
+  if channel.waiting then settleChannel(t)
+  elseif channel.due and DB.watchGeneral and DB.on and t>=channel.due then repair(false) end
   if not asked9 and t>whoAt-3 then asked9=t; SendChatMessage(".account","SAY") end
   guildStep(t)
   if not DB.on then return end
@@ -708,16 +866,16 @@ F:SetScript("OnUpdate",function(_,dt)
     if not p.auto and not p.done and t-p.t>15 then p.done=true; queue[#queue+1]={at=t,bot=n,text=intent(p.text) or fromList(FILL),id=p.id,name=p.name,zone=p.zone,guild=p.guild} end
     if t-p.t>95 then pending[n]=nil end
   end
-  if t>whoAt then askWho(); if IsInGuild() then GuildRoster() end whoAt=t+(#bots==0 and 20 or (gm and asked9 and t-asked9<900) and 30 or 90) end
-  if t>nextTalk then if #bots==0 then nextTalk=t+3 else nextTalk=t+DB.gap*(.6+math.random()*.8); if #queue==0 then talk(); nextTalk=math.max(t,endAt)+DB.gap*(.6+math.random()*.8) end end end
+  if t>whoAt then askWho(); if IsInGuild() then GuildRoster() end whoAt=t+(candidates()<2 and 20 or (gm and asked9 and t-asked9<900) and 30 or 90) end
+  if t>nextTalk then if candidates()<2 then nextTalk=t+3 else nextTalk=t+DB.gap*(.6+math.random()*.8); if #queue==0 then talk(); nextTalk=math.max(t,endAt)+DB.gap*(.6+math.random()*.8) end end end
   local i; for k,q in ipairs(queue) do if t>=q.at and (not i or q.at<queue[i].at) then i=k end end   -- 한 번에 하나씩, 말한 순서대로
   do local q=i and queue[i]
     if q then
       table.remove(queue,i); if q.talk then talking=q.bot end
       if q.guild then showGuild(q.bot,q.text) end
-      local id,name,z=q.id,q.name,q.zone; if not id then id,name,z=general() end
+      local id,name,z=general()
       if q.trade then local i,n=trade(); if i then id,name,z=i,n,2 end end
-      if not q.guild then show(q.bot,q.text,id,name,z) end
+      if not q.guild and isBot(q.bot) then show(q.bot,q.text,id,name,z) end
     end
   end
 end)
@@ -726,13 +884,23 @@ SLASH_BOTCHATKR1="/봇대화"; SLASH_BOTCHATKR2="/botchat"
 SlashCmdList.BOTCHATKR=function(m)
   m=(m or ""):gsub("%s","")
   if m=="버전" or m:lower()=="version" then
-    local version=(GetAddOnMetadata and GetAddOnMetadata("BotChatKR","Version")) or "5.1.2"
+    local version=(GetAddOnMetadata and GetAddOnMetadata("BotChatKR","Version")) or "5.1.4"
     DEFAULT_CHAT_FRAME:AddMessage("|cffffd200Bot Chat KR|r   "..version.."   /   EmuCoach 8.1   /   18414")
     return
   end
+  if m=="상태" or m:lower()=="status" then status();return end
+  if m=="복구" or m:lower()=="repair" then
+    if not DB.on then notice("대화가 꺼져 있습니다. 먼저 /봇대화 켜기");return end
+    repair(true);if whoAt then whoAt=math.min(whoAt,now()+2) end;return
+  end
+  if m=="자동끄기" then
+    DB.watchGeneral=false;channel.due=nil;channel.waiting=false;channel.manual=false;channel.bound=false
+    notice("지역 이동 시 자동 복구를 껐습니다. 기존 채널은 유지합니다.");return
+  end
+  if m=="로컬끄기" or m=="로컬켜기" then DB.localChat=m=="로컬켜기";status();return end
   local n=tonumber(m)
   if n then DB.gap=math.max(10,math.min(600,n)); DB.on=true
-  elseif m=="끄기" or m=="off" then DB.on=false; queue={}
+  elseif m=="끄기" or m=="off" then DB.on=false; queue={};channel.waiting=false;channel.bound=false;channel.due=nil;channel.manual=false
   elseif m=="켜기" or m=="on" then DB.on=true
   elseif m=="말투" then DB.dress=DB.dress==false
     DEFAULT_CHAT_FRAME:AddMessage("|cffffd200봇 말투 지시문:|r "..(DB.dress==false and "꺼짐" or "켜짐"))
@@ -740,6 +908,7 @@ SlashCmdList.BOTCHATKR=function(m)
   elseif m=="길드" then DB.guild=DB.guild==false
   elseif m=="llm" or m=="LLM" or m=="ai" then DB.llm=not DB.llm end
   if not topics then load() end
+  status()
   local nm,here=0,facts(GetRealZoneText()); for _,t in ipairs(topics) do nm=nm+#t.O+#t.M+#t.E end
   DEFAULT_CHAT_FRAME:AddMessage(("|cffffd200봇 대화:|r %s, 주제 %d개, 대화 조각 %d개, 이 지역 퀘스트와 장소 %d개, 간격 약 %d초, 길드 농담 %s, 아는 봇 %d명, 접속한 길드원 %d명  (/봇대화 켜기, 끄기, 농담, 숫자)"):format(DB.on and "켜짐" or "꺼짐",#topics,nm,here and #here or 0,DB.gap,DB.joke==false and "꺼짐" or "가끔",#bots,#mates))
   DEFAULT_CHAT_FRAME:AddMessage(("|cffffd200LLM 응답:|r 질문 %d번 중 %d번 답함, 평균 %.1f초"):format(asked,got,got>0 and took/got or 0))

@@ -111,9 +111,9 @@ sealed partial class Hub {
     var workers=B(favorites,"맵 스레드","conf",3,377,316,124,38,()=>{
       WorldTab(true);PickTopic("전체");onlyChanges.Checked=false;category.SelectedIndex=0;
       searchWorld.Text=MapWorkers.Key;FilterWorld();
-      Status("봇 이용 시 1개 권장  ·  변경 저장 후 다음 실행부터 사용합니다.");
+      Status("직접 변경하면 자동 조절이 꺼집니다. 다음 월드 실행부터 반영합니다.");
     },14);
-    Tips.SetToolTip(workers,"맵 처리 스레드를 확인합니다. 봇 사용 중 멈춤이 생기면 1개로 설정해 보세요.");
+    Tips.SetToolTip(workers,"직접 편집하거나 PC 진단 · 추천 설정에서 맵 자동 조절을 선택하세요.");
     Link(favorites,"설정 파일 위치",513,318,148,()=>Browse(rt.Repack));
     Link(favorites,"백업 폴더",667,318,113,OpenBackup);
     worldHint=L(favorites,"",1,359,778,29,13,Ui.Quiet);
@@ -292,7 +292,7 @@ sealed partial class Hub {
         yes=review.ShowDialog(this)==DialogResult.OK;
       if(!execute||!yes){Status(execute?"저장을 취소했습니다. 편집값은 유지됩니다.":"미리보기 완료   파일 변경 없음");return;}
       await Task.Run(()=>plan.Prepare(w));w.Check();NoCancel();
-      await Task.Run(()=>plan.Commit(w));
+      await Task.Run(()=>{plan.Commit(w);MapWorkers.ManualChange(plan);});
       if(modelChange)model=null;
       home.ResetView();LoadValues();
       string headline=plan.Verified?"현재 월드에 적용했습니다":plan.Reload?plan.Outcome:"다음 서버 재실행 시 적용됩니다";

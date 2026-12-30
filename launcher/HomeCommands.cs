@@ -102,8 +102,8 @@ partial class Main {
     string bots=OnlineBots;
     LabelAt(g,bots,1110,563,170,25,13,bots.EndsWith("명")?Ui.Teal:Dim,true,End);
     string people=OnlineText;
-    bool on=GameOnline;
-    string elapsed=on?Clock(DateTime.Now-runtime.World.Since):"준비 "+runtime.All.Count(s=>s.Ready&&(s!=runtime.World||GameOnline))+"/3";
+    bool on=GameOnline&&!playGate.NeedsConsent;
+    string elapsed=on?Clock(DateTime.Now-runtime.World.Since):"준비 "+runtime.All.Count(s=>s.Ready&&(s!=runtime.World||on))+"/3";
     LabelAt(g,people,1104,133,95,31,12.5f,on&&people.EndsWith("명")?Ui.Teal:Dim,true,Center);
     LabelAt(g,elapsed,1194,133,88,31,12.5f,Dim,false,End);
     for(int i=0;i<3;i++){
@@ -111,8 +111,8 @@ partial class Main {
       bool waiting=starting&&i==phase-1&&s.Off||stopping&&i==12-phase&&s.Pid!=0;
       Color ink=s.Blocked?Ui.Red:waiting||s.State==ServiceState.Starting?Ui.Gold:s.Ready?Ui.Teal:Sand;
       string state=waiting?(stopping?"종료 중":"시작 중"):s.Label;
-      if(!stopping&&s==runtime.World&&runtime.Ready&&!GameOnline){
-        state=playGate.Unavailable?"미확인":"확인 중";ink=playGate.Unavailable?Ui.Red:Ui.Gold;
+      if(!stopping&&s==runtime.World&&runtime.Ready&&!on){
+        state=playGate.Unavailable||playGate.NeedsConsent?"미확인":"확인 중";ink=playGate.Unavailable?Ui.Red:Ui.Gold;
       }
       if(i==0)Ui.Glyph(g,"db",X(1034),Y(y-8),S(17),ink);else Ui.Dot(g,X(1042),Y(y),ink);
       LabelAt(g,s.Name,1057,y-14,79,28,i==0?12.5f:13.5f,Ivory);

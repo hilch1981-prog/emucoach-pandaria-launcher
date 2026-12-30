@@ -93,9 +93,13 @@ partial class Main {
       runtime.Poll();ObservePlay();
       if(runtime.Issue!=null||!runtime.Ready)
         throw new IOException(runtime.Issue??"서버 연결이 끊겼습니다. 홈에서 F5로 상태를 확인하세요.");
-      if(GameOnline)return;
+      if(GameOnline){
+        if(playGate.NeedsConsent)throw new IOException("설치 완료 · 월드 응답을 확인할 수 없습니다. 홈에서 실행 여부를 확인하세요.");
+        return;
+      }
       string status=playGate.Hint??"서버 접속 준비를 확인하고 있습니다.";
-      if(playGate.AdvertisedPort>0&&playGate.AdvertisedPort!=runtime.World.Port||elapsed.ElapsedMilliseconds>=16000)
+      if(playGate.Silent(runtime)||playGate.AdvertisedPort>0&&playGate.AdvertisedPort!=runtime.World.Port||
+          elapsed.ElapsedMilliseconds>=(playGate.Warming?WorldWarmup.Limit+16000:16000))
         throw new IOException("파일 적용 후 접속 준비를 확인하지 못했습니다.\n"+status);
       w.Send(status,-1);
       await Task.Delay(300);

@@ -12,7 +12,7 @@ sealed class TuningPage:Studio {
   readonly Label hardware,reading,reason,profileNote,fileNote,logInfo,logDetail;
   readonly Panel proposal,log;
   readonly SettingsGrid grid;
-  readonly Btn refresh,history,criteria,save,folder;
+  readonly Btn refresh,history,criteria,save,folder,mapAuto;
   readonly Btn[] profiles=new Btn[3];
   readonly GoldCheck[] use=new GoldCheck[TuningState.Count];
   readonly Label[] current=new Label[TuningState.Count],target=new Label[TuningState.Count],note=new Label[TuningState.Count];
@@ -21,10 +21,13 @@ sealed class TuningPage:Studio {
   string[] records=new string[0];
   TuningProfile profile;
   int suggested=-1;
-  bool choosing,loading,touched;
+  bool choosing,loading,touched,automatic;
   internal TuningPage(Main main):base("판다리아  ·  PC 진단 및 추천 설정",1000,606){
     owner=main;root=owner.Server.Root;
-    L(this,"PC 진단 및 추천 설정",19,0,490,45,24,Interior.Gold,true);
+    L(this,"PC 진단 및 추천 설정",19,0,335,45,24,Interior.Gold,true);
+    mapAuto=B(this,"맵 스레드 확인 중","conf",2,357,4,198,36,ToggleMapAuto,14);
+    mapAuto.Enabled=false;
+    Tips.SetToolTip(mapAuto,"서버 시작 직전에 CPU와 봇 설정으로 맵 스레드를 정합니다. 눌러서 예상값을 확인하거나 해제하세요.");
     criteria=B(this,"추천 기준","info",2,563,4,125,36,Criteria,14);
     history=B(this,"부하 기록","log",2,696,4,138,36,SwitchLog,14);
     refresh=B(this,"다시 진단","refresh",2,842,4,139,36,()=>Diagnose(false),14);
@@ -90,6 +93,43 @@ sealed class TuningPage:Studio {
     poll.Tick+=(s,e)=>{Reading();if(log.Visible)UpdateLogText();};
     Disposed+=(s,e)=>poll.Dispose();
   }
+  void ShowMapAuto(){
+    bool valid=data!=null&&data.WorldIssue==null&&data.Allowed[TuningState.MapSlot];
+    automatic=false;
+    try{
+      if(valid)automatic=MapWorkers.Automatic(root,data.Values[TuningState.MapSlot]);
+    }catch(Exception){valid=false;}
+    mapAuto.Enabled=valid&&!Busy&&!loading;
+    mapAuto.Text=mapAuto.AccessibleName=!valid?"맵 스레드 확인 불가":automatic?"맵 스레드 자동 · 켜짐":"맵 스레드 자동 · 꺼짐";
+    if(valid)ThreadRows(false);
+  }
+  void ToggleMapAuto(){
+    if(Busy||loading||data==null||data.WorldIssue!=null||!mapAuto.Enabled)return;
+    try{
+      var rt=new ServerRuntime(root);
+      data.Doc.EnsureSame(rt.WorldConf);
+      string n=rt.Get(MapWorkers.Key),reason;
+      bool was=MapWorkers.Automatic(root,n);
+      int proposed=MapWorkers.Suggest(rt,out reason);
+      if(!was&&proposed==0){Status(reason);return;}
+      string action=was?"자동 끄기":"자동 켜기";
+      string detail=was?"맵 스레드 "+n+"개를 그대로 두고 다음 실행부터 자동 조절을 중지합니다.":
+        reason+"\r\n현재 "+n+"개  →  다음 시작 예상 "+proposed+"개\r\n\r\n"+
+        "서버를 켜기 전에 실제 설정을 다시 확인하고, 값이 다르면 원본을 백업한 뒤 맵 스레드만 바꿉니다.\r\n"+
+        "봇 사용 중 여러 스레드에서 멈춘 사례가 있어 1개로 제한합니다.\r\n"+
+        "봇 0명 설정에서는 사용 가능한 물리 코어가 4개 미만이면 1개, 4~7개면 2개, 8개 이상이면 4개입니다.\r\n"+
+        "월드 설정에서 맵 스레드를 직접 바꾸면 자동 조절을 중단합니다.";
+      using(var review=new Review("맵 스레드 자동 조절",was?"자동 조절을 끌까요?":"다음 월드 시작부터 자동으로 맞출까요?",
+        detail+"\r\n\r\n봇 수와 AI 설정, 실행 중인 월드는 바꾸지 않습니다.",action,null)){
+        if(review.ShowDialog(this)!=DialogResult.OK)return;
+      }
+      data.Doc.EnsureSame(rt.WorldConf);
+      if(MapWorkers.Automatic(root,n)!=was)throw new IOException("맵 자동 설정이 바뀌었습니다. 다시 진단하세요.");
+      MapWorkers.SetAutomatic(root,n,!was);
+      ShowMapAuto();
+      Status(was?"자동 조절을 껐습니다. 저장된 값을 유지합니다.":"맵 스레드 자동 조절을 켰습니다. 다음 월드 시작 전에 다시 계산합니다.");
+    }catch(Exception ex){Error(ex);}
+  }
   void Reading(){
     var h=owner.Measures;var s=h.Data;
     bool startup=s.At<=0&&(s.CpuPending||s.GpuPending);
@@ -110,7 +150,7 @@ sealed class TuningPage:Studio {
   async void Diagnose(bool first){
     if(Busy||loading)return;
     if(log.Visible){ReloadLog();return;}
-    loading=true;refresh.Enabled=proposal.Enabled=save.Enabled=history.Enabled=false;
+    loading=true;mapAuto.Enabled=refresh.Enabled=proposal.Enabled=save.Enabled=history.Enabled=false;
     try{
       Status("설정 파일과 실행 상태를 확인합니다.");
       string game=owner.SelectedGame;
@@ -127,7 +167,7 @@ sealed class TuningPage:Studio {
     }
     finally{
       loading=false;
-      if(!IsDisposed&&!Disposing){refresh.Enabled=history.Enabled=true;proposal.Enabled=data!=null;Buttons();}
+      if(!IsDisposed&&!Disposing){refresh.Enabled=history.Enabled=true;proposal.Enabled=data!=null;ShowMapAuto();Buttons();}
     }
   }
   void SelectProfile(int n){
@@ -175,8 +215,10 @@ sealed class TuningPage:Studio {
         string details=profile==null?"비교안 선택 대기":!data.Allowed[i]||data.WorldIssue!=null?"현재 설정 유지 · 값 확인 필요":
           ai&&data.OtherModel?"별도 모델 설정 유지":ai&&!data.ModelPresent?"로컬 AI 모델 확인 필요":
           ai&&(data.Cores<=0||data.Cores>Environment.ProcessorCount)?"물리 코어 확인 불가 · 현재값 유지":
-          candidate<=0?(ai?"AI 꺼짐 또는 설정 미확인 · 유지":"봇 꺼짐 또는 설정 미확인 · 유지"):
-          (ai?"물리 "+data.Cores+"코어 기준 · AI 처리":"봇 사용 시 종료 안정성 비교")+(next==v?" · 동일":" · 직접 선택");
+          candidate<=0?(ai?"AI 꺼짐 또는 설정 미확인 · 유지":"CPU 또는 설정 미확인 · 유지"):
+          ai?"물리 "+data.Cores+"코어 기준 · AI 처리"+(next==v?" · 동일":" · 직접 선택"):
+          (use[0].Checked?profile.Values[0]:data.Values[0])!="0"?"봇 사용 시 1개로 제한":"사용 가능 "+data.MapBudget+"코어 기준";
+        if(!ai&&candidate>0)details+=automatic?(next==v?" · 시작 시 자동":" · 시작 시 자동, 직접 저장 시 자동 해제"):(next==v?" · 동일":" · 직접 선택");
         note[i].Text=details;
         Tips.SetToolTip(use[i],details);Tips.SetToolTip(note[i],details);
         use[i].AccessibleDescription=details;
@@ -199,9 +241,9 @@ sealed class TuningPage:Studio {
       "                 봇 300명, 로컬 AI 켜기, 그래픽 800 / 40 / 60 / 2048\r\n"+
       "그래픽 순서   시야 거리 / 입자 밀도 / 환경 세부 묘사 / 그림자 해상도\r\n\r\n"+
       "세 조건을 모두 만족하는 가장 높은 단계에서 시작합니다. 중사양 조건에 못 미치면 저사양입니다. 공유 메모리는 전용 용량에 더하지 않습니다. 부하가 보통이면 한 단계 내리고 과부하나 모델 메모리 오류가 확인되면 낮은 단계부터 비교합니다. 짧은 순간의 사용률로 과부하를 판정하지 않습니다.\r\n\r\n"+
-      "스레드는 직접 체크해야 변경됩니다. 다음 월드 실행 시 반영됩니다.\r\n"+
+      "선택 적용은 체크한 항목만 바꿉니다. 맵 자동은 별도로 켜고 끌 수 있습니다.\r\n"+
       "로컬 AI는 8.1 설정 설명에 따라 물리 코어 수의 절반을 비교값으로 사용합니다. 홀수는 내림, 최소 1개입니다. 코어 수 미확인, AI 꺼짐 또는 별도 모델이면 제안하지 않습니다.\r\n"+
-      "맵은 봇 300명 설정에서 4개로 종료가 한 번 멈추고 1개로 세 차례 정상 종료한 기록을 참고했습니다. 1개는 안정성 비교용이며 PC별 최고 성능을 뜻하지 않습니다. 네트워크와 DB는 변경하지 않습니다.\r\n\r\n"+
+      "맵은 물리 코어와 사용 가능한 CPU 중 작은 값이 4 미만이면 1개, 4~7이면 2개, 8 이상이면 4개를 제안합니다. 봇 사용 중에는 4개에서 응답이 멈춘 사례를 고려해 1개로 제한합니다. 사양을 확인하지 못하면 유지합니다.\r\n\r\n"+
       "봇 수는 서버 설정값입니다. 여러 지역에 상시 배치된 봇이 많으면 부가 설정의 ‘지역 배치’도 확인하세요. PC 최적화는 실행 중 런처 효과와 이미지 캐시만 줄입니다.";
     using(var review=new Review("추천 기준","판다리아 통합 런처의 비교 기준입니다.",text,null,null))review.ShowDialog(this);
   }
@@ -245,7 +287,7 @@ sealed class TuningPage:Studio {
     var state=data;var pick=profile;
     bool applied=false;
     try{
-      BeginWork(w,true);save.Enabled=proposal.Enabled=history.Enabled=refresh.Enabled=criteria.Enabled=false;
+      BeginWork(w,true);mapAuto.Enabled=save.Enabled=proposal.Enabled=history.Enabled=refresh.Enabled=criteria.Enabled=false;
       Status("변경 전 파일과 상태를 다시 확인합니다.",-1);
       var plan=await Task.Run(()=>new TuningPlan(state,pick,selected));
       w.Check();
@@ -261,7 +303,7 @@ sealed class TuningPage:Studio {
       using(var done=new Review("추천 설정 결과",note,result,null,Path.Combine(root,@"KO_Patch\backup")))done.ShowDialog(this);
     }catch(Exception ex){Error(ex);}
     finally{
-      EndWork();proposal.Enabled=history.Enabled=refresh.Enabled=criteria.Enabled=true;
+      EndWork();ShowMapAuto();proposal.Enabled=history.Enabled=refresh.Enabled=criteria.Enabled=true;
       if(applied)Diagnose(false);else save.Enabled=true;
     }
   }

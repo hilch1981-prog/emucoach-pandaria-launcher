@@ -313,7 +313,7 @@ partial class Main {
     bServer.Working=starting||(opening&&!checkingGame);bStop.Working=stopping&&phase!=9;
     if(healthCard!=null)healthCard.Enabled=idle;
     foreach(var link in links)if(link!=null)link.Enabled=idle;
-    bGame.Text=bGame.Working?"확인 중":ok&&client==null?"게임 찾기":"게임 시작";
+    bGame.Text=bGame.Working?"확인 중":ok&&playGate.NeedsConsent?"실행 확인":ok&&client==null?"게임 찾기":"게임 시작";
     bGame.AccessibleName=bGame.Text;
     int sk=1,gk=0;
     if(bServer.Kind!=sk){bServer.Kind=sk;bServer.Invalidate();}
@@ -420,6 +420,10 @@ partial class Main {
       title = playGate.Unavailable?"접속 준비 확인 불가":"접속 준비 확인 중";
       text = playGate.Hint??"모든 서버가 준비되면 게임 시작이 활성화됩니다.";
       tone = playGate.Unavailable?Ui.Red:Ui.Gold;
+    } else if (GameOnline&&playGate.NeedsConsent) {
+      title="월드 응답 확인 불가";
+      text="F5에서 상태를 다시 확인하거나 ‘실행 확인’을 누르세요.";
+      tone=Ui.Gold;
     } else if (GameOnline) {
       title = clientReady?"게임 접속 준비 완료":"접속 설정 확인";
       tone = clientReady?Ui.Teal:Ui.Gold;
@@ -486,13 +490,14 @@ partial class Main {
     text.AppendLine("통합 런처 "+LauncherUpdate.Label+"  ·  "+DateTime.Now.ToString("MM/dd HH:mm:ss"));
     foreach (var service in runtime.All) {
       string port = runtime.Problem == null ? " "+service.Port+"번" : " 포트 미확인";
-      text.AppendLine(service.Name+port+"  ·  "+service.Label+(service.Duplicate?" (서로 다른 두 프로세스 확인)":""));
+      text.AppendLine(service.Name+port+"  ·  "+(service==runtime.World&&(playGate.Silent(runtime)||playGate.NeedsConsent||playGate.Warming)?"포트 열림 · 응답 확인 필요":service.Label)+(service.Duplicate?" (서로 다른 두 프로세스 확인)":""));
     }
     string route = playGate.AdvertisedPort>0 ? playGate.AdvertisedPort+"번"+
       (playGate.AdvertisedPort==runtime.World.Port?" (월드 일치)":" (월드와 다름)") :
       playGate.AdvertisedPort<0?"외부 주소 · 포트 비교 제외":"미확인";
     text.AppendLine("서버 목록  ·  "+route);
-    text.AppendLine("게임 시작  ·  "+(GameOnline?"서버 준비 완료":playGate.Unavailable?"준비 확인 불가":runtime.Ready||starting?"준비 확인 중":"대기"));
+    text.AppendLine("게임 시작  ·  "+(GameOnline?(playGate.NeedsConsent?"월드 응답 미확인":"서버 준비 완료"):playGate.Unavailable?"준비 확인 불가":runtime.Ready||starting?"준비 확인 중":"대기"));
+    if(playGate.Silent(runtime)||playGate.Warming||playGate.NeedsConsent)text.AppendLine(playGate.Hint??"월드 응답 미확인 · F5 → 월드 지연 조회");
     string game="파일 미확인",profile=null;
     try {
       if (client != null && File.Exists(client)) {
@@ -621,7 +626,7 @@ sealed class DiagnosticsWin : LauncherWindow {
   readonly Btn timing;
   readonly Label reading;
   int generation;
-  internal DiagnosticsWin(ServerRuntime rt,ReadReport describe,Func<bool> allowed,Action gameSettings=null,Action participation=null,Action findOther=null) {
+  internal DiagnosticsWin(ServerRuntime rt,ReadReport describe,Func<bool> allowed,Action gameSettings=null,Action participation=null,Action findOther=null,PlayGate gate=null) {
     build = describe;
     logs = new[] { "", Path.Combine(rt.Repack,"Server.log"), Path.Combine(rt.Repack,"Auth.log"), Path.Combine(rt.Repack,"DBErrors.log"), rt.LogPath,
                    Path.Combine(rt.Db,"mysql","data","launcher-mysql.err"),rt.ExitLog };
@@ -668,12 +673,15 @@ sealed class DiagnosticsWin : LauncherWindow {
       try{
         reading.Text="월드 응답 확인 중…";
         foot.Text="응답을 기다리는 동안 월드 콘솔에 입력하지 마세요.";
-        var answer=await WorldTiming.Query(rt,()=>current()&&allowed());
+        bool replied=false;
+        var answer=await WorldTiming.Query(rt,()=>current()&&allowed(),gate,()=>replied=true);
         if(!current())return;
         reading.Text=answer;
         view.Text=build(out currentSupport);
         view.Select(0,0);view.ScrollToCaret();
-        foot.Text="월드 갱신 간격에는 대기도 포함됩니다. 한 번의 수치만으로 부하 원인을 판단할 수 없습니다.";
+        foot.Text=replied?"월드 갱신 간격에는 대기도 포함됩니다. 한 번의 수치만으로 부하 원인을 판단할 수 없습니다.":
+          gate!=null&&gate.Warming?"첫 응답을 기다리고 있습니다. 중복 명령은 보내지 않습니다.":
+          gate!=null&&gate.Silent(rt)?"응답 확인 전까지 게임 시작을 보류합니다. 계속 지연되면 월드 상태와 맵 스레드를 확인하세요.":"월드 응답 확인 불가 · 안내를 확인하고 다시 조회하세요.";
       }catch(Exception){
         if(current()){reading.Text="월드 응답 확인 불가";foot.Text="서버 상태와 로그를 확인하세요.";}
       }finally{if(!IsDisposed&&!Disposing){timing.Working=false;timing.Enabled=true;}}

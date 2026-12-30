@@ -124,11 +124,42 @@ sealed class PlayGate {
     }
   }
 
+  readonly WorldWarmup startup;
+  bool measuring;
+  internal PlayGate():this(WorldWarmup.Read){}
+  internal PlayGate(WorldWarmup.Probe read){startup=new WorldWarmup(read);}
+  internal bool Warming {get{return startup.Waiting;}}
+  internal bool NeedsConsent {get{return startup.Unverified;}}
+  internal bool BeginMeasurement(){
+    if(measuring||Warming)return false;
+    measuring=true;return true;
+  }
+  internal void EndMeasurement(){measuring=false;}
+
   readonly StartupLog auth=new StartupLog(false),world=new StartupLog(true);
   readonly int[] ids=new int[3],ports=new int[3];
   readonly DateTime[] starts=new DateTime[3];
   long first=-1,waitingSince=-1;
   bool confirmed;
+  // A start marker remains in the log after a blocked update loop. Keep
+  // unanswered requests tied to the particular world, even across a UI reset.
+  int silentPid;
+  DateTime silentSince;
+  internal bool Silent(ServerRuntime rt){
+    return silentPid>0&&rt.World.Pid==silentPid&&rt.World.Since==silentSince;
+  }
+  internal void WorldAnswer(ServerRuntime rt,int pid,DateTime since,bool replied){
+    if(pid<=0||since==DateTime.MinValue||!rt.World.Ready||pid!=rt.World.Pid||since!=rt.World.Since)return;
+    if(replied){
+      if(Silent(rt)){silentPid=0;silentSince=DateTime.MinValue;}
+      if(Same(rt))startup.Answered();
+      return;
+    }
+    silentPid=pid;silentSince=since;
+    startup.Reset();
+    Wait(NoAnswer,true);
+  }
+  const string NoAnswer="월드 응답 대기 10초 초과 · F5 → 월드 지연 조회로 다시 확인하세요.";
   internal long Session {get;private set;}
   internal string Hint {get;private set;}
   internal bool Unavailable {get;private set;}
@@ -146,10 +177,13 @@ sealed class PlayGate {
   internal void Reset(){
     if(first>=0||confirmed)Session++;
     first=waitingSince=-1;confirmed=false;Unavailable=false;Hint=null;
-    AdvertisedPort=0;auth.Clear();world.Clear();
+    AdvertisedPort=0;auth.Clear();world.Clear();startup.Reset();
   }
   void Wait(string reason,bool missing){
     if(first>=0||confirmed)Session++;
+    // Route/log evidence is no longer valid. Do not keep a stale console
+    // request or let the previous response unlock a corrected route.
+    if(!startup.TimedOut)startup.Reset();
     confirmed=false;first=-1;Unavailable=missing;Hint=reason;
   }
   internal void Refresh(ServerRuntime rt,long now){
@@ -186,11 +220,18 @@ sealed class PlayGate {
       if(!(ex is ArgumentException||ex is IOException||ex is NotSupportedException||ex is System.Security.SecurityException))throw;
       Wait("서버 로그 경로를 확인할 수 없습니다. 설정 및 관리에서 확인하세요.",true);return;
     }
+    if(Silent(rt)){Wait(startup.TimedOut?startup.Hint:NoAnswer,true);return;}
+    if(silentPid>0){silentPid=0;silentSince=DateTime.MinValue;}
     Unavailable=false;waitingSince=-1;
     if(first<0||now<first)first=now;
     // Two observations of the same processes are required. Repainting the
     // window or clicking twice in the same tick is not another observation.
-    confirmed=now-first>=750;
-    Hint=confirmed?null:"세 서버의 연결 상태를 한 번 더 확인하고 있습니다.";
+    if(now-first<750){confirmed=false;Hint="세 서버의 연결 상태를 한 번 더 확인하고 있습니다.";return;}
+    if(measuring&&!confirmed){Hint="월드 응답 확인 중입니다.";return;}
+    confirmed=startup.Check(rt,now);Hint=startup.Hint;
+    if(startup.TimedOut){
+      silentPid=rt.World.Pid;silentSince=rt.World.Since;
+      Wait(Hint,true);
+    }
   }
 }

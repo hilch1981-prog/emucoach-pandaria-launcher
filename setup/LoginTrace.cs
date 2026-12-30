@@ -10,11 +10,12 @@ using System.Text.RegularExpressions;
 // Only fixed wording and a parsed local timestamp may reach the clipboard.
 sealed class LoginTrace {
   enum Stage { Missing, Unavailable, Unrecognized, Old, Begin, Socket, Authenticating, Failed,
-    Authenticated, Realms, Connecting, World, WorldAuth, Characters, Cancelled, Expired }
+    Authenticated, Realms, Connecting, World, WorldAuth, Characters, Entering, Entered, Cancelled, Expired }
   enum Destination { Unknown, Match, Different, External, Loopback }
   Stage stage=Stage.Missing;
   Destination where,attempted;
   DateTime attempt,latest;
+  bool awaitingWorld,characterRoute;
   bool closed,badOrder,loginPassed,worldFailed,earlyError;
   string errorStep,errorGroup,priorStep;
   // These are names of client-side states, not conclusions about the server.
@@ -30,6 +31,7 @@ sealed class LoginTrace {
       case "COP_CONNECT":errorStep="월드 연결 단계";break;
       case "COP_AUTHENTICATE":errorStep="월드 인증 단계";break;
       case "COP_GET_CHARACTERS":errorStep="캐릭터 목록 단계";break;
+      case "COP_LOGIN_CHARACTER":errorStep="캐릭터 로그인 단계";break;
       default:errorStep=loginPassed?"로그인 인증 후":priorStep!=null?priorStep:
         where==Destination.Unknown?"응답 주소 확인 전":"인증 완료 전";break;
     }
@@ -52,8 +54,11 @@ sealed class LoginTrace {
     if(where!=Destination.Match)return new string[0];
     var list=new System.Collections.Generic.List<string>();
     if(loginPassed)list.Add("login_ok");
-    if(stage==Stage.WorldAuth||stage==Stage.Characters)list.Add("world_ok");
-    if(stage==Stage.Characters)list.Add("characters");
+    // Only expose the existing opt-in milestones. Character login remains
+    // local evidence in F5 and does not stand in for a manual play report.
+    bool listed=stage==Stage.Characters||stage==Stage.Entering||stage==Stage.Entered;
+    if(stage==Stage.WorldAuth||listed)list.Add("world_ok");
+    if(listed)list.Add("characters");
     if(stage==Stage.Expired)list.Add("expired");
     if(stage==Stage.Failed)list.Add(worldFailed?"world_failed":earlyError?"before_auth":"login_failed");
     if(closed&&list.Count==0)list.Add("unclear");
@@ -114,6 +119,29 @@ sealed class LoginTrace {
         }
         r.closed=true;continue;
       }
+      // 18414 may close the login socket with LOGIN_OK between receiving
+      // the character list and entering the world. Follow only a matching
+      // character request/response on a fully verified local world route.
+      if(r.characterRoute&&m.Groups["op"].Value=="COP_LOGIN_CHARACTER"){
+        string c=m.Groups["code"].Value;
+        if(m.Groups["action"].Value=="Initiating"){
+          if((r.stage==Stage.Characters||r.stage==Stage.Entered)&&c=="78"&&m.Groups["success"].Value=="")
+            r.stage=Stage.Entering;
+          else r.characterRoute=false;
+        }else if(r.stage==Stage.Entering){
+          string result=m.Groups["success"].Value;
+          if(result=="TRUE"&&c=="79")r.stage=Stage.Entered;
+          else if(result=="FALSE"){
+            r.characterRoute=false;r.worldFailed=true;
+            if(c=="RESPONSE_CANCELLED")r.stage=Stage.Cancelled;
+            else if(c=="AUTH_SESSION_EXPIRED")r.stage=Stage.Expired;
+            else r.Failure("COP_LOGIN_CHARACTER",c);
+          }else r.characterRoute=false;
+        }else r.characterRoute=false;
+        continue;
+      }
+      if(m.Groups["op"].Value!="COP_GET_CHARACTERS"||r.stage!=Stage.WorldAuth)
+        r.characterRoute=false;
       // If the start of a later login was lost, don't attach its events to
       // an earlier, completed session. A fresh CONNECTING clears this state.
       if(r.closed){
@@ -143,7 +171,9 @@ sealed class LoginTrace {
       }
       string op=m.Groups["op"].Value,code=m.Groups["code"].Value;
       if(m.Groups["action"].Value=="Initiating"){
-        if(op=="COP_CONNECT")r.stage=Stage.Connecting;
+        if(op=="COP_CONNECT"){r.stage=Stage.Connecting;r.awaitingWorld=false;}
+        if(op=="COP_AUTHENTICATE"&&code=="CSTATUS_AUTHENTICATING"&&r.stage==Stage.World&&r.loginPassed&&r.where==Destination.Match)
+          r.awaitingWorld=(now-at).TotalSeconds>=15;
         continue;
       }
       bool ok=m.Groups["success"].Value=="TRUE";
@@ -155,7 +185,10 @@ sealed class LoginTrace {
       }else if(ok){
         if(op=="COP_GET_REALMS"&&code=="REALM_LIST_SUCCESS")r.stage=Stage.Realms;
         else if(op=="COP_CONNECT"&&code=="RESPONSE_CONNECTED")r.stage=Stage.World;
-        else if(op=="COP_AUTHENTICATE"&&code=="AUTH_OK")r.stage=Stage.WorldAuth;
+        else if(op=="COP_AUTHENTICATE"&&code=="AUTH_OK"){
+          r.characterRoute=r.stage==Stage.World&&r.loginPassed&&r.where==Destination.Match;
+          r.stage=Stage.WorldAuth;
+        }
         else if(op=="COP_GET_CHARACTERS"&&code=="44")r.stage=Stage.Characters;
       }
     }
@@ -191,6 +224,7 @@ sealed class LoginTrace {
     catch(DirectoryNotFoundException){return new LoginTrace();}
     catch(Exception){return new LoginTrace{stage=Stage.Unavailable};}
   }
+  bool WaitingForWorld {get{return awaitingWorld&&!closed&&stage==Stage.World;}}
   internal string Report(){
     const string head="게임 접속 기록  ·  ";
     switch(stage){
@@ -211,21 +245,24 @@ sealed class LoginTrace {
       case Stage.Authenticated:step="로그인 인증 완료 · 월드 연결 미확인";break;
       case Stage.Realms:step="서버 목록 수신";break;
       case Stage.Connecting:step="월드 연결 시도";break;
-      case Stage.World:step="월드 연결 · 월드 인증 미확인";break;
+      case Stage.World:step=WaitingForWorld?"로그인 성공 · 월드 인증 응답 대기 15초 이상":"월드 연결 · 월드 인증 미확인";break;
       case Stage.WorldAuth:step="월드 인증 완료";break;
       case Stage.Characters:step="캐릭터 목록 수신";break;
+      case Stage.Entering:step=characterRoute?"캐릭터 로그인 응답 대기":"캐릭터 로그인 결과 미확인";break;
+      case Stage.Entered:step="캐릭터 로그인 완료";break;
       case Stage.Cancelled:step="연결 취소 기록";break;
       case Stage.Expired:step="세션 만료 기록";break;
       case Stage.Failed:step=errorStep+" · 실패 응답 기록"+(errorGroup==null?"":" · "+errorGroup);break;
       default:step="결과 미확인";break;
     }
-    return "게임 응답  ·  "+route+Environment.NewLine+head+attempt.ToString("HH:mm:ss",CultureInfo.InvariantCulture)+"  ·  "+step+(closed?" · 연결 종료 기록":"");
+    return "게임 응답  ·  "+route+Environment.NewLine+head+attempt.ToString("HH:mm:ss",CultureInfo.InvariantCulture)+"  ·  "+step+(closed&&stage!=Stage.Entering&&stage!=Stage.Entered&&stage!=Stage.Characters?" · 연결 종료 기록":"");
   }
   internal string Advice(bool bundled){
     if(stage==Stage.Old||stage==Stage.Unrecognized||stage==Stage.Missing||stage==Stage.Unavailable)
       return "게임에서 로그인한 직후 F5를 누르세요. 오류가 떴다면 게임 창을 그대로 둔 채 점검하세요.";
     if(where==Destination.External||where==Destination.Different||attempted==Destination.External||attempted==Destination.Different)
       return "접속 기록이 로컬 서버와 다릅니다. 게임을 닫고 ‘게임 설정’에서 실행 파일과 ‘내 서버로 연결’을 확인하세요.";
+    if(WaitingForWorld)return "로그인 인증은 끝났습니다. F5 → 월드 지연 조회로 서버가 응답하는지 확인하세요. 기다리는 동안 접속을 반복하지 마세요.";
     if(stage==Stage.Expired)return "세션 만료 기록이 있습니다. 게임을 닫고 런처에서 다시 시작하세요.";
     if(stage==Stage.Cancelled)return "취소된 요청입니다. 다시 로그인한 직후 F5로 확인하세요.";
     if(stage==Stage.Begin)return "게임의 연결 응답 기록이 없습니다. 로그인 서버와 실행한 게임 폴더를 확인하세요.";

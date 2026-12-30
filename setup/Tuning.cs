@@ -48,6 +48,7 @@ sealed class TuningState {
   internal readonly WorldDocument Doc;
   internal const int AiSlot=6,MapSlot=7,Count=8;
   internal readonly int Cores=ThreadAdvice.PhysicalCores();
+  internal readonly int MapBudget;
   internal readonly string[] Values=Enumerable.Repeat("확인 불가",Count).ToArray();
   internal readonly bool[] Allowed=new bool[Count];
   internal readonly string OriginalGame,GameHash,GameIssue,WorldIssue;
@@ -70,6 +71,7 @@ sealed class TuningState {
       if(rt.Issue!=null)throw new IOException();
       SafeFiles.NoLinks(root,rt.WorldConf);
       Doc=WorldDocument.Open(rt.WorldConf);
+      MapBudget=ThreadAdvice.Available(rt.Get("UseProcessors"));
       var amount=Read(MapWorkers.Bots);var flag=Read(Kanana.Flag);
       if(amount!=null){Allowed[0]=true;Values[0]=amount;}
       if(flag!=null){Allowed[1]=true;Values[1]=flag;}
@@ -114,7 +116,7 @@ sealed class TuningState {
     }
     int bots,maps;
     if(!Allowed[0]||!int.TryParse(setBots?preset.Values[0]:Values[0],out bots)||!int.TryParse(Values[slot],out maps))return 0;
-    return ThreadAdvice.ForMaps(bots,maps);
+    return ThreadAdvice.ForMaps(Cores,Environment.ProcessorCount,MapBudget,bots,maps);
   }
   internal bool Possible(int index,TuningProfile preset){
     if(index<0||index>=AiSlot||!Allowed[index])return false;
@@ -177,7 +179,7 @@ sealed class TuningPlan {
       if(edits.ContainsKey(ThreadAdvice.AI))
         body.AppendLine("로컬 AI 스레드   ·   물리 "+state.Cores+"코어를 기준으로 비교합니다. 다음 월드 실행 시 반영됩니다.");
       if(edits.ContainsKey(MapWorkers.Key))
-        body.AppendLine("맵 스레드   ·   봇 사용 중 종료 안정성을 비교하는 값입니다. 맵 병렬 처리량이 달라질 수 있습니다.");
+        body.AppendLine("맵 스레드   ·   물리 코어, 사용 가능 CPU와 봇 설정을 고려합니다. 직접 변경하면 자동 조절을 중지합니다.");
       if(enable)body.AppendLine("로컬 AI와 일반 봇 대화·귓속말 응답을 켭니다. 설치한 로컬 모델의 무결성을 확인합니다.");
     }
     if(Selected.Count>0){
@@ -227,7 +229,7 @@ sealed class TuningPlan {
           throw new IOException("게임 설정 저장 결과가 다릅니다.");
         ClientBackup.Note("선택한 그래픽 설정 "+Selected.Count+"개를 저장하고 확인했습니다.");
       }
-      if(Server!=null)Server.Commit(work);
+      if(Server!=null){Server.Commit(work);MapWorkers.ManualChange(Server);}
     }catch(Exception ex){
       if(ClientSaved&&(Server==null||!Server.Written)){
         try{

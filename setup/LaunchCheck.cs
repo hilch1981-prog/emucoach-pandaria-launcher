@@ -192,6 +192,28 @@ partial class Main {
       throw;
     }finally{releaseWriting=false;if(!IsDisposed)RenderUpdates();}
   }
+  async Task<bool> CheckWorldBeforePlay(long session,WorkReport work){
+    if(!CheckPlay(session,true))return false;
+    bool answered=false;
+    Func<bool> current=()=>!IsDisposed&&phase==0&&!switching&&opening&&launchWork==work&&session==playGate.Session;
+    Say("게임 시작 전 월드 서버 응답 확인 중…");
+    var result=await WorldTiming.Query(runtime,current,playGate,()=>answered=true);
+    work.Check();
+    if(IsDisposed)return false;
+    // Open ports and a READY line cannot outweigh a timed-out server info.
+    if(playGate.Silent(runtime)){
+      Buttons();
+      Inform("월드 서버의 응답을 10초 안에 확인하지 못해 게임을 열지 않았습니다.\n\n"+
+        "잠시 후 F5 → 월드 지연 조회를 눌러 주세요. 정상 응답이 오면 다시 시작할 수 있습니다.\n"+
+        "계속 멈추면 접속 중인 사람이 없는지 확인하고 서버를 정상 종료한 뒤 맵 스레드 설정을 확인하세요.");
+      return false;
+    }
+    if(!current()||!CheckPlay(session))return false;
+    if(answered)return true;
+    // Custom servers may disable the console. Preserve that option without
+    // presenting an unavailable measurement as a successful response.
+    return Ask(result+"\n\n실행 기록과 포트는 일치하지만 현재 월드 응답은 확인할 수 없습니다.\n게임을 실행하시겠습니까?",true)&&CheckPlay(session);
+  }
   async void OpenAfterCheck(bool game){
     if(opening||phase!=0||prompting||switching||hubOpen||releaseWriting)return;
     if(recoveryRequired){Say("자동 갱신 중단   ·   백업과 적용 기록을 먼저 확인하세요.",true);return;}
@@ -239,6 +261,7 @@ partial class Main {
         if(!IsDisposed)Inform("한글/디비오류 패치가 일부 적용되지 않았습니다. 간편 설치에서 패치를 적용하세요.");
       }
       w.Check();
+      if(game&&proceed&&!await CheckWorldBeforePlay(session,w))proceed=false;
       if(game&&proceed&&!ServerFiles.SamePath(file,client))throw new IOException("선택한 게임이 바뀌어 다시 확인해야 합니다.");
     }catch(OperationCanceledException){proceed=false;if(!IsDisposed)Say("실행 전 확인을 취소했습니다.");}
     catch(Exception x){

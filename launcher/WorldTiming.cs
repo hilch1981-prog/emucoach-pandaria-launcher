@@ -6,28 +6,118 @@ using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
-// Only the operator's "월드 지연 조회" requests a read-only server info.
-// No polling command is sent in the background. Only numeric fields from
-// a newly echoed command and a completed answer are retained.
+// The 8.1 ONLINE line can precede the first world update by over a minute.
+// Until that update answers, wait on one correlated command, not repeated
+// writes. Retry only after completed, late or unmeasurable responses.
+sealed class WorldWarmup {
+  internal delegate string Probe(ServerRuntime rt,ref int row,out string[] rows);
+  internal const int Limit=300000;
+  readonly Probe read;
+  internal WorldWarmup(Probe probe){read=probe;}
+  int row=-1,attempts;
+  long began=-1,requested,next;
+  internal bool Waiting {get;private set;}
+  internal bool TimedOut {get;private set;}
+  internal bool Unverified {get;private set;}
+  internal string Hint {get;private set;}
+  bool complete;
+  internal void Reset(){
+    began=-1;next=requested=0;row=-1;attempts=0;
+    Waiting=TimedOut=Unverified=complete=false;Hint=null;
+  }
+  internal void Answered(){Reset();complete=true;}
+  internal static string Read(ServerRuntime rt,ref int row,out string[] rows){
+    rows=null;
+    if(rt.Get("Console.Enable")!="1")return "월드 콘솔이 꺼져 있습니다.";
+    using(var p=rt.World.WatchExit()){
+      if(p==null||!rt.Ready||p.Id!=rt.World.Pid||rt.Issue!=null)return "월드 실행 상태 확인 불가";
+      return Native.WorldReport(p.Id,ref row,out rows);
+    }
+  }
+  internal bool Check(ServerRuntime rt,long now){
+    if(complete)return true;
+    if(began<0)began=now;
+    long elapsed=Math.Max(0,now-began);
+    if(elapsed>=Limit){
+      Waiting=false;TimedOut=true;Hint="월드 첫 응답 확인 지연 · F5 → 월드 지연 조회로 다시 확인하세요.";
+      return false;
+    }
+    Waiting=true;
+    Hint=elapsed<10000?"월드의 첫 갱신을 확인하고 있습니다.":
+      "월드 응답 대기 "+(elapsed/1000)+"초 · 응답 후 게임 시작이 켜집니다.";
+    if(now<next)return false;
+    if(row<0){requested=now;attempts++;}
+    string[] rows;
+    var error=read(rt,ref row,out rows);
+    if(error!=null){
+      // Do not try to write around another operator's input or selection.
+      // Preserve the explicit confirmation path for an inaccessible console.
+      if(row>=0||attempts>1){
+        Waiting=false;TimedOut=true;Hint=error+" F5에서 다시 확인하세요.";return false;
+      }
+      Hint=error;Unverified=complete=true;Waiting=false;return true;
+    }
+    if(rows==null)return false;
+    int ticks;
+    var text=WorldTiming.Parse(rows,out ticks);
+    if(text!=null&&now-requested<10000){Answered();return true;}
+    if(ticks<0){
+      Waiting=false;TimedOut=true;
+      Hint="월드 응답 형식 미확인 · F5 → 월드 지연 조회로 다시 확인하세요.";
+      return false;
+    }
+    // No completed ticks yet, or this reply itself took 10 seconds or more.
+    if(attempts>=3){
+      Waiting=false;TimedOut=true;
+      Hint="월드 갱신을 세 번 확인하지 못했습니다. F5 → 월드 지연 조회로 다시 확인하세요.";
+      return false;
+    }
+    row=-1;next=now+2000;
+    Hint="월드 초기 처리 중 · 새 응답을 한 번 더 확인합니다.";
+    return false;
+  }
+}
+
+// F5 and explicit game starts request one fresh answer. Keep numeric
+// data only, with an exact command echo and terminating prompt.
 static class WorldTiming {
   const string Unsupported="응답 형식을 확인할 수 없습니다. 잠시 뒤 다시 조회하세요.";
   static readonly Regex Result=new Regex(
     @"^Diff:\s*(\d{1,8}) ms \(loop period\) \| World::Update cost:\s*(\d{1,8}(?:\.\d{1,4})?) ms last,\s*(\d{1,8}(?:\.\d{1,4})?) ms avg over (\d{1,8}) ticks$",
     RegexOptions.CultureInvariant);
-  internal static string Parse(string[] lines){
+  internal static string Parse(string[] lines){int ticks;return Parse(lines,out ticks);}
+  internal static string Parse(string[] lines,out int ticks){
+    ticks=-1;
     if(lines==null||lines.Length<3||lines.Length>35||
        (lines[0]!="EC> server info"&&lines[0]!="server info")||lines.Last()!="EC>")return null;
     Match one=null;
     for(int i=1;i<lines.Length-1;i++){
       if(lines[i].StartsWith("EC>",StringComparison.Ordinal)||lines[i]=="server info")return null;
       var m=Result.Match(lines[i]);
+      // Narrow console windows wrap long high-latency measurements.
+      if(!m.Success&&lines[i].Length>=95&&lines[i].StartsWith("Diff:",StringComparison.Ordinal)&&i+1<lines.Length-1){
+        m=Result.Match(lines[i]+lines[i+1]);
+        if(!m.Success)m=Result.Match(lines[i]+" "+lines[i+1]);
+      }
       if(m.Success){if(one!=null)return null;one=m;}
     }
-    if(one==null||int.Parse(one.Groups[4].Value,CultureInfo.InvariantCulture)==0)return null;
+    if(one==null)return null;
+    ticks=int.Parse(one.Groups[4].Value,CultureInfo.InvariantCulture);
+    if(ticks==0)return null;
     return "월드 갱신 간격 "+one.Groups[1].Value+" ms    ·    최근 "+one.Groups[4].Value+
       "회 평균 처리 "+one.Groups[3].Value+" ms";
   }
-  internal static async Task<string> Query(ServerRuntime rt,Func<bool> allowed){
+  internal static Task<string> Query(ServerRuntime rt,Func<bool> allowed){
+    return Query(rt,allowed,null,null);
+  }
+  internal static async Task<string> Query(ServerRuntime rt,Func<bool> allowed,PlayGate gate,Action answered){
+    if(gate!=null&&!gate.BeginMeasurement())return gate.Hint??"월드 응답을 확인하고 있습니다.";
+    try{return await QueryOne(rt,allowed,gate,answered);}
+    finally{if(gate!=null)gate.EndMeasurement();}
+  }
+  static async Task<string> QueryOne(ServerRuntime rt,Func<bool> allowed,PlayGate gate,Action answered){
+    // No status change for cancelled checks, unavailable consoles, foreign
+    // input, or output that cannot be correlated to this exact command.
     if(!allowed())return "서버 작업이 끝난 후 조회하세요.";
     rt.Reload(true);rt.Poll();
     if(rt.ScanProblem!=null||rt.Conflict)return "서버 상태 확인 불가";
@@ -37,6 +127,9 @@ static class WorldTiming {
       return "월드 실행 파일과 콘솔 설정을 확인하세요.";
     using(var p=rt.World.WatchExit()){
       if(p==null)return "실행 중인 월드를 확인할 수 없습니다.";
+      int pid=p.Id;
+      DateTime since=p.StartTime;
+      if(!allowed()||rt.World.Pid!=pid||rt.World.Since!=since)return "월드 실행 상태가 변경되었습니다.";
       int line=-1;
       string[] rows;
       string err=Native.WorldReport(p.Id,ref line,out rows);
@@ -50,9 +143,16 @@ static class WorldTiming {
         if(err!=null)return err;
         if(rows==null)continue;
         var text=Parse(rows);
-        return text==null?Unsupported:DateTime.Now.ToString("HH:mm:ss")+"    "+text;
+        if(text==null)return Unsupported;
+        if(gate!=null)gate.WorldAnswer(rt,pid,since,true);
+        if(answered!=null)answered();
+        return DateTime.Now.ToString("HH:mm:ss")+"    "+text;
       }
-      return "월드 응답을 10초 안에 확인하지 못했습니다. 서버 로그를 확인하세요.";
+      if(allowed()&&!p.HasExited&&rt.World.Ready&&rt.World.Pid==pid&&rt.World.Since==since){
+        if(gate!=null)gate.WorldAnswer(rt,pid,since,false);
+        rt.Log("월드 응답 10초 초과  ·  PID "+pid+"  ·  월드 지연 재조회 필요");
+      }
+      return "10초 동안 월드 응답이 없습니다. 잠시 뒤 ‘월드 지연 조회’를 다시 누르세요.";
     }
   }
 }
@@ -93,9 +193,9 @@ static partial class Native {
           if(row<0){
             if(!(s.Cursor.X==0&&last==""||s.Cursor.X==4&&last=="EC>"))
               return "월드 콘솔의 입력을 마친 후 조회하세요.";
-            row=y;
             bool selected;
-            return WriteAttached("server info",true,out selected)?null:"콘솔이 사용 중입니다. 입력 또는 선택을 마친 뒤 다시 조회하세요.";
+            if(!WriteAttached("server info",true,out selected))return "콘솔이 사용 중입니다. 입력 또는 선택을 마친 뒤 다시 조회하세요.";
+            row=y;return null;
           }
           if(y<row||y-row>=35)return NoReading;
           if(y-row<2||last!="EC>")return null;

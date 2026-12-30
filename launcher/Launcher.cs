@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.5.9.0")]
-[assembly:AssemblyFileVersion("3.5.9.0")]
+[assembly:AssemblyVersion("3.6.0.0")]
+[assembly:AssemblyFileVersion("3.6.0.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -260,7 +260,7 @@ partial class Main : LauncherWindow {
     bool was=GameOnline;
     playGate.Refresh(runtime,PlayGate.Clock);
     if(!was&&GameOnline){
-      runtime.Log("게임 시작 준비 확인  ·  DB, 로그인 서버, 월드 접속 가능 기록 및 실행 상태 일치");
+      runtime.Log(playGate.NeedsConsent?"서버 포트와 기록 일치 · 월드 응답 별도 확인 필요":"게임 시작 준비 확인  ·  DB, 로그인 서버, 월드 응답과 실행 상태 일치");
       nextClientRead=DateTime.MinValue;
     }
   }
@@ -327,7 +327,7 @@ partial class Main : LauncherWindow {
       if (phase != 0) Advance();
       if (worldStarting && phase == 0 && runtime.World.Ready) ObserveWorld();
       ObservePlay();
-      reports.Poll(GameOnline,!stopping&&runtime.Ready&&playGate.AdvertisedPort>0&&
+      reports.Poll(GameOnline&&!playGate.NeedsConsent,!stopping&&runtime.Ready&&playGate.AdvertisedPort>0&&
         runtime.World.Port>0&&playGate.AdvertisedPort!=runtime.World.Port,playGate.Session);
     } catch (Exception e) { playGate.Reset(); Fail(e.Message); }
     finally {
@@ -616,7 +616,7 @@ partial class Main : LauncherWindow {
   void OpenDiagnostics(bool logs) {
     if(currentPage is DiagnosticsWin){diagnostics.SelectPage(logs);return;}
     if(!Navigate())return;
-    diagnostics=new DiagnosticsWin(runtime,DiagnosticText,()=>!IsDisposed&&phase==0&&!prompting&&currentPage==diagnostics&&!releaseWriting&&!switching&&!opening,()=>OpenHub(4),OpenParticipation,()=>OpenTarget(4,"@alternate"));
+    diagnostics=new DiagnosticsWin(runtime,DiagnosticText,()=>!IsDisposed&&phase==0&&!prompting&&currentPage==diagnostics&&!releaseWriting&&!switching&&!opening,()=>OpenHub(4),OpenParticipation,()=>OpenTarget(4,"@alternate"),playGate);
     ShowTab(diagnostics,bCheck,()=>diagnostics=null);
     diagnostics.SelectPage(logs);
   }
