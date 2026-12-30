@@ -14,8 +14,8 @@ sealed class TuningPage:Studio {
   readonly SettingsGrid grid;
   readonly Btn refresh,history,criteria,save,folder;
   readonly Btn[] profiles=new Btn[3];
-  readonly GoldCheck[] use=new GoldCheck[6];
-  readonly Label[] current=new Label[6],target=new Label[6],note=new Label[6];
+  readonly GoldCheck[] use=new GoldCheck[TuningState.Count];
+  readonly Label[] current=new Label[TuningState.Count],target=new Label[TuningState.Count],note=new Label[TuningState.Count];
   readonly Timer poll=new Timer{Interval=2000};
   TuningState data;
   string[] records=new string[0];
@@ -44,17 +44,23 @@ sealed class TuningPage:Studio {
     L(head,"현재 저장값",259,0,130,28,13,Design.Sub);
     L(head,"제안값",422,0,115,28,13,Design.Sub);
     L(head,"적용 범위",566,0,355,28,13,Design.Sub);
-    var names=new[]{"봇 접속 설정 인원","로컬 AI 대화"}.Concat(TuningKeys.Labels).ToArray();
-    for(int i=0;i<6;i++){
-      var row=Box(proposal,0,100+i*44,962,42,Design.Card);
-      use[i]=Put(row,new GoldCheck{Text="     "+names[i],ForeColor=Ui.White,Font=Ui.F(15,true),AccessibleName=names[i],Enabled=false},13,2,233,38);
-      use[i].CheckedChanged+=(s,e)=>{if(!choosing){touched=true;Buttons();}};
-      current[i]=L(row,"확인 중",259,0,135,42,15,Interior.Soft);
-      L(row,"→",386,0,31,42,16,Interior.Soft);
-      target[i]=L(row,"—",422,0,130,42,16,Interior.Gold,true);
-      note[i]=L(row,"",566,0,386,42,13,Design.Sub);
+    var names=new[]{"봇 접속 설정 인원","로컬 AI 대화"}.Concat(TuningKeys.Labels).Concat(new[]{"로컬 AI 스레드","맵 스레드"}).ToArray();
+    for(int i=0;i<use.Length;i++){
+      int index=i;
+      var row=Box(proposal,0,100+i*35,962,33,Design.Card);
+      use[i]=Put(row,new GoldCheck{Text="     "+names[i],ForeColor=Ui.White,Font=Ui.F(15,true),AccessibleName=names[i],Enabled=false},13,0,233,33);
+      use[i].CheckedChanged+=(s,e)=>{
+        if(choosing)return;
+        touched=true;
+        if(index<2)ThreadRows(false);
+        Buttons();
+      };
+      current[i]=L(row,"확인 중",259,0,135,33,15,Interior.Soft);
+      L(row,"→",386,0,31,33,16,Interior.Soft);
+      target[i]=L(row,"—",422,0,130,33,16,Interior.Gold,true);
+      note[i]=L(row,"",566,0,386,33,13,Design.Sub);
     }
-    fileNote=L(proposal,"",2,370,958,46,13,Interior.Soft);
+    fileNote=L(proposal,"",2,380,958,39,13,Interior.Soft);
     log=Box(this,19,118,962,420,Design.Canvas);
     logInfo=L(log,"",2,1,799,38,14,Interior.Gold,true);
     folder=B(log,"기록 폴더","folder",2,815,0,147,38,()=>{
@@ -89,7 +95,9 @@ sealed class TuningPage:Studio {
     bool startup=s.At<=0&&(s.CpuPending||s.GpuPending);
     string ram=s.RamTotal>0?Health.Bytes(s.RamTotal):startup?"확인 중":"확인 불가";
     string vram=s.VramTotal>0?Health.Bytes(s.VramTotal):startup?"확인 중":"확인 불가";
-    hardware.Text="논리 CPU "+Environment.ProcessorCount+"개     ·     시스템 RAM "+ram+"     ·     "+(String.IsNullOrEmpty(s.Card)?(startup?"그래픽 장치 확인 중":"그래픽 장치 확인 불가"):s.Card)+"     ·     전용 VRAM "+vram;
+    string cores=data==null?"확인 중":data.Cores>0?data.Cores+"코어":"확인 불가";
+    hardware.Text="CPU 물리 "+cores+"  ·  논리 "+Environment.ProcessorCount+"개     ·     RAM "+ram+"     ·     "+(String.IsNullOrEmpty(s.Card)?(startup?"그래픽 장치 확인 중":"그래픽 장치 확인 불가"):s.Card)+"     ·     전용 VRAM "+vram;
+    Tips.SetToolTip(hardware,hardware.Text);
     reading.Text=h.Headline+"      CPU "+Health.Percent(s.Cpu,s.CpuPending)+"     RAM "+Health.Percent(s.Ram,startup)+"     GPU "+Health.Percent(s.Gpu,s.GpuPending)+"     VRAM "+Health.Percent(s.Vram,startup)+"      ·      "+h.ModelLine;
     Tips.SetToolTip(reading,h.Evidence+"\n공유 GPU 메모리 사용량  "+Health.Bytes(s.SharedUsed)+"   ·   전용 VRAM과 구분합니다.");
     if(!touched&&data!=null&&!Busy&&!loading&&!log.Visible){
@@ -108,7 +116,7 @@ sealed class TuningPage:Studio {
       string game=owner.SelectedGame;
       var state=await Task.Run(()=>new TuningState(root,game));
       if(IsDisposed||Disposing)return;
-      data=state;touched=false;
+      data=state;touched=false;Reading();
       string explanation;
       suggested=TuningProfile.Suggest(owner.Measures,Environment.ProcessorCount,out explanation);
       reason.Text=explanation;Tips.SetToolTip(reason,explanation);
@@ -145,10 +153,35 @@ sealed class TuningPage:Studio {
           i==1?profile.AI?"일반 대화·귓속말 응답 포함":"로컬 AI만 끔 · 기존 모델 유지":TuningKeys.Graphics[i-2]+"   ·   다음 게임 실행";
         note[i].Text=text;Tips.SetToolTip(use[i],text);Tips.SetToolTip(note[i],text);
       }
+      ThreadRows(true);
       fileNote.Text=(data.WorldIssue??"서버는 월드 설정과 같은 검증·백업을 거칩니다.")+"    "+(data.GameIssue??"그래픽은 한국어·접속 주소와 별도로 저장합니다.")+
         "\r\n"+(data.Values[1]=="0"?"기존 AI 끄기를 유지합니다. 켜려면 직접 체크하세요.":"직접 고른 사양과 체크 상태는 다시 진단하기 전까지 유지합니다.");
     }finally{choosing=false;}
     Buttons();
+  }
+  void ThreadRows(bool reset){
+    if(data==null)return;
+    bool before=choosing;
+    choosing=true;
+    try{
+      for(int i=TuningState.AiSlot;i<TuningState.Count;i++){
+        bool ai=i==TuningState.AiSlot;
+        int candidate=data.Threads(i,profile,use[0].Checked,use[1].Checked);
+        string v=data.Values[i],next=candidate>0?candidate.ToString():"—";
+        current[i].Text=TuningState.Show(i,v);
+        target[i].Text=TuningState.Show(i,next);
+        use[i].Enabled=candidate>0&&next!=v;
+        if(reset||!use[i].Enabled)use[i].Checked=false;
+        string details=profile==null?"비교안 선택 대기":!data.Allowed[i]||data.WorldIssue!=null?"현재 설정 유지 · 값 확인 필요":
+          ai&&data.OtherModel?"별도 모델 설정 유지":ai&&!data.ModelPresent?"로컬 AI 모델 확인 필요":
+          ai&&(data.Cores<=0||data.Cores>Environment.ProcessorCount)?"물리 코어 확인 불가 · 현재값 유지":
+          candidate<=0?(ai?"AI 꺼짐 또는 설정 미확인 · 유지":"봇 꺼짐 또는 설정 미확인 · 유지"):
+          (ai?"물리 "+data.Cores+"코어 기준 · AI 처리":"봇 사용 시 종료 안정성 비교")+(next==v?" · 동일":" · 직접 선택");
+        note[i].Text=details;
+        Tips.SetToolTip(use[i],details);Tips.SetToolTip(note[i],details);
+        use[i].AccessibleDescription=details;
+      }
+    }finally{choosing=before;}
   }
   void Buttons(){
     if(Busy||loading||log.Visible)return;
@@ -166,6 +199,9 @@ sealed class TuningPage:Studio {
       "                 봇 300명, 로컬 AI 켜기, 그래픽 800 / 40 / 60 / 2048\r\n"+
       "그래픽 순서   시야 거리 / 입자 밀도 / 환경 세부 묘사 / 그림자 해상도\r\n\r\n"+
       "세 조건을 모두 만족하는 가장 높은 단계에서 시작합니다. 중사양 조건에 못 미치면 저사양입니다. 공유 메모리는 전용 용량에 더하지 않습니다. 부하가 보통이면 한 단계 내리고 과부하나 모델 메모리 오류가 확인되면 낮은 단계부터 비교합니다. 짧은 순간의 사용률로 과부하를 판정하지 않습니다.\r\n\r\n"+
+      "스레드는 직접 체크해야 변경됩니다. 다음 월드 실행 시 반영됩니다.\r\n"+
+      "로컬 AI는 8.1 설정 설명에 따라 물리 코어 수의 절반을 비교값으로 사용합니다. 홀수는 내림, 최소 1개입니다. 코어 수 미확인, AI 꺼짐 또는 별도 모델이면 제안하지 않습니다.\r\n"+
+      "맵은 봇 300명 설정에서 4개로 종료가 한 번 멈추고 1개로 세 차례 정상 종료한 기록을 참고했습니다. 1개는 안정성 비교용이며 PC별 최고 성능을 뜻하지 않습니다. 네트워크와 DB는 변경하지 않습니다.\r\n\r\n"+
       "봇 수는 서버 설정값입니다. 여러 지역에 상시 배치된 봇이 많으면 부가 설정의 ‘지역 배치’도 확인하세요. PC 최적화는 실행 중 런처 효과와 이미지 캐시만 줄입니다.";
     using(var review=new Review("추천 기준","판다리아 통합 런처의 비교 기준입니다.",text,null,null))review.ShowDialog(this);
   }
@@ -197,7 +233,7 @@ sealed class TuningPage:Studio {
     int i=grid.CurrentCell==null?-1:grid.CurrentCell.RowIndex;
     if(i<0||i>=records.Length){logDetail.Text="표시할 측정 기록이 없습니다.";return;}
     var v=records[i].Split('\t');
-    logDetail.Text="월드 "+v[7]+"  ·  "+v[9]+"  ·  접속 유저 "+v[11]+"  ·  동적 관리 "+TuningState.Show(1,v[23])+"  ·  배치 "+v[18]+"  ·  지도 스레드 "+v[26]+
+    logDetail.Text="월드 "+v[7]+"  ·  "+v[9]+"  ·  접속 유저 "+v[11]+"  ·  동적 관리 "+TuningState.Show(1,v[23])+"  ·  배치 "+v[18]+"  ·  맵 스레드 "+v[26]+"  ·  AI 스레드 "+v[28]+
       "\r\n봇 설정 "+v[19]+"  ·  AI "+TuningState.Show(1,v[20])+"  ·  일반 대화 "+TuningState.Show(1,v[21])+"  ·  귓속말 "+TuningState.Show(1,v[22])+"  ·  런처 절약 "+v[13]+
       "\r\n게임 저장값    시야 거리 "+v[33]+"    입자 밀도 "+v[34]+"    환경 세부 묘사 "+v[35]+"    그림자 해상도 "+v[36]+
       "\r\nPC "+v[37]+"   ·   월드 "+v[38]+"   ·   저장값과 실행 중인 값이 다를 수 있습니다.";

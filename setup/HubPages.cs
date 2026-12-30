@@ -186,16 +186,19 @@ sealed partial class Hub {
       var all=await Task.Run(()=>{
         string first=Discovery.Game(root);
         var results=Discovery.Scan(true,null,w);
-        return new[]{first}.Concat(results).Where(c=>c!=null&&(!standard||!GameConnection.IsSF(c)))
-          .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var matches=new[]{first}.Concat(results).Where(c=>c!=null).Distinct(StringComparer.OrdinalIgnoreCase);
+        return standard?Discovery.Alternatives(game,matches,w):matches.ToArray();
       });
       w.Check();
       if(standard&&all.Length==0){
-        Info("일반 실행 파일을 자동으로 찾지 못했습니다. 보유한 5.4.8 빌드 18414의 Wow-64.exe 또는 Wow.exe를 선택하세요.");
+        Info("현재 게임과 다른 일반판 후보를 찾지 못했습니다. 다른 5.4.8 빌드 18414 게임이 있다면 ‘파일 선택’으로 지정하세요. 파일 이름만 바꿔도 실행 파일은 달라지지 않습니다.");
         Status("기존 게임 연결을 유지합니다.");return;
       }
-      string p=PickList(all,"빌드 18414 게임 선택");
-      if(p!=null)GameChosen(p);else Status("파일 선택 또는 ZIP 설치를 이용하세요.");
+      string p=PickList(all,standard?"다른 게임 선택  ·  로그인 호환 여부는 접속 후 확인":"빌드 18414 게임 선택");
+      if(p!=null){
+        GameChosen(p);
+        if(standard)Status("다른 게임을 선택했습니다. 경로 확인 후 ‘연결 저장’을 누르세요.");
+      }else Status("선택을 취소했습니다. 기존 게임을 유지합니다.");
     }catch(Exception x){Error(x);}finally{Unlock();}
   }
   void InstallZip(string path){

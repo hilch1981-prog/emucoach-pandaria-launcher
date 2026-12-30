@@ -418,7 +418,157 @@ partial class ReleaseTests {
            ServerMedia.Guidance("s","w").Contains("설치 시작"),"explain exactly which archive will be fetched");
     }finally{SafeFiles.ClearStage(path,scratch);}
   }
+  static void LoginAndThreadChecks(){
+    Test(Language.RunningLabel(false,false,true,false).Contains("다른 폴더")&&
+      Language.RunningLabel(false,true,false,false).Contains("같은 폴더")&&Language.RunningLabel(false,false,false,true)=="확인 불가"&&
+      Language.RunningLabel(true,false,true,false).Contains("선택한 게임과 다른"),"F5: shows distinct selected and running game with no directory disclosure");
+    var when=new DateTime(2026,12,30,13,44,0);
+    const string stamp="12/30 13:43:59.000  ",prefix=stamp+"LOGIN: state: ";
+    string start=prefix+"LOGIN_STATE_CONNECTING result: LOGIN_OK \r\n";
+    string response=prefix+"RESPONSE_CONNECTED result: LOGIN_OK ";
+    string address=response+"127.0.0.1:3724\r\n",head=start+address;
+    string end=prefix+"LOGIN_STATE_DISCONNECTED result: LOGIN_OK \r\n";
+    string auth=prefix+"LOGIN_STATE_AUTHENTICATED result: LOGIN_OK \r\n";
+    string success=stamp+"ClientConnection Completed: COP_AUTHENTICATE code=AUTH_OK result=TRUE\r\n";
+    string chars=stamp+"ClientConnection Completed: COP_GET_CHARACTERS code=44 result=TRUE\r\n";
+    Func<string,string> check=log=>LoginTrace.Parse(log,when,when.AddMinutes(-1),3724).Report();
+    Func<string,string> stages=log=>string.Join(",",LoginTrace.Parse(log,when,when.AddMinutes(-1),3724).Events());
+    Test(stages(head+auth+success+chars+end)=="login_ok,world_ok,characters","consent: local character list is not a manual entry report");
+    Test(stages(head+auth)=="login_ok"&&stages(head+end)=="unclear","consent: no error or success inferred from early close");
+    Test(stages(head+auth+success+stamp+"ClientConnection Completed: COP_GET_CHARACTERS code=RESPONSE_CANCELLED result=FALSE\n")=="","consent: no automatic error on cancellation");
+    Test(stages(head.Replace("127.0.0.1","192.0.2.10")+auth+chars)=="wrong_dest","consent: foreign world cannot become a success");
+    Test(stages(head.Replace("3724","36724")+auth+chars)=="wrong_dest","consent: mismatch is not a local success");
+    Test(stages(start+auth+success)==""&&stages("raw private string")=="","consent: no unverified target");
+    Test(stages(head+auth+stamp+"ClientConnection Completed: COP_AUTHENTICATE code=AUTH_FAILED result=FALSE\n")=="login_ok,world_failed","consent: world error after login");
+    Test(stages(head+prefix+"LOGIN_STATE_AUTHENTICATING result: LOGIN_FAILED\n")=="login_failed","consent: login error response only");
+    Test(stages(head+end.Replace("LOGIN_OK","LOGIN_FAILED"))=="before_auth","consent: confirmed early error");
+    Test(stages(head+auth+stamp+"ClientConnection Completed: COP_AUTHENTICATE code=AUTH_SESSION_EXPIRED result=FALSE\n")=="login_ok,expired","consent: expiry distinguished from failure");
+    Test(!LoginTrace.Parse(head+auth+success,when,when,3724).Events().Any(),"consent: never forward old logins");
+    Test(GameConnection.Parse("SET realmlist \"127.0.0.1:3725\"").Fault(3724)=="realm_wrong"&&
+      GameConnection.Parse("SET realmlist \"127.0.0.1\"\nSET portal \" \"").Fault(3724)=="portal_left"&&
+      GameConnection.Parse("SET realmlist \"127.0.0.1\"").Fault(3724)==null,"consent: route failures are codes without addresses");
+    Test(!UsageReports.ValidEvent("a private error")&&!UsageReports.ValidEvent("SERVER_START")&&UsageReports.ValidEvent("active"),"consent: stage allowlist rejects text");
+    string local=check(head+end);
+    Test(local.Contains("로그인 포트 일치")&&local.Contains("로그인 인증 완료 전")&&local.Contains("연결 종료 기록"),"log: disconnected before login despite valid config");
+    Test(check(start+end).Contains("응답 미확인"),"log: disconnect plus LOGIN_OK is not authentication");
+    Test(check(head+auth).Contains("로그인 인증 완료 · 월드 연결 미확인"),"log: authentication alone not proof of world contact");
+    Test(check(head+auth+success).Contains("월드 인증 완료"),"log: explicit world auth marker");
+    Test(check(head+auth+success+chars+end).Contains("캐릭터 목록 수신"),"log: distinguish character list from world entry");
+    Test(check(head+auth+success+chars+end+start+end).Contains("응답 미확인"),"log: latest attempt cannot inherit successful login or destination");
+    Test(check(head+auth+end+response+"192.0.2.9:1118\n"+end).Contains("로컬 설정과 다른 주소"),"log: new response after disconnect invalidates prior destination");
+    Test(check(head.Replace("3724","36724")).Contains("다른 포트"),"log: different loopback port");
+    Test(check(head.Replace("127.0.0.1","[::1]")).Contains("포트 일치"),"log: IPv6 loopback");
+    Test(check(head.Replace("127.0.0.1","[::ffff:127.0.0.1]")).Contains("포트 일치"),"log: mapped IPv4 loopback");
+    Test(check(head.Replace("127.0.0.1","fake.invalid")).Contains("대상 미확인"),"log: unverified text never interpreted as an address");
+    string personal=check(start+response+"203.0.113.45:3724\n"+prefix+"LOGIN_STATE_DISCONNECTED result: USERNAME_123\nsecret/path private_text");
+    Test(personal.Contains("로컬 설정과 다른 주소")&&!personal.Contains("203.0")&&!personal.Contains("USERNAME_123")&&!personal.Contains("private"),"log: addresses, tokens and arbitrary results never copied");
+    Test(check(head+auth+stamp+"ClientConnection Completed: COP_CONNECT code=RESPONSE_CANCELLED result=FALSE\n").Contains("취소"),"log: cancellation separated");
+    Test(check(head+auth+stamp+"ClientConnection Completed: COP_GET_REALMS code=AUTH_SESSION_EXPIRED result=FALSE\n").Contains("만료"),"log: expired session identified");
+    Test(check(head+auth+stamp+"ClientConnection Completed: COP_AUTHENTICATE code=AUTH_OK result=FALSE\n").Contains("실패 응답"),"log: failed status overrides success code");
+    Test(check((head+auth).Replace("13:43:59","13:42:00")).Contains("이전 기록"),"log: older than server start");
+    Test(LoginTrace.Parse(head+auth,when.AddMinutes(16),DateTime.MinValue,3724).Report().Contains("이전 기록"),"log: fifteen minute cutoff");
+    Test(LoginTrace.Parse((head+auth).Replace("12/30 13:43:59","12/31 23:59:59"),new DateTime(2027,1,1),DateTime.MinValue,3724).Report().Contains("포트 일치"),"log: New Year boundary");
+    Test(check(auth+chars).Contains("최근 시도 미확인")&&check("login text").Contains("최근 시도 미확인"),"log: partial success without a recent attempt discarded");
+    Test(check(head+auth.Replace("13:43:59","13:43:50")).Contains("미확인"),"log: mixed or out-of-order tail is inconclusive");
+    Test(check(head+auth+end+auth).Contains("최근 시도 미확인"),"log: missing attempt marker cannot inherit a previous login");
+    Test(check(head+auth+success+chars+end+prefix+"LOGIN_STATE_AUTHENTICATING result: LOGIN_OK\n").Contains("최근 시도 미확인"),"log: partial retry after disconnect not a character list");
+    Test(check(head+auth+success+chars+end+start+prefix+"LOGIN_STATE_DISCONNECTED result: LOGIN_FAILED\n").Contains("실패 응답"),"log: non-success on final disconnect");
+    Test(check(head+auth+success+end+start+prefix+"LOGIN_STATE_DISCONNECTED result: LOGIN_OK\n").Contains("응답 미확인"),"log: neutral disconnect after a fresh attempt");
+    Test(!check(head+auth+end+start+end).Contains("로그인 포트 일치"),"log: last attempt never inherits previous address");
+    Test(check(head.Replace("127.0.0.1","192.168.1.100")).Contains("로컬 설정과 다른 주소"),"log: non-loopback IP not necessarily on the internet");
+    Test(!check(head.Replace("127.0.0.1","127.0.0.2")).Contains("로그인 포트 일치"),"log: other loopback aliases not proof of a local service");
+    Test(check(head+auth+success+chars+prefix+"LOGIN_STATE_HANDSHAKING result: LOGIN_OK\n").Contains("최근 시도 미확인"),"log: partial retry even with missing disconnect");
+    Test(ThreadAdvice.ForAI(6)==3&&ThreadAdvice.ForAI(12)==6&&ThreadAdvice.ForAI(3)==1&&ThreadAdvice.ForAI(1)==1,"AI worker candidate uses physical cores only");
+    Test(ThreadAdvice.ForAI(0)==0&&ThreadAdvice.ForAI(-1)==0,"CPU detection failure is not a single processor");
+    Test(ThreadAdvice.ForMaps(300,4)==1&&ThreadAdvice.ForMaps(300,1)==1&&ThreadAdvice.ForMaps(0,4)==0&&ThreadAdvice.ForMaps(300,0)==0,"map alternative is a bot stability option, not a CPU rating");
+    var raw=new byte[96];raw[4]=raw[52]=48;
+    Test(ThreadAdvice.Count(raw,raw.Length)==2,"variable size topology entries counted once per physical core");
+    raw[52]=0;Test(ThreadAdvice.Count(raw,raw.Length)==0&&ThreadAdvice.Count(raw,47)==0,"incomplete CPU data suppressed");
+    raw[52]=48;raw[48]=2;Test(ThreadAdvice.Count(raw,raw.Length)==0,"unrelated topology record cannot inflate physical count");
+  }
+  static void ParticipationChecks(string path){
+    // Only a deterministic, in-memory transport can receive test messages.
+    string scratch=SafeFiles.Stage(path);
+    var messages=new List<string>();
+    var ids=new List<string>();
+    bool failErase=false;
+    UsageReports.Transport sink=(id,e)=>{
+      lock(messages){messages.Add(e??"erase");ids.Add(id);}
+      return e!=null||!failErase;
+    };
+    Action<UsageReports> wait=r=>{
+      if(!System.Threading.SpinWait.SpinUntil(()=>!r.Working,6500))throw new IOException("slow mock sender");
+    };
+    try{
+      const long instance=11;
+      string file=Path.Combine(scratch,"test.exe");
+      using(var r=new UsageReports(scratch,scratch,sink)){
+        r.Start();r.Poll(true,false,instance);
+        r.Game(file,DateTime.Now,3724,instance);
+        Test(!r.Offer("game_failed")&&!r.Working&&r.Mode==UsageReports.Choice.Off&&messages.Count==0&&
+          Directory.GetFileSystemEntries(scratch).Length==0,"default off: no key, file, report or game observation");
+        Test(r.Enable(UsageReports.Choice.Launch)&&!r.Enable(UsageReports.Choice.Diagnosis),"launch-only cannot silently expand consent");
+        r.Game(file,DateTime.Now,3724,instance);r.Poll(true,false,instance);
+        r.Poll(false,true,instance);r.Poll(true,false,instance);
+        Test(!r.Offer("server_failed")&&!r.Offer("entered"),"launch-only blocks result and error submissions");
+        wait(r);
+        Test(messages.SequenceEqual(new[]{"active"})&&ids.Single().Length==64,"one activation and no diagnostic events");
+      }
+      var sealedId=Directory.GetFiles(scratch,"*.bin",SearchOption.AllDirectories).Single();
+      Test(!Encoding.ASCII.GetString(File.ReadAllBytes(sealedId)).Contains(ids[0]),"no readable installation token");
+      using(var r=new UsageReports(scratch,scratch,sink)){
+        r.Start();wait(r);
+        Test(r.Mode==UsageReports.Choice.Launch&&ids.Count==2&&ids[0]==ids[1],"opt-in survives restart for same launcher and user");
+        failErase=true;r.StopAndErase();wait(r);
+        Test(r.Mode==UsageReports.Choice.Erase&&!r.Offer("game_failed"),"offline deletion stops all new reports");
+      }
+      using(var r=new UsageReports(scratch,scratch,sink)){
+        int before=messages.Count;r.Start();r.Poll(true,false,instance);wait(r);
+        Test(r.Mode==UsageReports.Choice.Erase&&messages.Count==before,"no startup report or implicit retry while deletion unconfirmed");
+        failErase=false;r.StopAndErase();wait(r);
+        Test(r.Mode==UsageReports.Choice.Off&&!File.Exists(sealedId)&&messages.Last()=="erase"&&ids.Last()==ids.First(),"delete retry targets prior token and clears choice");
+        Test(r.Enable(UsageReports.Choice.Diagnosis),"diagnostic mode needs new deliberate choice");
+        wait(r);
+        Test(ids.Last()!=ids.First()&&r.Detailed&&!r.Offer("log path")&&!r.Offer("active"),"new random token, no arbitrary text");
+        messages.Clear();
+        r.Poll(false,true,instance);r.Poll(false,true,instance);
+        r.Poll(true,false,instance);r.Poll(true,false,instance);
+        r.Game(file,DateTime.Now.AddMinutes(-1),3724,instance);wait(r);
+        Test(messages.SequenceEqual(new[]{"realm_mismatch","server_ready"}),"no repeated status every second and no pre-consent attempt");
+        File.WriteAllText(file,"test data only");
+        Directory.CreateDirectory(Path.Combine(scratch,"Logs"));
+        var log=Path.Combine(scratch,"Logs","connection.log");
+        var start=DateTime.Now;
+        var time=start.AddMilliseconds(200).ToString("MM'/'dd HH':'mm':'ss'.'fff",System.Globalization.CultureInfo.InvariantCulture)+"  ";
+        File.WriteAllText(log,time+"LOGIN: state: LOGIN_STATE_CONNECTING result: LOGIN_OK\n"+time+
+          "LOGIN: state: RESPONSE_CONNECTED result: LOGIN_OK 127.0.0.1:3724\n"+time+
+          "LOGIN: state: LOGIN_STATE_AUTHENTICATED result: LOGIN_OK\n"+time+
+          "ClientConnection Completed: COP_AUTHENTICATE code=AUTH_OK result=TRUE\n"+
+          time+"ClientConnection Completed: COP_GET_CHARACTERS code=44 result=TRUE\nprivate_IGNORED");
+        r.Game(file,start,3724,instance);r.Poll(true,false,instance);wait(r);
+        Test(messages.Skip(2).SequenceEqual(new[]{"game_start","game_other","login_ok","world_ok","characters"}),
+          "only fixed codes from the selected local session reach sender");
+        r.StopAndErase();wait(r);r.Poll(true,false,instance);
+        Test(!r.Detailed&&r.Mode==UsageReports.Choice.Off&&messages.Last()=="erase"&&!r.Working,"no post-revocation traffic");
+      }
+      using(var canGo=new System.Threading.ManualResetEvent(false))
+      using(var started=new System.Threading.ManualResetEvent(false))
+      using(var r=new UsageReports(scratch,scratch,(k,e)=>{started.Set();canGo.WaitOne(2500);return sink(k,e);})){
+        messages.Clear();r.Start();r.Enable(UsageReports.Choice.Diagnosis);
+        Test(started.WaitOne(3000),"request is non-blocking");
+        r.Offer("cannot_enter");r.StopAndErase();canGo.Set();wait(r);
+        Test(messages.SequenceEqual(new[]{"active","erase"}),"in-flight event finishes before forget and queued error is discarded");
+      }
+      SafeFiles.Atomic(sealedId,new byte[]{1,2,3});
+      using(var r=new UsageReports(scratch,scratch,sink)){
+        int before=messages.Count;r.Start();r.Poll(true,false,instance);
+        Test(r.Mode==UsageReports.Choice.Unreadable&&!r.Detailed&&messages.Count==before,"invalid consent fails closed");
+      }
+    }finally{SafeFiles.ClearStage(path,scratch);}
+  }
   static void FeedbackChecks(string path){
+    LoginAndThreadChecks();
+    ParticipationChecks(path);
     Test(ArchiveSource.FilePage(Package.Server)=="https://drive.google.com/file/d/1XmeN7EIF3_epwv0sPWY9dZhYzDOesZvC/view"&&
       ArchiveSource.FilePage(Package.World)=="https://drive.google.com/file/d/1aMwB8IO3oS4BH5cusIJdWshpmE03NzpY/view",
       "manual file links use exactly the existing two server sources");
@@ -454,7 +604,21 @@ partial class ReleaseTests {
       "SET locale \"enUS\"\r\nSET installLocale \"enUS\"\r\nSET gxResolution \"1920x1080\"\r\n";
     string old=orig.Replace("logon.stormforge.gg\"","127.0.0.1\"");
     var before=GameConnection.Parse(old);
+    string blank=old.Replace("logon.stormforge.gg:1118","  ");
+    string normalized=Language.Config(blank,false,true,3724);
+    Test(!normalized.Contains("portal")&&normalized.Contains("127.0.0.1")&&normalized.Contains("gxResolution"),"empty vendor placeholder removed in local profile only");
+    Test(Language.Config(blank,false,false,3724)==blank,"non-local profile retains blank placeholder");
+    Test(Language.Config("SET portal \"\"  # user note\n",false,true,3724).StartsWith("  # user note\n"),"retain comments next to a blank portal");
+    Test(Language.Config("SET portal \"other.invalid\"\n",false,true,3724).Contains("other.invalid"),"keep custom gateway");
+
     Test(!before.Local(3724)&&before.CanRepair&&!before.Summary(3724).Contains("SF")&&before.Summary(3724).Contains("접속"),"3.4.1 mixed endpoint is not described as local");
+    Test(before.RouteReport(3724).Contains("3724번 일치")&&before.RouteReport(3724).Contains("설치본 주소 남음"),"show mismatched portal independently of the correct realmlist");
+    var empty=GameConnection.Parse(blank);
+    Test(empty.RouteReport(3724).Contains("portal  ·  빈 값")&&!empty.Local(3724)&&empty.CanFix(3724),"expose blank option pending removal");
+    Test(GameConnection.Parse(normalized).RouteReport(3724).Contains("portal  ·  없음")&&GameConnection.Parse(normalized).Local(3724),"verified local address after removing a blank portal");
+    Test(GameConnection.Parse(normalized).RouteReport(36724).Contains("포트 다름")&&GameConnection.Parse(normalized).RouteReport(0).Contains("포트 미확인"),"bad port separate from unmeasured port");
+    var customSummary=GameConnection.Parse("SET realmlist private.example\nSET portal secret.example:5000\n").RouteReport(3724);
+    Test(!customSummary.Contains("example")&&!customSummary.Contains("5000")&&customSummary.Contains("다른 주소"),"no private server name or user chosen port in public report");
     var next=Language.Config(old,false,true,3724);
     Test(next==Language.Config(orig,false,true,3724)&&!next.Contains("portal")&&next.Contains("gxResolution")&&
       next.Contains("enUS")&&GameConnection.Parse(next).Local(3724),"new install and repair agree without changing graphics or language");

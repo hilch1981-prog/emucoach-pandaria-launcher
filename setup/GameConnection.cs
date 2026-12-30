@@ -13,7 +13,7 @@ sealed class GameConnection {
     RegexOptions.IgnoreCase|RegexOptions.CultureInvariant|RegexOptions.Multiline);
   internal string Address;
   string localPortal;
-  internal bool VendorPortal,VendorRealm,OtherPortal,Conflicting;
+  internal bool VendorPortal,VendorRealm,OtherPortal,EmptyPortal,Conflicting;
   internal bool ExternalPortal {get{return VendorPortal||OtherPortal;}}
   internal static bool IsSF(string file){
     return !string.IsNullOrEmpty(file)&&Path.GetFileName(file).StartsWith("Wow-SF",SafeFiles.Ci);
@@ -33,9 +33,10 @@ sealed class GameConnection {
     string tail=m.Groups["rest"].Value.TrimStart();
     return tail.Length==0||tail.StartsWith("#")||tail.StartsWith(";")||tail.StartsWith("//");
   }
-  internal static string RemoveVendorPortal(string text) {
+  internal static string CleanLocalPortal(string text) {
     return Lines.Replace(text,m=>{
-      if(!m.Groups["name"].Value.Equals("portal",SafeFiles.Ci)||!Vendor(m.Groups["v"].Value.Trim())||!Plain(m))return m.Value;
+      string value=m.Groups["v"].Value.Trim();
+      if(!m.Groups["name"].Value.Equals("portal",SafeFiles.Ci)||!Plain(m)||(value.Length!=0&&!Vendor(value)))return m.Value;
       string rest=m.Groups["rest"].Value;
       return rest.Trim().Length==0?"":rest+m.Groups["end"].Value;
     });
@@ -50,7 +51,8 @@ sealed class GameConnection {
       if(!Plain(m))info.Conflicting=true;
       if(m.Groups["name"].Value.Equals("portal",SafeFiles.Ci)){
         if(Vendor(value))info.VendorPortal=true;
-        else if(value.Length>0){
+        else if(value.Length==0)info.EmptyPortal=true;
+        else{
           if(!Loopback(value))info.OtherPortal=true;
           else {
             if(info.localPortal!=null&&!info.localPortal.Equals(value,SafeFiles.Ci))info.Conflicting=true;
@@ -66,7 +68,7 @@ sealed class GameConnection {
     return info;
   }
   internal static GameConnection Read(string file){
-    return Parse(WorldOptions.Read(Path.Combine(Path.GetDirectoryName(file),@"WTF\Config.wtf")));
+    return Parse(TuningKeys.ClientText(file));
   }
   static bool Matches(string address,int port){
     if(string.IsNullOrEmpty(address)||port<1||port>65535)return false;
@@ -74,20 +76,46 @@ sealed class GameConnection {
       address.Equals("127.0.0.1:"+port,SafeFiles.Ci)||address.Equals("localhost:"+port,SafeFiles.Ci);
   }
   internal bool Local(int port){
-    return !ExternalPortal&&!Conflicting&&Matches(Address,port)&&(localPortal==null||Matches(localPortal,port));
+    return !EmptyPortal&&!ExternalPortal&&!Conflicting&&Matches(Address,port)&&(localPortal==null||Matches(localPortal,port));
   }
   internal bool CanFix(int port){
     return port>=1&&port<=65535&&(CanRepair||
       (!Conflicting&&!ExternalPortal&&localPortal==null&&Loopback(Address)&&!Local(port)));
   }
   internal bool SameTarget(GameConnection other){
-    return string.Equals(Address,other.Address,SafeFiles.Ci)&&VendorPortal==other.VendorPortal&&
+    return string.Equals(Address,other.Address,SafeFiles.Ci)&&VendorPortal==other.VendorPortal&&EmptyPortal==other.EmptyPortal&&
       VendorRealm==other.VendorRealm&&OtherPortal==other.OtherPortal&&Conflicting==other.Conflicting&&
       string.Equals(localPortal,other.localPortal,SafeFiles.Ci);
   }
   internal bool CanRepair {
-    get {return !Conflicting&&!OtherPortal&&localPortal==null&&(VendorPortal||VendorRealm)&&
+    get {return !Conflicting&&!OtherPortal&&localPortal==null&&(VendorPortal||VendorRealm||EmptyPortal)&&
       (string.IsNullOrEmpty(Address)||VendorRealm||Loopback(Address));}
+  }
+  static string Describe(string value,int port){
+    if(value==null)return "없음";
+    if(value.Length==0)return "빈 값";
+    if(Vendor(value))return "설치본 주소 남음";
+    if(!Loopback(value))return "다른 주소";
+    return port<1||port>65535?"이 PC · 포트 미확인":
+      Matches(value,port)?"이 PC · "+port+"번 일치":"이 PC · 포트 다름";
+  }
+  // Diagnostics only. Do not copy real hostnames or arbitrary configuration.
+  // Only used when automatic local setup actually failed. An intentionally
+  // selected external server or a cancelled prompt is not a routing error.
+  internal T MarkRouteFault<T>(T error,int port) where T:Exception{
+    string problem=Fault(port);
+    if(problem!=null)error.Data[typeof(GameConnection)]=problem;
+    return error;
+  }
+  internal string Fault(int port){
+    if(Conflicting||port<1||port>65535)return null;
+    if(EmptyPortal||ExternalPortal||(localPortal!=null&&!Matches(localPortal,port)))return "portal_left";
+    return !string.IsNullOrWhiteSpace(Address)&&!Matches(Address,port)?"realm_wrong":null;
+  }
+  internal string RouteReport(int port){
+    if(Conflicting)return "realmlist / portal  ·  형식 또는 중복 설정 확인 필요";
+    string portal=OtherPortal?"다른 주소":VendorPortal?"설치본 주소 남음":EmptyPortal?"빈 값":Describe(localPortal,port);
+    return "realmlist  ·  "+Describe(Address,port)+"     /     portal  ·  "+portal;
   }
   internal string Summary(int port){
     if(Conflicting)return "여러 접속 설정이 달라 확인 필요";

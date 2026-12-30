@@ -201,7 +201,7 @@ static class LauncherTests {
       Test(File.ReadAllText(test.ExitLog).Contains("Unit 416"),"preserve previous error even if Server.log is overwritten");
       string launcher=Path.Combine(build,"판다리아 통합 런처.exe");
       var a=Assembly.Load(File.ReadAllBytes(launcher));
-      Test(a.GetName().Version.ToString()=="3.5.7.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.5.8.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');

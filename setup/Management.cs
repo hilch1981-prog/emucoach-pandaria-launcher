@@ -5,6 +5,7 @@ partial class Main {
   void OpenTools(){
     if(currentPage is Management||!Navigate())return;
     var dialog=new Management();
+    dialog.Participation(OpenParticipation,()=>reports.Mode);
     dialog.ArtSettings(System.IO.File.Exists(bgFile),Landscape,SceneMoves);
     ShowTab(dialog,bCheck,()=>{if(dialog.Selected>=0)OpenTool(dialog.Selected);});
   }
@@ -33,6 +34,16 @@ sealed class Management:Studio{
     B(this,"사용 안내","info",2,25,316,123,44,()=>Choose(5),14);
     CloseButton=B(this,"닫기","back",3,452,316,114,44,Close);
     CancelButton=CloseButton;
+  }
+  internal void Participation(Action open,Func<UsageReports.Choice> mode){
+    var button=B(this,"진단 참여","",2,165,316,222,44,open,14);
+    Action update=()=>{
+      var state=mode();
+      button.Text="진단 참여  ·  "+(state==UsageReports.Choice.Launch?"실행 수만":state==UsageReports.Choice.Diagnosis?"오류 포함":state==UsageReports.Choice.Erase?"삭제 확인":"꺼짐");
+      button.AccessibleName=button.Text;
+    };
+    button.Click+=(s,e)=>update();
+    update();
   }
   internal void ArtSettings(bool custom,bool scene,bool moving){
     if(custom)Link(this,scene?"기존 배경으로 변경":"교대 배경으로 변경",28,239,262,()=>Choose(10));

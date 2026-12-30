@@ -271,7 +271,7 @@ partial class Core {
       if(old.Conflicting)throw new InvalidDataException("Config.wtf의 접속 주소가 여러 개이거나 형식이 잘못되었습니다. 원본을 유지했습니다.");
       string proposed=Language.Config(originalWtf,false,true,port);
       if(!GameConnection.Parse(proposed).Local(port))
-        throw new InvalidDataException("다른 서버의 접속 설정이 있어 이 PC로 연결할 수 없습니다. 기존 파일을 유지했습니다. 다른 게임 폴더를 선택하거나 원래 설정을 확인하세요.");
+        throw GameConnection.Parse(proposed).MarkRouteFault(new InvalidDataException("다른 서버의 접속 설정이 있어 이 PC로 연결할 수 없습니다. 기존 파일을 유지했습니다. 다른 게임 폴더를 선택하거나 원래 설정을 확인하세요."),port);
     }
     bool installed=Language.Installed(Client);
     KoreanSettingsPending=Language.Config(originalWtf,true,false,port)!=originalWtf;
@@ -296,7 +296,8 @@ partial class Core {
       if(committing!=null)committing();
       w.Check();job.Commit();
     }
-    if(!GameConnection.Read(file).Local(job.Rt.Auth.Port))throw new IOException("게임의 로컬 접속 주소를 확인하지 못했습니다.");
+    var verified=GameConnection.Read(file);
+    if(!verified.Local(job.Rt.Auth.Port))throw verified.MarkRouteFault(new IOException("게임의 로컬 접속 주소를 확인하지 못했습니다."),job.Rt.Auth.Port);
     if(remember){
       string saved=ServerFiles.Value(ServerFiles.Settings(job.Ini),"client","");
       if(string.IsNullOrEmpty(saved)||!ServerFiles.SamePath(Path.Combine(root,saved),file))throw new IOException("저장된 게임 위치를 확인하세요.");

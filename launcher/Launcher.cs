@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.5.7.0")]
-[assembly:AssemblyFileVersion("3.5.7.0")]
+[assembly:AssemblyVersion("3.5.8.0")]
+[assembly:AssemblyFileVersion("3.5.8.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -132,6 +132,7 @@ static partial class Native {
 partial class Main : LauncherWindow {
   readonly string root = Discovery.Root ?? Discovery.AppBase;
   readonly ServerRuntime runtime;
+  readonly UsageReports reports;
   readonly System.Windows.Forms.Timer tick = new System.Windows.Forms.Timer { Interval = 1000 };
   string Ini { get { return Path.Combine(root, "launcher.ini"); } }
   string client, bgFile, notice, lastSeen;
@@ -163,6 +164,7 @@ partial class Main : LauncherWindow {
     raidVisit=SceneCycle.Select(root,LauncherUpdate.Restarted);
     HallArt.Warm(raidVisit);
     runtime = new ServerRuntime(root);
+    reports = new UsageReports(Discovery.AppBase);
     LoadIni();
     SetUp();
     tick.Tick += (s, e) => {
@@ -183,6 +185,7 @@ partial class Main : LauncherWindow {
       else if (run && phase == 0 && !runtime.Ready) OpenAfterCheck(false);
     };
     Shown += (s, e) => {
+      reports.Start();
       runtime.Log("통합 런처 "+LauncherUpdate.Label+"  ·  종료 수정본  ·  " + ServerFiles.World);
       RefreshStatus();
       tick.Start();
@@ -208,6 +211,7 @@ partial class Main : LauncherWindow {
       } finally { prompting = false; }
     };
     FormClosed += (s, e) => {
+      reports.Dispose();
       pollWork.Cancel=true;if(launchWork!=null)launchWork.Cancel=true;CancelAudit();
       tick.Stop();
       tick.Dispose();
@@ -323,6 +327,8 @@ partial class Main : LauncherWindow {
       if (phase != 0) Advance();
       if (worldStarting && phase == 0 && runtime.World.Ready) ObserveWorld();
       ObservePlay();
+      reports.Poll(GameOnline,!stopping&&runtime.Ready&&playGate.AdvertisedPort>0&&
+        runtime.World.Port>0&&playGate.AdvertisedPort!=runtime.World.Port,playGate.Session);
     } catch (Exception e) { playGate.Reset(); Fail(e.Message); }
     finally {
       inTick = false;
@@ -375,6 +381,7 @@ partial class Main : LauncherWindow {
         }finally{prompting=false;}
       })){Fail("서버 켜기를 취소했습니다. 맵 처리 설정을 유지했습니다.");return;}
       WorldOptions.EnsureNamesBeforeStart(runtime);
+      reports.Offer("server_start");
       try { ServerFiles.SaveIni(Ini, null); }
       catch (Exception x) { runtime.Log("설정 저장 실패  " + x.Message); }
       StartNext();
@@ -392,7 +399,11 @@ partial class Main : LauncherWindow {
         Fail("포트 변경을 취소했습니다. 로그인과 월드는 시작하지 않았습니다."); return;
       }
       if(s==runtime.World && s.Off)TransientParties.Prepare(runtime);
-      Process proc = s.Off ? runtime.Start(s) : s.Current();
+      Process proc;
+      try{proc=s.Off?runtime.Start(s):s.Current();}
+      catch(OperationCanceledException){throw;}
+      catch(System.ComponentModel.Win32Exception issue){if(issue.NativeErrorCode!=1223)reports.Offer("server_failed");throw;}
+      catch(Exception){reports.Offer("server_failed");throw;}
       if (proc == null) { Fail(s.Name + " 상태가 바뀌었습니다. 다시 확인하세요."); return; }
       Go(index + 1, proc);
       return;
@@ -404,6 +415,7 @@ partial class Main : LauncherWindow {
     if (!starting || pending == null || !pending.HasExited) return false;
     var service = runtime.All[phase - 1];
     int? code = Service.ReadExit(pending);
+    if(code.HasValue&&code.Value!=0)reports.Offer(service==runtime.World?"world_exit":"server_failed");
     if (service == runtime.World) {
       string result = code.HasValue ? "0x" + code.Value.ToString("X8") : "코드 확인 불가";
       startupExit = DateTime.Now.ToString("HH:mm:ss") + "  월드 시작 중 종료 (" + result + ")";
@@ -595,10 +607,16 @@ partial class Main : LauncherWindow {
     mapWin=new MapWin(root);
     ShowTab(mapWin,bMap,()=>mapWin=null);
   }
+  void OpenParticipation(){
+    if(prompting||opening||switching||releaseWriting||phase!=0||IsDisposed)return;
+    prompting=true;
+    try{using(var view=new ParticipationPage(reports))view.ShowDialog(this);}
+    finally{prompting=false;}
+  }
   void OpenDiagnostics(bool logs) {
     if(currentPage is DiagnosticsWin){diagnostics.SelectPage(logs);return;}
     if(!Navigate())return;
-    diagnostics=new DiagnosticsWin(runtime,DiagnosticText,SupportSummary,()=>!IsDisposed&&phase==0&&!prompting&&currentPage==diagnostics&&!releaseWriting&&!switching&&!opening);
+    diagnostics=new DiagnosticsWin(runtime,DiagnosticText,()=>!IsDisposed&&phase==0&&!prompting&&currentPage==diagnostics&&!releaseWriting&&!switching&&!opening,()=>OpenHub(4),OpenParticipation);
     ShowTab(diagnostics,bCheck,()=>diagnostics=null);
     diagnostics.SelectPage(logs);
   }
@@ -634,7 +652,10 @@ partial class Main : LauncherWindow {
     // A modal question or an update may have outlived the original server.
     if (!CheckPlay(session)) return;
     if (Language.Running(Path.GetDirectoryName(client))) {Say("선택한 게임이 이미 실행 중입니다.");return;}
+    DateTime requested=DateTime.Now;
     if (Run(client, Path.GetDirectoryName(client))) {
+      launchedGame=client;gameRequested=requested;
+      if(local)reports.Game(client,requested,runtime.Auth.Port,session);
       runtime.Log("게임 실행 요청  "+Path.GetFileName(client)+"  빌드 18414");
       Say(languageNotice??"게임을 실행했습니다.");
     }
@@ -644,6 +665,8 @@ partial class Main : LauncherWindow {
       using (var p = Process.Start(new ProcessStartInfo(f, args) { WorkingDirectory = cwd, UseShellExecute = true })) {}
       return true;
     } catch (Exception x) {
+      var win32=x as System.ComponentModel.Win32Exception;
+      if(f==client&&!(x is OperationCanceledException)&&(win32==null||win32.NativeErrorCode!=1223))reports.Offer("game_failed");
       Say(Path.GetFileName(f) + " 실행 실패 · " + x.Message, true);
       return false;
     }

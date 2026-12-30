@@ -118,6 +118,23 @@ static partial class Discovery {
       foreach(var c in Children(d,true).Take(18))yield return c;
     }
   }
+  // A named file can be a renamed copy of the same installation. Compare
+  // bytes and check siblings that ClientAt would normally rank below it.
+  internal static string[] Alternatives(string game,IEnumerable<string> discovered,WorkReport work){
+    var options=new List<string>();
+    var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    var dirs=new[]{game}.Concat(discovered).Where(c=>!String.IsNullOrWhiteSpace(c)).Select(Path.GetDirectoryName);
+    foreach(var folder in dirs.Distinct(StringComparer.OrdinalIgnoreCase)){
+      foreach(string name in GameFiles.Where(n=>!GameConnection.IsSF(n))){
+        work.Check();
+        string candidate=Path.Combine(folder,name);
+        if(!seen.Add(candidate)||ServerFiles.SamePath(candidate,game)||!ValidExe(candidate))continue;
+        if(InstallState.CheckGameFiles(candidate,false)!=Present.Yes||GameBinary.Inspect(candidate)!=GameBinary.Kind.Other)continue;
+        options.Add(candidate);
+      }
+    }
+    return options.ToArray();
+  }
   // Length is only a candidate filter. The installer validates the pinned digest
   // before an archive can be extracted, including browser duplicate filenames.
   internal static string ArchiveIn(Package pkg,string folder) {
@@ -376,13 +393,41 @@ static class Language {
     }
     if(local){
       if(auth<1||auth>65535)throw new InvalidDataException("서버 로그인 포트를 확인하세요.");
-      current=GameConnection.RemoveVendorPortal(current);
+      current=GameConnection.CleanLocalPortal(current);
       current=Set(current,"realmlist",auth==3724?"127.0.0.1":"127.0.0.1:"+auth);
     }
     return current;
   }
   static readonly HashSet<string> Executables=new HashSet<string>(
     Discovery.GameFiles.Select(Path.GetFileNameWithoutExtension),StringComparer.OrdinalIgnoreCase);
+  // On-demand only. Respect the existing fail-closed installer lock below.
+  // Do not include a process ID, filename or the other location in the text.
+  internal static string RunningSummary(string selected) {
+    bool same=false,folder=false,other=false,unknown=false;
+    try{
+      var processes=Process.GetProcesses();
+      try{
+        foreach(var p in processes){
+          try{
+            if(!Executables.Contains(p.ProcessName))continue;
+            string file=p.MainModule.FileName;
+            if(ServerFiles.SamePath(file,selected))same=true;
+            else if(Discovery.ValidExe(file)){
+              if(ServerFiles.SamePath(Path.GetDirectoryName(file),Path.GetDirectoryName(selected)))folder=true;
+              else other=true;
+            }
+          }catch(InvalidOperationException){}catch{unknown=true;}
+        }
+      }finally{foreach(var p in processes)p.Dispose();}
+    }catch{return "확인 불가";}
+    return RunningLabel(same,folder,other,unknown);
+  }
+  internal static string RunningLabel(bool same,bool folder,bool other,bool unknown){
+    if(same)return folder||other?"선택한 게임과 다른 18414 게임 실행 중":"선택한 실행 파일 사용 중";
+    if(other)return "다른 폴더의 18414 게임 실행 중";
+    if(folder)return "같은 폴더의 다른 18414 파일 실행 중";
+    return unknown?"확인 불가":"실행 중인 18414 게임 미확인";
+  }
   internal static bool Running(string folder) {
     if(string.IsNullOrWhiteSpace(folder))return false;
     // A single fresh process snapshot covers all seven compatible client names.

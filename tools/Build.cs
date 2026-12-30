@@ -32,7 +32,7 @@ static class Build {
   static void Compile(string output, string icon, IEnumerable<string> resources, params string[] sources) {
     var a = new List<string> { "-nologo", "-codepage:65001", "-optimize+", "-langversion:5", "-target:winexe", "-define:REL", "-win32icon:" + icon, "-out:" + output };
     a.Add("-platform:x64");
-    foreach (var r in new[] { "System.dll", "System.Core.dll", "System.Runtime.Serialization.dll", "System.Xml.dll", "System.Drawing.dll", "System.Windows.Forms.dll", "System.IO.Compression.dll", "System.IO.Compression.FileSystem.dll" }) a.Add("-r:" + r);
+    foreach (var r in new[] { "System.dll", "System.Core.dll", "System.Runtime.Serialization.dll", "System.Security.dll", "System.Xml.dll", "System.Drawing.dll", "System.Windows.Forms.dll", "System.IO.Compression.dll", "System.IO.Compression.FileSystem.dll" }) a.Add("-r:" + r);
     a.AddRange(resources.Select(x => "-resource:" + x)); a.AddRange(sources);
     var rsp = Path.Combine(Out, "args.rsp"); File.WriteAllLines(rsp, a.Select(x => "\"" + x.Replace('/', Path.DirectorySeparatorChar) + "\"").ToArray(), new UTF8Encoding(false));
     var p = Process.Start(new ProcessStartInfo(csc, "-noconfig @" + rsp) { UseShellExecute = false }); p.WaitForExit();

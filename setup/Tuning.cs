@@ -46,8 +46,10 @@ sealed class TuningProfile {
 sealed class TuningState {
   internal readonly string Root,Game;
   internal readonly WorldDocument Doc;
-  internal readonly string[] Values=Enumerable.Repeat("확인 불가",6).ToArray();
-  internal readonly bool[] Allowed=new bool[6];
+  internal const int AiSlot=6,MapSlot=7,Count=8;
+  internal readonly int Cores=ThreadAdvice.PhysicalCores();
+  internal readonly string[] Values=Enumerable.Repeat("확인 불가",Count).ToArray();
+  internal readonly bool[] Allowed=new bool[Count];
   internal readonly string OriginalGame,GameHash,GameIssue,WorldIssue;
   internal readonly bool ModelPresent,Active,OtherModel;
   internal readonly string Whisper,Chat;
@@ -71,6 +73,14 @@ sealed class TuningState {
       var amount=Read(MapWorkers.Bots);var flag=Read(Kanana.Flag);
       if(amount!=null){Allowed[0]=true;Values[0]=amount;}
       if(flag!=null){Allowed[1]=true;Values[1]=flag;}
+      foreach(int index in new[]{AiSlot,MapSlot}){
+        string value=Read(index==AiSlot?ThreadAdvice.AI:MapWorkers.Key);
+        int threads;
+        if(int.TryParse(value,out threads)){
+          Values[index]=value;
+          Allowed[index]=threads>0;
+        }
+      }
       Chat=Read(TuningKeys.Chat);Whisper=Read(TuningKeys.Whisper);
       ModelPresent=Package.Model.Size(Kanana.Target(root));
       string model=rt.Get("PlayerBots.AI.Model");
@@ -93,12 +103,26 @@ sealed class TuningState {
       }
     }catch{GameIssue="게임 설정 확인 불가";for(int i=2;i<6;i++)Allowed[i]=false;}
   }
+  // Check the effective choices including the user's opt-ins. An unchecked
+  // "enable AI" or "enable bots" must not implicitly enable thread changes.
+  internal int Threads(int slot,TuningProfile preset,bool setBots,bool setAI){
+    if(preset==null||slot!=MapSlot&&slot!=AiSlot||!Allowed[slot]||WorldIssue!=null)return 0;
+    if(slot==AiSlot){
+      if(!Allowed[1]||OtherModel||!ModelPresent||Cores>Environment.ProcessorCount||
+         !(setAI?preset.AI:Values[1]=="1"))return 0;
+      return ThreadAdvice.ForAI(Cores);
+    }
+    int bots,maps;
+    if(!Allowed[0]||!int.TryParse(setBots?preset.Values[0]:Values[0],out bots)||!int.TryParse(Values[slot],out maps))return 0;
+    return ThreadAdvice.ForMaps(bots,maps);
+  }
   internal bool Possible(int index,TuningProfile preset){
-    if(!Allowed[index])return false;
+    if(index<0||index>=AiSlot||!Allowed[index])return false;
     if(index==1&&preset.AI&&(Chat==null||Whisper==null||!ModelPresent||OtherModel))return false;
     return Values[index]!=preset.Values[index]||index==1&&preset.AI&&(Chat!="1"||Whisper!="1");
   }
   internal static string Show(int n,string value){
+    if(n>=AiSlot&&TuningKeys.Number(value)!="—")return value+"개";
     return n==1?(value=="1"?"켜짐":value=="0"?"꺼짐":value):n==0&&TuningKeys.Number(value)!="—"?value+"명":value;
   }
 }
@@ -113,7 +137,7 @@ sealed class TuningPlan {
   internal bool ClientSaved,Restored;
   internal TuningPlan(TuningState state,TuningProfile preset,bool[] selected){
     State=state;Preset=preset;
-    if(!TuningProfile.Choices.Contains(preset)||selected==null||selected.Length!=6||!selected.Any(x=>x))
+    if(!TuningProfile.Choices.Contains(preset)||selected==null||(selected.Length!=6&&selected.Length!=TuningState.Count)||!selected.Any(x=>x))
       throw new IOException("변경할 항목을 먼저 선택하세요.");
     var diff=new StringBuilder();
     var edits=new Dictionary<string,string>();
@@ -121,6 +145,15 @@ sealed class TuningPlan {
     var text=state.OriginalGame;
     for(int i=0;i<selected.Length;i++){
       if(!selected[i])continue;
+      if(i>=TuningState.AiSlot){
+        int workers=state.Threads(i,preset,selected[0],selected[1]);
+        string key=i==TuningState.AiSlot?ThreadAdvice.AI:MapWorkers.Key;
+        string next=workers.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if(workers<=0||state.Values[i]==next||!state.Doc.Single[key].Rule.Valid(next))
+          throw new IOException("스레드 비교 조건이 바뀌었습니다. 다시 진단하세요.");
+        edits.Add(key,next);
+        continue;
+      }
       if(!state.Possible(i,preset))throw new IOException("수정할 값을 다시 확인하세요.");
       string value=preset.Values[i];
       if(i==0)edits.Add(MapWorkers.Bots,value);
@@ -141,6 +174,10 @@ sealed class TuningPlan {
     if(edits.Any()){
       Server=new WorldSave(state.Root,state.Doc,edits,enable,enable?Kanana.Target(state.Root):null);
       body.AppendLine().AppendLine(Server.Title).AppendLine(Server.Summary());
+      if(edits.ContainsKey(ThreadAdvice.AI))
+        body.AppendLine("로컬 AI 스레드   ·   물리 "+state.Cores+"코어를 기준으로 비교합니다. 다음 월드 실행 시 반영됩니다.");
+      if(edits.ContainsKey(MapWorkers.Key))
+        body.AppendLine("맵 스레드   ·   봇 사용 중 종료 안정성을 비교하는 값입니다. 맵 병렬 처리량이 달라질 수 있습니다.");
       if(enable)body.AppendLine("로컬 AI와 일반 봇 대화·귓속말 응답을 켭니다. 설치한 로컬 모델의 무결성을 확인합니다.");
     }
     if(Selected.Count>0){
@@ -162,6 +199,9 @@ sealed class TuningPlan {
   internal void Prepare(WorkReport work){
     if(ClientText!=null)CheckGame();
     if(Server==null)return;
+    if(Server.Changes.ContainsKey(ThreadAdvice.AI)&&
+       (ThreadAdvice.PhysicalCores()!=State.Cores||!Package.Model.Size(Kanana.Target(State.Root))))
+      throw new IOException("CPU 또는 모델이 달라졌습니다. 다시 진단하세요.");
     if(Server.Model){
       string file=Kanana.Target(State.Root);
       SafeFiles.NoLinks(State.Root,file);

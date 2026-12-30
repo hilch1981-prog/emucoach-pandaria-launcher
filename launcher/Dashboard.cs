@@ -477,7 +477,11 @@ partial class Main {
   }
   // Only fixed labels, numbers and measured state. No paths, account names,
   // arbitrary error messages, log content, server names or addresses.
-  string SupportSummary() {
+  string launchedGame;
+  DateTime gameRequested;
+  string SupportSummary() {string hint;return ConnectionOverview(out hint);}
+  string ConnectionOverview(out string guidance) {
+    guidance=null;
     var text = new StringBuilder();
     text.AppendLine("통합 런처 "+LauncherUpdate.Label+"  ·  "+DateTime.Now.ToString("MM/dd HH:mm:ss"));
     foreach (var service in runtime.All) {
@@ -489,19 +493,32 @@ partial class Main {
       playGate.AdvertisedPort<0?"외부 주소 · 포트 비교 제외":"미확인";
     text.AppendLine("서버 목록  ·  "+route);
     text.AppendLine("게임 시작  ·  "+(GameOnline?"서버 준비 완료":playGate.Unavailable?"준비 확인 불가":runtime.Ready||starting?"준비 확인 중":"대기"));
-    string game="파일 미확인";
+    string game="파일 미확인",profile=null;
     try {
       if (client != null && File.Exists(client)) {
         game=Is548(client)?"빌드 18414":"빌드 미확인";
         var link=GameConnection.Read(client);
+        profile=link.RouteReport(runtime.Problem==null?runtime.Auth.Port:0);
         game+="  ·  "+(runtime.Problem!=null?"주소 미확인":link.Local(runtime.Auth.Port)?"이 PC로 설정":link.CanFix(runtime.Auth.Port)?"접속 주소 변경 예정":"접속 주소 점검 필요");
       }
     } catch (Exception) { game+="  ·  설정 확인 불가"; }
-    text.AppendLine("게임  ·  "+game);
+    text.AppendLine("게임 설정  ·  "+game);
+    if(profile!=null)text.AppendLine(profile);
+    if (Is548(client)) {
+      var kind=GameBinary.Inspect(client);
+      text.AppendLine("선택 파일  ·  "+GameBinary.Summary(kind));
+      text.AppendLine("실행 확인  ·  "+Language.RunningSummary(client));
+      var since=runtime.Auth.Since;
+      if (gameRequested>since&&ServerFiles.SamePath(client,launchedGame))since=gameRequested;
+      var trace=LoginTrace.Read(client,DateTime.Now,since,runtime.Problem==null?runtime.Auth.Port:0);
+      text.AppendLine(trace.Report());
+      guidance=trace.Advice(kind==GameBinary.Kind.Bundle32||kind==GameBinary.Kind.Bundle64)+Environment.NewLine+
+        "선택한 게임 폴더의 최근 15분 기록입니다. 서버 준비만으로 로그인 성공을 확인할 수 없습니다.";
+    }
     if(startupExit!=null)text.AppendLine(startupExit);
     return text.ToString();
   }
-  string DiagnosticText() {
+  string DiagnosticText(out string support) {
     if (phase == 0) runtime.Reload(true);
     runtime.Poll();
     ObservePlay();
@@ -510,14 +527,17 @@ partial class Main {
     Invalidate();
     var b = new StringBuilder();
     b.AppendLine("[ 접속 점검 ]");
-    b.Append(SupportSummary());
+    string guidance;
+    support=ConnectionOverview(out guidance);
+    b.Append(support);
+    if(guidance!=null)b.AppendLine(guidance);
     if (runtime.World.Duplicate) b.AppendLine(runtime.World.Detail);
     if (startupExit!=null)b.AppendLine("위쪽 목록의 ‘최근 월드 종료 기록’에서 종료 코드와 충돌 기록을 확인하세요.");
     if (playGate.AdvertisedPort>0 && playGate.AdvertisedPort!=runtime.World.Port)
       b.AppendLine("서버를 정상 종료하고 다시 켜세요. 로컬 단일 서버는 포트를 맞출지 확인합니다.");
     else if (!GameOnline && playGate.Hint!=null)b.AppendLine(playGate.Hint);
     b.AppendLine("로그인할 때는 런처 ‘계정 생성’에서 만든 아이디와 비밀번호를 사용하세요.");
-    b.AppendLine("연결이 끊기면 게임을 닫고 간편 설치 → 게임 설정 → 내 서버로 연결 → 연결 저장을 확인하세요.");
+    b.AppendLine("게임 폴더를 바꾸려면 게임을 닫고 ‘게임 설정’에서 선택한 뒤 ‘연결 저장’을 누르세요.");
     b.AppendLine();
     b.AppendLine("[ 게임과 부하 ]");
     bool linked;
@@ -577,8 +597,6 @@ partial class Main {
       b.AppendLine(client);
       if(Discovery.ValidExe(client)){
         b.AppendLine(GameConnection.ErrorFiles(client));
-        if(GameConnection.IsSF(client))
-          b.AppendLine("연결이 계속 끊기면 ‘게임 설정 → 일반판 찾기’에서 보유한 5.4.8 (18414) 게임을 확인하세요.");
         b.AppendLine("한국어 파일은 ‘게임 설정 → 연결 저장’에서 자동으로 확인합니다.");
       }
     }
@@ -591,14 +609,16 @@ sealed class DiagnosticsWin : LauncherWindow {
   readonly RichTextBox view;
   readonly Label foot;
   readonly string[] logs;
-  readonly Func<string> build;
+  internal delegate string ReadReport(out string support);
+  readonly ReadReport build;
+  string currentSupport;
   readonly CheckBox live;
   readonly System.Windows.Forms.Timer pulse = new System.Windows.Forms.Timer { Interval = 2000 };
   long stamp = -1, lastLength = -1;
   readonly Btn timing;
   readonly Label reading;
   int generation;
-  internal DiagnosticsWin(ServerRuntime rt, Func<string> describe,Func<string> support,Func<bool> allowed) {
+  internal DiagnosticsWin(ServerRuntime rt,ReadReport describe,Func<bool> allowed,Action gameSettings=null,Action participation=null) {
     build = describe;
     logs = new[] { "", Path.Combine(rt.Repack,"Server.log"), Path.Combine(rt.Repack,"Auth.log"), Path.Combine(rt.Repack,"DBErrors.log"), rt.LogPath,
                    Path.Combine(rt.Db,"mysql","data","launcher-mysql.err"),rt.ExitLog };
@@ -648,7 +668,7 @@ sealed class DiagnosticsWin : LauncherWindow {
         var answer=await WorldTiming.Query(rt,()=>current()&&allowed());
         if(!current())return;
         reading.Text=answer;
-        view.Text=build();
+        view.Text=build(out currentSupport);
         view.Select(0,0);view.ScrollToCaret();
         foot.Text="월드 갱신 간격에는 대기도 포함됩니다. 한 번의 수치만으로 부하 원인을 판단할 수 없습니다.";
       }catch(Exception){
@@ -659,12 +679,23 @@ sealed class DiagnosticsWin : LauncherWindow {
     var help = new Btn("문의용 복사","file",2,new Rectangle(494,12,153,40),15,(s,e)=>{
       try {
         LoadNow(true);
-        Clipboard.SetText(support());
+        // Copy only the whitelisted fields from this exact refresh. Never
+        // serialize the full local view, nor reuse an older reading on error.
+        if(String.IsNullOrEmpty(currentSupport))throw new IOException();
+        Clipboard.SetText(currentSupport);
         foot.Text="문의용 상태만 복사했습니다. 경로, 계정, 주소와 로그 원문은 제외했습니다.";
       } catch(Exception) { foot.Text="문의용 요약을 복사하지 못했습니다. 잠시 후 다시 시도하세요."; }
     });
     help.AccessibleDescription="서버 상태와 접속 점검 결과만 복사합니다. 자동으로 전송되지 않습니다.";
-    Controls.AddRange(new Control[] {pages,live,copy,refresh,view,foot,timing,reading,help});
+    var settings=new Btn("게임 설정","controller",2,new Rectangle(800,64,144,40),15,(s,e)=>{
+      if(gameSettings!=null&&allowed())gameSettings();
+    });
+    settings.AccessibleDescription="게임 파일을 선택하고 내 서버로 연결하는 화면을 엽니다. 저장 전에는 변경하지 않습니다.";
+    var consent=new Btn("진단 참여","info",2,new Rectangle(636,64,144,40),15,(s,e)=>{
+      if(participation!=null&&allowed())participation();
+    });
+    consent.AccessibleDescription="실행 수만 공유하거나 접속 오류 진단에도 참여할 수 있습니다. 기본값은 꺼짐입니다.";
+    Controls.AddRange(new Control[] {pages,live,copy,refresh,view,foot,timing,reading,help,settings,consent});
     Action arrange=()=>{
       int width=ClientSize.Width;
       int left=width<910?12:20, gap=width<910?5:10;
@@ -672,12 +703,15 @@ sealed class DiagnosticsWin : LauncherWindow {
       pages.SetBounds(left,17,unit*2,32);
       int x=pages.Right+gap;
       timing.SetBounds(x,12,unit,40);live.Left=x;
+      settings.SetBounds(width-left-unit,64,unit,40);
+      consent.SetBounds(settings.Left-unit-gap,64,unit,40);
+      reading.SetBounds(left,64,(participation==null?settings.Left:consent.Left)-left-gap,40);
       help.SetBounds(x+unit+gap,12,unit,40);
       copy.SetBounds(x+2*(unit+gap),12,unit,40);
       refresh.SetBounds(x+3*(unit+gap),12,unit,40);
     };
     arrange();ClientSizeChanged+=(s,e)=>arrange();
-    pages.SelectedIndexChanged += (s,e)=>{help.Visible=pages.SelectedIndex==0;};
+    pages.SelectedIndexChanged += (s,e)=>{help.Visible=pages.SelectedIndex==0;settings.Visible=pages.SelectedIndex==0&&gameSettings!=null;consent.Visible=pages.SelectedIndex==0&&participation!=null;};
     pages.SelectedIndexChanged += (s,e) => LoadNow(true);
     pulse.Tick += (s,e) => { if (live.Checked && pages.SelectedIndex > 0 && view.SelectionLength == 0) LoadNow(false); };
     pulse.Start();
@@ -708,6 +742,7 @@ sealed class DiagnosticsWin : LauncherWindow {
     }
   }
   void LoadNow(bool force) {
+    currentSupport=null;
     int n = pages.SelectedIndex;
     if (n < 0) return;
     live.Visible = n != 0;
@@ -717,8 +752,8 @@ sealed class DiagnosticsWin : LauncherWindow {
     generation++;
     try {
       if (n == 0) {
-        reading.Text="접속이 느릴 때 ‘월드 지연 조회’를 눌러 현재 갱신 간격과 평균 처리 시간을 확인하세요.";
-        view.Text = build();
+        reading.Text="로그인 실패 직후 ‘문의용 복사’를 눌러 주세요.";
+        view.Text = build(out currentSupport);
         view.Select(0,0);
         view.ScrollToCaret();
         foot.Text = "카페 문의 시 ‘문의용 복사’를 사용하세요. ‘내용 복사’에는 개인 폴더 경로가 포함될 수 있습니다.";
@@ -736,6 +771,6 @@ sealed class DiagnosticsWin : LauncherWindow {
         foot.Text = (File.Exists(file) ? File.GetLastWriteTime(file).ToString("yyyy-MM-dd  HH:mm:ss") + "    ·    " : "") +
                     Path.GetFileName(file) + "    ·    최근 48 KB까지 표시합니다.";
       }
-    } catch (Exception x) { foot.Text = "표시 실패 · " + x.Message; stamp = -1; }
+    } catch (Exception x) { currentSupport=null; foot.Text = "표시 실패 · " + x.Message; stamp = -1; }
   }
 }

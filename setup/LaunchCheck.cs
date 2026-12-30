@@ -186,6 +186,10 @@ partial class Main {
       languageNotice=note;
       if(note!=null){Say(note);runtime.Log(note);}
       else runtime.Log("게임 설정 확인 완료  ·  한국어 / 이 PC");
+    }catch(Exception issue){
+      string kind=issue.Data[typeof(GameConnection)] as string;
+      if(kind=="realm_wrong"||kind=="portal_left")reports.Offer(kind);
+      throw;
     }finally{releaseWriting=false;if(!IsDisposed)RenderUpdates();}
   }
   async void OpenAfterCheck(bool game){
