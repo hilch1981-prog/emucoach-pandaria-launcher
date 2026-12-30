@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.5.4.0")]
-[assembly:AssemblyFileVersion("3.5.4.0")]
+[assembly:AssemblyVersion("3.5.5.0")]
+[assembly:AssemblyFileVersion("3.5.5.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -241,10 +241,37 @@ partial class Main : LauncherWindow {
     pending = null;
   }
   readonly WorldWait worldWait=new WorldWait();
+  readonly PlayGate playGate=new PlayGate();
+  bool GameOnline {get{return playGate.Allows(runtime);}}
+  void ObservePlay(){
+    if(stopping){playGate.Reset();return;}
+    bool was=GameOnline;
+    playGate.Refresh(runtime,PlayGate.Clock);
+    if(!was&&GameOnline){
+      runtime.Log("게임 시작 준비 확인  ·  DB, 로그인 서버, 월드 접속 가능 기록 및 실행 상태 일치");
+      nextClientRead=DateTime.MinValue;
+    }
+  }
+  bool CheckPlay(long session){return CheckPlay(session,false);}
+  bool CheckPlay(long session,bool verifyFile){
+    try{
+      if(IsDisposed||phase!=0||hubOpen||switching||prompting)return false;
+      runtime.Reload(verifyFile);runtime.Poll();ObservePlay();
+      if(GameOnline&&session==playGate.Session)return true;
+      Say(GameOnline?"실행 중인 서버가 바뀌었습니다. 게임 시작을 다시 눌러 주세요.":
+        runtime.Issue??playGate.Hint??"세 서버가 모두 준비된 뒤 게임을 시작하세요.");
+    }catch(Exception ex){
+      playGate.Reset();
+      runtime.Log("게임 시작 전 서버 확인 실패  ·  "+ex.Message);
+      Say("서버 준비 상태를 확인할 수 없어 게임을 시작하지 않았습니다.");
+    }finally{if(!IsDisposed)Buttons();}
+    return false;
+  }
   void Go(int next, Process p = null) {
     DropProcess();
     worldWait.Reset(next==10);
     phase = next;
+    if(next!=0)playGate.Reset();
     pending = p;
     since = DateTime.UtcNow;
     notice = null;
@@ -279,7 +306,8 @@ partial class Main : LauncherWindow {
         lastSeen = state;
       }
       if (phase != 0) Advance();
-    } catch (Exception e) { Fail(e.Message); }
+      ObservePlay();
+    } catch (Exception e) { playGate.Reset(); Fail(e.Message); }
     finally {
       inTick = false;
       Buttons();
@@ -319,7 +347,7 @@ partial class Main : LauncherWindow {
       runtime.Reload(true);
       runtime.Poll();
       if (runtime.Issue != null) { Fail(runtime.Issue); return; }
-      if (runtime.Ready) { Say("이미 세 서버가 모두 준비되었습니다."); return; }
+      if (runtime.Ready) { Say(GameOnline?"이미 세 서버가 모두 준비되었습니다.":"서버의 접속 준비 상태를 확인합니다."); return; }
       Snapshot.CheckInterrupted(runtime.Root);
       if(!MapWorkers.BeforeStart(runtime,text=>{
         prompting=true;
@@ -348,7 +376,8 @@ partial class Main : LauncherWindow {
       Go(index + 1, proc);
       return;
     }
-    Complete("월드·로그인·데이터베이스가 준비되었습니다.");
+    Go(0);
+    runtime.Log("세 서버의 포트를 확인했습니다. 접속 준비 완료를 확인합니다.");
   }
   void Advance() {
     if (runtime.Conflict) { Fail(runtime.Issue); return; }
@@ -548,28 +577,19 @@ partial class Main : LauncherWindow {
   static bool Is548(string exe) { return Discovery.ValidExe(exe); }
   string FindClient() { return Discovery.Game(root); }
   void Pick() { OpenHub(0); }
-  bool LocalGame(){
-    if(!Discovery.ValidExe(client))return false;
-    return GameConnection.Read(client).Local(runtime.Auth.Port);
-  }
-  async void StartGame() {
+  void StartGame(long session) {
+    if(opening||releaseWriting||!CheckPlay(session))return;
     if (!Discovery.ValidExe(client)) { Pick(); return; }
     if(Language.Running(Path.GetDirectoryName(client))) {Say("선택한 게임이 이미 실행 중입니다.");return;}
-    runtime.Poll();
     GameConnection link;
     try{link=GameConnection.Read(client);}
     catch(Exception ex){Say("게임 설정 확인 실패  ·  "+ex.Message,true);return;}
     bool local=link.Local(runtime.Auth.Port);
     if(link.CanFix(runtime.Auth.Port)){Say("접속 설정이 변경되었습니다. 게임 시작을 다시 눌러 주세요.",true);return;}
     if (!local && !Ask(link.Summary(runtime.Auth.Port)+"\n로컬 서버 접속을 확인할 수 없습니다.\n‘간편 설치 → 게임 설정’에서 확인할 수 있습니다.\n현재 설정을 유지하고 실행할까요?", true)) return;
-    if (!runtime.Ready && local) {
-      if(runtime.Issue!=null) {OpenHub(0);return;}
-      if (!Ask("서버를 켜고 준비되는 대로 게임을 시작할까요?", false)) return;
-      try{await Power(new WorkReport());}catch(Exception ex){if(!IsDisposed)Say(ex.Message,true);return;}
-      try{
-        if(IsDisposed||!LocalGame()||Language.Running(Path.GetDirectoryName(client)))return;
-      }catch(Exception ex){Say("게임 설정 재확인 실패  ·  "+ex.Message,true);return;}
-    }
+    // A modal question or an update may have outlived the original server.
+    if (!CheckPlay(session)) return;
+    if (Language.Running(Path.GetDirectoryName(client))) {Say("선택한 게임이 이미 실행 중입니다.");return;}
     if (Run(client, Path.GetDirectoryName(client))) {
       runtime.Log("게임 실행 요청  "+Path.GetFileName(client)+"  빌드 18414");
       Say(languageNotice??"게임을 실행했습니다.");

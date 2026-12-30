@@ -25,7 +25,7 @@ sealed class Welcome:Studio {
     L(body,"판다리아  ·  간편 설치",0,2,283,46,28,Interior.Gold,true);
     version=L(body,"",288,9,340,38,14,Design.Sub);
     VersionText(active==null?"업데이트 확인 중":"런처에서 자동 갱신");
-    L(body,"‘서버 설치’로 시작하세요. 이미 받은 7z 두 개는 풀지 말고 이 창에 함께 끌어 놓으세요.",2,50,771,29,15,Ui.Quiet);
+    L(body,"새 설치는 여유 공간 50 GB 이상이 필요합니다. 받은 7z 두 개는 풀지 말고 함께 끌어 놓으세요.",2,50,771,29,15,Ui.Quiet);
     B(body,"다시 찾기","check",3,640,7,139,41,()=>{TouchSetup();Scan(null);},14);
     serverRow=Card(body,87,true,()=>InstallNew(true,null),()=>Manual(true));
     clientRow=Card(body,201,false,()=>InstallNew(false,null),()=>Manual(false));

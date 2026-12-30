@@ -262,9 +262,9 @@ partial class Main {
     BackColor = Ui.Dark;
     try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch {}
     LiveControls();
-    bServer=Add("서버 켜기","power",1,79,504,268,44,18,"게임을 열지 않고 서버만 켭니다.",()=>OpenAfterCheck(false));
+    bServer=Add("서버 켜기","power",1,79,504,268,44,18,"DB, 로그인 서버, 월드 서버를 차례로 시작합니다.",()=>OpenAfterCheck(false));
     bStop=Add("서버 끄기","stop",1,79,504,268,44,18,"저장을 요청하고 월드, 로그인 서버, DB 순으로 종료합니다.",StopServer);
-    bGame=Add("게임 시작","play",0,77,431,272,62,23,"필요한 경우 서버를 먼저 켜고 게임을 실행합니다.",()=>OpenAfterCheck(true));
+    bGame=Add("게임 시작","play",0,77,431,272,62,23,"데이터베이스, 로그인, 월드 서버가 준비되면 게임을 시작할 수 있습니다.",()=>OpenAfterCheck(true));
     bHome=Add("홈","home",4,430,25,74,86,15,"서버와 PC 상태 새로 확인  Alt+Home",RefreshHome);
     bHub=Add("간편 설치","get",4,507,25,100,86,15,"설치 위치를 자동으로 찾고 필요한 항목만 적용합니다.  Ctrl+I",()=>OpenHub(0));
     bAccount=Add("계정 생성","people",4,608,25,100,86,15,"일반 계정 생성 또는 기존 계정의 GM 권한 관리  Ctrl+N",ManageAccount);
@@ -288,7 +288,7 @@ partial class Main {
     };
   }
   void Buttons() {
-    bool idle = phase == 0&&!opening, ok = runtime.Ready && runtime.Issue == null;
+    bool idle = phase == 0&&!opening, ok = GameOnline;
     currentStage = phase == 3 ? WorldStage() : null;
     if (!ok) nextClientRead=DateTime.MinValue;
     if (ok && DateTime.UtcNow >= nextClientRead) {
@@ -305,12 +305,16 @@ partial class Main {
     PlacePower(!showStop&&runtime.Busy&&!starting);
     bHome.Enabled=idle;
     bAccount.Enabled=bCheck.Enabled=bMap.Enabled=bHub.Enabled=bGuide.Enabled=bUpdates.Enabled=idle;
-    bGame.Enabled=idle;if(bTuning!=null)bTuning.Enabled=idle;
+    bGame.Enabled=idle&&ok&&!prompting&&!switching&&!releaseWriting&&!hubOpen&&!recoveryRequired;
+    bGame.AccessibleDescription=bGame.Enabled?"설치 파일을 확인하고 게임을 실행합니다.":
+      recoveryRequired?"업데이트 복구 상태를 확인하세요.":playGate.Hint??"서버 켜기를 누르고 세 서버가 준비될 때까지 기다리세요.";
+    if(bTuning!=null)bTuning.Enabled=idle;
     bGame.Working=opening&&checkingGame;
     bServer.Working=starting||(opening&&!checkingGame);bStop.Working=stopping&&phase!=9;
     if(healthCard!=null)healthCard.Enabled=idle;
     foreach(var link in links)if(link!=null)link.Enabled=idle;
-    bGame.Text=bGame.Working?"확인 중":client==null?"게임 찾기":"게임 시작";
+    bGame.Text=bGame.Working?"확인 중":ok&&client==null?"게임 찾기":"게임 시작";
+    bGame.AccessibleName=bGame.Text;
     int sk=1,gk=0;
     if(bServer.Kind!=sk){bServer.Kind=sk;bServer.Invalidate();}
     if(bGame.Kind!=gk){bGame.Kind=gk;bGame.Invalidate();}
@@ -408,19 +412,28 @@ partial class Main {
       title = runtime.Conflict ? "실행 상태를 확인하세요" : "점검이 필요합니다";
       text = runtime.Issue ?? notice;
       tone = Ui.Red;
-    } else if (runtime.Ready) {
+    } else if (recoveryRequired) {
+      title = "업데이트 복구 확인";
+      text = "자동 업데이트에서 백업과 적용 기록을 확인하세요.";
+      tone = Ui.Red;
+    } else if (runtime.Ready&&!GameOnline) {
+      title = playGate.Unavailable?"접속 준비 확인 불가":"접속 준비 확인 중";
+      text = playGate.Hint??"모든 서버가 준비되면 게임 시작이 활성화됩니다.";
+      tone = playGate.Unavailable?Ui.Red:Ui.Gold;
+    } else if (GameOnline) {
       title = clientReady?"게임 접속 준비 완료":"접속 설정 확인";
       tone = clientReady?Ui.Teal:Ui.Gold;
       text = clientStatus;
     } else if (runtime.Busy) {
       title = runtime.All.Any(x => x.State == ServiceState.Starting) ? "서버가 준비 중입니다" : "일부 서버가 꺼져 있습니다";
-      text = "서버 켜기를 누르면 필요한 서비스만 순서대로 시작합니다.";
+      text = runtime.All.Any(x=>x.State==ServiceState.Starting)?"모든 서버가 준비되면 게임 시작이 활성화됩니다.":"서버 켜기를 눌러 나머지 서비스를 시작하세요.";
       tone = Ui.Gold;
     } else {
       title = "서버 대기 중";
-      text = client==null?"간편 설치에서 게임을 연결해 주세요.":"게임 시작을 누르면 서버도 함께 켭니다.";
+      text = client==null?"간편 설치에서 게임을 연결해 주세요.":"‘서버 켜기’를 누르세요. 준비가 끝나면\n‘게임 시작’이 활성화됩니다.";
     }
-    if (!noteBad && notice != null && DateTime.UtcNow < until && phase == 0 && runtime.Issue == null) text = notice;
+    if (!noteBad && notice != null && DateTime.UtcNow < until && phase == 0 && runtime.Issue == null &&
+        (!runtime.Ready||GameOnline)&&!recoveryRequired) text = notice;
     ActionMessage(g,title,text,tone);
   }
   string WorldStage() {
@@ -428,7 +441,7 @@ partial class Main {
     try {
       string path = Path.Combine(runtime.Repack,"Server.log");
       if (!File.Exists(path) || File.GetLastWriteTimeUtc(path) < since.AddSeconds(-3))
-        return "월드 콘솔에서 입력을 요청하는지 확인하세요.";
+        return Seconds<8?"월드 서버를 시작하고 있습니다.":"월드 콘솔에서 입력을 요청하는지 확인하세요.";
       string tail = DiagnosticsWin.Tail(path, 8192);
       var parts = new[] {
         new[] { "World initialized in", "월드 초기화를 마쳤습니다. 접속 포트를 확인하고 있습니다." },
@@ -473,6 +486,7 @@ partial class Main {
     b.AppendLine("점검 시각    " + DateTime.Now.ToString("yyyy-MM-dd  HH:mm:ss"));
     b.AppendLine();
     b.AppendLine("[ 접속과 부하 ]");
+    b.AppendLine("게임 시작    "+(GameOnline?"서버 준비 완료":playGate.Hint??"세 서버의 실행 상태를 확인하세요."));
     bool linked;
     b.AppendLine(ClientLine(false,out linked));
     var people=OnlineSample;

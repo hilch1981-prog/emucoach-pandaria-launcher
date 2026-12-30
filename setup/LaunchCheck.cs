@@ -129,10 +129,11 @@ partial class Main {
     w.Check();
     return LaunchCheck.Inspect(v,latest,game,server);
   }
-  async Task InstallBeforePlay(LaunchCheck plan,string file,WorkReport w){
+  async Task<long> InstallBeforePlay(LaunchCheck plan,string file,WorkReport w,long session){
     var job=await Task.Run(()=>plan.GameJob(root,file,w));
     w.Check();
     if(!ServerFiles.SamePath(file,client)||Language.Running(Path.GetDirectoryName(file)))throw new IOException("게임 경로 또는 실행 상태가 바뀌었습니다.");
+    if(!CheckPlay(session))throw new OperationCanceledException();
     bool restart=job.NeedsServer&&job.Rt.Ready;
     if(job.NeedsServer&&job.Rt.Busy&&!restart)throw new IOException("서버 일부가 동작 중입니다. 서버를 정상 종료한 뒤 다시 설치하세요.");
     releaseWriting=true;RenderUpdates();
@@ -145,9 +146,22 @@ partial class Main {
       if(verified.Result!=BeforeStart.Ready||plan.Required.Contains("ai")&&!local.Ai)
         throw new IOException("설치 후 버전이나 실제 파일이 일치하지 않습니다. 게임을 시작하지 않았습니다.");
       Receive(final);runtime.Reload(true);
-      if(restart)await Power(w);
+      if(restart){
+        // Only the explicitly approved AI installation may replace the running
+        // server set. Do not carry the old click over an unrelated restart.
+        await Power(w);
+        long started=PlayGate.Clock;
+        while(!GameOnline){
+          w.Check();
+          if(IsDisposed||!runtime.Ready||runtime.Issue!=null||playGate.Unavailable||PlayGate.Clock-started>30000)
+            throw new IOException("설치는 끝났지만 서버의 접속 준비를 확인하지 못했습니다. 준비 후 ‘게임 시작’을 눌러 주세요.");
+          await Task.Delay(250);
+        }
+        session=playGate.Session;
+      }
       if(!Discovery.ValidExe(file)||!ServerFiles.SamePath(file,client))throw new IOException("게임 경로가 변경되었습니다.");
       Say("설치와 파일 검증을 마쳤습니다.");
+      return session;
     }finally{releaseWriting=false;if(!IsDisposed)RenderUpdates();}
   }
   void Inform(string message){
@@ -175,12 +189,18 @@ partial class Main {
   async void OpenAfterCheck(bool game){
     if(opening||phase!=0||prompting||switching||hubOpen||releaseWriting)return;
     if(recoveryRequired){Say("자동 갱신 중단   ·   백업과 적용 기록을 먼저 확인하세요.",true);return;}
+    long session=playGate.Session;
+    // This also protects programmatic and keyboard entry. A disabled click
+    // never queues a game launch or changes Config.wtf.
+    if(game&&!GameOnline)return;
     checkingGame=game;opening=true;CancelAudit();
     var w=launchWork=new WorkReport();
     int route=-1;
     bool proceed=false;
     try{
-      Buttons();Say("설치 파일 확인 중");Refresh();await Task.Yield();if(IsDisposed)return;runtime.Reload(true);runtime.Poll();
+      Buttons();Say("설치 파일 확인 중");Refresh();await Task.Yield();if(IsDisposed)return;
+      if(game){if(!CheckPlay(session,true))return;}
+      else{runtime.Reload(true);runtime.Poll();}
       string file=client;
       if(game&&Discovery.ValidExe(file)&&Language.Running(Path.GetDirectoryName(file))){Say("선택한 게임이 이미 실행 중입니다.");return;}
       Say("실행 전 설치 파일과 업데이트를 확인합니다.");
@@ -190,10 +210,11 @@ partial class Main {
       if(game)await PrepareGameProfile(file,w);
       w.Check();
       if(IsDisposed)return;
-      bool requiresServer=!game||!runtime.Ready&&LocalGame();
+      bool requiresServer=!game;
       var plan=await Examine(file,game,requiresServer,w);
       w.Check();
       if(IsDisposed)return;
+      if(game&&!CheckPlay(session))return;
       switch(plan.Result){
         case BeforeStart.Ready:proceed=true;break;
         case BeforeStart.Offline:
@@ -202,7 +223,7 @@ partial class Main {
           break;
         case BeforeStart.Install:
           if(!Ask(plan.Message,true)){Say("설치를 취소했습니다. 게임을 실행하지 않았습니다.");break;}
-          await InstallBeforePlay(plan,file,w);
+          session=await InstallBeforePlay(plan,file,w,session);
           proceed=true;break;
         default:
           Inform(plan.Message);route=plan.Destination;break;
@@ -221,6 +242,6 @@ partial class Main {
     if(IsDisposed||switching||phase!=0||hubOpen||releaseWriting||prompting)return;
     if(route>=0){OpenHub(route);return;}
     if(!proceed)return;
-    if(game)StartGame();else StartServer();
+    if(game)StartGame(session);else StartServer();
   }
 }

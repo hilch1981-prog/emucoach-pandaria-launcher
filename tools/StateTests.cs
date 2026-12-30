@@ -491,7 +491,101 @@ partial class ReleaseTests {
       Test(WorldWait.ReadBytes(p).HasValue,"process read measurement available");
     }
   }
+  static void InstallAndPlayChecks(string path){
+    const long floor=50L*1024*1024*1024;
+    foreach(bool server in new[]{true,false}){
+      string kind=server?"server":"game";
+      foreach(long transfer in new[]{0L,server?Package.Server.Bytes+Package.World.Bytes:Package.Client.Bytes}){
+        long work=DirectInstall.RequiredSpace(server,transfer)+4096*(server?41000L:512L);
+        var under=new InstallSpace(floor-1,work);
+        Test(!under.Allowed&&under.Needed==floor&&IoBlocked(()=>under.Require())&&
+          !under.FreeText.StartsWith("50"),kind+" blocks even one byte under the Windows 50 GB floor, download "+transfer);
+        var edge=new InstallSpace(floor,work);
+        Test(edge.Allowed&&edge.Needed==floor,kind+" allows exactly 50 GB with reserve included, download "+transfer);
+        edge.Require();
+      }
+    }
+    Test(!new InstallSpace(floor,floor).Allowed&&new InstallSpace(floor,floor).Needed==floor+SafeFiles.Reserve,
+      "a larger real installation and its reserve take priority");
+    Test(IoBlocked(()=>new InstallSpace(-1,1)),"unknown capacity cannot be treated as sufficient");
+    var probe=Path.Combine(path,"install-capacity","missing","nested");
+    var actual=InstallSpace.Inspect(probe,true,0);
+    Test(actual.Free>0&&!Directory.Exists(probe),"lookup checks the existing volume without creating the destination");
+    Test(IoBlocked(()=>InstallSpace.Inspect(@"\\invalid\share\install",false,0)),"network path cannot fall back to the system drive");
+    var root=Path.Combine(path,"game-start-guard");
+    var rt=new ServerRuntime(root);
+    Directory.CreateDirectory(rt.Repack);
+    var gate=new PlayGate();
+    rt.ScanProblem=rt.Problem=rt.WorldProblem=null;
+    rt.Config["Appender.Server"]="2,2,0,Server.log,w";
+    rt.Login["Appender.Auth"]="2,2,0,Auth.log,w";
+    var sql=rt.Sql;var auth=rt.Auth;var world=rt.World;
+    DateTime born=DateTime.UtcNow.AddMinutes(-1);
+    long now=100;
+    Action check=()=>{gate.Refresh(rt,now);now+=1100;};
+    check();Test(!gate.Allows(rt),"off blocks play");
+    int id=10;
+    foreach(var service in rt.All){
+      service.Pid=id++;service.Since=born;service.State=ServiceState.Starting;
+      check();Test(!gate.Allows(rt),service.Name+" loading blocks play");
+      service.State=ServiceState.Ready;
+      check();Test(!gate.Allows(rt),service.Name+" port without current startup evidence blocks play");
+    }
+    var a=Path.Combine(rt.Repack,"Auth.log");var w=Path.Combine(rt.Repack,"Server.log");
+    string login="Started auth database connection pool.\r\nUpdating Realm List...\r\nAdded realm \"QA\" at 127.0.0.1:8085.\r\n";
+    string init="World initialized in 0 minutes 25 seconds\r\n";
+    string online="Emucoach 5.4.8 Rev: 8.1 (worldserver-daemon) ready...\r\n  EmuCoach MoP Repack v8.1 is ONLINE - players can log in now.\r\n  Realm: QA   World port: 8085\r\n";
+    File.WriteAllText(a,login);
+    File.WriteAllText(w,init);
+    check();Test(!gate.Allows(rt),"world init is earlier than log-in readiness");
+    now+=16000;check();
+    Test(gate.Unavailable&&!gate.Allows(rt),"a missing online announcement remains unconfirmed, not ready after a timeout");
+    File.WriteAllText(w,init+online.Replace("8085","80850"));
+    check();check();Test(!gate.Allows(rt),"wrong world port in the log");
+    File.WriteAllText(w,init+online);File.SetLastWriteTimeUtc(w,born.AddSeconds(-1));
+    check();check();Test(!gate.Allows(rt),"previous world log cannot unlock play");
+    File.WriteAllText(w,init+online);
+    File.SetLastWriteTimeUtc(a,born.AddSeconds(-1));
+    check();check();Test(!gate.Allows(rt),"previous auth log cannot unlock play");
+    File.WriteAllText(a,login);
+    check();Test(!gate.Allows(rt),"first sight of online waits for a stable service set");
+    check();Test(gate.Allows(rt),"all three and current login and world evidence enable play");
+    var session=gate.Session;
+    foreach(var s in rt.All){
+      s.Pid++;
+      Test(!gate.Allows(rt),"changed PID invalidates button before next tick "+s.Name);
+      check();Test(!gate.Allows(rt),"changed PID needs new evidence "+s.Name);
+      check();Test(gate.Allows(rt),"reconfirmed process set "+s.Name);
+      s.Since=s.Since.AddSeconds(s==sql?-1:1);
+      Test(!gate.Allows(rt),"reused PID invalidates previous start time "+s.Name);
+      check();check();
+    }
+    Test(gate.Allows(rt)&&session!=gate.Session,"new session never completes a previous click");
+    foreach(var state in new[]{ServiceState.Starting,ServiceState.Off,ServiceState.Conflict,ServiceState.Unknown}){
+      auth.State=state;check();Test(!gate.Allows(rt),"auth "+state+" revokes permission");
+      auth.State=ServiceState.Ready;check();check();
+    }
+    sql.Since=auth.Since.AddSeconds(2);check();check();Test(!gate.Allows(rt)&&gate.Unavailable,"SQL restart cannot reuse previous connection evidence");
+    sql.Since=born.AddSeconds(-2);check();check();
+    rt.ScanProblem="unknown";check();Test(!gate.Allows(rt),"listener scan failure blocks play");
+    rt.ScanProblem=null;check();check();
+    rt.WorldProblem="unverified";check();Test(!gate.Allows(rt),"world file failure blocks play");
+    rt.WorldProblem=null;check();check();
+    File.AppendAllText(w,"Halting process...\r\n");
+    check();check();Test(!gate.Allows(rt),"shutdown record revokes the button even before listener closure");
+    File.WriteAllText(w,init+online);File.WriteAllText(a,login+"Closing down DatabasePool 'auth'.\r\n");
+    check();check();Test(!gate.Allows(rt),"auth shutdown record blocks");
+    Directory.CreateDirectory(Path.Combine(rt.Repack,"logs"));
+    rt.Config["LogsDir"]="logs";
+    rt.Config["Appender.Server"]="2,2,0,Current.log,w";
+    File.WriteAllText(Path.Combine(rt.Repack,"logs","Current.log"),init+online);
+    File.WriteAllText(a,login);
+    check();check();Test(gate.Allows(rt),"configured log directory and filename");
+    rt.Login["Appender.Auth"]="2,2,0,Auth.log,a";
+    check();check();Test(!gate.Allows(rt),"appended evidence from an unbounded previous session is not current");
+  }
   static void States(string path){
+    InstallAndPlayChecks(path);
     InstallCompatibilityTests(path);
     WorldWaitChecks();
     FeedbackChecks(path);

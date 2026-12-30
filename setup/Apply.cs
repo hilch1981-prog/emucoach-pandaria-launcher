@@ -118,7 +118,7 @@ sealed partial class Hub {
       if(easy&&job.Skips.Count==0){
         home.InstallComplete();
       }else using(var result=new Review("적용을 마쳤습니다",job.Skips.Count>0?"건너뛴 항목이 있습니다. 아래 내용을 확인하세요.":
-        job.WillStart?"세 서비스가 온라인입니다. 런처에서 게임을 시작하세요.":"작업 기록과 백업 경로를 아래에서 확인하세요.",
+        job.WillStart?"서버를 켰습니다. ‘게임 시작’이 활성화되면 누르세요.":"작업 기록과 백업 경로를 아래에서 확인하세요.",
         Summary(job,true),null,job.Backup.Used?job.Backup.Where:null))result.ShowDialog(this);
       done=true;
     }catch(Exception x) {

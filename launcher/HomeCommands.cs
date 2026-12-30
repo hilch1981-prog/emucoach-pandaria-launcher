@@ -50,7 +50,7 @@ partial class Main {
         Ui.T(g,status,S(128),sink,w-S(133),h,Math.Max(10.5f,12.2f*factor),updateNotice.Caution?Ui.Gold:ink,false,Center);
       }else Ui.T(g,b.Text,0,sink,w,h,Math.Max(11.5f,13.2f*factor),ink,true,Center);
     }else if(b==bGame||b==bServer||b==bStop||b==bTuning){
-      bool play=b==bGame,chief=play&&b.Enabled,stop=b==bStop;
+      bool play=b==bGame,chief=b.Enabled&&(play||b==bServer&&!runtime.Busy&&!GameOnline),stop=b==bStop;
       Color tone=stop?Color.FromArgb(247,160,144):Sand;
       if(chief){
         var top=Design.Mix(Color.FromArgb(244,219,171),Color.FromArgb(255,235,203),a);
@@ -102,20 +102,23 @@ partial class Main {
     string bots=OnlineBots;
     LabelAt(g,bots,1110,563,170,25,13,bots.EndsWith("명")?Ui.Teal:Dim,true,End);
     string people=OnlineText;
-    bool on=runtime.World.Ready;
-    string elapsed=on?Clock(DateTime.Now-runtime.World.Since):(factor<.92f?"준비 ":"준비 완료 ")+runtime.All.Count(s=>s.Ready)+" / 3";
+    bool on=GameOnline;
+    string elapsed=on?Clock(DateTime.Now-runtime.World.Since):(factor<.92f?"준비 ":"준비 완료 ")+runtime.All.Count(s=>s.Ready&&(s!=runtime.World||GameOnline))+" / 3";
     LabelAt(g,people,1104,133,95,31,12.5f,on&&people.EndsWith("명")?Ui.Teal:Dim,true,Center);
     LabelAt(g,elapsed,1194,133,88,31,12.5f,Dim,false,End);
     for(int i=0;i<3;i++){
       var s=runtime.All[i];int y=183+37*i;
       bool waiting=starting&&i==phase-1&&s.Off||stopping&&i==12-phase&&s.Pid!=0;
       Color ink=s.Blocked?Ui.Red:waiting||s.State==ServiceState.Starting?Ui.Gold:s.Ready?Ui.Teal:Sand;
+      string state=waiting?(stopping?"종료 중":"시작 중"):s.Label;
+      if(!stopping&&s==runtime.World&&runtime.Ready&&!GameOnline){
+        state=playGate.Unavailable?"미확인":"확인 중";ink=playGate.Unavailable?Ui.Red:Ui.Gold;
+      }
       if(i==0)Ui.Glyph(g,"db",X(1034),Y(y-8),S(17),ink);else Ui.Dot(g,X(1042),Y(y),ink);
       LabelAt(g,s.Name,1057,y-14,79,28,13.5f,Ivory);
       if(runtime.Problem==null&&s.Port>0)LabelAt(g,s.Port.ToString(),1138,y-14,44,28,13,Dim,false,TextFormatFlags.Left,"Segoe UI");
       if(s.Pid!=0)LabelAt(g,"#"+s.Pid,1182,y-14,49,28,11.3f,Dim,false,Center,"Segoe UI");
       PanelAt(g,1231,y-11,46,22,Color.FromArgb(20,ink),Color.FromArgb(58,ink),17);
-      string state=waiting?(stopping?"종료 중":"시작 중"):s.Label;
       LabelAt(g,state,1231,y-12,46,24,state.Length>3?11:12,ink,true,Center);
     }
     bool good=runtime.WorldProblem==null;
@@ -136,12 +139,14 @@ partial class Main {
     var flags=TextFormatFlags.NoPadding|TextFormatFlags.WordBreak|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix|Center|TextFormatFlags.VerticalCenter;
     using(var f=Ui.F(Math.Max(11.5f,13.5f*factor)))
       TextRenderer.DrawText(g,text??"",f,BoxAt(70,389,285,40),tone==Ui.Red?Color.FromArgb(255,189,178):Dim,flags);
-    LabelAt(g,view.Evidence,67,551,290,33,12.8f,view.Overall==Level.Medium||view.Overall==Level.High?Health.Ink(view.Overall):Dim,false,Center);
+    bool preparing=starting||runtime.Ready&&!GameOnline&&!stopping&&!playGate.Unavailable;
+    LabelAt(g,preparing?"준비가 끝나면 게임을 시작할 수 있습니다.":view.Evidence,67,551,290,33,12.8f,
+      preparing?Sand:view.Overall==Level.Medium||view.Overall==Level.High?Health.Ink(view.Overall):Dim,false,Center);
     if(lastHelp!=text){
       lastHelp=text;
       AccessibleDescription=title+"   "+text;
       bServer.AccessibleDescription=bStop.AccessibleDescription=AccessibleDescription;
-      tips.SetToolTip(bServer,tone==Ui.Red?text:"게임을 열지 않고 서버만 켭니다.");
+      tips.SetToolTip(bServer,tone==Ui.Red?text:"DB, 로그인 서버, 월드 서버를 차례로 시작합니다.");
       tips.SetToolTip(bStop,tone==Ui.Red?text:"저장을 요청하고 월드, 로그인 서버, DB 순으로 종료합니다.");
     }
   }

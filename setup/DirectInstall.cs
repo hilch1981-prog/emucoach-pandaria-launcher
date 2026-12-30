@@ -35,21 +35,22 @@ static class DirectInstall {
     SafeFiles.NoLinks(parent,ArchiveSource.Cache(parent));
     return path;
   }
-  internal static string Destination(string parent,bool server) {
+  internal static string Destination(string parent,bool server,long download=0) {
     string path=CheckFolder(parent,server);
-    SafeFiles.Space(parent,Storage(parent,server,0));
+    InstallSpace.Inspect(parent,server,download).Require();
     return path;
+  }
+  internal static long Remaining(string parent,bool server,string archive,string world){
+    long bytes=string.IsNullOrEmpty(archive)?ArchiveSource.Remaining(server?Package.Server:Package.Client,parent):0;
+    if(server&&string.IsNullOrEmpty(world))bytes=checked(bytes+ArchiveSource.Remaining(Package.World,parent));
+    return bytes;
   }
   internal static string Server(string parent,string archive,string world,bool copy,string client,WorkReport w,Action committing,string model=null) {
     return ServerWithMapChoice(parent,archive,world,copy,client,w,committing,model,true);
   }
   internal static string ServerWithMapChoice(string parent,string archive,string world,bool copy,string client,WorkReport w,Action committing,string model,bool singleWorker) {
-    Destination(parent,true);
+    Destination(parent,true,Remaining(parent,true,archive,world));
     Directory.CreateDirectory(parent);
-    long need=Storage(parent,true,0);
-    if(string.IsNullOrEmpty(archive))need+=ArchiveSource.Remaining(Package.Server,parent);
-    if(string.IsNullOrEmpty(world))need+=ArchiveSource.Remaining(Package.World,parent);
-    SafeFiles.Space(parent,need);
     var korean=InstallPatch.Prepare(parent,w);
     w.Check();
     string patch=string.IsNullOrEmpty(world)?ArchiveSource.Resolve(Package.World,null,parent,w):world;
@@ -83,9 +84,8 @@ static class DirectInstall {
     });
   }
   internal static string Client(string parent,string archive,string root,WorkReport w,Action committing) {
-    Destination(parent,false);
+    Destination(parent,false,Remaining(parent,false,archive,null));
     Directory.CreateDirectory(parent);
-    if(string.IsNullOrEmpty(archive))SafeFiles.Space(parent,Storage(parent,false,ArchiveSource.Remaining(Package.Client,parent)));
     string media=ArchiveSource.Resolve(Package.Client,archive,parent,w);
     using(var verified=Package.Client.Open(media,w))
       return DeployGame(verified,parent,root,w,committing);

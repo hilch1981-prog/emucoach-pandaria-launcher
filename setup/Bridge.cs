@@ -38,7 +38,7 @@ partial class Main {
       runtime.Reload(false);client=null;LoadIni();nextClientRead=DateTime.MinValue;RefreshStatus();
     });
   }
-  internal void InstallComplete(){Say(Discovery.ValidExe(client)?"설치 완료  ·  처음이라면 계정 생성 후 게임을 시작하세요.":"서버 준비 완료  ·  게임 찾기에서 클라이언트를 연결하세요.");}
+  internal void InstallComplete(){Say(Discovery.ValidExe(client)?"설치 완료  ·  서버가 준비되면 게임을 시작할 수 있습니다.":"간편 설치에서 클라이언트를 연결하세요.");}
   internal void ResetView(){
     runtime.Reload(true);client=null;LoadIni();nextClientRead=DateTime.MinValue;
     notice=null;noteBad=false;
