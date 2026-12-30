@@ -287,7 +287,7 @@ partial class Core {
       if(PreserveEnabledAI||KeepWorldPreferences&&Rt!=null&&Rt.Get(Kanana.Flag)=="1")
         return WorldOptions.Change(t,Options);
       set("PlayerBots.AI.Enabled", "1");
-      set("PlayerBots.ShouldPromptLLM", "0");
+      set(AiStartup.PromptKey, "0");
       set("PlayerBots.Chat.Enable", "1");
       set("PlayerBots.Chat.WhisperResponse", "1");
       set("PlayerBots.AI.ContextSize", "1024");

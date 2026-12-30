@@ -31,7 +31,7 @@ sealed class ActivityView : Control {
     string k=text.Split(new[]{"    "},StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()??text;
     if(k.StartsWith("한국어 게임 자료  ·  "))k="한국어 게임 자료 복사";
     if(k.StartsWith("보유한 한국어 파일 확인"))k="보유한 한국어 자료 검사";
-    if(k.StartsWith("캐릭터 저장"))k="캐릭터 저장 요청";
+    if(k.StartsWith("캐릭터 저장"))k=k.Split(new[]{ "  ·  " },StringSplitOptions.None)[0];
     if(k!=key && !string.IsNullOrEmpty(k)){
       history.Insert(0,k);times.Insert(0,Clock(elapsed.Elapsed));
       if(history.Count>5){history.RemoveAt(5);times.RemoveAt(5);}

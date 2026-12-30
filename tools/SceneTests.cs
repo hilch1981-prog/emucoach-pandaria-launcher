@@ -24,7 +24,30 @@ static class SceneTests {
   }
   [STAThread]static int Main(){
     try{
+      Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+      Application.ThreadException+=(sender,error)=>{Console.Error.WriteLine(error.Exception);Environment.Exit(1);};
+      foreach(var id in new[]{"dungeon.png","raid.png","brand-ko.png"}){
+        using(var stream=typeof(HallArt).Assembly.GetManifestResourceStream(id)){
+          Check(stream!=null&&stream.Length>8,"required UI artwork "+id);
+        }
+      }
       Application.EnableVisualStyles();
+      // The test form is a child of an offscreen panel, never a desktop window.
+      using(var host=new Panel{Size=new Size(660,380)})using(var form=new EntryProblem()){
+        form.TopLevel=false;host.Controls.Add(form);form.Visible=true;
+        host.CreateControl();form.CreateControl();form.PerformLayout();
+        Check(!form.TopLevel&&form.Parent==host&&form.Choice==null,"report dialog opens without sending");
+        foreach(Control c in form.Controls){
+          Check(form.ClientRectangle.Contains(c.Bounds),"report dialog bounds "+c.GetType().Name);
+          var combo=c as ComboBox;
+          if(combo!=null){
+            Check(combo.SelectedIndex==0&&combo.Items.Count==EntryProblem.Codes.Length&&
+              combo.DropDownStyle==ComboBoxStyle.DropDownList,"optional failure stage codes");
+            foreach(var text in combo.Items)Check(TextRenderer.MeasureText(text.ToString(),combo.Font).Width<combo.Width-56,"stage label fits "+text);
+          }
+        }
+        using(var frame=new Bitmap(form.Width,form.Height))form.DrawToBitmap(frame,new Rectangle(Point.Empty,frame.Size));
+      }
       var root=Path.Combine(Path.GetTempPath(),"E81-scene-"+Guid.NewGuid().ToString("N"));
       string folder=Path.Combine(root,"KO_Patch"),file=Path.Combine(folder,"launcher-scene.txt");
       Directory.CreateDirectory(folder);

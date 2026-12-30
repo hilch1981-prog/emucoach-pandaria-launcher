@@ -52,7 +52,7 @@ partial class Main {
         previous=phase;
         string label=starting?
           phase==1?"데이터베이스 시작":phase==2?"로그인 서버 시작":WorldStage():
-          phase==9?"캐릭터 저장  ·  "+Grace+"초 후 종료 요청":phase==10?"월드 종료 대기  ·  콘솔 창을 닫지 마세요.":phase==11?"로그인 서버 종료":"DB 저장 및 종료";
+          phase==9?SaveStatus:phase==10?"월드 종료 대기  ·  콘솔 창을 닫지 마세요.":phase==11?"로그인 서버 종료":"DB 저장 및 종료";
         w.Send(label+"    "+Clock(DateTime.UtcNow-since),-1);
       }
       await Task.Delay(500);

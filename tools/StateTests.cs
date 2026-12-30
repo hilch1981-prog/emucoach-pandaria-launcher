@@ -279,6 +279,10 @@ partial class ReleaseTests {
     string answer=WorldTiming.Parse(new[]{"EC> server info","private text",diff,"EC>"});
     Test(answer!=null&&answer.Contains("171 ms")&&answer.Contains("300회")&&answer.Contains("182.56 ms")&&!answer.Contains("private"),
       "world timing extracts only numeric fields");
+    Test(Enumerable.Range(64,diff.Length-64).All(col=>WorldTiming.Parse(new[]{"EC> server info",diff.Substring(0,col).TrimEnd(),diff.Substring(col),"EC>"})==answer),
+      "read 8.1 timing lines wrapped by a 64 or 80 column console");
+    Test(WorldTiming.Parse(new[]{"server info",diff.Substring(0,80),"EC> saveall",diff.Substring(80),"EC>"})==null,
+      "wrapped response cannot span another command");
     Test(WorldTiming.Parse(new[]{"server info",diff,"EC>"})!=null&&
       WorldTiming.Parse(new[]{"EC>",diff,"EC>"})==null&&WorldTiming.Parse(new[]{"server info",diff,""})==null&&
       WorldTiming.Parse(new[]{"server info",diff,diff,"EC>"})==null&&WorldTiming.Parse(new[]{"server info",diff,"EC> server info","EC>"})==null&&
@@ -528,18 +532,32 @@ partial class ReleaseTests {
       "no character success inferred across attempts, unrelated operations, stale logs or other endpoints");
     var waitTrace=LoginTrace.Parse(pending,when.AddSeconds(45),when.AddMinutes(-1),3724);
     Test(waitTrace.Advice(false).Contains("월드 지연 조회")&&waitTrace.Report().Contains("인증 응답 대기")&&
-      string.Join(",",waitTrace.Events())=="login_ok","local world auth waits need a liveness check, not a failure or port mismatch");
+      string.Join(",",waitTrace.Events())=="login_ok,auth_wait","local world auth waits need a liveness check, not a failure or port mismatch");
     Test(!LoginTrace.Parse(pending,when,when.AddMinutes(-1),3724).Report().Contains("지연")&&
       !LoginTrace.Parse(pending+success,when.AddSeconds(45),when.AddMinutes(-1),3724).Advice(false).Contains("월드 지연 조회")&&
       !LoginTrace.Parse(pending+end,when.AddSeconds(45),when.AddMinutes(-1),3724).Report().Contains("응답 대기"),
       "brief, completed or closed authentication must not show as stalled");
+    Test(stages(pending)=="login_ok"&&stages(pending+success)=="login_ok,world_ok"&&
+      string.Join(",",LoginTrace.Parse(pending+end,when.AddSeconds(45),when.AddMinutes(-1),3724).Events())=="login_ok","a brief or ended wait is not a delay report");
     Test(stages(head+auth+success+chars+end)=="login_ok,world_ok,characters","consent: local character list is not a manual entry report");
     Test(stages(head+auth)=="login_ok"&&stages(head+end)=="unclear","consent: no error or success inferred from early close");
     Test(stages(head+auth+success+stamp+"ClientConnection Completed: COP_GET_CHARACTERS code=RESPONSE_CANCELLED result=FALSE\n")=="","consent: no automatic error on cancellation");
     Test(stages(head.Replace("127.0.0.1","192.0.2.10")+auth+chars)=="wrong_dest","consent: foreign world cannot become a success");
     Test(stages(head.Replace("3724","36724")+auth+chars)=="wrong_dest","consent: mismatch is not a local success");
     Test(stages(start+auth+success)==""&&stages("raw private string")=="","consent: no unverified target");
-    Test(stages(head+auth+stamp+"ClientConnection Completed: COP_AUTHENTICATE code=AUTH_FAILED result=FALSE\n")=="login_ok,world_failed","consent: world error after login");
+    Test(stages(head+auth+stamp+"ClientConnection Completed: COP_AUTHENTICATE code=AUTH_FAILED result=FALSE\n")=="login_ok,world_auth_failed","consent: world authentication response");
+    Func<string,string> failed=op=>stamp+"ClientConnection Completed: "+op+" code=PRIVATE_MARKER result=FALSE\n";
+    Test(stages(head+auth+failed("COP_CONNECT"))=="login_ok,world_link_failed"&&
+      stages(head+auth+failed("COP_GET_REALMS"))=="login_ok,realm_list_failed","consent: realm list and world connection are separate errors");
+    Test(stages(connected+success+failed("COP_GET_CHARACTERS"))=="login_ok,world_ok,character_list_failed"&&
+      stages(listReceived+end+entering+failed("COP_LOGIN_CHARACTER"))=="login_ok,world_ok,characters,character_entry_failed","consent: distinguish list and entry, keep observed earlier stages");
+    Test(stages(head+auth+end.Replace("LOGIN_OK","LOGIN_FAILED"))=="login_ok,world_failed"&&
+      stages(listReceived+end+entering+failed("COP_LOGIN_CHARACTER").Replace("PRIVATE_MARKER","RESPONSE_CANCELLED"))=="","consent: unknown failures not relabelled, cancel remains private");
+    Test(stages(head+auth+failed("COP_AUTHENTICATE")+success)=="login_ok,world_auth_failed","a delayed success cannot clear a failed attempt without a new login");
+    Test(!stages(listReceived+end+entering+failed("COP_LOGIN_CHARACTER")).Contains("PRIVATE_MARKER")&&
+      !check(head+auth+failed("COP_GET_REALMS")).Contains("PRIVATE_MARKER"),"error code and text never exported");
+    Test(new[]{"world_link_failed","world_auth_failed","realm_list_failed","character_list_failed","character_entry_failed",
+      "world_unverified","auth_wait","cannot_enter","blocked_server","blocked_game","blocked_login","blocked_realm","blocked_character"}.All(UsageReports.ValidEvent),"opt-in diagnostics use fixed categories only");
     Test(stages(head+prefix+"LOGIN_STATE_AUTHENTICATING result: LOGIN_FAILED\n")=="login_failed","consent: login error response only");
     Test(stages(head+end.Replace("LOGIN_OK","LOGIN_FAILED"))=="before_auth","consent: confirmed early error");
     Test(stages(head+auth+stamp+"ClientConnection Completed: COP_AUTHENTICATE code=AUTH_SESSION_EXPIRED result=FALSE\n")=="login_ok,expired","consent: expiry distinguished from failure");
@@ -705,6 +723,13 @@ partial class ReleaseTests {
         r.Game(file,start,3724,instance);r.Poll(true,false,instance);wait(r);
         Test(messages.Skip(2).SequenceEqual(new[]{"game_start","game_other","login_ok","world_ok","characters"}),
           "only fixed codes from the selected local session reach sender");
+        messages.Clear();
+        r.Poll(false,false,instance,true);r.Poll(false,false,instance,true);wait(r);
+        Test(messages.SequenceEqual(new[]{"world_unverified"}),"one response warning, not repeated per timer tick");
+        Test(r.Offer("blocked_realm"),"manual choice uses fixed code");wait(r);
+        Test(r.ReplyState.Contains("입장 실패")&&r.ReplyState.Contains("확인"),"manual receipt is independent from background traffic");
+        r.Offer("server_start");wait(r);
+        Test(r.ReplyState.Contains("입장 실패"),"a later stage cannot overwrite the receipt");
         r.StopAndErase();wait(r);r.Poll(true,false,instance);
         Test(!r.Detailed&&r.Mode==UsageReports.Choice.Off&&messages.Last()=="erase"&&!r.Working,"no post-revocation traffic");
       }
@@ -939,7 +964,7 @@ partial class ReleaseTests {
     Test(!MapWorkers.Automatic(root,"4")&&MapWorkers.Reviewed(root),"switching off preserves manual choices");
     File.WriteAllText(record,"invalid");
     Test(!MapWorkers.Automatic(root,"4"),"incorrect settings markers must not grant automatic control");
-    WorldWarmup.Probe instant=delegate(ServerRuntime server,ref int row,out string[] lines){
+    WorldWarmup.Probe instant=delegate(ServerRuntime server,ref ConsoleMark row,out string[] lines){
       lines=new[]{"EC> server info","Diff: 171 ms (loop period) | World::Update cost: 0.00 ms last, 182.56 ms avg over 300 ticks","EC>"};
       return null;
     };
@@ -985,10 +1010,10 @@ partial class ReleaseTests {
     int sent=0,reads=0;
     string[] response=null;
     string unavailable=null;
-    var cold=new PlayGate(delegate(ServerRuntime server,ref int row,out string[] result){
+    var cold=new PlayGate(delegate(ServerRuntime server,ref ConsoleMark row,out string[] result){
       result=null;reads++;
       if(unavailable!=null)return unavailable;
-      if(row<0){sent++;row=7;return null;}
+      if(row==null){sent++;row=new ConsoleMark(120,9001,7,new string[0]);return null;}
       result=response;
       return null;
     });
@@ -1195,7 +1220,37 @@ partial class ReleaseTests {
     Test(IoBlocked(()=>batch.Finish()),"empty log blocks installation");
     Test(IoBlocked(()=>new InstallLogBatch(dest)),"non-staging folders cannot be sealed as new installations");
   }
+  static void WorldShutdownTests(){
+    var id=new DateTime(2026,12,31,0,1,2);
+    var ack="모든 캐릭터를 저장했습니다.";
+    string[] prior={"before","","EC> server info","last line"};
+    var s=new SaveReceipt(20,id,new ConsoleMark(120,9001,14,prior));
+    Test(!s.Confirmed&&!s.Ready(60)&&s.Matches(20,id)&&!s.Matches(20,id.AddSeconds(1))&&!s.Matches(21,id),"save receipt bound to the original process, time alone never unlocks shutdown");
+    Test(!s.Observe(10,new[]{"before","","EC> server info","last line","EC> saveall"})&&!s.Confirmed,"save command still in flight");
+    Test(!s.Observe(10,prior.Concat(new[]{"saveall","그런 명령어가 없습니다","EC>"}).ToArray()),"unrecognized world save does not count");
+    Test(!s.Observe(10,prior.Concat(new[]{"save",ack,"EC>"}).ToArray())&&
+         !s.Observe(10,prior.Concat(new[]{"EC> saveall","로그 "+ack,"EC>"}).ToArray()),"require exact saveall echo and response");
+    Test(!s.Observe(10,prior.Concat(new[]{"saveall","EC>","saveall",ack,"EC>"}).ToArray()),"another command cannot confirm a failed save");
+    Test(!s.Observe(10,new[]{"before","","saveall",ack,"EC>"})&&!s.Observe(10,prior.Concat(new[]{"EC>","saveall",ack,"EC>"}).ToArray()),"old or displaced echo cannot confirm save");
+    Test(s.Observe(10,prior.Concat(new[]{"saveall",ack,"EC>"}).ToArray())&&s.Confirmed&&!s.Ready(4)&&s.Ready(5),"Korean 8.1 save receipt retains cancellation period");
+    var old=new SaveReceipt(20,id,new ConsoleMark(120,40,39,prior));
+    Test(!old.Observe(33,new[]{"before","","EC> server info","last line","saveall","unknown","EC>"}),"scrolled error cannot count");
+    Test(old.Observe(33,prior.Concat(new[]{"EC> saveall","All players saved.","EC>"}).ToArray()),"original string 15 in a scrolled console");
+    var stale=new SaveReceipt(20,id,new ConsoleMark(120,40,39,new[]{"a","b","saveall",ack}));
+    Test(!stale.Observe(31,new[]{"a","b","saveall",ack,"a","b","saveall",ack,"EC>"}),"ambiguous repeated output cannot confirm save");
+    Test(!ConsoleMark.Idle(7,"EC> sav")&&ConsoleMark.Idle(0,"")&&ConsoleMark.Idle(4,"EC>")&&!ConsoleMark.Idle(0,"EC>"),"preserve other console input");
+    string p=AiStartup.PromptKey;
+    Func<string,WorldDocument> doc=t=>new WorldDocument(t,"");
+    string cfg="PlayerBots.AI.Enabled = 1\r\n"+p+"  =  1   # keep\r\nPlayerBots.AI.Model = \"local.gguf\"\r\n";
+    var live=doc(cfg);
+    Test(AiStartup.CanUseSaved(live,true)&&!AiStartup.CanUseSaved(live,false),"offer saved AI only with a known local model");
+    Test(live.Render(new Dictionary<string,string>{{p,"0"}},false)==cfg.Replace("  =  1","  =  0"),"do not touch model, AI choice or other options suppressing startup question");
+    Test(AiStartup.CanUseSaved(doc(cfg.Replace("Enabled = 1","Enabled = 0")),false),"AI off needs no model");
+    Test(!AiStartup.CanUseSaved(doc(cfg+p+"=1\n"),true)&&!AiStartup.CanUseSaved(doc(cfg.Replace("  =  1","  =  0")),true)&&
+         !AiStartup.CanUseSaved(doc(cfg.Replace("Enabled = 1","Enabled = 2")),true)&&!AiStartup.CanUseSaved(doc(p+"=1\n"),true),"unknown, duplicate or already settled settings are not silently overwritten");
+  }
   static void States(string path){
+    WorldShutdownTests();
     FreshDatabaseTests(path);
     InstallAndPlayChecks(path);
     InstallCompatibilityTests(path);

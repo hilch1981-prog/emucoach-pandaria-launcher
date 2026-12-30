@@ -401,7 +401,7 @@ partial class Main {
                         : "포트와 실행 파일을 확인한 뒤 다음 단계로 넘어갑니다.";
       tone = Ui.Gold;
     } else if (phase == 9) {
-      title = "캐릭터 저장 요청    ·    " + Grace + "초 후 종료 시작";
+      title = SaveStatus;
       text = "서버를 계속 사용하려면 종료 취소를 누르세요.";
       tone = Ui.Gold;
     } else if (stopping) {
@@ -452,6 +452,8 @@ partial class Main {
       if (!File.Exists(path) || File.GetLastWriteTimeUtc(path) < since.AddSeconds(-3))
         return Seconds<8?"월드 서버를 시작하고 있습니다.":"월드 콘솔에서 입력을 요청하는지 확인하세요.";
       string tail = DiagnosticsWin.Tail(path, 8192);
+      if(runtime.WorldAsksAi&&tail.IndexOf("Setting up playerbot system",StringComparison.OrdinalIgnoreCase)>=0&&
+         tail.IndexOf("World initialized in",StringComparison.OrdinalIgnoreCase)<0)return AiStartup.Hint;
       var parts = new[] {
         new[] { "World initialized in", "월드 초기화를 마쳤습니다. 접속 포트를 확인하고 있습니다." },
         new[] { "Loading black market", "경매와 도전 과제 정보를 불러오고 있습니다." },

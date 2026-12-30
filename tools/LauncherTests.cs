@@ -201,7 +201,13 @@ static class LauncherTests {
       Test(File.ReadAllText(test.ExitLog).Contains("Unit 416"),"preserve previous error even if Server.log is overwritten");
       string launcher=Path.Combine(build,"판다리아 통합 런처.exe");
       var a=Assembly.Load(File.ReadAllBytes(launcher));
-      Test(a.GetName().Version.ToString()=="3.6.2.0","integrated launcher version");
+        foreach(var id in new[]{"dungeon.png","raid.png","brand-ko.png"}){
+          using(var image=a.GetManifestResourceStream(id)){
+            Test(image!=null&&image.Length>8,"packaged UI artwork "+id);
+            using(var bitmap=Image.FromStream(image))Test(bitmap.Width>0&&bitmap.Height>0,"packaged UI image decodes "+id);
+          }
+        }
+      Test(a.GetName().Version.ToString()=="3.6.3.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');

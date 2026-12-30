@@ -156,6 +156,8 @@ sealed class Service {
 }
 
 sealed class ServerRuntime {
+  internal const string PromptKey="PlayerBots.ShouldPromptLLM";
+  internal bool WorldAsksAi {get{return Get(PromptKey)!="0";}}
   internal readonly string Root, Repack, Db, LogPath, WorldConf, AuthConf;
   internal readonly Service Sql, Auth, World;
   internal readonly Service[] All;
@@ -420,7 +422,7 @@ sealed class ServerRuntime {
     // 8.0.30의 Windows 감시 프로세스는 공백/한글 경로를 잘라 자식에게 잘못된 basedir을 넘길 수 있다.
     var args = service == Sql ? SqlArguments(publishRoot,coldBackup) : "";
     var psi = new ProcessStartInfo(service.PathName, args) {
-      WorkingDirectory = service.WorkDir, UseShellExecute = service != Sql, CreateNoWindow = service == Sql, WindowStyle = ProcessWindowStyle.Minimized
+      WorkingDirectory = service.WorkDir, UseShellExecute = service != Sql, CreateNoWindow = service == Sql, WindowStyle = service==World&&WorldAsksAi?ProcessWindowStyle.Normal:ProcessWindowStyle.Minimized
     };
     Process p;
     if (service == World) {

@@ -42,10 +42,14 @@ sealed class ParticipationPage:Studio {
     RefreshChoice();
   }
   void Result(bool success){
-    string label=success?"게임 입장 성공":"게임 입장 실패";
-    if(MessageBox.Show(this,"이번 결과를 ‘"+label+"’로 운영자에게 보낼까요?\n이전 결과를 보완하는 선택 항목입니다.",
+    if(!reports.Detailed||reports.ReplyPending)return;
+    if(!success){
+      using(var dialog=new EntryProblem()){
+        if(dialog.ShowDialog(this)==DialogResult.OK)reports.Offer(dialog.Choice);
+      }
+    }else if(MessageBox.Show(this,"캐릭터로 게임 안에 들어갔다고 운영자에게 알릴까요?\n선택한 결과가 이전 입장 응답을 대신합니다.",
       Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes)
-      reports.Offer(success?"entered":"cannot_enter");
+      reports.Offer("entered");
     RefreshChoice();
   }
   void RefreshChoice(){
@@ -53,12 +57,36 @@ sealed class ParticipationPage:Studio {
     bool off=m==UsageReports.Choice.Off,fullMode=m==UsageReports.Choice.Diagnosis,
       deleting=m==UsageReports.Choice.Erase,other=m==UsageReports.Choice.Unreadable;
     mode.Text=off?"현재 공유 꺼짐":deleting?(reports.Removing?"공유 중지 · 삭제 중":"공유 중지 · 삭제 확인 필요"):other?"공유 중지 · 설정 확인 필요":fullMode?"실행 수와 오류 진단 공유 중":"실행 수만 공유 중";
-    info.Text=off?"공유하려면 아래에서 범위를 선택하세요.":fullMode?"게임에 입장했는지 직접 알려 주셔도 됩니다.":deleting?"이전 자료를 삭제할 때까지 새 기록을 보내지 않습니다.":other?"참여 설정에 접근할 수 없습니다.":"서버와 게임의 접속 단계 및 오류는 수집하지 않습니다.";
+    info.Text=off?"공유하려면 아래에서 범위를 선택하세요.":fullMode?"캐릭터로 입장했는지 알려 주세요. 실패한 단계는 선택 사항입니다.":deleting?"이전 자료를 삭제할 때까지 새 기록을 보내지 않습니다.":other?"참여 설정에 접근할 수 없습니다.":"서버와 게임의 접속 단계 및 오류는 수집하지 않습니다.";
     launch.Visible=full.Visible=off;yes.Visible=no.Visible=fullMode;
     erase.Visible=!off&&!other;erase.Enabled=!reports.Removing;
     erase.Text=deleting?(reports.Removing?"삭제 중…":"자료 삭제 다시 요청"):"공유 중지 및 자료 삭제";
     erase.AccessibleName=erase.Text;
     reply.Visible=other;reply.Text="설정 파일이나 폴더 권한을 확인하세요.";
-    status.Text=reports.Status;
+    yes.Enabled=no.Enabled=!reports.ReplyPending;
+    string receipt=reports.ReplyState;
+    status.Text=fullMode&&receipt!=""?receipt:reports.Status;
+  }
+}
+
+// Optional, enumerated report. There is deliberately no text box, file or log upload.
+sealed class EntryProblem:Studio {
+  internal static readonly string[] Codes={"cannot_enter","blocked_server","blocked_game","blocked_login","blocked_realm","blocked_character"};
+  internal string Choice {get;private set;}
+  internal EntryProblem():base("판다리아  ·  게임 입장 실패",528,270){
+    L(this,"어디에서 막혔나요?",25,17,473,41,24,Ui.Gold,true);
+    L(this,"실패한 단계를 모르면 ‘잘 모르겠어요’로 보내세요.",26,63,474,28,15,Ui.White);
+    var step=Put(this,new FieldCombo{Warm=true,DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,
+      BackColor=Design.Shade,ForeColor=Ui.White,AccessibleName="게임 입장 실패 단계",Font=Ui.F(16,true)},26,105,475,34);
+    step.Items.AddRange(new object[]{"잘 모르겠어요","서버 켜기 · 월드 준비","게임 실행","계정 로그인","서버 선택 · 월드 연결","캐릭터 선택 · 게임 입장"});
+    step.SelectedIndex=0;
+    L(this,"선택한 실패 단계만 보냅니다. 로그와 계정 정보는 포함되지 않습니다.",26,146,477,34,13,Ui.Quiet);
+    var send=B(this,"실패 결과 보내기","check",1,181,201,193,44,()=>{
+      if(step.SelectedIndex<0||step.SelectedIndex>=Codes.Length)return;
+      Choice=Codes[step.SelectedIndex];DialogResult=DialogResult.OK;
+    });
+    var cancel=B(this,"취소","back",2,386,201,115,44,Close);
+    cancel.TabIndex=0;step.TabIndex=1;send.TabIndex=2;
+    Shown+=(s,e)=>cancel.Focus();
   }
 }

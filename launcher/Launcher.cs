@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.6.2.0")]
-[assembly:AssemblyFileVersion("3.6.2.0")]
+[assembly:AssemblyVersion("3.6.3.0")]
+[assembly:AssemblyFileVersion("3.6.3.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -149,7 +149,9 @@ partial class Main : LauncherWindow {
   DateTime worldBorn, shutdownAt;
   int stopReportAt;
   bool stopMarker;
-  const string SelectionHint="월드 콘솔에서 선택 중입니다. Esc로 해제한 뒤 ‘서버 끄기’를 다시 누르세요.";
+  SaveReceipt saving;
+  string SaveStatus {get{return saving!=null&&saving.Confirmed ?
+    "캐릭터 저장 확인  ·  "+Grace+"초 후 종료 요청":"캐릭터 저장 응답 대기  ·  "+Seconds+"초";}}
   int[] shutdownPids;
   DateTime[] shutdownTimes;
   string exitWarning;
@@ -282,6 +284,7 @@ partial class Main : LauncherWindow {
   void Go(int next, Process p = null) {
     DropProcess();
     worldWait.Reset(next==10);
+    if(next!=9)saving=null;
     phase = next;
     if(next!=0)playGate.Reset();
     pending = p;
@@ -328,7 +331,8 @@ partial class Main : LauncherWindow {
       if (worldStarting && phase == 0 && runtime.World.Ready) ObserveWorld();
       ObservePlay();
       reports.Poll(GameOnline&&!playGate.NeedsConsent,!stopping&&runtime.Ready&&playGate.AdvertisedPort>0&&
-        runtime.World.Port>0&&playGate.AdvertisedPort!=runtime.World.Port,playGate.Session);
+        runtime.World.Port>0&&playGate.AdvertisedPort!=runtime.World.Port,playGate.Session,
+        !stopping&&runtime.Ready&&playGate.Silent(runtime));
     } catch (Exception e) { playGate.Reset(); Fail(e.Message); }
     finally {
       inTick = false;
@@ -381,6 +385,14 @@ partial class Main : LauncherWindow {
         }finally{prompting=false;}
       })){Fail("서버 켜기를 취소했습니다. 맵 처리 설정을 유지했습니다.");return;}
       WorldOptions.EnsureNamesBeforeStart(runtime);
+      if(!AiStartup.BeforeStart(runtime,text=>{
+        prompting=true;
+        try{
+          Form owner=currentHub!=null&&currentHub.Visible?(Form)currentHub:this;
+          return MessageBox.Show(owner,text,"판다리아  ·  AI 시작 설정",MessageBoxButtons.YesNoCancel,
+            MessageBoxIcon.Question,MessageBoxDefaultButton.Button1);
+        }finally{prompting=false;}
+      })){Fail("서버 켜기를 취소했습니다. AI 설정은 변경하지 않았습니다.");return;}
       reports.Offer("server_start");
       try { ServerFiles.SaveIni(Ini, null); }
       catch (Exception x) { runtime.Log("설정 저장 실패  " + x.Message); }
@@ -458,9 +470,9 @@ partial class Main : LauncherWindow {
     if (!SameShutdownTargets()) { Fail("서버 프로세스가 바뀌어 남은 종료 단계를 중지했습니다."); return; }
     if (phase == 9) {
       if (runtime.World.Off) {
-        exitWarning = RecordWorldExit() ?? "예약한 종료 전에 월드가 먼저 꺼졌습니다.";
-        StopLogin();
-      } else if (Grace <= 0) ShutdownWorld();
+        RecordWorldExit();
+        Fail("종료 요청 전에 월드가 먼저 꺼져 종료를 중지했습니다. 로그인 서버와 DB를 확인하세요.");
+      } else AdvanceSave();
     } else if (phase == 10) {
       if (runtime.World.Off && (pending == null || pending.HasExited)) {
         exitWarning = RecordWorldExit();
@@ -524,7 +536,7 @@ partial class Main : LauncherWindow {
     shutdownPids = runtime.All.Select(x => x.Pid).ToArray();
     shutdownTimes = runtime.All.Select(x => x.Since).ToArray();
     string detail = runtime.World.Ready ?
-      "\n저장 요청 후 5초 동안 취소할 수 있습니다.\n월드, 로그인 서버, DB를 순서대로 종료합니다.\n종료가 끝날 때까지 콘솔 창을 닫거나 Ctrl+C를 누르지 마세요." : "";
+      "\n월드의 전체 저장 응답을 확인한 뒤 종료합니다.\n최소 5초 동안 취소할 수 있습니다. 저장이 확인되지 않으면 종료하지 않습니다.\n월드, 로그인 서버, DB를 순서대로 종료합니다.\n종료가 끝날 때까지 콘솔 창을 닫거나 Ctrl+C를 누르지 마세요." : "";
     if (!alreadyApproved && !Ask("이 런처의 서버를 모두 종료할까요?" + detail, true)) return;
     try {
       runtime.Poll();
@@ -546,26 +558,41 @@ partial class Main : LauncherWindow {
   }
   void SaveWorld() {
     using (var w = runtime.World.Current()) {
-      bool selected=false;
-      if (w == null || !runtime.World.Ready || !runtime.Sql.Ready || !Native.TryLine(w.Id, "saveall",out selected)) {
-        Fail(selected?SelectionHint:"월드 저장 요청을 보내지 못해 서버를 유지했습니다. 월드 콘솔을 확인하세요.");
-        return;
+      if(w==null||!runtime.World.Ready||!runtime.Sql.Ready||runtime.Get("Console.Enable")!="1"){
+        Fail("월드 콘솔과 DB가 준비되어야 저장 후 종료할 수 있습니다.");return;
       }
+      string error=Native.BeginSave(w,out saving);
+      if(error!=null){Fail(error);return;}
     }
-    runtime.Log("월드 캐릭터 저장 요청  saveall");
+    runtime.Log("월드 전체 캐릭터 저장 요청  saveall");
     Go(9);
   }
-  void ShutdownWorld() {
-    var w = runtime.World.Current();
-    bool selected=false;
-    if (w == null || !runtime.World.Ready || !Native.TryLine(w.Id, "server shutdown 5",out selected)) {
-      if (w != null) w.Dispose();
-      Fail(selected?SelectionHint:"월드 콘솔에 server shutdown 5 를 입력하세요. 종료 후 다시 서버 끄기를 누르세요.");
-      return;
+  void AdvanceSave(){
+    if(saving==null||!runtime.World.Ready||!runtime.Sql.Ready||!saving.Matches(runtime.World.Pid,runtime.World.Since)){
+      Fail("월드 또는 DB 상태가 바뀌어 종료를 중단했습니다.");return;
     }
-    stopReportAt=15;stopMarker=false;
-    runtime.Log("월드 종료 요청  server shutdown 5  ·  PID "+w.Id+"  ·  봇 설정 "+runtime.Get("PlayerBots.PlayerbotAmount"));
-    Go(10,w);
+    if(!saving.Confirmed){
+      if(Seconds>=SaveReceipt.Timeout){
+        Fail("월드 저장 응답을 확인하지 못해 종료하지 않았습니다. 콘솔의 saveall 결과와 F5의 월드 지연을 확인하세요.");return;
+      }
+      using(var world=runtime.World.Current()){
+        string error=Native.CollectSave(world,saving);
+        if(error!=null){Fail(error);return;}
+      }
+      if(saving.Confirmed)runtime.Log("월드 전체 캐릭터 저장 응답 확인  saveall  ·  PID "+runtime.World.Pid);
+    }
+    if(saving.Ready(Seconds))ShutdownWorld();
+  }
+  void ShutdownWorld() {
+    var w=runtime.World.Current();
+    try{
+      string error=Native.ShutdownSaved(w,saving,Seconds);
+      if(error!=null){Fail(error);return;}
+      stopReportAt=15;stopMarker=false;
+      runtime.Log("월드 종료 요청  server shutdown 5  ·  PID "+w.Id+"  ·  봇 설정 "+runtime.Get("PlayerBots.PlayerbotAmount"));
+      Go(10,w);
+      w=null;
+    }finally{if(w!=null)w.Dispose();}
   }
   void FinishStop() {
     if (exitWarning != null) {

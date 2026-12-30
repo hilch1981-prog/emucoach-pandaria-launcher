@@ -17,7 +17,9 @@ sealed class UsageReports : IDisposable {
   static readonly HashSet<string> Known=new HashSet<string>(StringComparer.Ordinal){
     "active","server_start","server_ready","game_start","login_ok","world_ok","characters","entered",
     "game_zip","game_other","unclear","world_exit","server_failed","realm_mismatch","game_failed",
-    "realm_wrong","portal_left","wrong_dest","before_auth","login_failed","world_failed","expired","cannot_enter"
+    "realm_wrong","portal_left","wrong_dest","before_auth","login_failed","world_failed","expired","cannot_enter",
+    "world_unverified","auth_wait","world_link_failed","world_auth_failed","realm_list_failed","character_list_failed",
+    "character_entry_failed","blocked_server","blocked_game","blocked_login","blocked_realm","blocked_character"
   };
   internal static bool ValidEvent(string s){return s!=null&&Known.Contains(s);}
   internal delegate bool Transport(string key,string kind);
@@ -91,7 +93,17 @@ sealed class UsageReports : IDisposable {
       return EnqueueLocked(kind);
     }
   }
+  static bool Direct(string kind){return kind=="entered"||kind=="cannot_enter"||kind.StartsWith("blocked_",StringComparison.Ordinal);}
+  string replyState="";
+  bool replyPending;
+  internal string ReplyState {get{lock(sync)return replyState;}}
+  internal bool ReplyPending {get{lock(sync)return replyPending;}}
   bool EnqueueLocked(string kind){
+    if(Direct(kind)){
+      if(replyPending)return false;
+      if(queue.Count>=40){replyState="전송 대기 중인 기록이 많습니다. 잠시 후 다시 보내세요.";return false;}
+      replyState="입장 결과 전달 확인 중…";replyPending=true;
+    }
     if(queue.Count>=40){state="전송 대기가 많아 일부 기록을 생략했습니다.";return false;}
     queue.Enqueue(kind);
     state="전송 확인 중…";ScheduleLocked();return true;
@@ -105,7 +117,7 @@ sealed class UsageReports : IDisposable {
     lock(sync){
       if(disposed||!started||mode==Choice.Off||mode==Choice.Unreadable||forgetting)return;
       if(mode!=Choice.Erase){
-        queue.Clear();epoch++;ResetGameLocked();mode=Choice.Erase;
+        queue.Clear();epoch++;ResetGameLocked();replyState="";replyPending=false;mode=Choice.Erase;
         try{
           var id=new byte[32];
           for(int i=0;i<id.Length;i++)id[i]=byte.Parse(token.Substring(i*2,2),NumberStyles.HexNumber,CultureInfo.InvariantCulture);
@@ -134,6 +146,10 @@ sealed class UsageReports : IDisposable {
       }
       lock(sync){
         if(generation!=epoch)continue;
+        if(item!=null&&Direct(item)){
+          replyPending=false;
+          replyState=(item=="entered"?"입장 성공":"입장 실패")+(ok?" 응답 전달 확인  ·  "+DateTime.Now.ToString("HH:mm"):" 응답 전송 미확인 · 잠시 뒤 다시 보내세요.");
+        }
         if(item==null){
           forgetting=false;
           if(ok){
@@ -176,7 +192,7 @@ sealed class UsageReports : IDisposable {
   string launched,prior;
   long playSession,observedSession;
   int authPort;
-  bool checking,knownGame,mismatch,ready;
+  bool checking,knownGame,mismatch,ready,unverified;
   DateTime requested,next;
   int attemptId;
   void ResetGameLocked(){
@@ -189,7 +205,7 @@ sealed class UsageReports : IDisposable {
       EnqueueLocked("game_start");
     }
   }
-  internal void Poll(bool online,bool portMismatch,long session){
+  internal void Poll(bool online,bool portMismatch,long session,bool noReply=false){
     lock(sync){
       if(disposed||!started||(mode!=Choice.Diagnosis&&mode!=Choice.Launch))return;
       bool changed=day!=KoreaDay;
@@ -197,6 +213,8 @@ sealed class UsageReports : IDisposable {
       if(mode!=Choice.Diagnosis)return;
       if(online&&(changed||!ready||observedSession!=session))EnqueueLocked("server_ready");
       if(portMismatch&&!mismatch)EnqueueLocked("realm_mismatch");
+      if(noReply&&(!unverified||changed||observedSession!=session))EnqueueLocked("world_unverified");
+      unverified=noReply;
       observedSession=session;mismatch=portMismatch;ready=online;
       if(launched==null)return;
       if(!online||session!=playSession){ResetGameLocked();return;}
@@ -231,6 +249,6 @@ sealed class UsageReports : IDisposable {
     }
   }
   public void Dispose(){
-    lock(sync){disposed=true;queue.Clear();ResetGameLocked();}
+    lock(sync){disposed=true;queue.Clear();replyState="";replyPending=false;ResetGameLocked();}
   }
 }

@@ -17,7 +17,8 @@ sealed class LoginTrace {
   DateTime attempt,latest;
   bool awaitingWorld,characterRoute;
   bool closed,badOrder,loginPassed,worldFailed,earlyError;
-  string errorStep,errorGroup,priorStep;
+  string errorStep,errorGroup,priorStep,failureCode;
+  bool reachedWorldAuth,reachedList;
   // These are names of client-side states, not conclusions about the server.
   // Keep every free-form value out of support text and the usage feed.
   void Failure(string key,string code) {
@@ -27,11 +28,11 @@ sealed class LoginTrace {
       case "LOGIN_STATE_AUTHENTICATING":errorStep="로그인 인증 단계";break;
       case "LOGIN_STATE_CHECKINGVERSIONS":errorStep="버전 확인 단계";break;
       case "LOGIN_STATE_HANDSHAKING":errorStep="로그인 연결 협상 단계";break;
-      case "COP_GET_REALMS":errorStep="서버 목록 단계";break;
-      case "COP_CONNECT":errorStep="월드 연결 단계";break;
-      case "COP_AUTHENTICATE":errorStep="월드 인증 단계";break;
-      case "COP_GET_CHARACTERS":errorStep="캐릭터 목록 단계";break;
-      case "COP_LOGIN_CHARACTER":errorStep="캐릭터 로그인 단계";break;
+      case "COP_GET_REALMS":failureCode="realm_list_failed";errorStep="서버 목록 단계";break;
+      case "COP_CONNECT":failureCode="world_link_failed";errorStep="월드 연결 단계";break;
+      case "COP_AUTHENTICATE":failureCode="world_auth_failed";errorStep="월드 인증 단계";break;
+      case "COP_GET_CHARACTERS":failureCode="character_list_failed";errorStep="캐릭터 목록 단계";break;
+      case "COP_LOGIN_CHARACTER":failureCode="character_entry_failed";errorStep="캐릭터 로그인 단계";break;
       default:errorStep=loginPassed?"로그인 인증 후":priorStep!=null?priorStep:
         where==Destination.Unknown?"응답 주소 확인 전":"인증 완료 전";break;
     }
@@ -56,11 +57,11 @@ sealed class LoginTrace {
     if(loginPassed)list.Add("login_ok");
     // Only expose the existing opt-in milestones. Character login remains
     // local evidence in F5 and does not stand in for a manual play report.
-    bool listed=stage==Stage.Characters||stage==Stage.Entering||stage==Stage.Entered;
-    if(stage==Stage.WorldAuth||listed)list.Add("world_ok");
-    if(listed)list.Add("characters");
+    if(reachedWorldAuth||reachedList)list.Add("world_ok");
+    if(reachedList)list.Add("characters");
+    if(WaitingForWorld)list.Add("auth_wait");
     if(stage==Stage.Expired)list.Add("expired");
-    if(stage==Stage.Failed)list.Add(worldFailed?"world_failed":earlyError?"before_auth":"login_failed");
+    if(stage==Stage.Failed)list.Add(failureCode??(worldFailed?"world_failed":earlyError?"before_auth":"login_failed"));
     if(closed&&list.Count==0)list.Add("unclear");
     return list.ToArray();
   }
@@ -109,6 +110,12 @@ sealed class LoginTrace {
         r=new LoginTrace{attempt=at,latest=at,stage=Stage.Begin};
       }
       if(r.attempt==DateTime.MinValue)continue;
+      // A late packet in a rejected/cancelled attempt is not a fresh
+      // success. Only a new local connection can begin another attempt.
+      if(r.stage==Stage.Failed||r.stage==Stage.Cancelled||r.stage==Stage.Expired){
+        if(key=="LOGIN_STATE_DISCONNECTED")r.closed=true;
+        continue;
+      }
       if(at<r.latest){r.badOrder=true;continue;}
       r.latest=at;
       if(key=="LOGIN_STATE_DISCONNECTED"){
@@ -187,9 +194,9 @@ sealed class LoginTrace {
         else if(op=="COP_CONNECT"&&code=="RESPONSE_CONNECTED")r.stage=Stage.World;
         else if(op=="COP_AUTHENTICATE"&&code=="AUTH_OK"){
           r.characterRoute=r.stage==Stage.World&&r.loginPassed&&r.where==Destination.Match;
-          r.stage=Stage.WorldAuth;
+          r.reachedWorldAuth=true;r.stage=Stage.WorldAuth;
         }
-        else if(op=="COP_GET_CHARACTERS"&&code=="44")r.stage=Stage.Characters;
+        else if(op=="COP_GET_CHARACTERS"&&code=="44"){r.reachedList=true;r.stage=Stage.Characters;}
       }
     }
     if(r.attempt!=DateTime.MinValue&&(r.attempt<now.AddMinutes(-15)||r.attempt<since))
@@ -269,6 +276,11 @@ sealed class LoginTrace {
     if(stage==Stage.Failed){
       if(errorGroup=="계정 입력 확인")return "런처에서 만든 계정 이름과 비밀번호를 다시 확인하세요. 계정 정보는 문의에 적지 마세요.";
       if(errorGroup=="이미 접속 중 표시")return "다른 게임 창이나 이전 접속이 남아 있는지 확인한 뒤 다시 시도하세요.";
+      if(failureCode=="realm_list_failed")return "로그인 서버에서 서버 목록을 받지 못했습니다. F5에서 서버 목록의 주소와 포트를 확인하세요.";
+      if(failureCode=="world_link_failed")return "월드에 연결하지 못했습니다. 서버 목록의 포트와 실제 월드 수신 포트를 확인하세요.";
+      if(failureCode=="world_auth_failed")return "월드 인증에 실패했습니다. 월드 지연 조회로 응답을 확인하고, 게임을 닫은 후 다시 로그인하세요.";
+      if(failureCode=="character_list_failed")return "캐릭터 목록을 받지 못했습니다. 서버 로그에서 같은 시각의 월드와 캐릭터 DB 오류를 확인하세요.";
+      if(failureCode=="character_entry_failed")return "캐릭터 입장에 실패했습니다. 월드 지연 조회와 같은 시각의 월드 로딩 기록을 확인하세요.";
       if(worldFailed||loginPassed)return "로그인 이후의 실패 기록입니다. 월드 포트와 월드 서버 기록을 확인하세요.";
       if(where==Destination.Unknown)return (attempted==Destination.Unknown?"실제 로그인 대상은 확인되지 않았습니다. ":"게임에서 서버에 연결했는지 확인되지 않았습니다. ")+(bundled?"위 ‘일반판 찾기’로 다른 18414 게임을 선택해 보세요.":"실행한 게임 폴더와 화면의 오류 번호를 확인하세요.");
     }

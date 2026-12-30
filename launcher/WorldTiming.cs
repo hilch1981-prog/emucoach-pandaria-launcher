@@ -10,11 +10,12 @@ using System.Threading.Tasks;
 // Until that update answers, wait on one correlated command, not repeated
 // writes. Retry only after completed, late or unmeasurable responses.
 sealed class WorldWarmup {
-  internal delegate string Probe(ServerRuntime rt,ref int row,out string[] rows);
+  internal delegate string Probe(ServerRuntime rt,ref ConsoleMark row,out string[] rows);
   internal const int Limit=300000;
   readonly Probe read;
   internal WorldWarmup(Probe probe){read=probe;}
-  int row=-1,attempts,waitLimit;
+  ConsoleMark row;
+  int attempts,waitLimit;
   long began=-1,requested,next;
   internal bool Waiting {get;private set;}
   internal bool TimedOut {get;private set;}
@@ -22,11 +23,11 @@ sealed class WorldWarmup {
   internal string Hint {get;private set;}
   bool complete;
   internal void Reset(){
-    began=-1;next=requested=0;row=-1;attempts=0;
+    began=-1;next=requested=0;row=null;attempts=0;
     Waiting=TimedOut=Unverified=complete=false;Hint=null;
   }
   internal void Answered(){Reset();complete=true;}
-  internal static string Read(ServerRuntime rt,ref int row,out string[] rows){
+  internal static string Read(ServerRuntime rt,ref ConsoleMark row,out string[] rows){
     rows=null;
     if(rt.Get("Console.Enable")!="1")return "월드 콘솔이 꺼져 있습니다.";
     using(var p=rt.World.WatchExit()){
@@ -47,13 +48,13 @@ sealed class WorldWarmup {
     Hint=waitLimit!=Limit?"실행 중인 월드의 응답을 확인합니다.":
       elapsed<10000?"월드의 첫 갱신을 확인하고 있습니다.":"월드 첫 응답 대기 중 · "+(elapsed/1000)+"초";
     if(now<next)return false;
-    if(row<0){requested=now;attempts++;}
+    if(row==null){requested=now;attempts++;}
     string[] rows;
     var error=read(rt,ref row,out rows);
     if(error!=null){
       // Do not try to write around another operator's input or selection.
       // Preserve the explicit confirmation path for an inaccessible console.
-      if(row>=0||attempts>1){
+      if(row!=null||attempts>1){
         Waiting=false;TimedOut=true;Hint=error+" F5에서 다시 확인하세요.";return false;
       }
       Hint=error;Unverified=complete=true;Waiting=false;return true;
@@ -73,7 +74,7 @@ sealed class WorldWarmup {
       Hint="월드 갱신을 세 번 확인하지 못했습니다. F5 → 월드 지연 조회로 다시 확인하세요.";
       return false;
     }
-    row=-1;next=now+2000;
+    row=null;next=now+2000;
     Hint="월드 초기 처리 중 · 새 응답을 한 번 더 확인합니다.";
     return false;
   }
@@ -96,7 +97,7 @@ static class WorldTiming {
       if(lines[i].StartsWith("EC>",StringComparison.Ordinal)||lines[i]=="server info")return null;
       var m=Result.Match(lines[i]);
       // Narrow console windows wrap long high-latency measurements.
-      if(!m.Success&&lines[i].Length>=95&&lines[i].StartsWith("Diff:",StringComparison.Ordinal)&&i+1<lines.Length-1){
+      if(!m.Success&&lines[i].Length>=63&&lines[i].StartsWith("Diff:",StringComparison.Ordinal)&&i+1<lines.Length-1){
         m=Result.Match(lines[i]+lines[i+1]);
         if(!m.Success)m=Result.Match(lines[i]+" "+lines[i+1]);
       }
@@ -131,7 +132,7 @@ static class WorldTiming {
       int pid=p.Id;
       DateTime since=p.StartTime;
       if(!allowed()||rt.World.Pid!=pid||rt.World.Since!=since)return "월드 실행 상태가 변경되었습니다.";
-      int line=-1;
+      ConsoleMark line=null;
       string[] rows;
       string err=Native.WorldReport(p.Id,ref line,out rows);
       if(err!=null)return err;
@@ -158,6 +159,34 @@ static class WorldTiming {
   }
 }
 
+// Echoes on the last console row move upward when the scroll buffer is full.
+// Correlate only to the command sent after this exact boundary. A repeated,
+// missing or resized boundary cannot establish a current response.
+sealed class ConsoleMark {
+  internal const int Window=96;
+  internal readonly int Width,Height,Row;
+  readonly string[] prior;
+  internal ConsoleMark(int width,int height,int row,string[] history){
+    Width=width;Height=height;Row=row;prior=history;
+  }
+  internal static bool Idle(int x,string text){return (x==0&&text=="")||(x==4&&text=="EC>");}
+  internal int Find(int first,string[] rows){
+    int last=first+rows.Length-1;
+    if(first<0||last<Row||last>=Height||first>Row-prior.Length)return -1;
+    bool scroll=last==Height-1;
+    if(scroll&&prior.Length<3)return -1;
+    int index=-1;
+    for(int i=Row-first;i>=(scroll?prior.Length:Row-first);i--){
+      int j=0;
+      while(j<prior.Length&&rows[i-prior.Length+j]==prior[j])j++;
+      if(j<prior.Length)continue;
+      if(index!=-1)return -1;
+      index=i;
+    }
+    return index;
+  }
+}
+
 static partial class Native {
   const string NoReading="월드 콘솔을 확인할 수 없습니다.";
   [StructLayout(LayoutKind.Sequential)]struct Cell { public short X,Y; }
@@ -173,7 +202,31 @@ static partial class Native {
     return ReadConsoleOutputCharacterW(handle,data,(uint)width,new Cell{Y=(short)row},out read)&&read>0&&read<=width?
       new string(data,0,(int)read).TrimEnd(' ','\0'):null;
   }
-  internal static string WorldReport(int pid,ref int row,out string[] lines){
+  static ConsoleMark MarkConsole(IntPtr output,ScreenInfo s){
+    int y=s.Cursor.Y;
+    var prior=new string[Math.Min(y,4)];
+    for(int i=0;i<prior.Length;i++){
+      prior[i]=OutputRow(output,s.Size.X,y-prior.Length+i);
+      if(prior[i]==null)return null;
+    }
+    return new ConsoleMark(s.Size.X,s.Size.Y,y,prior);
+  }
+  static bool TryReadConsole(IntPtr output,ScreenInfo s,ConsoleMark mark,out int first,out string[] lines){
+    first=0;lines=null;
+    int y=s.Cursor.Y;
+    if(mark.Width!=s.Size.X||mark.Height!=s.Size.Y||y<mark.Row||y-mark.Row>ConsoleMark.Window)return false;
+    first=Math.Max(0,mark.Row-(y==s.Size.Y-1?ConsoleMark.Window:4));
+    var next=new string[y-first+1];
+    for(int i=0;i<next.Length;i++){
+      next[i]=OutputRow(output,s.Size.X,first+i);
+      if(next[i]==null)return false;
+    }
+    ScreenInfo after;
+    if(!GetConsoleScreenBufferInfo(output,out after)||after.Size.X!=s.Size.X||after.Size.Y!=s.Size.Y)return false;
+    if(after.Cursor.Y==y&&after.Cursor.X==s.Cursor.X)lines=next;
+    return true;
+  }
+  internal static string WorldReport(int pid,ref ConsoleMark row,out string[] lines){
     lines=null;
     lock(ConsoleLock){
       FreeConsole();
@@ -187,25 +240,28 @@ static partial class Native {
         if(output==new IntPtr(-1))return NoReading;
         try{
           ScreenInfo s;
-          if(!GetConsoleScreenBufferInfo(output,out s)||s.Size.X<96||s.Size.X>1024||s.Cursor.Y<0)return NoReading;
+          if(!GetConsoleScreenBufferInfo(output,out s)||s.Size.X<64||s.Size.X>1024||s.Cursor.Y<0||s.Cursor.Y>=s.Size.Y)return NoReading;
           int y=s.Cursor.Y;
           string last=OutputRow(output,s.Size.X,y);
           if(last==null)return NoReading;
-          if(row<0){
-            if(!(s.Cursor.X==0&&last==""||s.Cursor.X==4&&last=="EC>"))
-              return "월드 콘솔의 입력을 마친 후 조회하세요.";
+          if(row==null){
+            if(!ConsoleMark.Idle(s.Cursor.X,last))return "월드 콘솔의 입력을 마친 후 조회하세요.";
+            var here=MarkConsole(output,s);
+            ScreenInfo current;
+            if(here==null||!GetConsoleScreenBufferInfo(output,out current)||current.Cursor.Y!=y||current.Cursor.X!=s.Cursor.X||
+               current.Size.X!=s.Size.X||current.Size.Y!=s.Size.Y)return NoReading;
             bool selected;
             if(!WriteAttached("server info",true,out selected))return "콘솔이 사용 중입니다. 입력 또는 선택을 마친 뒤 다시 조회하세요.";
-            row=y;return null;
+            row=here;return null;
           }
-          if(y<row||y-row>=35)return NoReading;
-          if(y-row<2||last!="EC>")return null;
-          var next=new string[y-row+1];
-          for(int j=row;j<y;j++){
-            next[j-row]=OutputRow(output,s.Size.X,j);
-            if(next[j-row]==null)return NoReading;
-          }
-          next[next.Length-1]=last;lines=next;return null;
+          if(last!="EC>")return null;
+          int first;string[] next;
+          if(!TryReadConsole(output,s,row,out first,out next))return NoReading;
+          if(next==null||next.Last()!="EC>")return null;
+          int index=row.Find(first,next);
+          if(index<0||next.Length-index<3)return null;
+          if(next.Length-index>35)return NoReading;
+          lines=next.Skip(index).ToArray();return null;
         }finally{CloseHandle(output);}
       }finally{FreeConsole();}
     }

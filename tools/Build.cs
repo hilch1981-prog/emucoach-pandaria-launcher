@@ -39,6 +39,20 @@ static class Build {
     if (p.ExitCode != 0) throw new Exception("컴파일 실패: " + string.Join(", ", sources) + "\n위의 error CS 줄을 복사해서 ChatGPT에 붙여 넣으세요.");
   }
 
+  // Reject a missing or wrongly named embedded image before replacing a working build.
+  static void VerifyArtwork(string program) {
+    var assembly = System.Reflection.Assembly.ReflectionOnlyLoad(File.ReadAllBytes(program));
+    foreach (var name in new[] { "dungeon.png", "raid.png", "brand-ko.png" }) {
+      using (var embedded = assembly.GetManifestResourceStream(name))
+      using (var source = File.OpenRead(Path.Combine("launcher", name)))
+      using (var hash = SHA256.Create()) {
+        if (embedded == null || embedded.Length < 8 || embedded.Length != source.Length ||
+            !hash.ComputeHash(embedded).SequenceEqual(hash.ComputeHash(source)))
+          throw new InvalidDataException("런처 이미지 누락 또는 불일치  " + name);
+      }
+    }
+  }
+
   static int Main(string[] arg) {
     try {
       csc = arg[0];
@@ -64,6 +78,7 @@ static class Build {
         .Concat(new[]{"launcher/dungeon.png,dungeon.png","launcher/raid.png,raid.png","launcher/brand-ko.png,brand-ko.png","launcher/names.txt,names.txt","setup/koKR.list,koKR.list","setup/Client18414.list,Client18414.list","setup/World81.tsv,World81.tsv","setup/Shutdown81.r1,Shutdown81.r1","publisher/public.xml,E81.pub"});
       var files = new[]{"launcher","setup","patch"}.SelectMany(d => Directory.GetFiles(d,"*.cs")).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
       Compile(Out + "/launcher.exe","launcher/app.ico",assets,files);
+      VerifyArtwork(Out + "/launcher.exe");
       Console.WriteLine("3/3 결과와 SHA-256을 저장합니다.");
       Directory.CreateDirectory("완성");
       var launcher = Path.Combine("완성", LauncherName);
