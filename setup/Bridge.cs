@@ -20,6 +20,7 @@ partial class Main {
     }catch{return false;}
   }
   void OpenHub(int index){OpenTarget(index,null);}
+  internal void OpenBotCounts(){OpenTarget(3,"@bots");}
   void OpenTarget(int index,string focus,bool resume=false){
     if(currentHub!=null&&focus==null&&!resume&&currentHub.CanChangePage(index))return;
     if(!Navigate())return;

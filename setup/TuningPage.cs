@@ -13,13 +13,15 @@ sealed class TuningPage:Studio {
   readonly Panel proposal,log;
   readonly SettingsGrid grid;
   readonly Btn refresh,history,criteria,save,folder,mapAuto;
+  Btn inspectBudget;
   readonly Btn[] profiles=new Btn[3];
   readonly GoldCheck[] use=new GoldCheck[TuningState.Count];
   readonly Label[] current=new Label[TuningState.Count],target=new Label[TuningState.Count],note=new Label[TuningState.Count];
   readonly Timer poll=new Timer{Interval=2000};
   TuningState data;
   string[] records=new string[0];
-  TuningProfile profile;
+  TuningProfile profile,appliedProfile;
+  FieldReport savedCountReport;
   int suggested=-1;
   bool choosing,loading,touched,automatic;
   internal TuningPage(Main main):base("판다리아  ·  PC 진단 및 추천 설정",1000,606){
@@ -44,10 +46,10 @@ sealed class TuningPage:Studio {
     profileNote=L(proposal,"",2,38,958,27,14,Ui.White,true);
     var head=Box(proposal,0,69,962,28,Design.Shade);
     L(head,"선택     변경할 항목",10,0,205,28,13,Design.Sub);
-    L(head,"현재 저장값",259,0,130,28,13,Design.Sub);
+    L(head,"현재 / 저장값",259,0,130,28,13,Design.Sub);
     L(head,"제안값",422,0,115,28,13,Design.Sub);
     L(head,"적용 범위",566,0,355,28,13,Design.Sub);
-    var names=new[]{"봇 접속 설정 인원","로컬 AI 대화"}.Concat(TuningKeys.Labels).Concat(new[]{"로컬 AI 스레드","맵 스레드"}).ToArray();
+    var names=new[]{"접속 봇 총인원","로컬 AI 대화"}.Concat(TuningKeys.Labels).Concat(new[]{"로컬 AI 스레드","맵 스레드"}).ToArray();
     for(int i=0;i<use.Length;i++){
       int index=i;
       var row=Box(proposal,0,100+i*35,962,33,Design.Card);
@@ -62,6 +64,10 @@ sealed class TuningPage:Studio {
       L(row,"→",386,0,31,33,16,Interior.Soft);
       target[i]=L(row,"—",422,0,130,33,16,Interior.Gold,true);
       note[i]=L(row,"",566,0,386,33,13,Design.Sub);
+      if(index==0){
+        inspectBudget=B(row,"배치 조회","refresh",1,826,1,126,31,InspectBudget,13);
+        inspectBudget.Visible=false;
+      }
     }
     fileNote=L(proposal,"",2,380,958,39,13,Interior.Soft);
     log=Box(this,19,118,962,420,Design.Canvas);
@@ -72,7 +78,7 @@ sealed class TuningPage:Studio {
     },14);
     grid=Put(log,new SettingsGrid(),0,47,962,269);
     grid.Columns.Clear();
-    string[] titles={"측정 시각","CPU","RAM","GPU","VRAM","월드","게임","접속 봇","설정 봇","AI"};
+    string[] titles={"측정 시각","CPU","RAM","GPU","VRAM","월드","게임","접속 봇","봇 구동값","AI"};
     int[] widths={178,85,85,85,85,85,85,83,80,70};
     for(int i=0;i<titles.Length;i++)grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=titles[i],ReadOnly=true,Width=widths[i],SortMode=DataGridViewColumnSortMode.NotSortable});
     grid.AccessibleName="측정 기록. 행을 고르면 당시 저장된 서버와 게임 설정이 표시됩니다.";
@@ -117,7 +123,7 @@ sealed class TuningPage:Studio {
         reason+"\r\n현재 "+n+"개  →  다음 시작 예상 "+proposed+"개\r\n\r\n"+
         "서버를 켜기 전에 실제 설정을 다시 확인하고, 값이 다르면 원본을 백업한 뒤 맵 스레드만 바꿉니다.\r\n"+
         "봇 사용 중 여러 스레드에서 멈춘 사례가 있어 1개로 제한합니다.\r\n"+
-        "봇 0명 설정에서는 사용 가능한 물리 코어가 4개 미만이면 1개, 4~7개면 2개, 8개 이상이면 4개입니다.\r\n"+
+        "봇 구동값이 0이면 사용 가능한 물리 코어가 4개 미만이면 1개, 4~7개면 2개, 8개 이상이면 4개입니다.\r\n"+
         "월드 설정에서 맵 스레드를 직접 바꾸면 자동 조절을 중단합니다.";
       using(var review=new Review("맵 스레드 자동 조절",was?"자동 조절을 끌까요?":"다음 월드 시작부터 자동으로 맞출까요?",
         detail+"\r\n\r\n봇 수와 AI 설정, 실행 중인 월드는 바꾸지 않습니다.",action,null)){
@@ -150,17 +156,28 @@ sealed class TuningPage:Studio {
   async void Diagnose(bool first){
     if(Busy||loading)return;
     if(log.Visible){ReloadLog();return;}
+    var recent=savedCountReport;var recentTier=appliedProfile;
+    savedCountReport=null;appliedProfile=null;
     loading=true;mapAuto.Enabled=refresh.Enabled=proposal.Enabled=save.Enabled=history.Enabled=false;
     try{
       Status("설정 파일과 실행 상태를 확인합니다.");
       string game=owner.SelectedGame;
       var state=await Task.Run(()=>new TuningState(root,game));
       if(IsDisposed||Disposing)return;
-      data=state;touched=false;Reading();
+      if(state.WorldOn){
+        try{
+          var placement=await owner.OnlineZones(true);
+          if(IsDisposed||Disposing)return;
+          state.Attach(placement,owner.FieldSample);
+        }catch{state.Attach(null,owner.FieldSample);state.PlacementIssue="배치 확인 실패 · 다시 진단";}
+      }
+      else if(state.CanReadOffline&&recent!=null&&recent.Population!=null&&!state.Reserved&&state.WorldIssue==null)
+        state.Attach(recent,null);
+      data=state;touched=recentTier!=null;Reading();
       string explanation;
       suggested=TuningProfile.Suggest(owner.Measures,Environment.ProcessorCount,out explanation);
       reason.Text=explanation;Tips.SetToolTip(reason,explanation);
-      SelectProfile(suggested);
+      SelectProfile(recentTier!=null?Array.IndexOf(TuningProfile.Choices,recentTier):suggested);
     }catch(Exception ex){
       data=null;profile=null;
       if(!IsDisposed&&!Disposing)Error(ex);
@@ -168,6 +185,63 @@ sealed class TuningPage:Studio {
     finally{
       loading=false;
       if(!IsDisposed&&!Disposing){refresh.Enabled=history.Enabled=true;proposal.Enabled=data!=null;ShowMapAuto();Buttons();}
+    }
+  }
+  async void InspectBudget(){
+    if(Busy||loading||data==null||!data.CanReadOffline||!Confirm("현재 배치를 확인하려고 이 서버의 DB만 잠시 켰다가 종료합니다.\n월드와 게임은 실행하지 않습니다. 계속할까요?"))return;
+    var state=data;var work=new WorkReport();
+    var prior=use.Select(b=>b.Checked).ToArray();var selected=profile;
+    try{
+      loading=true;BeginWork(work,true);mapAuto.Enabled=save.Enabled=proposal.Enabled=history.Enabled=refresh.Enabled=criteria.Enabled=false;
+      Status("저장된 배치와 결투·도시 지점을 확인합니다.",-1);
+      var fields=await Task.Run(()=>new Core(work){Root=root}.QueryFields(true));
+      work.Check();state.Doc.EnsureSame(new ServerRuntime(root).WorldConf);
+      state.Attach(fields,null);
+    }catch(Exception ex){state.PlacementIssue="배치 조회 실패 · 다시 확인";Error(ex);}
+    finally{
+      EndWork();loading=false;refresh.Enabled=history.Enabled=criteria.Enabled=proposal.Enabled=true;
+      SelectAfterInspect(selected,prior);
+      ShowMapAuto();Buttons();
+    }
+  }
+  void SelectAfterInspect(TuningProfile selected,bool[] prior){
+    if(Busy)return;
+    SelectProfile(Array.IndexOf(TuningProfile.Choices,selected));
+    choosing=true;
+    try{for(int i=1;i<use.Length;i++)if(use[i].Enabled)use[i].Checked=prior[i];}
+    finally{choosing=false;}
+    ThreadRows(false);
+  }
+  void BudgetRow(){
+    var goal=data.Proposal(profile);
+    var now=data.Budget;
+    bool request=data.CanReadOffline&&now==null&&!data.Reserved&&data.WorldIssue==null;
+    inspectBudget.Visible=request;
+    note[0].Width=request?250:386;
+    string message;
+    if(data.Reserved)message="예약 대기 · 봇 설정에서 확인";
+    else if(request)message=data.PlacementIssue??"DB에서 저장 배치 확인";
+    else if(data.PlacementIssue!=null)message=data.PlacementIssue;
+    else if(profile==null)message="사양을 선택하세요.";
+    else if(goal==null&&data.Live!=null&&data.Live.Other>=BotBudget.Number(profile.Values[0]))message="기타 봇만으로 목표 이상 · 직접 확인 필요";
+    else if(goal==null)message="배치 조건 또는 접속 현황 확인 필요";
+    else{
+      message=(goal.Follow?"필드당 ":"필드 ")+goal.Field+"   결투 "+goal.Duel+"   도시 "+goal.City+
+        (data.Live!=null?"   + 기타 "+data.Live.Other:"   ·   기타 미측정");
+      if(data.Values[0]=="0")message+="   ·   체크 시 켜짐";
+      else if(!use[0].Enabled)message+="   ·   동일";
+    }
+    current[0].Text=data.Live!=null?"실측 "+data.Live.Total+"명":data.WorldOn||!data.CanReadOffline?"확인 불가":now==null?"서버 꺼짐":now.Follow?"필드당 "+now.Field+"명":"배치 "+now.Total+"명";
+    target[0].Text=profile==null?"—":"목표 "+profile.Values[0]+"명";
+    note[0].Text=message;
+    var help=(now==null?"":now.Summary+"\n")+(data.Live==null?"서버가 꺼진 경우 기본 배치만 비교합니다.":data.Live.Text)+
+      "\n"+message+"\n기타 인원과 활성 지역 수에 따라 접속 총원은 달라집니다.";
+    Tips.SetToolTip(use[0],help);Tips.SetToolTip(current[0],help);Tips.SetToolTip(note[0],help);use[0].AccessibleDescription=help;
+    if(profile!=null){
+      var expected=data.Projection(goal);
+      profileNote.Text=(data.Live!=null?data.Live.Text:"실제 접속 수 "+(data.WorldOn?"확인 불가":"미측정"))+
+        (expected!=null?"   ·   유저 필드 "+expected.Zones+"곳   ·   변경 시 "+(expected.Expected+data.Live.Other)+"명 예상":
+        data.WorldOn?"   ·   진단 시점 기준":now!=null&&now.Follow?"   ·   유저 필드 1곳과 결투 전 지점 가정":"   ·   서버가 꺼져 있으면 기본 배치로 비교합니다.");
     }
   }
   void SelectProfile(int n){
@@ -189,10 +263,11 @@ sealed class TuningPage:Studio {
         use[i].Enabled=ok;use[i].Checked=ok&&!optIn;
         string text=profile==null?"비교안 선택 대기":!data.Allowed[i]?i>=2&&data.Active?"게임 종료 후 다시 진단":"기존 파일 또는 값 확인 필요":
           i==1&&profile.AI&&data.OtherModel?"별도 모델 보호 · 월드 설정에서 확인":i==1&&profile.AI&&!data.ModelPresent?"간편 설치에서 모델 먼저 확인":!ok&&i==1&&profile.AI&&(data.Chat==null||data.Whisper==null)?"대화 설정 확인 필요":
-          !ok?"동일 · 유지":optIn?"현재 꺼짐 · 직접 체크해야 켜집니다":i==0?"설정 인원입니다. 실제 접속 수와 다를 수 있습니다.":
+          !ok?"동일 · 유지":optIn?"현재 꺼짐 · 직접 체크해야 켜집니다":i==0?"접속 총인원 목표":
           i==1?profile.AI?"일반 대화·귓속말 응답 포함":"로컬 AI만 끔 · 기존 모델 유지":TuningKeys.Graphics[i-2]+"   ·   다음 게임 실행";
         note[i].Text=text;Tips.SetToolTip(use[i],text);Tips.SetToolTip(note[i],text);
       }
+      BudgetRow();
       ThreadRows(true);
       fileNote.Text=(data.WorldIssue??"서버는 월드 설정과 같은 검증·백업을 거칩니다.")+"    "+(data.GameIssue??"그래픽은 한국어·접속 주소와 별도로 저장합니다.")+
         "\r\n"+(data.Values[1]=="0"?"기존 AI 끄기를 유지합니다. 켜려면 직접 체크하세요.":"직접 고른 사양과 체크 상태는 다시 진단하기 전까지 유지합니다.");
@@ -244,7 +319,7 @@ sealed class TuningPage:Studio {
       "선택 적용은 체크한 항목만 바꿉니다. 맵 자동은 별도로 켜고 끌 수 있습니다.\r\n"+
       "로컬 AI는 8.1 설정 설명에 따라 물리 코어 수의 절반을 비교값으로 사용합니다. 홀수는 내림, 최소 1개입니다. 코어 수 미확인, AI 꺼짐 또는 별도 모델이면 제안하지 않습니다.\r\n"+
       "맵은 물리 코어와 사용 가능한 CPU 중 작은 값이 4 미만이면 1개, 4~7이면 2개, 8 이상이면 4개를 제안합니다. 봇 사용 중에는 4개에서 응답이 멈춘 사례를 고려해 1개로 제한합니다. 사양을 확인하지 못하면 유지합니다.\r\n\r\n"+
-      "봇 수는 서버 설정값입니다. 여러 지역에 상시 배치된 봇이 많으면 부가 설정의 ‘지역 배치’도 확인하세요. PC 최적화는 실행 중 런처 효과와 이미지 캐시만 줄입니다.";
+      "봇 수는 접속 총원 비교 목표입니다. 실측 기타 인원을 빼고 필드·결투·도시에 7 대 2 대 1로 나눕니다. 꺼 둔 종류는 제외합니다. 유저 위치 우선은 현재 유저가 있는 필드 수로 나눕니다. 서버가 꺼져 있으면 기타 인원은 미측정입니다. 유저 필드가 없거나 서버가 꺼져 있으면 필드 한 곳 기준으로 비교합니다. 여러 지역과 대기열의 변화로 총원이 달라질 수 있습니다. 서버가 켜져 있으면 다음 시작에 적용을 예약합니다.";
     using(var review=new Review("추천 기준","판다리아 통합 런처의 비교 기준입니다.",text,null,null))review.ShowDialog(this);
   }
   void SwitchLog(){
@@ -276,7 +351,7 @@ sealed class TuningPage:Studio {
     if(i<0||i>=records.Length){logDetail.Text="표시할 측정 기록이 없습니다.";return;}
     var v=records[i].Split('\t');
     logDetail.Text="월드 "+v[7]+"  ·  "+v[9]+"  ·  접속 유저 "+v[11]+"  ·  동적 관리 "+TuningState.Show(1,v[23])+"  ·  배치 "+v[18]+"  ·  맵 스레드 "+v[26]+"  ·  AI 스레드 "+v[28]+
-      "\r\n봇 설정 "+v[19]+"  ·  AI "+TuningState.Show(1,v[20])+"  ·  일반 대화 "+TuningState.Show(1,v[21])+"  ·  귓속말 "+TuningState.Show(1,v[22])+"  ·  런처 절약 "+v[13]+
+      "\r\n봇 구동값 "+v[19]+"  ·  AI "+TuningState.Show(1,v[20])+"  ·  일반 대화 "+TuningState.Show(1,v[21])+"  ·  귓속말 "+TuningState.Show(1,v[22])+"  ·  런처 절약 "+v[13]+
       "\r\n게임 저장값    시야 거리 "+v[33]+"    입자 밀도 "+v[34]+"    환경 세부 묘사 "+v[35]+"    그림자 해상도 "+v[36]+
       "\r\nPC "+v[37]+"   ·   월드 "+v[38]+"   ·   저장값과 실행 중인 값이 다를 수 있습니다.";
   }
@@ -289,16 +364,19 @@ sealed class TuningPage:Studio {
     try{
       BeginWork(w,true);mapAuto.Enabled=save.Enabled=proposal.Enabled=history.Enabled=refresh.Enabled=criteria.Enabled=false;
       Status("변경 전 파일과 상태를 다시 확인합니다.",-1);
+      if(selected[0])state.ConfirmSample(owner.FieldSample);
       var plan=await Task.Run(()=>new TuningPlan(state,pick,selected));
       w.Check();
       using(var review=new Review("추천 설정 확인","이 값을 적용하시겠습니까?",plan.Preview,"선택 적용",null)){
         if(review.ShowDialog(this)!=DialogResult.OK){Status("취소했습니다. 설정은 바뀌지 않았습니다.");return;}
       }
-      await Task.Run(()=>plan.Prepare(w));w.Check();NoCancel();
+      await Task.Run(()=>plan.Prepare(w));w.Check();
+      if(selected[0])state.ConfirmSample(owner.FieldSample);
+      NoCancel();
       string result=await Task.Run(()=>plan.Commit(w));
-      applied=true;
+      applied=true;appliedProfile=pick;savedCountReport=plan.Persisted;
       bool unverified=plan.Server!=null&&plan.Server.Reload&&!plan.Server.Verified;
-      string note=unverified?"저장 완료 · 리로드 확인 필요":plan.Server!=null&&plan.Server.Waiting.Count>0?"다음 서버 재실행 시 적용됩니다":"선택한 설정의 저장을 확인했습니다.";
+      string note=unverified?"저장 완료 · 리로드 확인 필요":plan.PopulationQueued?"봇 배치 예약 완료 · 다음 월드 시작 전 적용":plan.PopulationApplied||plan.Server!=null&&plan.Server.Waiting.Count>0?"다음 서버 재실행 시 적용됩니다":"선택한 설정의 저장을 확인했습니다.";
       Status(note,unverified?0:100);
       using(var done=new Review("추천 설정 결과",note,result,null,Path.Combine(root,@"KO_Patch\backup")))done.ShowDialog(this);
     }catch(Exception ex){Error(ex);}

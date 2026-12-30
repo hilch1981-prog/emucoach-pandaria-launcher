@@ -40,7 +40,7 @@ sealed partial class Hub {
     return c;
   }
   void World(Panel p){
-    favoriteTab=B(p,"주요 설정","conf",1,0,0,132,37,()=>WorldTab(false),14);
+    favoriteTab=B(p,"주요 설정","conf",1,0,0,132,37,()=>{if(botsOnly)PickPeople(true);else WorldTab(false);},14);
     allTab=B(p,"전체 설정","log",3,137,0,164,37,()=>WorldTab(true),14);
     openChanges=B(p,"변경 0","check",3,306,0,119,37,()=>{WorldTab(true);PickTopic("전체");searchWorld.Clear();category.SelectedIndex=0;onlyChanges.Checked=true;FilterWorld();},14);
     reloadWorld=B(p,"다시 읽기","refresh",3,443,0,135,37,Reread,14);
@@ -52,7 +52,7 @@ sealed partial class Hub {
     foreach(var f in WorldOptions.Fields){
       var row=Box(favorites,(n%2)*395,(n/2)*51,385,47,Design.Card);
       var title=L(row,f.Label,12,0,218,23,15,Ui.White,true);
-      var desc=L(row,f.Key=="PlayerBots.PlayerbotAmount"?"설정값 0~1,000명":f.Hint,12,23,228,23,12,Design.Sub);
+      var desc=L(row,f.Key=="PlayerBots.PlayerbotAmount"?"0으로 끄기":f.Hint,12,23,228,23,12,Design.Sub);
       var key=f.Key;
       Control field;
       if(f.Key=="AllowTwoSide.Interaction.Group"){
@@ -69,8 +69,8 @@ sealed partial class Hub {
         var input=ValueInput(row,258,7,116,f.Label,13);
         if(key=="PlayerBots.PlayerbotAmount"){
           title.Width=desc.Width=132;
-          var layout=B(row,"지역 배치","",1,146,6,101,35,ChooseBotLayout,14);
-          layout.AccessibleDescription="지역별 봇 인원 미리보기와 저장. 서버 종료 후 사용할 수 있습니다.";
+          var layout=B(row,"인원 설정","",1,146,6,101,35,()=>home.OpenBotCounts(),14);
+          layout.AccessibleDescription="필드봇, 결투봇과 대도시봇 인원을 조정합니다. 월드가 실행 중이면 다음 시작에 예약할 수 있습니다.";
           Tips.SetToolTip(layout,layout.AccessibleDescription);
           input.Width-=21;
           var rule=f;
@@ -84,7 +84,7 @@ sealed partial class Hub {
           var up=B(input.Parent,"","up",2,90,0,23,15,()=>step(1));
           var dn=B(input.Parent,"","down",2,90,15,23,16,()=>step(-1));
           up.Bare=dn.Bare=true;up.TabStop=dn.TabStop=false;
-          up.AccessibleName="봇 1명 늘리기";dn.AccessibleName="봇 1명 줄이기";
+          up.AccessibleName="봇 구동값 1 늘리기";dn.AccessibleName="봇 구동값 1 줄이기";
           input.EnabledChanged+=(s,e)=>up.Enabled=dn.Enabled=input.Enabled;
           input.KeyDown+=(s,e)=>{
             if(e.KeyCode==Keys.Down||e.KeyCode==Keys.Up){
@@ -106,8 +106,8 @@ sealed partial class Hub {
     B(aiRow,"모델 파일 선택","folder",2,596,7,172,38,ModelFile,14);
     B(favorites,"배율 1배","world",3,0,316,113,38,()=>Preset("Rate.","1"),14);
     B(favorites,"경험치 3배","play",3,119,316,127,38,()=>Preset("Rate.XP.","3"),14);
-    var hundred=B(favorites,"봇 100명","gm",3,252,316,119,38,()=>PutWorld("PlayerBots.PlayerbotAmount","100"),14);
-    Tips.SetToolTip(hundred,"봇 설정값만 100으로 편집합니다. 접속 인원이 많으면 ‘지역 배치’도 확인하세요.");
+    var hundred=B(favorites,"구동값 100","gm",3,252,316,119,38,()=>PutWorld("PlayerBots.PlayerbotAmount","100"),14);
+    Tips.SetToolTip(hundred,"봇 구동값만 100으로 편집합니다. 실제 총원은 메인 → 봇 설정에서 조정합니다.");
     var workers=B(favorites,"맵 스레드","conf",3,377,316,124,38,()=>{
       WorldTab(true);PickTopic("전체");onlyChanges.Checked=false;category.SelectedIndex=0;
       searchWorld.Text=MapWorkers.Key;FilterWorld();
@@ -125,7 +125,7 @@ sealed partial class Hub {
     if(all&&catalogue==null)MakeCatalogue(panels[3]);
     favorites.Visible=!all&&!botsOnly;
     if(!all&&catalogue!=null)catalogue.Visible=false;
-    favoriteTab.Kind=all?3:1;allTab.Kind=all?1:3;
+    favoriteTab.Kind=all||botsOnly&&!countView?3:1;allTab.Kind=all?1:3;
     favoriteTab.Invalidate();allTab.Invalidate();
     if(!TopLevel)ArrangeInside();else LayoutCatalogue();
     if(all){FilterWorld();catalogue.Visible=true;searchWorld.Focus();}
@@ -175,9 +175,9 @@ sealed partial class Hub {
       }
       WorldRow modelRow;
       if(Lookup("PlayerBots.AI.Model",out modelRow))originals["PlayerBots.AI.Model"]=rt.Get("PlayerBots.AI.Model");
-      allTab.Text=(botsOnly?"봇 설정 ":"전체 설정 ")+TotalRows;allTab.AccessibleName=allTab.Text;
+      allTab.Text=botsOnly?"세부 설정":"전체 설정 "+TotalRows;allTab.AccessibleName=allTab.Text;
       int duplicate=doc.Rows.Count(x=>x.Duplicate);
-      worldHint.Text="금색 칸은 설정값입니다. 실제 접속 봇이 많으면 서버 종료 후 ‘지역 배치’를 확인하세요.";
+      worldHint.Text="봇 구동값은 접속 상한이 아닙니다. 메인 → 봇 설정에서 필드·결투·대도시 인원을 조정하세요.";
       if(doc.Other>0)worldHint.Text="별도 형식 "+doc.Other+"줄은 원본에 보존합니다. 전체 설정에서 읽은 항목을 확인하세요.";
       Tips.SetToolTip(allTab,"활성 설정 "+doc.Rows.Count+"줄 · 중복 또는 대소문자 충돌 "+duplicate+"줄 · 주석과 예시는 제외");
       ModelDescription();

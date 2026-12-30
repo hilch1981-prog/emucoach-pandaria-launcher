@@ -270,7 +270,9 @@ sealed class ServerRuntime {
       Info[0] = t == "1" ? "전쟁 (PvP)" : t == "0" || t == "4" ? "일반 (PvE)" : t == "6" ? "역할 수행" : t == "8" ? "역할 수행 전쟁" : t == "16" ? "자유 전투" : t;
       Info[1] = Get("MaxPlayerLevel") + " 레벨";
       Info[2] = Get("Rate.XP.Kill") + "배";
-      Info[3] = Get("PlayerBots.PlayerbotAmount") + "명";
+      int botSwitch;
+      Info[3] = !int.TryParse(Get("PlayerBots.PlayerbotAmount"),out botSwitch)||botSwitch<0?"확인 불가":
+        botSwitch==0||Get("PlayerBots.PlayerbotEnableWorld")=="0"?"꺼짐":"인원 조정";
       Info[4] = ai=="1"?"켜짐":ai=="0"?"꺼짐":"확인 불가";
     } catch (Exception e) { Problem = e.Message; for(int i=0;i<Info.Length;i++)Info[i]="확인 불가"; }
     Verify(force);

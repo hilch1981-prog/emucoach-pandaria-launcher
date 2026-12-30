@@ -53,6 +53,50 @@ sealed class TuningState {
   internal readonly bool[] Allowed=new bool[Count];
   internal readonly string OriginalGame,GameHash,GameIssue,WorldIssue;
   internal readonly bool ModelPresent,Active,OtherModel;
+  internal readonly bool WorldOn,CanReadOffline;
+  internal readonly int WorldPid;
+  internal FieldReport Placement;
+  internal BotLive Live;
+  internal BotPopulation.Location Seen;
+  internal int ActiveFields{get{return Seen==null?0:Seen.Zones;}}
+  internal BotPopulation.Location Projection(BotBudget target){
+    return target==null||!target.Follow||Seen==null?null:Placement.Population.Build(target).Recount(Seen);
+  }
+  internal string PlacementIssue;
+  internal bool Reserved;
+  internal BotBudget Budget{get{return Placement!=null&&Placement.Population!=null?Placement.Population.Current:null;}}
+  internal void Attach(FieldReport report,Snap s){
+    var now=DateTime.UtcNow;
+    Placement=report;Live=WorldOn&&s!=null&&s.WorldPid==WorldPid?BotLive.From(s,now):null;
+    Seen=null;PlacementIssue=null;
+    if(Budget==null){PlacementIssue=report==null?"DB 배치 조회 필요":report.PopulationIssue??"배치 확인 불가";return;}
+    if(Reserved){PlacementIssue="봇 배치 예약 중 · 봇 설정에서 확인";return;}
+    if(Read("PlayerBots.PlayerbotEnableWorld")!="1"){PlacementIssue="필드 봇 꺼짐 · 기존 설정 유지";return;}
+    if(Budget.Follow&&!BotLayout.ReadyForDynamic(Doc)){PlacementIssue="동적 관리 설정 확인 필요";return;}
+    if(WorldOn){
+      if(Live==null){PlacementIssue="실시간 인원 확인 후 다시 진단";return;}
+      if(Live.Unknown>0){PlacementIssue="역할 미확인 "+Live.Unknown+"명 · 다시 진단";return;}
+      if(Budget.Follow){
+        var areas=Placement.Population.Active(report,s,now);
+        if(areas==null){PlacementIssue="유저 위치 확인 후 다시 진단";return;}
+        Seen=areas;
+      }
+    }else if(!CanReadOffline)PlacementIssue="서버 시작 또는 종료 후 다시 진단";
+    if(Budget.Total==0)PlacementIssue="모든 배치 꺼짐 · 직접 설정 필요";
+  }
+  internal BotBudget Proposal(TuningProfile profile){
+    if(profile==null||!Allowed[0]||Reserved||WorldIssue!=null||Budget==null||PlacementIssue!=null||WorldOn&&Live==null)return null;
+    return BotAdvisor.Pick(Budget,BotBudget.Number(profile.Values[0]),Live,ActiveFields);
+  }
+  internal void ConfirmSample(Snap s){
+    if(!WorldOn)return;
+    var now=DateTime.UtcNow;
+    var observed=BotLive.From(s,now);
+    var areas=Budget.Follow?Placement.Population.Active(Placement,s,now):null;
+    if(observed==null||Live==null||s.WorldPid!=WorldPid||observed.Unknown!=0||observed.Other!=Live.Other||
+       Budget.Follow&&(areas==null||!areas.SameAreas(Seen)))
+      throw new IOException("접속 현황이나 배치 기준이 달라졌습니다. 다시 진단해 주세요.");
+  }
   internal readonly string Whisper,Chat;
   internal static bool CanSet(string text,string key){
     if(text==null||text.Contains("\0")||!TuningKeys.Graphics.Contains(key))return false;
@@ -71,6 +115,8 @@ sealed class TuningState {
       if(rt.Issue!=null)throw new IOException();
       SafeFiles.NoLinks(root,rt.WorldConf);
       Doc=WorldDocument.Open(rt.WorldConf);
+      WorldOn=rt.World.Ready&&rt.Sql.Ready;CanReadOffline=!rt.Busy;WorldPid=rt.World.Pid;
+      Reserved=PendingBots.Stamp(root)!=null;
       MapBudget=ThreadAdvice.Available(rt.Get("UseProcessors"));
       var amount=Read(MapWorkers.Bots);var flag=Read(Kanana.Flag);
       if(amount!=null){Allowed[0]=true;Values[0]=amount;}
@@ -120,6 +166,10 @@ sealed class TuningState {
   }
   internal bool Possible(int index,TuningProfile preset){
     if(index<0||index>=AiSlot||!Allowed[index])return false;
+    if(index==0){
+      var planned=Proposal(preset);
+      return planned!=null&&(Values[0]=="0"||!planned.Same(Budget));
+    }
     if(index==1&&preset.AI&&(Chat==null||Whisper==null||!ModelPresent||OtherModel))return false;
     return Values[index]!=preset.Values[index]||index==1&&preset.AI&&(Chat!="1"||Whisper!="1");
   }
@@ -137,6 +187,9 @@ sealed class TuningPlan {
   internal readonly Snapshot ClientBackup;
   internal readonly List<string> Selected=new List<string>();
   internal bool ClientSaved,Restored;
+  internal readonly BotBudget Planned;
+  internal bool PopulationApplied,PopulationQueued;
+  internal FieldReport Persisted;
   internal TuningPlan(TuningState state,TuningProfile preset,bool[] selected){
     State=state;Preset=preset;
     if(!TuningProfile.Choices.Contains(preset)||selected==null||(selected.Length!=6&&selected.Length!=TuningState.Count)||!selected.Any(x=>x))
@@ -158,7 +211,13 @@ sealed class TuningPlan {
       }
       if(!state.Possible(i,preset))throw new IOException("수정할 값을 다시 확인하세요.");
       string value=preset.Values[i];
-      if(i==0)edits.Add(MapWorkers.Bots,value);
+      if(i==0){
+        Planned=state.Proposal(preset);
+        if(Planned==null)throw new IOException("접속 총원 기준을 다시 확인하세요.");
+        // Positive PlayerbotAmount is not a limit. Only re-enable when the
+        // user explicitly checks the opt-in row with the old switch at zero.
+        if(state.Values[0]=="0")edits.Add(MapWorkers.Bots,value);
+      }
       else if(i==1){
         enable=preset.AI;
         if(state.Values[1]!=value)edits.Add(Kanana.Flag,value);
@@ -173,6 +232,19 @@ sealed class TuningPlan {
       }
     }
     var body=new StringBuilder(preset.Name+" 비교안   ·   체크한 항목만 변경합니다.\r\n");
+    if(Planned!=null){
+      body.AppendLine().AppendLine("접속 봇 목표 "+preset.Values[0]+"명  ·  하드웨어별 비교 기준");
+      body.AppendLine(BotAdvisor.Explain(state.Placement.Population,Planned,state.Live,state.WorldOn,true));
+      var forecast=state.Projection(Planned);
+      if(state.Live==null)body.AppendLine("서버 꺼짐 · 실제 총원과 기타 봇은 미측정입니다."+(Planned.Follow?" 유저 필드 1곳과 결투 지점 전체를 가정합니다.":""));
+      else{
+        if(forecast!=null)body.AppendLine("진단 시 유저 필드 "+forecast.Zones+"곳   ·   "+forecast.Summary+
+          "\r\n"+(forecast.Zones==0?"유저 필드가 없어 필드 한 곳에 배치할 수량으로 제안합니다. ":"")+"지역이 바뀌면 활성화할 결투 지점과 필드 수가 달라집니다. 모든 결투 지점 몫을 남겨 계산했습니다.");
+        body.AppendLine("배치 예상 "+(forecast==null?Planned.Total:forecast.Expected)+"명 + 측정한 기타 "+state.Live.Other+
+          "명   =   "+((forecast==null?Planned.Total:forecast.Expected)+state.Live.Other)+"명 예상");
+      }
+      if(state.Values[0]=="0")body.AppendLine("직접 체크한 봇 기능을 다시 켭니다.");
+    }
     if(edits.Any()){
       Server=new WorldSave(state.Root,state.Doc,edits,enable,enable?Kanana.Target(state.Root):null);
       body.AppendLine().AppendLine(Server.Title).AppendLine(Server.Summary());
@@ -199,6 +271,15 @@ sealed class TuningPlan {
       throw new IOException("미리보기 후 Config.wtf가 바뀌었습니다. 다시 진단하세요.");
   }
   internal void Prepare(WorkReport work){
+    if(Planned!=null){
+      var rt=new ServerRuntime(State.Root);rt.Poll();
+      BotStore.CheckConfig(rt,State.Doc,Planned);
+      if(State.WorldOn?(!rt.World.Ready||rt.World.Pid!=State.WorldPid):rt.Busy)throw new IOException("서버 상태가 달라졌습니다. 다시 진단하세요.");
+      if(PendingBots.Stamp(State.Root)!=null)throw new IOException("기존 예약을 먼저 확인하세요.");
+      var verified=new Core(work){Root=State.Root}.QueryFields(!State.WorldOn).Population;
+      if(verified==null||verified.Fingerprint!=State.Placement.Population.Fingerprint)
+        throw new IOException("DB 배치가 변경되었습니다. 다시 진단하세요.");
+    }
     if(ClientText!=null)CheckGame();
     if(Server==null)return;
     if(Server.Changes.ContainsKey(ThreadAdvice.AI)&&
@@ -230,6 +311,20 @@ sealed class TuningPlan {
         ClientBackup.Note("선택한 그래픽 설정 "+Selected.Count+"개를 저장하고 확인했습니다.");
       }
       if(Server!=null){Server.Commit(work);MapWorkers.ManualChange(Server);}
+      if(Planned!=null){
+        var doc=State.Doc;
+        if(Server!=null&&Server.Written){
+          doc=WorldDocument.Open(Server.Rt.WorldConf);
+          if(doc.Fingerprint!=Server.SavedHash)throw new IOException("저장된 월드 설정을 확인하세요.");
+        }
+        if(!Planned.Same(State.Budget)){
+          var job=new Core(work){Root=State.Root};
+          job.SaveBotBudget(doc,State.Placement.Population,Planned,State.WorldOn);
+          PopulationQueued=job.BotReserved;PopulationApplied=job.ZoneVerified;
+          Persisted=job.VerifiedFields;
+          if(!PopulationQueued&&!PopulationApplied)throw new IOException("배치 저장을 확인하지 못했습니다.");
+        }
+      }
     }catch(Exception ex){
       if(ClientSaved&&(Server==null||!Server.Written)){
         try{
@@ -247,10 +342,13 @@ sealed class TuningPlan {
           }
         }catch{Restored=false;}
       }
-      throw new IOException(ex.Message+(ClientSaved?Restored?"\n게임 설정 원복 확인":"\n게임 설정 확인 필요   "+ClientBackup.Where:"")+
+      throw new IOException(ex.Message+(Planned==null?"":"\n봇 배치 결과는 봇 설정에서 다시 확인하세요."+
+        (Server!=null&&Server.Written?" 월드 설정 파일은 저장되었습니다.":""))+(ClientSaved?Restored?"\n게임 설정 원복 확인":"\n게임 설정 확인 필요   "+ClientBackup.Where:"")+
         (Server!=null&&Server.Backup.Used?"\n월드 백업   "+Server.Backup.Where:""),ex);
     }
     var result=new StringBuilder();
+    if(PopulationQueued||PopulationApplied)result.AppendLine(PopulationQueued?"봇 배치 예약 저장 · 다음 런처 월드 시작 직전에 검증 후 적용":"봇 배치 DB 저장·재확인 완료 · 다음 월드 시작 시 적용")
+      .AppendLine(Planned.Summary).AppendLine(Planned.TotalLabel);
     if(Server!=null)result.AppendLine(Server.Report()).AppendLine(Server.Outcome);
     if(ClientSaved)result.AppendLine().AppendLine("게임 그래픽 "+Selected.Count+"개 저장·재확인 완료   ·   다음 게임 실행 시 사용").AppendLine("게임 백업   "+ClientBackup.Where);
     return result.ToString();

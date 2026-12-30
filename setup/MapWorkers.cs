@@ -59,7 +59,7 @@ static class MapWorkers {
        !int.TryParse(rt.Get(Bots),NumberStyles.None,CultureInfo.InvariantCulture,out bots))return 0;
     int n=ThreadAdvice.ForMaps(cores,logical,available,bots,maps);
     if(n>0)note="물리 "+cores+"코어 · 논리 "+logical+"개 · 사용 가능 "+available+"코어 · "+
-      (bots>0?"봇 "+bots+"명 설정 · 안정성 우선":"봇 0명 설정 · CPU 기준");
+      (bots>0?"봇 구동값 "+bots+" · 안정성 우선":"봇 구동값 0 · CPU 기준");
     return n;
   }
   internal static string InstallTarget(ServerRuntime rt,bool auto){

@@ -464,7 +464,7 @@ Transmogrification.EnableSetInfo	B	true	형상변환 사용자 지정 설정	세
 Transmogrification.SetNpcText	I	601084	형상변환 사용자 지정 설정	세트 기능을 켜거나 끕니다. 완전히 끄려면 Transmogrification.h를 확인하십시오.		-	세트 NPC 문구
 Transmogrification.SetCostModifier	F	0	형상변환 사용자 지정 설정	세트 기능을 켜거나 끕니다. 완전히 끄려면 Transmogrification.h를 확인하십시오.		-	세트 비용 배율
 Transmogrification.SetCopperCost	I	0	형상변환 사용자 지정 설정	세트 기능을 켜거나 끕니다. 완전히 끄려면 Transmogrification.h를 확인하십시오.		-	세트 비용 · 구리
-PlayerBots.PlayerbotAmount	i	300	플레이어봇 설정	접속시킬 플레이어봇 수입니다. 원본 설명의 상한은 5,000명이고 런처 입력은 기존과 같이 1,000명까지입니다.		4fb8	봇 접속 설정 인원
+PlayerBots.PlayerbotAmount	i	300	플레이어봇 설정	0이면 봇 생성이 꺼집니다. 이 값은 접속 총원을 제한하지 않습니다. 필드·결투·대도시 배치는 봇 설정의 인원 설정에서 조정하세요.		4fb8	봇 구동값 (0은 끄기)
 PlayerBots.PlayerbotEnableAlts	b	1	플레이어봇 설정			50f7	부캐 봇 사용
 PlayerBots.PlayerbotEnableLfg	b	1	플레이어봇 설정			50f8	던전 찾기 봇
 PlayerBots.PlayerbotEnableBg	b	1	플레이어봇 설정			50f9	전장 봇

@@ -24,6 +24,8 @@ sealed class BotField {
 sealed class FieldReport {
   internal readonly List<BotField> Fields=new List<BotField>();
   internal BotLayout Profile;
+  internal BotPopulation Population;
+  internal string PopulationIssue;
   internal bool Standard;
   internal DateTime ReadAt=DateTime.Now;
   internal static FieldReport Read(List<string> meta,List<string> numbers,List<string> cities){
@@ -40,7 +42,7 @@ sealed class FieldReport {
     }
     return f;
   }
-  internal static bool Fresh(Snap s,DateTime now){return s!=null&&s.Ok&&!s.Checking&&!s.Off&&!s.Stale(now);}
+  internal static bool Fresh(Snap s,DateTime now){return s!=null&&s.Ok&&!s.Unverified&&!s.Checking&&!s.Off&&!s.Stale(now);}
   internal static string State(Snap s,DateTime now){
     if(s!=null&&s.Ok&&!s.Off&&!s.Checking&&s.Stale(now))return "조회 실패";
     return Roster.State(s);
@@ -73,8 +75,9 @@ sealed class FieldReport {
         live?players.Length+(players.Length>0?"명 · Lv "+String.Join(",",levels.Take(3))+(levels.Length>3?"…":""):""):"—",
         live?b.Count(e=>e.Team==469).ToString():"—",live?b.Count(e=>e.Team==67).ToString():"—",
         live?b.Count(e=>e.Team!=469&&e.Team!=67).ToString():"—",
-        f==null?"—":f.Allowed,f==null?"—":(f.Forced==1?"상시 ":f.Forced==0?"일반 ":"? ")+f.Lower+"~"+f.Upper,
-        f==null||players.Length==0?"—":fit?f.Split(goal,alliance):"레벨 확인"});
+        f==null?"—":f.Allowed,f==null?"—":(f.Forced==1?"상시 ":f.Forced==0?"동적 ":"? ")+f.Lower+"~"+f.Upper,
+        f==null||players.Length==0?"—":fit?f.Split(goal,alliance):"레벨 확인",
+        !live?"—":b.Any(e=>e.Role==BotRole.Unknown)?"미확인":b.Count(e=>e.Role==BotRole.Field).ToString()});
     }
     return rows;
   }
@@ -109,7 +112,7 @@ partial class Core {
       Work.Check();VerifySql();
       using(var db=new LocalDatabase(Rt,maintenance)){
         db.Exec("START TRANSACTION READ ONLY");
-        var result=FieldReport.Read(db.Query(BotLayout.Fields,512),db.Query(BotLayout.Select,512),db.Query(BotLayout.Cities,32));
+        var result=BotStore.Read(db,false);
         db.Exec("ROLLBACK");db.Check();Work.Check();
         return result;
       }
@@ -121,6 +124,17 @@ partial class Main {
   // Read a verified running DB only. Share one result between the log and
   // the page. Losing either process invalidates the session and its last read.
   Task<FieldReport> fieldRead;
+  BotBudget sessionBudget;
+  BotBudget OnlineBudget{get{return SameFieldSession()?sessionBudget:null;}}
+  string BudgetMetric{
+    get{
+      var b=OnlineBudget;
+      if(runtime.Problem!=null||runtime.Issue!=null)return "확인 불가";
+      if(runtime.Info[3]=="꺼짐")return "꺼짐";
+      if(b==null)return runtime.World.Off?"인원 조정":fieldRead!=null&&fieldRead.IsCompleted?"배치 미확인":"확인 중";
+      return b.Follow?"지역당 "+b.Field:"배치 "+b.Total;
+    }
+  }
   int fieldPid,fieldDb;
   DateTime fieldSince,dbSince,nextFields;
   bool SameFieldSession(){
@@ -129,7 +143,7 @@ partial class Main {
   }
   internal async Task<FieldReport> OnlineZones(bool refresh){
     if(!SameFieldSession()){
-      fieldRead=null;ActiveLayout=null;
+      fieldRead=null;ActiveLayout=null;sessionBudget=null;
       if(runtime.Issue!=null||!runtime.Sql.Ready||!runtime.World.Ready)throw new IOException("월드 서버의 실행 상태를 다시 확인하세요.");
       fieldPid=runtime.World.Pid;fieldSince=runtime.World.Since;fieldDb=runtime.Sql.Pid;dbSince=runtime.Sql.Since;
     }
@@ -142,15 +156,16 @@ partial class Main {
       var report=await reading;
       if(IsDisposed||Disposing||fieldRead!=reading||!SameFieldSession())throw new IOException("조회 중 월드 또는 DB가 변경되었습니다.");
       ActiveLayout=report.Standard&&report.Profile!=null?report.Profile.Name:null;
+      sessionBudget=report.Population==null?null:report.Population.Current;
       return report;
     }catch{
-      if(fieldRead==reading){ActiveLayout=null;nextFields=DateTime.UtcNow.AddMinutes(1);}
+      if(fieldRead==reading){ActiveLayout=null;sessionBudget=null;nextFields=DateTime.UtcNow.AddMinutes(1);}
       throw;
     }
   }
   async void TrackFieldLayout(){
     if(!SameFieldSession()){
-      if(fieldRead!=null||fieldPid!=0){fieldRead=null;fieldPid=0;ActiveLayout=null;FieldMonitor.Clear();}
+      if(fieldRead!=null||fieldPid!=0){fieldRead=null;fieldPid=0;ActiveLayout=null;sessionBudget=null;FieldMonitor.Clear();}
     }else if(fieldRead!=null&&(!fieldRead.IsCompleted||DateTime.UtcNow<nextFields))return;
     if(phase!=0||releaseWriting||runtime.Issue!=null||!runtime.Sql.Ready||!runtime.World.Ready)return;
     try{await OnlineZones(false);}catch{/* keep unknown, never block startup */}

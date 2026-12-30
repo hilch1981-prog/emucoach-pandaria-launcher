@@ -46,7 +46,7 @@ sealed class InstallMedia:Studio {
     if(server){
       copy=C(options,"서버 폴더에 런처도 저장","",true,0,406,307,49);
       autoMap=C(options,"맵 스레드 자동  ·  PC 사양과 봇 설정 기준","",true,316,406,464,49);
-      Tips.SetToolTip(autoMap,"서버를 켜기 전에 CPU와 봇 설정을 확인합니다. 봇 사용 시 1개로 제한하고 봇 0명 설정에서는 1·2·4개 중 선택합니다. 해제하면 배포 설정을 유지합니다.");
+      Tips.SetToolTip(autoMap,"서버를 켜기 전에 CPU와 봇 설정을 확인합니다. 봇 사용 시 1개로 제한하고 봇 구동값이 0이면 1·2·4개 중 선택합니다. 해제하면 배포 설정을 유지합니다.");
     }else L(options,"설치 후 새 게임으로 연결합니다. 서버 로그인 호환 여부는 게임에서 확인하세요.",2,408,768,44,14,Ui.Quiet);
     Activity=Put(this,new ActivityView{Visible=false},32,25,780,434);
     Box(this,32,482,780,1,Design.Line);

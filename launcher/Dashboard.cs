@@ -570,7 +570,7 @@ partial class Main {
       if(runtime.World.Ready)b.AppendLine("월드 프로세스    전체 CPU 중 "+Health.Percent(measure.WorldCpu,measure.WorldPending)+"   ·   전체 RAM 중 "+Health.Percent(measure.WorldRam,measure.WorldPending));
     }else b.AppendLine("현재 부하    측정값 확인 중 또는 확인 불가");
     b.AppendLine("접속이 느리면 ‘월드 지연 조회’로 서버의 처리 시간을 비교하세요. 게임 화면과 네트워크 지연은 측정하지 않습니다.");
-    b.AppendLine("서버가 막 켜졌다면 봇 접속 수가 안정된 뒤 다시 확인하세요. 봇 인원과 AI 대화는 월드 설정에서 직접 조정합니다.");
+    b.AppendLine("서버가 막 켜졌다면 봇 접속 수가 안정된 뒤 다시 확인하세요. 봇 인원은 메인의 봇 설정에서, AI 대화는 월드 설정에서 조정합니다.");
     b.AppendLine();
     b.AppendLine("서버 폴더    " + root);
     b.AppendLine();

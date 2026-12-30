@@ -85,7 +85,7 @@ partial class Main {
     var target=new LiveWorld(runtime,savedState);
     var h=monitor==null?null:monitor.Last;
     if(monitor!=null)TrackFieldLayout();
-    if(monitor!=null)monitor.Context=new MeterPoint(runtime,target,savedState,FieldSample,client,light,ActiveLayout);
+    if(monitor!=null)monitor.Context=new MeterPoint(runtime,target,savedState,FieldSample,client,light,ActiveLayout,OnlineBudget);
     bool stale=h!=null&&LoadSampler.Now-h.Data.At>7;
     if(h==null||stale||!target.Same(h.Data.World)){
       h=new Health(new LoadSample{CpuPending=!stale,GpuPending=!stale,Model=target.Enabled=="0"?ModelState.Off:
@@ -106,10 +106,14 @@ partial class Main {
     foreach(int i in new[]{2,3,4}){
       var button=links[i];
       string detail=metrics[i]+"  "+runtime.Info[i]+(savedState.Pending(fields[i])?(savedState.Unknown?"  ·  저장값만 확인, 현재 적용 미확인":"  ·  저장값, 재실행 대기"):"")+(i==3?"  ·  "+Health.Label(h.Bot)+"  ·  "+h.Evidence:i==4?"  ·  "+h.ModelLine:"");
-      if(i==3)detail=OnlineBots+"  ·  "+detail+"\n설정값과 접속 수는 다를 수 있습니다. 지역 배치는 서버를 끄고 변경하세요.";
+      if(i==3){
+        var now=BotLive.From(FieldSample,DateTime.UtcNow);var budget=OnlineBudget;
+        detail=(now==null?OnlineBots:now.Text)+"\n"+(budget==null?"저장 배치는 인원 설정에서 확인하세요.":budget.Summary)+
+          "\n현재 부하   "+Health.Label(h.Bot)+"  ·  "+h.Evidence;
+      }
       if(button.AccessibleDescription!=detail){
         button.AccessibleDescription=detail;
-        tips.SetToolTip(button,detail+"\n누르면 월드 설정에서 조정합니다. 저장 전에는 바뀌지 않습니다.");
+        tips.SetToolTip(button,detail+(i==3?"\n눌러서 세 종류의 인원이나 유저 위치 우선 배치를 조정합니다.":"\n누르면 월드 설정에서 조정합니다. 저장 전에는 바뀌지 않습니다."));
       }
       button.Invalidate();
     }
@@ -137,7 +141,7 @@ partial class Main {
     t.AppendLine("빨강   같은 항목이 30초 이상 높은 경우입니다. PC CPU·RAM·VRAM 90%, GPU 95%부터입니다.");
     t.AppendLine("월드는 전체 CPU의 45% / 70% 또는 물리 RAM의 35% / 50% 이상입니다. RAM은 PC 전체도 각각 75% / 90% 이상일 때만 경고합니다.");
     t.AppendLine("회색   확인 중, 측정 불가 또는 서버 대기입니다. AI 초기화 실패는 부하와 별개로 빨간색으로 표시합니다.").AppendLine();
-    t.AppendLine("봇 옆 색상은 현재 부하 표시입니다. 봇이 원인인지, 몇 명이 적정한지, 다른 설정에서 구동 가능한지는 판단하지 않습니다. 필요하면 월드 설정에서 봇 인원 또는 AI 대화를 직접 조정하세요. 자동으로 변경하지 않습니다.");
+    t.AppendLine("봇 옆 색상은 현재 부하 표시입니다. 봇이 원인인지, 몇 명이 적정한지, 다른 설정에서 구동 가능한지는 판단하지 않습니다. 필요하면 봇 설정에서 인원을, 월드 설정에서 AI 대화를 직접 조정하세요. 자동으로 변경하지 않습니다.");
     using(var dlg=new Review("현재 부하와 측정 기준","카드를 누른 시점의 측정값입니다. 지연 시간이나 게임 성능을 보장하지 않습니다.",t.ToString(),null,null))dlg.ShowDialog(this);
   }
 }

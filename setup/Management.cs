@@ -25,7 +25,7 @@ sealed class Management:Studio{
   internal int Selected=-1;
   internal Management():base("판다리아  ·  설정 및 관리",594,390){
     L(this,"설정 및 관리",27,16,519,45,27,Ui.White,true);
-    L(this,"월드 설정에서 AI 대화와 봇 인원을 변경하세요.",28,61,540,34,14,Ui.Quiet);
+    L(this,"AI 대화는 월드 설정에서, 봇 수는 메인의 봇 설정에서 조정하세요.",28,61,540,34,14,Ui.Quiet);
     Item("월드 설정","conf",3,28,113);
     Item("서버 점검","check",8,303,113);
     Item("서버 로그","log",7,28,174);

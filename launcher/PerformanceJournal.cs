@@ -33,7 +33,7 @@ sealed class MeterPoint {
   internal readonly LiveWorld World;
   internal readonly string Game,Root,Phase,SettingState,Bots,Users,Values,Distribution;
   internal readonly bool Lite;
-  internal MeterPoint(ServerRuntime rt,LiveWorld world,SavedWorldState state,Snap snapshot,string file,bool light,string distribution){
+  internal MeterPoint(ServerRuntime rt,LiveWorld world,SavedWorldState state,Snap snapshot,string file,bool light,string distribution,BotBudget budget=null){
     World=world;Game=file;Root=rt.Root;Lite=light;
     Phase=rt.Issue!=null?"확인 불가":world.Stopped?"꺼짐":world.Starting?"시작 중":
       snapshot!=null&&snapshot.Unverified?"응답 미확인":snapshot==null||snapshot.Checking?"확인 중":
@@ -43,7 +43,7 @@ sealed class MeterPoint {
     bool ok=Phase=="가동"&&FieldReport.Fresh(snapshot,DateTime.UtcNow);
     Bots=ok?snapshot.All.Count(e=>e.Bot).ToString(CultureInfo.InvariantCulture):"—";
     Users=ok?snapshot.Players.ToString(CultureInfo.InvariantCulture):"—";
-    Distribution=BotLayout.Known.Any(l=>l.Name==distribution)?distribution:"미확인";
+    Distribution=budget!=null?budget.Summary:BotLayout.Known.Any(l=>l.Name==distribution)?distribution:"미확인";
   }
 }
 

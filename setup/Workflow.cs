@@ -153,7 +153,7 @@ partial class Core {
       return;
     }
     if(!Rt.Sql.Ready||Rt.Sql.Pid!=sqlId||Rt.Sql.Since!=sqlStart)throw new IOException("MySQL 상태가 바뀌어서 종료하지 않았습니다.");
-    StageName("DB 저장을 마치고 점검용 MySQL을 종료합니다.");
+    StageName("DB 작업을 마치고 점검용 MySQL을 종료합니다.");
     var psi=Rt.MySqlCommand(true);
     if(!Rt.World.Off||!Rt.Auth.Off||Rt.Sql.Pid!=sqlId||Rt.Sql.Since!=sqlStart)throw new IOException("다른 서버가 시작되어 MySQL을 유지했습니다.");
     using(var child=Process.Start(psi)){

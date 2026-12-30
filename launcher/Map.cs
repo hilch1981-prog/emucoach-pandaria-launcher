@@ -14,7 +14,9 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
+enum BotRole { Unknown,Field,Duel,City,Other }
 class Ent {
+  public BotRole Role;
   public ulong Guid;
   public string Name;
   public bool Bot, InWorld;
@@ -55,6 +57,40 @@ class Reader : IDisposable {
     get { return last; }
   }
   readonly int expectedPid;
+  // Only the hash-pinned 8.1 patched world has these verified MSVC type tables.
+  // Resolve the current objective, never infer a role from map, name or level.
+  // The independent high-frequency map reader needs no role information.
+  bool classify;
+  static readonly HashSet<long> combatAI=new HashSet<long>{
+    0x1AC8728,0x1AC87F0,0x1AC88B8,0x1AC8980,0x1AC8A50,0x1AC8B18,0x1AC8BE0,
+    0x1AC8CA8,0x1AC8D98,0x1AC8E60,0x1AC8F28,0x1AC8FF0,0x1AC90C0,0x1AC9188,
+    0x1AC9250,0x1AC9320,0x1AC93E8,0x1AC94B0,0x1AC9580,0x1AC9648,0x1AC9710,
+    0x1AC97D8,0x1AC98A8,0x1AC9970,0x1AC9A38,0x1AC9B08,0x1AC9BD0,0x1AC9C98,
+    0x1AC9D68,0x1AC9E30,0x1AC9EF8,0x1AC9FC8,0x1ACA090,0x1ACA158,0x1ACA220,
+    0x1ACA2F0,0x1ACA3B8,0x1ACA480,0x1AD45D8};
+  static readonly HashSet<long> extraObjectives=new HashSet<long>{
+    0x1AD46A0,0x1ADA160,0x1ADA380,0x1ADA510,0x1ADA6B0,0x1ADA860,0x1ADAA10,
+    0x1ADABD0,0x1ADADA0,0x1ADAF30,0x1ADFA08,0x1ADFB98,0x1ADFD38,0x1ADFF28,
+    0x1AE00E8,0x1AE0380,0x1AE0BF8,0x1AE0F80,0x1AE13C0,0x1AE1588,0x1AE1728,
+    0x1AE1988,0x1AE1BD8,0x1AE1EA8,0x1AE2048,0x1AE2220,0x1AE2468,0x1AE2650,
+    0x1AE2828,0x1AE29C8,0x1AE2B50,0x1AE2CE0};
+  readonly byte[] roleData=new byte[16];
+  BotRole CurrentRole(long owner,long ai){
+    if(!classify||!R(ai,roleData,16)||!combatAI.Contains(L(roleData,0)-bas)||L(roleData,8)!=owner||
+       !R(ai+0x130,roleData,8))return BotRole.Unknown;
+    long job=L(roleData,0);
+    if(!R(job,roleData,8))return BotRole.Unknown;
+    long kind=L(roleData,0)-bas;
+    BotRole role;
+    switch(kind){
+      case 0x1ADB460:case 0x1ADF860:role=BotRole.Field;break; // Farmer, RotatingFarmer
+      case 0x1ADB2D8:role=BotRole.Duel;break;
+      case 0x1ADB148:role=BotRole.City;break;
+      default:role=extraObjectives.Contains(kind)?BotRole.Other:BotRole.Unknown;break;
+    }
+    // Changing an objective during a read should not invalidate the whole roster.
+    return R(ai+0x130,roleData,8)&&L(roleData,0)==job&&R(owner+0x44C0,roleData,8)&&L(roleData,0)==ai?role:BotRole.Unknown;
+  }
   public Reader(string r,int worldPid=0) {
     repack = r;
     expectedPid = worldPid;
@@ -137,7 +173,9 @@ class Reader : IDisposable {
     }
     var key = f + File.GetLastWriteTimeUtc(f).Ticks;
     if (bad == key) { Set("지원하지 않는 월드 실행 파일입니다."); return false; }
-    if (!ServerFiles.KnownMapBuild(f, ServerFiles.Hash(f))) {
+    string hash=ServerFiles.Hash(f);
+    classify=expectedPid!=0&&hash==ServerFiles.PatchedHash;
+    if (!ServerFiles.KnownMapBuild(f, hash)) {
       bad = key;
       Set("지원하는 8.1 실행 파일이 아닙니다. 월드 서버 확인값을 점검하세요.");
       return false;
@@ -200,6 +238,7 @@ class Reader : IDisposable {
     }
     var e = new Ent { Guid = key,        Name = name,      InWorld = pb[0x35] != 0, X = F(pb, 0x70), Y = F(pb, 0x74), Z = F(pb, 0x78), O = F(pb, 0x7c),
                       Map = I(pb, 0x80), Level = vb[0xdc], Race = vb[0x78],         Cls = vb[0x79],  Team = I(tb, 0), Zone = I(zb, 0), Bot = L(ab, 0) != 0 };
+    if(e.Bot&&classify)e.Role=CurrentRole(p,L(ab,0));
     if (!(Math.Abs(e.X) < 17067 && Math.Abs(e.Y) < 17067) || (e.X == 0 && e.Y == 0)) e.InWorld = false;
     return e;
   }
@@ -217,6 +256,7 @@ static class Names {
         Map[int.Parse(c[1])] = c[2];
     }
   }
+  internal static bool HasArea(int id){return area.ContainsKey(id);}
   public static string Area(int id) {
     KeyValuePair<int, string> v;
     return area.TryGetValue(id, out v) && v.Value != "" ? v.Value : id == 0 ? "알 수 없는 곳" : "지역 " + id;

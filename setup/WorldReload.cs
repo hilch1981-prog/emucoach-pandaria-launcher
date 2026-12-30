@@ -254,7 +254,7 @@ sealed class WorldSave {
       foreach(string k in Waiting)b.AppendLine("   "+k+(Changes.ContainsKey(k)?"    "+Document.Single[k].Rule.View(Changes[k]):"   카나나 모델"));
       b.AppendLine("\r\n다음 서버 재실행 시 적용됩니다");
     }
-    if(Changes.ContainsKey("PlayerBots.PlayerbotAmount"))b.AppendLine("\r\n접속 봇이 많으면 서버를 끈 뒤 월드 설정 → 지역 배치에서 조정할 수 있습니다.");
+    if(Changes.ContainsKey("PlayerBots.PlayerbotAmount"))b.AppendLine("\r\n필드·결투·대도시 인원은 메인 → 봇 설정에서 조정하세요.");
     if(Backup.Used)b.AppendLine("\r\n원본 백업\r\n"+Backup.Where);
     return b.ToString();
   }

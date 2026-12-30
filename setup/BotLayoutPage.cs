@@ -7,10 +7,10 @@ using System.Windows.Forms;
 // Choosing a layout requests a read-only preview; it never accepts the write.
 sealed class BotLayoutPicker : Studio {
   internal BotLayout Requested;
-  internal BotLayoutPicker(string configured):base("판다리아  ·  봇 지역 배치",708,444){
+  internal BotLayoutPicker(string configured,bool current=false):base("판다리아  ·  봇 지역 배치",708,444){
     L(this,"봇 지역 배치",26,18,644,44,26,Ui.White,true);
     L(this,"접속 중인 봇이 많을 때 74개 지역에 배치할 인원을 줄일 수 있습니다.",27,67,650,27,15,Ui.White);
-    L(this,"봇 설정 "+configured+"명은 그대로 둡니다. 지역별 합계와 실제 접속 수는 다를 수 있습니다.",27,94,650,26,14,Design.Sub);
+    L(this,"봇 구동값 "+configured+"과 결투·도시 설정은 유지합니다. 실제 총원은 배치에 따라 달라집니다.",27,94,650,26,14,Design.Sub);
     int y=140;
     foreach(var item in BotLayout.Choices){
       var row=Box(this,26,y,656,60,Design.Card);
@@ -24,8 +24,8 @@ sealed class BotLayoutPicker : Studio {
       choose.Name="previewZones"+option.Sum;
       y+=66;
     }
-    L(this,"미리보기는 이 서버의 DB만 잠시 켜서 읽고 종료합니다.",27,353,502,27,14,Ui.Gold,true);
-    L(this,"변경 내용을 확인하고 ‘배치 저장’을 누를 때만 저장합니다.",27,380,502,25,14,Design.Sub);
+    L(this,current?"지금 조회한 필드·결투·대도시 인원으로 미리 봅니다.":"미리보기는 이 서버의 DB만 잠시 켜서 읽고 종료합니다.",27,353,502,27,14,Ui.Gold,true);
+    L(this,"변경 내용을 확인하고 저장 또는 예약을 눌러야 반영됩니다.",27,380,502,25,14,Design.Sub);
     var close=B(this,"취소","back",3,553,357,129,45,()=>DialogResult=DialogResult.Cancel);
     CancelButton=close;
     Shown+=(s,e)=>close.Focus();
@@ -47,16 +47,27 @@ sealed partial class Hub {
       }
       var state=new ServerRuntime(root);state.Poll();
       if(state.Issue!=null)throw new IOException(state.Issue);
-      if(state.Busy){
-        Info("지역 배치는 서버를 완전히 끈 뒤에 변경할 수 있습니다.\n메인에서 ‘서버 끄기’를 누르고 종료 후 다시 열어 주세요.\n봇 설정값과 실제 접속 인원은 다를 수 있습니다.");return;
+      if(PendingBots.Stamp(root)!=null||DirtyCounts){Info("봇 설정 → 인원 설정에서 기존 예약이나 편집 중인 인원을 먼저 확인하세요.");return;}
+      bool useCounts=botsOnly&&readZones!=null&&readZones.Population!=null;
+      if(state.Busy&&!(useCounts&&state.World.Ready&&state.Sql.Ready)){
+        Info("실행 중에는 메인 → 봇 설정 → 인원 설정에서 다음 시작에 적용할 배치를 예약하세요.");return;
       }
       BotLayout chosen=preset;
-      if(chosen==null)using(var dialog=new BotLayoutPicker(row.Value)){
+      if(chosen==null)using(var dialog=new BotLayoutPicker(row.Value,useCounts)){
         if(dialog.ShowDialog(this)!=DialogResult.OK||dialog.Requested==null)return;
         chosen=dialog.Requested;
       }
       var doc=document;
-      if(chosen.Dynamic&&!BotLayout.ReadyForDynamic(doc)){Info("봇 설정 → 필드·인원에서 필드 봇과 필드 봇 동적 관리를 켜고 봇 강제 활성화를 끈 뒤 저장해 주세요.");return;}
+      if(chosen.Dynamic&&!BotLayout.ReadyForDynamic(doc)){Info("봇 설정 → 세부 설정 → 필드·인원에서 필드 봇과 필드 봇 동적 관리를 켜고 봇 강제 활성화를 끈 뒤 저장해 주세요.");return;}
+      if(useCounts){
+        ResetCounts();PickPeople(true);
+        ChooseLocation(chosen.Dynamic);
+        botNumbers[0].Text=(chosen.Dynamic?chosen.Target:chosen.Sum).ToString();
+        PulseFields();
+        if(saveCounts.Enabled)SaveCounts();
+        else Status(DirtyCounts?"합계와 배치 조건을 확인하세요.":"이미 같은 배치입니다.");
+        return;
+      }
       var work=new WorkReport();
       SetBusy(work);Status("현재 봇 배치를 확인합니다.",-1);
       var current=await Task.Run(()=>new Core(work){Root=root}.BotZones(doc,null,null));
@@ -77,13 +88,14 @@ sealed partial class Hub {
       if(!writer.ZoneVerified||result!=chosen)throw new IOException("배치 저장 결과를 확인할 수 없습니다.");
       home.ActiveLayout=result.Name;
       readZones=writer.VerifiedFields;fieldsRefresh=DateTime.MinValue;fieldFailure=null;
-      if(density!=null&&result.Dynamic)density.SelectedIndex=Array.IndexOf(BotLayout.DynamicChoices,result);
+      densityPicked=false;SyncFieldPreset();
+      BindCounts();
       Status("배치 저장 확인  ·  다음 서버 실행 시 적용",100);
       using(var done=new Review("다음 서버 재실행 시 적용됩니다","지역별 인원 저장을 확인했습니다. 점검용 DB는 종료했습니다.",
         "저장한 배치    "+result.Summary+"\r\n이전 배치    "+current.Summary+
         "\r\n\r\n메인 화면에서 ‘서버 켜기’를 누른 뒤 부가 설정 옆의 접속 봇 수를 확인하세요."+
         "\r\n레벨·진영 제한과 봇 설정값, AI 대화는 그대로 유지했습니다."+
-        "\r\n\r\n이전 배치는 봇 설정 → 지역 배치에서 ‘"+current.Name+"’을 선택해 복구할 수 있습니다.",null,writer.Backup.Where))
+        "\r\n\r\n원복하려면 ‘봇 설정 → 인원 설정’에서 변경 전 방식과 필드 인원을 입력하세요.",null,writer.Backup.Where))
         done.ShowDialog(this);
     }catch(Exception ex){
       if(writer!=null&&writer.Backup!=null&&writer.Backup.Used){

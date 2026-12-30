@@ -190,6 +190,145 @@ partial class ReleaseTests {
     Test(IoBlocked(()=>Core.FilterObjectives(utf.GetBytes(header+rows),new HashSet<string>{"30"},out n)),
          "incomplete legacy group rejected before any write");
   }
+  static void PopulationChecks(string scratch){
+    Test(BotBudget.Shares(100,new[]{25,25,10,5,15,10,10}).SequenceEqual(new[]{25,25,10,5,15,10,10}),"100 duel bots keep the verified point weights");
+    Test(BotBudget.Shares(1,new[]{1,1,1,1,1,1}).Sum()==1&&BotBudget.Shares(0,new[]{1,1,1}).All(x=>x==0)&&
+      BotBudget.Shares(37,new[]{0,3,1,0}).SequenceEqual(new[]{0,28,9,0}),"odd, sparse and disabled groups stay exact");
+    Test(IoBlocked(()=>new BotBudget(false,-1,0,0))&&IoBlocked(()=>new BotBudget(true,999,1,1))&&
+      IoBlocked(()=>BotBudget.Number("3.5"))&&IoBlocked(()=>BotBudget.Number("1e3"))&&IoBlocked(()=>BotBudget.Number("-1"))&&
+      IoBlocked(()=>BotBudget.Number(""))&&BotBudget.Number("0")==0,"validate counts and combined range before writing");
+    Test(new BotBudget(false,310,100,30).Total==440,"field, duel and capital are independent");
+    var regular=new BotBudget(false,310,100,30);
+    var sample=new Snap{Ok=true};
+    foreach(var pair in new[]{new{Role=BotRole.Field,N=306},new{Role=BotRole.Duel,N=100},new{Role=BotRole.City,N=30},new{Role=BotRole.Other,N=4}})
+      for(int i=0;i<pair.N;i++)sample.All.Add(new Ent{Role=pair.Role,Bot=true});
+    sample.All.Add(new Ent());
+    var count=BotLive.From(sample,sample.At);
+    Test(count.Total==440&&count.Field==306&&count.Duel==100&&count.City==30&&count.Other==4&&count.Unknown==0,
+      "measured bots only, including all extra roles once");
+    Test(BotLive.From(sample,sample.At.AddSeconds(9))==null&&BotLive.From(new Snap{Off=true},DateTime.UtcNow)==null,"expired and stopped are not zero");
+    var light=BotAdvisor.Pick(regular,100,count,1);
+    var mid=BotAdvisor.Pick(regular,200,count,1);
+    var high=BotAdvisor.Pick(regular,300,count,1);
+    Test(light.Total==96&&mid.Total==196&&high.Total==296,"reserve four measured non-placement bots instead of adding them on top of PC budget");
+    Test(high.Same(new BotBudget(false,207,59,30))&&BotAdvisor.Pick(regular,300,null,1).Total==300,"three groups and explicit offline comparison");
+    Test(BotAdvisor.Pick(new BotBudget(false,80,0,20),100,null,1).Duel==0&&BotAdvisor.Pick(new BotBudget(false,80,20,0),200,null,1).City==0,
+      "PC advice keeps individually disabled groups off");
+    var dynamic=BotAdvisor.Pick(new BotBudget(true,14,0,0),100,count,3);
+    Test(dynamic.Follow&&dynamic.Field==32&&dynamic.Duel==0&&dynamic.City==0,"current active fields share the PC budget");
+    Test(BotAdvisor.Pick(regular,100,new BotLive{Unknown=2},1)==null&&BotAdvisor.Pick(regular,100,new BotLive{Other=100},1)==null,
+      "unclassified or exhausted budget defers rather than assuming zero extra bots");
+    Test(BotAdvisor.Pick(new BotBudget(false,0,0,0),300,null,1)==null,"no implicit reactivation of all-off groups");
+    var unknownSample=new Snap{Ok=true,Unverified=true};
+    Test(BotLive.From(unknownSample,unknownSample.At)==null&&BotLive.From(new Snap{Ok=true,Checking=true},DateTime.UtcNow)==null,"no totals for stalled or loading worlds");
+    Test(BotLive.From(new Snap{Ok=true},DateTime.UtcNow).Total==0,"zero really is zero on a verified empty roster");
+    Test(WorldRule.Index[MapWorkers.Bots].Caption.Contains("구동")&&WorldRule.Index[MapWorkers.Bots].Description.Contains("총원"),"launcher differentiates world activation and total placement");
+    Test(BotAdvisor.Pick(regular,300,new BotLive{Other=4,Unknown=1},1)==null,"unverified roles block placement only");
+    Test(BotAdvisor.Pick(new BotBudget(true,12,30,30),300,count,2).Field==103,"two different active fields share the budget after reserving transient bots");
+    Test(BotAdvisor.Pick(new BotBudget(true,12,30,30),300,count,0).Field==207,"one stated field assumption while waiting for a user");
+    Test(Enumerable.Range(0,1001).All(k=>BotBudget.Shares(k,new[]{7,2,1}).Sum()==k&&BotBudget.Shares(k,new[]{1,1,1,1,1,1}).Sum()==k),
+      "preserve each total through 1,000 on hardware tiers and city points");
+    Test(IoBlocked(()=>PendingBots.Parse("v0 anything"))&&IoBlocked(()=>PendingBots.Parse(null)),"bad pending requests cannot become a default budget");
+    var from=new string('0',64);var to=new string('1',64);
+    string prefix="E81-bots-v1 "+from+" "+to+" 1 17 20 12";
+    string record=prefix+" "+WorldDocument.Hash(System.Text.Encoding.ASCII.GetBytes(prefix));
+    var queued=PendingBots.Parse(record);
+    Test(queued.Goal.Same(new BotBudget(true,17,20,12))&&queued.Encode()==record&&IoBlocked(()=>PendingBots.Parse(record.Replace("17 20","16 20"))),
+      "reservation round trip rejects even one changed digit");
+    Test(!record.Contains("SELECT")&&!record.Contains("UPDATE")&&IoBlocked(()=>PendingBots.Parse(record+"\n")),"numeric queue only");
+
+    // Public 8.1 layout identities and weights only. No client data,
+    // character records, player positions or access to an installed DB.
+    var areas=new[]{1,3,4,8,10,11,12,14,15,16,17,28,33,38,40,44,45,46,47,51,65,66,85,130,139,141,148,215,267,331,357,361,394,400,405,406,440,490,495,618,1377,3430,3433,3483,3518,3519,3520,3521,3522,3523,3524,3525,3537,3711,4709,5287,5785,5805,5840,5841,5842,6138,6170,6176,6450,6451,6452,6453,6454,6455,6456,6457,6507,6757};
+    var starter=new HashSet<int>{1,12,14,141,215,3430,3524};
+    var rows=areas.Select(z=>z+(starter.Contains(z)?"\t1\t4\t6\t1\t1":"\t1\t2\t4\t1\t0")).ToList();
+    var points=new[]{
+      "12 822 2 10 90 0 67 25",
+      "14 58 2 10 90 0 469 25",
+      "14 60 2 5 9 60821373 469 10",
+      "14 1663 2 5 7 60821373 469 5",
+      "14 1893 2 90 90 0 469 15",
+      "1519 1 1 1 90 0 67 5",
+      "1519 5 1 1 90 0 67 5",
+      "1519 9 1 1 90 0 67 5",
+      "1637 2 1 1 90 0 469 5",
+      "1637 6 1 1 90 0 469 5",
+      "1637 1641 1 1 90 0 469 5",
+      "5840 10422 2 90 90 0 469 10",
+      "5840 10423 2 90 90 0 67 10"
+    }.Select(x=>x.Replace(' ','\t')).ToList();
+    var basis=BotPopulation.Read(rows,points);
+    Test(basis.Current.Same(regular)&&basis.Build(regular).Fingerprint==basis.Fingerprint,"unchanged 8.1 base 310/100/30 is an exact no-op");
+    Test(BotLayout.Known.All(k=>BotLayout.Identify(new BotBudget(k.Dynamic,k.Dynamic?k.Target:k.Sum,0,0).FieldRows(rows))==k),
+      "all six historical field profiles remain canonical");
+    Test(new[]{0,1,17,31,60,70,73,74,75,100,154,155,209,271,299,300,310,999,1000}.All(n=>{
+      var next=basis.Build(new BotBudget(false,n,0,0));var caps=next.Fields.Select(k=>int.Parse(k.Split('\t')[3])).ToArray();
+      return caps.Sum()==n&&caps.Count(v=>v>0)==Math.Min(74,n)&&next.Current.Total==n&&BotLayout.Identify(next.Fields)!=null;
+    }),"distribute exact totals and fill distinct zones first");
+    var duelOnly=basis.Build(new BotBudget(false,310,53,30));
+    var cityOnly=basis.Build(new BotBudget(false,310,100,27));
+    Test(duelOnly.Fields.SequenceEqual(rows)&&cityOnly.Fields.SequenceEqual(rows)&&duelOnly.Points.Where(x=>x.Split('\t')[2]=="1").All(points.Contains)&&
+      cityOnly.Points.Where(x=>x.Split('\t')[2]=="2").All(points.Contains),"each count changes only the intended rows");
+    var local=basis.Build(new BotBudget(true,17,100,30));
+    Test(local.Fields.All(l=>l.Contains("\t9\t17\t0\t"))&&local.Points.SequenceEqual(points),"activate user locations in the real force_enable and max columns");
+    var known=new FieldReport{Standard=true};
+    known.Fields.Add(new BotField{Map=1,Zone=14});known.Fields.Add(new BotField{Map=0,Zone=12});known.Fields.Add(new BotField{Map=870,Zone=5785});
+    var who=new Snap{Ok=true};var user=new Ent{Map=0,Zone=12,InWorld=true};who.All.Add(user);
+    who.All.Add(new Ent{Bot=true,Map=1,Zone=14,InWorld=true});
+    var loc=local.Active(known,who,who.At);
+    var group=new Snap{Ok=true};
+    group.All.Add(new Ent{Bot=true,Map=1,Zone=14,InWorld=true,Role=BotRole.Field,Team=67});
+    group.All.Add(new Ent{Bot=true,Map=1,Zone=14,InWorld=true,Role=BotRole.Duel,Team=67});
+    var view=FieldReport.Rows(known,group,group.At,1,false,17,50).Single();
+    Test(view.Length==10&&view[9]=="1"&&view[4]=="2","show field roles separately in the existing zone and faction grid");
+    group.All.Add(new Ent{Bot=true,Map=1,Zone=14,InWorld=true,Role=BotRole.Unknown,Team=67});
+    Test(FieldReport.Rows(known,group,group.At,1,false,17,50).Single()[9]=="미확인","unknown role in zone cannot appear as zero");
+    Test(FieldReport.Rows(known,group,group.At.AddSeconds(11),1,false,17,50).Single()[9]=="—","stale zone never shows old field counts");
+    Test(loc.Expected==72&&loc.Zones==1,"Elwynn activates only its own duel points, bots cannot activate fields");
+    Test(loc.Summary.Contains("필드 17")&&loc.Summary.Contains("결투 25")&&loc.Summary.Contains("도시 30"),"show exact active pieces in a user-centered forecast");
+    user.Map=1;user.Zone=14;
+    Test(!loc.SameAreas(local.Active(known,who,who.At))&&loc.SameAreas(loc),"changed areas are rechecked even when the count stays one");
+    Test(local.Active(known,who,who.At).Expected==102,"Durotar recalculates after a move");
+    user.Map=870;user.Zone=5785;
+    who.All.Add(new Ent{Map=870,Zone=5785,InWorld=true});
+    Test(local.Active(known,who,who.At).Expected==47,"Jade Forest counts same-zone users once");
+    user.Map=1;user.Zone=14;
+    Test(local.Recount(loc).Expected==72&&local.Recount(loc).Zones==1,"recalculate an earlier observation without names or character data");
+    Test(local.Active(known,who,who.At).Expected==119&&local.Active(known,who,who.At).Zones==2,"separate user fields activate independently");
+    user.InWorld=false;
+    Test(local.Active(known,who,who.At)==null&&local.Active(known,new Snap{Off=true},who.At)==null,"unavailable location is not an empty field");
+    who.All.Clear();
+    Test(local.Active(known,who,who.At).Expected==30&&local.Active(known,who,who.At.AddSeconds(11))==null,"idle dynamic layout keeps cities only, stale estimates withheld");
+    var transit=new Ent{InWorld=true,Map=870,Zone=999999};who.All.Add(transit);
+    Test(local.Active(known,who,who.At)==null,"unknown positive zone cannot look like an empty field");
+    transit.Zone=14;
+    Test(local.Active(known,who,who.At)==null,"mixed continent and field on a transition holds the estimate");
+    transit.Map=999999;
+    Test(local.Active(known,who,who.At)==null,"unrecognized map blocks a location estimate");
+    transit.Map=33;transit.Zone=209;
+    Test(local.Active(known,who,who.At).Expected==30,"verified instance does not add a field");
+    transit.Map=0;transit.Zone=1519;
+    Test(local.Active(known,who,who.At).Expected==30,"capital does not add a field");
+    who.All.Clear();
+    var unknown=points.ToList();unknown[0]=unknown[0].Replace("\t822\t","\t823\t");
+    var manual=points.ToList();manual[0]=manual[0].Replace("\t25","\t22");
+    Test(IoBlocked(()=>BotPopulation.Read(rows,unknown))&&IoBlocked(()=>BotPopulation.Read(rows,manual))&&IoBlocked(()=>BotPopulation.Read(rows.Skip(1).ToList(),points)),
+      "unrecognized, hand-edited and incomplete rows cannot be overwritten");
+    var pending=new PendingBots(basis,local);
+    var cache=Path.Combine(scratch,"bot-request-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(cache);
+    PendingBots.Store(cache,pending);
+    string stamp=PendingBots.Stamp(cache);
+    Test(PendingBots.Read(cache).Match(basis).Fingerprint==local.Fingerprint&&PendingBots.Read(cache).Match(local).Fingerprint==local.Fingerprint,
+      "confirmed pending plan is idempotent on retry");
+    Test(IoBlocked(()=>pending.Match(cityOnly))&&IoBlocked(()=>PendingBots.Store(cache,pending))&&IoBlocked(()=>PendingBots.Cancel(cache,"unseen")),
+      "reject stale preview, duplicate reservation and cancelling another plan");
+    PendingBots.Cancel(cache,stamp);
+    Test(PendingBots.Read(cache)==null&&Directory.GetFiles(cache,"bot-counts.request",SearchOption.AllDirectories).Length==1,"cancel only the reviewed request, retain its backup");
+    File.WriteAllBytes(Path.Combine(cache,@"KO_Patch\bot-counts.pending"),new byte[4200]);
+    Test(IoBlocked(()=>PendingBots.Read(cache)),"oversized schedule cannot be applied");
+    PendingBots.Cancel(cache,PendingBots.Stamp(cache));
+    Test(PendingBots.Stamp(cache)==null,"bad requests can be archived and cancelled before retry");
+  }
   static void ResourceAndPlacementChecks(string basePath){
     var s=new LoadSample{Cpu=12,Ram=42,Gpu=8,Vram=20,RamTotal=32*1073741824d,VramTotal=8*1073741824d};
     var h=new Health(s){Pc=Level.Good,Server=Level.Idle};
@@ -238,6 +377,7 @@ partial class ReleaseTests {
     field.Disabled=1;Test(field.Split(12,50)=="미확인","unknown team policy not guessed");field.Disabled=0;
     var f=new FieldReport();f.Fields.Add(field);
     var snap=new Snap{Ok=true};var now=snap.At;
+    Test(!FieldReport.Fresh(new Snap{Ok=true,Unverified=true},DateTime.UtcNow),"unverified world cannot supply active bot targets");
     Test(FieldReport.Rows(f,snap,now,870,false,12,50).Single()[3]=="0"&&
       FieldReport.Rows(f,snap,now.AddSeconds(7),870,false,12,50).Single()[3]=="—"&&
       FieldReport.Rows(f,new Snap{Off=true},now,870,false,12,50).Single()[3]=="—"&&
@@ -264,6 +404,7 @@ partial class ReleaseTests {
   }
   static void HomeAndSetup(string basePath){
     ResourceAndPlacementChecks(basePath);
+    PopulationChecks(basePath);
     ObjectiveTests();
     Test(MapWorkers.Candidate("4","300")&&MapWorkers.Candidate("2","1")&&
       !MapWorkers.Candidate("1","300")&&!MapWorkers.Candidate("4","0")&&

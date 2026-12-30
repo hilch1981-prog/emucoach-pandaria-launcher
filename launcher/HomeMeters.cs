@@ -67,7 +67,7 @@ partial class Main {
   }
   void Metric(Graphics g,int index,bool hot){
     var data=view.Data;
-    string text=runtime.Info[index];
+    string text=index==3?BudgetMetric:runtime.Info[index];
     bool pending=savedState.Pending(fields[index]);
     if(index==2){
       if(hot)PanelAt(g,245,288,124,37,Color.FromArgb(173,27,39,46),Color.FromArgb(90,Sand),10);
@@ -85,7 +85,7 @@ partial class Main {
       data.Model==ModelState.Changed?"재시작":data.Model==ModelState.Unknown?"확인 불가":
       data.Model==ModelState.Loaded&&level==Level.Good?"로드 완료":Health.Label(level);
     if(shortTag!=""&&!text.StartsWith("확인"))text+=" · "+shortTag;
-    if(pending)text=runtime.Info[index]+" · "+(savedState.Unknown?"저장값":"재실행 대기");
+    if(pending)text=(index==3?BudgetMetric:runtime.Info[index])+" · "+(savedState.Unknown?"저장값":"재실행 대기");
     PanelAt(g,1026,y,256,35,hot?Color.FromArgb(45,Sand):Color.FromArgb(20,201,207,206),hot?Sand:Color.FromArgb(41,201,207,206),12);
     Ui.Glyph(g,icon,X(1036),Y(y+9),S(17),hot?Ivory:Sand);
     LabelAt(g,metrics[index],1061,y,77,35,14,level==Level.High?Ui.Red:Ivory,true);

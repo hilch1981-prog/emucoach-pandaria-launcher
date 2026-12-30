@@ -64,14 +64,19 @@ sealed partial class Hub : Studio {
     ShowPage(index);CheckWithSelection();
     FormClosing+=(s,e)=>{
       if(Busy||e.Cancel||e.CloseReason!=CloseReason.UserClosing||TopLevel)return;
-      if(document!=null&&(draft.Count>0||manualModel)&&!Confirm("저장하지 않은 월드 설정을 버리고 이동할까요?"))e.Cancel=true;
+      if((DirtyCounts||document!=null&&(draft.Count>0||manualModel))&&!Confirm(DirtyCounts?"저장하지 않은 봇 배치와 편집값을 버리고 이동할까요?":"저장하지 않은 월드 설정을 버리고 이동할까요?"))e.Cancel=true;
     };
     KeyDown+=(s,e)=>{
       if(page==3&&e.Control&&e.KeyCode==Keys.F&&!Busy){e.SuppressKeyPress=true;WorldTab(true);searchWorld.SelectAll();}
-      else if(page==3&&e.Control&&e.KeyCode==Keys.S&&!Busy){e.SuppressKeyPress=true;if(apply.Enabled)Do(true);}
+      else if(page==3&&e.Control&&e.KeyCode==Keys.S&&!Busy){e.SuppressKeyPress=true;
+        if(botsOnly&&!showCatalogue&&countView){if(saveCounts.Enabled)SaveCounts();}
+        else if(apply.Enabled)Do(true);}
       else if(e.KeyCode==Keys.F1 && !Busy)ShowPage(5);
       else if(e.Control&&e.KeyCode==Keys.U&&!Busy)ShowPage(6);
-      else if(e.KeyCode==Keys.F5 && !Busy && page!=5)Do(false);
+      else if(e.KeyCode==Keys.F5 && !Busy && page!=5){
+        if(page==3&&botsOnly&&!showCatalogue){e.SuppressKeyPress=true;LoadFieldReport(true);}
+        else Do(false);
+      }
     };
     AllowDrop=true;DragEnter+=(s,e)=>{if(!Busy&&e.Data.GetDataPresent(DataFormats.FileDrop))e.Effect=DragDropEffects.Copy;};
     DragDrop+=(s,e)=>{
