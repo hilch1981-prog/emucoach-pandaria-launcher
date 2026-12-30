@@ -9,7 +9,7 @@ using System.Windows.Forms;
 sealed class UpdateRow:CheckBox {
   internal bool Mandatory;
   internal Present State;
-  internal string From="—",To="—",Badge="확인 중…";
+  internal string From="—",To="—",Included="—",Badge="확인 중…";
   internal Color Ink=Ui.Quiet;
   bool hot,down;
   internal UpdateRow(E81Channel c){
@@ -34,8 +34,9 @@ sealed class UpdateRow:CheckBox {
     Ui.T(g,Text,72,0,167,Height,15,Enabled||Mandatory?Ui.White:Design.Sub,true);
     var center=TextFormatFlags.HorizontalCenter;
     Interior.Badge(g,InstallState.Text(State),new Rectangle(232,0,112,Height),InstallState.Ink(State),13);
-    Ui.T(g,From,362,0,99,Height,14,Design.Clear,false,center);
-    Ui.T(g,To,485,0,98,Height,14,Design.Clear,false,center);
+    Ui.T(g,From,345,0,81,Height,14,Design.Clear,false,center);
+    Ui.T(g,To,426,0,84,Height,14,Design.Clear,false,center);
+    Ui.T(g,Included,510,0,82,Height,14,Design.Sub,false,center);
     Interior.Badge(g,Badge,new Rectangle(594,0,175,Height),Ink,13);
     if(Focused&&ShowFocusCues)Design.FocusRing(g,new RectangleF(2,2,Width-5,Height-5),false);
   }
@@ -45,7 +46,7 @@ sealed partial class Hub {
   readonly Dictionary<string,UpdateRow> compact=new Dictionary<string,UpdateRow>();
   readonly HashSet<string> ignored=new HashSet<string>();
   CheckBox quickRepair;
-  Label koSummary,quickSummary;
+  Label koSummary,quickSummary,pairTip;
   Btn easyStart;
   Button retryEasy;
   InstallState presence=new InstallState();
@@ -65,8 +66,9 @@ sealed partial class Hub {
     L(head,"선택",11,0,50,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
     L(head,"항목",72,0,144,29,13,Ui.Quiet,true);
     L(head,"설치 상태",232,0,112,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
-    L(head,"설치 버전",362,0,99,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
-    L(head,"최신 버전",485,0,98,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
+    L(head,"설치 버전",345,0,81,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
+    L(head,"받을 버전",426,0,84,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
+    L(head,"내장 버전",510,0,82,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
     L(head,"업데이트",594,0,180,29,13,Ui.Quiet,true).TextAlign=ContentAlignment.MiddleCenter;
     for(int i=0;i<E81Channel.All.Length;i++){
       var c=E81Channel.All[i];
@@ -78,6 +80,8 @@ sealed partial class Hub {
     quickRepair.CheckedChanged+=(s,e)=>repair.Checked=quickRepair.Checked;
     repair.CheckedChanged+=(s,e)=>quickRepair.Checked=repair.Checked;
     Tips.SetToolTip(quickRepair,"직접 바꾼 애드온 파일을 유지하려면 체크를 해제하세요. 교체 전 원본을 백업합니다.");
+    pairTip=L(host,"",260,259,282,39,12,Design.Sub);
+    pairTip.TextAlign=ContentAlignment.MiddleCenter;
     L(host,"자동 갱신 켜짐",566,259,91,39,14,Interior.Gold,true).TextAlign=ContentAlignment.MiddleRight;
     var again=B(host,"다시 확인","refresh",2,657,261,121,36,RefreshReleases,14);
     again.Bare=true;retryEasy=again;
@@ -92,6 +96,7 @@ sealed partial class Hub {
     string id=s.Channel.Id;
     if(id=="launcher")return s.Newer&&s.Confirmed&&(s.Available||s.Issue=="자동 교체 보류 · 다시 시도 가능");
     if(s.Channel.IsAddon&&presence.Game!=Present.Yes)return false;
+    if(s.Bundled)return s.Available;
     if(s.Info==null&&s.Issue=="연결 대기"&&easy&&s.Installed==null)return true; // packaged fallback on first install
     return s.Available;
   }
@@ -103,6 +108,10 @@ sealed partial class Hub {
   void BindChoices(){
     binding=true;
     try{
+      if(pairTip!=null){
+        pairTip.Text=versionCheck?"봇 애드온 설치 상태 확인 중":BotPair.Guide(states);
+        Tips.SetToolTip(pairTip,BotPair.Detail(E81Channel.For("chat"),states));
+      }
       foreach(var c in E81Channel.All){
         var s=states==null?null:states.FirstOrDefault(x=>x.Channel==c);
         bool mandatory=RequiredKo&&c.Id=="ko";
@@ -113,17 +122,21 @@ sealed partial class Hub {
         a.Checked=b.Checked=on&&(valid||versionCheck||mandatory);
         b.State=presence.StateOf(s,versionCheck);
         b.From=s==null||s.Installed==null?"—":s.From;
-        b.To=versionCheck?"…":s==null||!s.Confirmed?"—":s.To;
+        var embedded=Core.BundledVersion(c);
+        b.Included=embedded==null?"—":embedded.ToString();
+        b.To=versionCheck?"…":s==null||s.Target==null||!s.Available&&!s.Confirmed?"—":s.To;
         bool offline=s!=null&&s.Info!=null&&!s.Confirmed;
         b.Badge=versionCheck?"확인 중…":s==null?"확인 실패":
           c.IsAddon&&presence.Game!=Present.Yes?"게임 연결 필요":
           s.Issue!=null&&s.Issue!="연결 대기"?s.Issue:
-          offline?"보관본 "+s.To:s.Info==null?valid?"내장본 사용":"확인 실패":
+          s.Bundled?s.Summary:offline?"보관본 "+s.To:s.Info==null?valid?"내장본 사용":"확인 실패":
           s.Deferred?"보류 · 선택 적용 필요":mandatory?"기본 설치":s.Newer&&s.Published.HasValue?ReleaseDates.LocalDay(s.Published.Value)+" 업데이트":s.Summary;
         if(b.State==Present.Failed&&!versionCheck&&s!=null&&s.Confirmed&&b.Badge=="최신")b.Badge="설치 확인 실패";
         b.Ink=b.Badge=="최신"&&b.State==Present.Yes?Design.Sub:versionCheck?Ui.Quiet:Ui.Gold;
-        b.AccessibleDescription=InstallState.Text(b.State)+"   설치 "+b.From+"   최신 "+b.To+"   "+b.Badge;
-        Tips.SetToolTip(b,b.AccessibleDescription+(s!=null&&s.FixCount>0?"   ·   월드 DB 수정 "+s.FixCount+"건 포함":""));
+        b.AccessibleDescription=InstallState.Text(b.State)+"   설치 "+b.From+"   받을 버전 "+b.To+
+          (BotPair.Has(c)?"   내장 "+b.Included:"")+"   "+b.Badge;
+        Tips.SetToolTip(b,b.AccessibleDescription+(s!=null&&s.FixCount>0?"   ·   월드 DB 수정 "+s.FixCount+"건 포함":"")+
+          (BotPair.Has(c)?"\n"+BotPair.Detail(c,states):""));
         a.Invalidate();b.Invalidate();
       }
     }finally{binding=false;}

@@ -1,0 +1,153 @@
+local _,C=...
+local L=EmuCoachBotLocale81
+C.roles={TANK="방어",HEALER="치유",DAMAGER="공격",NONE="미지정"}
+C.order={"TANK","HEALER","DAMAGER","NONE"}
+C.classes={"선호 없음","전사","성기사","사냥꾼","도적","사제","죽음의 기사","주술사","마법사","흑마법사","수도사","드루이드"}
+C.className={WARRIOR="전사",PALADIN="성기사",HUNTER="사냥꾼",ROGUE="도적",PRIEST="사제",DEATHKNIGHT="죽음의 기사",
+    SHAMAN="주술사",MAGE="마법사",WARLOCK="흑마법사",MONK="수도사",DRUID="드루이드"}
+local areas={party="던전",raid="공격대",pvp="전장",arena="투기장",scenario="시나리오",none="필드"}
+local function grouped(which)
+    return which and IsInGroup and IsInGroup(which) and true or false
+end
+local function pct(value,maximum)
+    if not value or not maximum or maximum<=0 or value<0 then return end
+    return math.min(100,math.floor(value*100/maximum))
+end
+function C.percent(n) return n and n.."%" or "미확인" end
+local function record(unit)
+    if not UnitExists(unit) then return {unit=unit,name="파티원",missing=true,role="NONE",class="미확인"} end
+    local role=UnitGroupRolesAssigned(unit)
+    local _,token=UnitClass(unit)
+    local name=UnitName(unit)
+    local guid=UnitGUID(unit)
+    local player=UnitIsUnit("player",unit)
+    local power=UnitPowerType(unit)
+    local m={unit=unit,role=C.roles[role] and role or "NONE",class=C.className[token] or "미확인",
+        name=name or "이름 미확인",guid=guid,bot=L.bot(guid,name),me=player,
+        offline=not UnitIsConnected(unit),dead=UnitIsDeadOrGhost(unit),combat=UnitAffectingCombat(unit),
+        hp=pct(UnitHealth(unit),UnitHealthMax(unit)),mana=power==0,unknownPower=power==nil}
+    if m.mana then m.mp=pct(UnitPower(unit,0),UnitPowerMax(unit,0)) end
+    return m
+end
+local function inspect(s,m)
+    local list={}
+    local function mark(reason)
+        list[#list+1]=reason
+        s.reasons[#s.reasons+1]=m.name.." · "..reason
+    end
+    if m.combat then s.combat=true end
+    if m.missing or not m.guid then mark("인원 미확인")
+    elseif m.offline then mark("접속 끊김")
+    elseif m.dead then mark("사망")
+    else
+        if m.combat then mark("전투 중") end
+        if not m.hp then mark("생명력 미확인")
+        elseif m.hp<65 then mark("생명력 "..C.percent(m.hp)) end
+        local needsMana=m.role=="HEALER" or m.me or m.role=="NONE"
+        if needsMana and m.unknownPower then mark("자원 미확인");s.manaLow=true end
+        if m.mana and needsMana then
+            if not m.mp or m.mp<35 then
+                s.manaLow=true
+                mark("마나 "..C.percent(m.mp))
+            end
+        end
+        if m.class=="마법사" then s.mage=m.bot and "봇" or s.mage or "파티원" end
+    end
+    m.reason=table.concat(list," · ")
+end
+function C.snapshot()
+    local inside,kind=IsInInstance()
+    kind=inside and kind or "none"
+    local title,_,difficulty,_,_,_,_,map=GetInstanceInfo()
+    local raid=IsInRaid() and true or false
+    local n=raid and GetNumGroupMembers() or (GetNumSubgroupMembers()+1)
+    local inst,home=grouped(LE_PARTY_CATEGORY_INSTANCE),grouped(LE_PARTY_CATEGORY_HOME)
+    local s={kind=kind,raid=raid,n=n,inst=inst,overlap=inst and home,leader=UnitIsGroupLeader("player"),
+        zone=inside and (title or areas[kind]) or (GetRealZoneText() or "필드"),
+        area=areas[kind] or "기타 지역",rows={},counts={TANK=0,HEALER=0,DAMAGER=0,NONE=0},classes={},reasons={}}
+    if s.overlap then s.block="일반 파티와 인스턴스 파티가 겹칩니다."
+    elseif raid or kind=="raid" then s.block="공격대에서는 준비 상태만 확인하세요."
+    elseif kind~="party" and kind~="none" then s.block=s.area.."에서는 파티 제어를 사용할 수 없습니다."
+    elseif n>5 then s.block="5인 이하 파티에서만 요청할 수 있습니다." end
+    local ids={}
+    for i=1,n do
+        local u=raid and "raid"..i or (i==1 and "player" or "party"..(i-1))
+        local m=record(u)
+        ids[#ids+1]=m.guid or "?"..u
+        s.rows[i]=m
+        s.counts[m.role]=s.counts[m.role]+1
+        s.classes[m.class]=(s.classes[m.class] or 0)+1
+        inspect(s,m)
+    end
+    table.sort(ids)
+    s.id=table.concat({kind,raid and "r" or "p",inst and "i" or "-",home and "h" or "-",
+        tostring(map or ""),tostring(difficulty or ""),s.zone or "",table.concat(ids,",")},"/")
+    if C.group~=s.id then
+        C.group=s.id
+        C.rest=nil;C.manaWait=nil;C.reported=nil
+        if C.cancel then C.cancel() end
+    end
+    if C.rest then table.insert(s.reasons,1,"휴식 중 · 재개를 누르세요.") end
+    if not C.rest and #s.reasons>0 then s.lacking=true end
+    local count=s.counts
+    s.summary=("방어 %d   치유 %d   공격 %d   미지정 %d"):format(count.TANK,count.HEALER,count.DAMAGER,count.NONE)
+    s.wait=s.block or (n<2 and "파티를 먼저 구성하세요.") or s.reasons[1]
+    return s
+end
+
+function C.status(s)
+    local text=s.area.." · "..s.summary
+    if s.block then return text.." · "..s.block end
+    if s.n<2 then return text.." · 파티를 먼저 구성하세요." end
+    if #s.reasons==0 then return text.." · 생명력과 회복 상태 양호" end
+    local list={}
+    for i=1,math.min(3,#s.reasons) do list[i]=s.reasons[i] end
+    return text.." · "..table.concat(list," / ")..(#s.reasons>3 and " 외 "..(#s.reasons-3).."건" or "")
+end
+-- The footer has one line. Retain the roster and all detail in chat.
+function C.brief(s)
+    if s.block then return s.block end
+    if s.n<2 then return "파티를 먼저 구성하세요." end
+    local n=#s.reasons
+    if n==0 then return "생명력과 회복 상태 양호" end
+    return s.reasons[1]..(n>1 and " 외 "..(n-1).."건" or "")
+end
+function C.pause(key,s)
+    C.cancel()
+    if key=="rest" then
+        C.rest=true
+        C.notice("휴식 중 · 새 공격 요청을 보류합니다. 이미 시작한 전투는 계속될 수 있습니다.")
+    elseif key=="mana" then
+        C.manaWait=true
+        C.notice("마나 확인 · "..C.status(s),"마나 확인 · "..C.brief(s))
+    elseif key=="resume" then
+        C.rest=nil
+        local ready=C.snapshot()
+        C.notice("수동 휴식 해제 · "..C.status(ready).." · 공격은 직접 요청하세요.","휴식 해제 · "..C.brief(ready))
+    end
+    C.refresh()
+end
+function C.tickParty(s)
+    if s.block or s.n<2 or s.combat then return end
+    local watched=C.db.tab=="dungeon" and C.main:IsShown() and s.kind=="party"
+    if not watched then C.reported=nil end
+    if C.manaWait and not s.manaLow then
+        local valid=true
+        for _,m in ipairs(s.rows) do
+            if m.missing or m.dead or m.offline or not m.guid then valid=false end
+        end
+        if valid then
+            C.manaWait=nil
+            C.notice("마나 회복 기준 충족 · "..(C.rest and "수동 휴식은 유지합니다." or C.status(s)),
+                "마나 회복 · "..(C.rest and "수동 휴식은 유지합니다." or C.brief(s)))
+            if not s.lacking then C.reported=nil end
+        end
+    end
+    if not watched or C.rest then return end
+    if s.lacking and not C.reported then
+        C.reported=true
+        if not C.manaWait then C.notice("회복 대기 · "..C.status(s),"회복 대기 · "..C.brief(s)) end
+    elseif C.reported and not s.lacking then
+        C.reported=nil;C.notice(C.status(s),C.brief(s))
+    end
+end

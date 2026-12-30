@@ -20,13 +20,19 @@ partial class Core {
     foreach(var c in E81Channel.All.Where(x=>x.Wanted(On))){
       Work.Check();
       E81Bundle b;
-      if(!Releases.TryGetValue(c.Id,out b))b=E81Feed.Get(Root,c,Work,CacheOnly);
+      bool pinned=Releases.TryGetValue(c.Id,out b);
+      bool embedded=BotPair.Has(c)&&EmbeddedChoice.Contains(c.Id);
+      if(!pinned&&!embedded)b=E81Feed.Get(Root,c,Work,CacheOnly);
+      // Only a direct install or a user-selected offline fallback can use the
+      // newer built-in copy. Never substitute a pinned or automatic download.
+      if(!pinned&&!ReleaseOnly&&b!=null&&(CacheOnly||b.Origin.StartsWith("연결 대기"))&&
+          BotPair.Prefer(c,b.Info.Version,BundledVersion(c)))b=null;
       if(b!=null){
         if(b.Info.Channel!=c)throw new InvalidDataException("릴리즈 종류가 맞지 않습니다.");
         Releases[c.Id]=b;
         Sources.Add(c.Title+"   "+b.Info.Version+"   ·   "+b.Origin+(b.FixCount>0?"   ·   월드 DB 수정 "+b.FixCount+"건 포함":""));
       } else {
-        if(ReleaseOnly)throw new IOException(c.Title+" 업데이트를 받지 못했습니다. 인터넷 연결을 확인하세요.");
+        if(ReleaseOnly&&!embedded)throw new IOException(c.Title+" 업데이트를 받지 못했습니다. 인터넷 연결을 확인하세요.");
         var version=c.Floor;
         if(c.IsAddon){
           var rel=c.Folder+"/"+c.Folder+".toc";
@@ -178,7 +184,7 @@ partial class Core {
   Dictionary<string,byte[]> AddonFiles(E81Channel c) {
     E81Bundle b;
     if(Releases.TryGetValue(c.Id,out b))return b.Files;
-    return ListOf("A/").Where(x=>x[0].StartsWith(c.Folder+"/",StringComparison.Ordinal)).ToDictionary(x=>x[0],x=>BuiltIn(x[1]));
+    return BundledFiles(c);
   }
   // The pre-channel 1.0 helper did not have a build tag. Only upgrade the exact
   // pair of files we shipped, never another core or someone's edited helper.

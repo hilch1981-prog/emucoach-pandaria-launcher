@@ -125,7 +125,7 @@ sealed class InstallState {
   internal Present StateOf(ReleaseStatus s,bool checking) {
     if(checking)return Present.Checking;
     if(s==null)return Present.Failed;
-    if(s.Info==null||!s.Confirmed||s.Issue!=null&&s.Issue!="클라이언트 연결 필요")return Present.Failed;
+    if(!s.Bundled&&(s.Info==null||!s.Confirmed||s.Issue!=null&&s.Issue!="클라이언트 연결 필요"))return Present.Failed;
     if(s.Channel.Id=="ko")return Korean;
     if(s.Channel.Id!="launcher"&&Game!=Present.Yes)return Game;
     if(s.Modified)return Present.Failed;

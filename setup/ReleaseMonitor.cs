@@ -16,13 +16,17 @@ sealed class ReleaseStatus {
   internal bool Legacy,Missing,Modified,Deferred,Confirmed;
   internal DateTimeOffset? Published;
   internal int FixCount;
-  internal bool Pending {get{return !Deferred&&Available&&(Newer||Missing);}}
-  internal bool Newer {get{return Info!=null&&Installed!=null&&Info.Version>Installed;}}
-  internal bool Available {get{return Info!=null&&Issue==null&&(Installed==null||Info.Version>=Installed);}}
+  internal bool Bundled {get{return !Confirmed&&(Issue==null||Issue=="연결 대기")&&
+    BotPair.Prefer(Channel,Info==null?null:Info.Version,Core.BundledVersion(Channel));}}
+  internal Version Target {get{return Bundled?Core.BundledVersion(Channel):Info==null?null:Info.Version;}}
+  internal bool Pending {get{return !Bundled&&!Deferred&&Available&&(Newer||Missing);}}
+  internal bool Newer {get{return Target!=null&&Installed!=null&&Target>Installed;}}
+  internal bool Available {get{return Target!=null&&(Issue==null||Bundled)&&(Installed==null||Target>=Installed);}}
   internal string From {get{return Installed==null?"미설치":Installed.ToString();}}
-  internal string To {get{return Info==null?"확인 중":Info.Version.ToString();}}
+  internal string To {get{return Target==null?"확인 중":Target.ToString();}}
   internal string Summary {
     get{
+      if(Bundled)return Available?"내장본 선택 가능":"현재 버전 유지";
       if(Issue!=null)return Issue;
       if(Info==null)return "연결 대기";
       if(Deferred)return "자동 적용 보류";
@@ -63,18 +67,19 @@ sealed class ReleaseStatus {
   // Only fill holes in a recognized installation. Personal edits require manual confirmation.
   internal void InspectFiles(string game,E81Bundle b) {
     Missing=Modified=false;
-    if(b==null||Installed==null||!Available||Installed!=Info.Version||
-       !Channel.IsAddon||b.Info.Channel!=Channel||b.Info.Hash!=Info.Hash)return;
+    if(Installed==null||!Available||Installed!=Target||!Channel.IsAddon)return;
+    if(!Bundled&&(b==null||b.Info.Channel!=Channel||b.Info.Hash!=Info.Hash))return;
     try{
       string client=Path.GetDirectoryName(game);
       string addons=Path.Combine(client,@"Interface\AddOns");
       if(!File.Exists(Channel.Toc(game)))return;
-      foreach(string key in b.Files.Keys) {
+      var files=Bundled?Core.BundledFiles(Channel):b.Files;
+      foreach(string key in files.Keys) {
         string file=SafeFiles.Under(addons,key);
         SafeFiles.NoLinks(client,file);
         if(Directory.Exists(file))throw new IOException();
         if(!File.Exists(file))Missing=true;
-        else if(new FileInfo(file).Length!=b.Files[key].Length||ServerFiles.Hash(file)!=E81Bundle.Digest(b.Files[key]))Modified=true;
+        else if(new FileInfo(file).Length!=files[key].Length||ServerFiles.Hash(file)!=E81Bundle.Digest(files[key]))Modified=true;
       }
     }catch{Issue="애드온 경로 확인";Missing=false;}
   }
@@ -88,8 +93,8 @@ sealed class ReleaseStatus {
       var s=(ReleaseStatus)original.MemberwiseClone();
       if(s.Info!=null)s.Issue=null;
       s.Local(root,game);
-      if(s.Info!=null&&s.Installed!=null&&s.Channel.IsAddon){
-        try{s.InspectFiles(game,E81Feed.Cached(root,s.Info,w));}
+      if(s.Target!=null&&s.Installed!=null&&s.Channel.IsAddon){
+        try{s.InspectFiles(game,s.Bundled?null:E81Feed.Cached(root,s.Info,w));}
         catch(OperationCanceledException){throw;}
         catch(Exception){s.Issue="보관 파일 확인 필요";s.Confirmed=false;}
       }

@@ -43,14 +43,17 @@ sealed partial class Hub {
     networkHint.Text=versionCheck?"최신 배포 정보와 설치 파일을 확인합니다.":
       states==null||states.Any(s=>!s.Confirmed)?"연결 후 자동으로 다시 확인합니다.":
       "시작할 때와 10분마다 확인합니다. 사용 중인 파일은 기다렸다가 갱신합니다.";
+    if(!versionCheck)networkHint.Text+="\n"+BotPair.Guide(states);
     foreach(var c in E81Channel.All){
       var b=compact[c.Id];var a=releaseChoices[c.Id];var label=releaseBadges[c.Id];
       var item=states==null?null:states.FirstOrDefault(s=>s.Channel==c);
-      string versions=InstallState.Text(b.State)+"    "+b.From+"      →      최신   "+b.To;
+      string versions=InstallState.Text(b.State)+"    설치  "+b.From+"    →    받을 버전  "+b.To;
+      if(BotPair.Has(c))versions+="    ·    내장  "+b.Included;
       if(!versionCheck&&item!=null&&item.FixCount>0)versions+="    ·    DB 수정 "+item.FixCount+"건";
       a.Detail=versions;a.AccessibleDescription=b.AccessibleDescription;a.Invalidate();
       label.Text=b.Badge;label.ForeColor=b.Ink;
-      Tips.SetToolTip(label,b.AccessibleDescription);
+      string help=b.AccessibleDescription+(BotPair.Has(c)?"\n"+BotPair.Detail(c,states):"");
+      Tips.SetToolTip(label,help);Tips.SetToolTip(a,help);
     }
   }
   void UseStatus(ReleaseStatus[] data){
@@ -151,7 +154,9 @@ sealed partial class Hub {
       var inspected=states;
       await Task.Run(()=>{
         foreach(var s in inspected.Where(x=>ids.Contains(x.Channel.Id))){
-          if(s.Info!=null){
+          if(!start&&s.Bundled&&s.Available){
+            job.EmbeddedChoice.Add(s.Channel.Id);
+          }else if(s.Info!=null){
             var bundle=E81Feed.Cached(root,s.Info,w);
             if(s!=self)job.Releases.Add(s.Channel.Id,bundle);
           }else if(!start&&easy&&s.Issue=="연결 대기"&&s.Installed==null)job.ReleaseOnly=false;
@@ -184,7 +189,7 @@ sealed partial class Hub {
       UseStatus(after);
       if(string.Equals(game,home.SelectedGame,StringComparison.OrdinalIgnoreCase))home.Receive(after);
       foreach(var s in after.Where(s=>s.Channel.Id!="launcher"&&ids.Contains(s.Channel.Id))){
-        if(s.Info!=null&&(s.Issue!=null||s.Installed!=s.Info.Version||s.Missing||s.Modified&&job.RepairAddons))
+        if(s.Target!=null&&((s.Issue!=null&&!s.Bundled)||s.Installed!=s.Target||s.Missing||s.Modified&&job.RepairAddons))
           throw new IOException(s.Channel.Title+" 설치 후 파일 또는 버전을 확인하지 못했습니다.");
         if(s.Channel.Id=="ko"&&presence.Korean!=Present.Yes)
           throw new IOException("한글/디비오류 패치의 적용 결과를 확인할 수 없습니다.");
