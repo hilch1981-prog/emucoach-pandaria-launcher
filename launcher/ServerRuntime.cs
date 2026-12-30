@@ -392,7 +392,23 @@ sealed class ServerRuntime {
     } catch (Exception ex) { Log("월드 종료 기록 저장 실패  " + ex.Message); }
     return problem;
   }
-  internal Process Start(Service service) {
+  // Only the disposable copy of the verified archive can take this path.
+  // Neither the cold snapshot nor an existing DB is opened with this option.
+  internal bool BatchInstall(string publishRoot,bool coldBackup){
+    if(installPorts==null||!coldBackup||string.IsNullOrEmpty(publishRoot)||!ServerFiles.IsStageName(Root))return false;
+    string parent=Path.GetDirectoryName(Root);
+    return !string.IsNullOrEmpty(parent)&&ServerFiles.SamePath(Path.Combine(parent,"MOPPREMIUM"),publishRoot)&&
+      !Directory.Exists(publishRoot)&&!File.Exists(publishRoot);
+  }
+  internal string SqlArguments(string publishRoot,bool coldBackup) {
+    return @"--no-defaults --no-monitor --standalone --basedir=.\mysql --datadir=.\mysql\data --log-error=launcher-mysql.err --bind-address=127.0.0.1 --mysqlx=OFF --port=" + Sql.Port+
+      (BatchInstall(publishRoot,coldBackup)?" --sync-binlog=64":"");
+  }
+  internal Process Start(Service service) {return StartInstance(service,null,false);}
+  internal Process StartPatchSql(string publishRoot,bool coldBackup){
+    return StartInstance(Sql,publishRoot,coldBackup);
+  }
+  Process StartInstance(Service service,string publishRoot,bool coldBackup) {
     if(installPorts!=null && service!=Sql)throw new InvalidOperationException("설치 중에는 게임 서버를 시작할 수 없습니다.");
     ServerFiles.RequireBase(Root,false);
     Poll();
@@ -402,7 +418,7 @@ sealed class ServerRuntime {
       throw new InvalidOperationException("선행 서버가 아직 준비되지 않았습니다.");
     // MySQL.bat과 같은 폴더에서 같은 휴대용 서버만 시작한다. 전역 my.ini와 다른 DB 인스턴스를 사용하지 않는다.
     // 8.0.30의 Windows 감시 프로세스는 공백/한글 경로를 잘라 자식에게 잘못된 basedir을 넘길 수 있다.
-    var args = service == Sql ? @"--no-defaults --no-monitor --standalone --basedir=.\mysql --datadir=.\mysql\data --log-error=launcher-mysql.err --bind-address=127.0.0.1 --mysqlx=OFF --port=" + Sql.Port : "";
+    var args = service == Sql ? SqlArguments(publishRoot,coldBackup) : "";
     var psi = new ProcessStartInfo(service.PathName, args) {
       WorkingDirectory = service.WorkDir, UseShellExecute = service != Sql, CreateNoWindow = service == Sql, WindowStyle = ProcessWindowStyle.Minimized
     };

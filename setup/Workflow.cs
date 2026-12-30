@@ -6,6 +6,39 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 
+// MySQL 8.0.30 opens a new numbered binlog on startup. Keep binary logging
+// on, batch sync only during the private import, then flush its new files and
+// index after normal shutdown. A failed import is never moved into place.
+sealed class InstallLogBatch {
+  readonly string root,data;
+  readonly HashSet<string> prior;
+  internal InstallLogBatch(string stage){
+    root=SafeFiles.Full(stage);
+    if(!ServerFiles.IsStageName(root))throw new IOException("새 서버 설치 폴더를 확인하세요.");
+    data=SafeFiles.Under(root,@"Database\_Server\mysql\data");
+    prior=new HashSet<string>(Logs(),StringComparer.OrdinalIgnoreCase);
+  }
+  IEnumerable<string> Logs(){
+    SafeFiles.NoLinks(Path.GetDirectoryName(root),data);
+    return Directory.EnumerateFiles(data,"binlog.*").Where(p=>
+      System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(p),@"^binlog\.[0-9]{6,}\z"));
+  }
+  void Flush(string file){
+    SafeFiles.NoLinks(Path.GetDirectoryName(root),file);
+    using(var stream=new FileStream(file,FileMode.Open,FileAccess.Write,FileShare.None)){
+      if(stream.Length==0)throw new IOException("새 서버의 DB 변경 기록이 비어 있습니다.");
+      stream.Flush(true);
+    }
+  }
+  internal int Finish(){
+    var files=Logs().Where(p=>!prior.Contains(p)).ToArray();
+    if(files.Length==0)throw new IOException("새 서버의 DB 변경 기록을 확인하지 못했습니다.");
+    foreach(string file in files)Flush(file);
+    Flush(Path.Combine(data,"binlog.index"));
+    return files.Length;
+  }
+}
+
 partial class Core {
   internal readonly Dictionary<string,string> Options=new Dictionary<string,string>();
   internal readonly List<string> Todo=new List<string>(), Skips=new List<string>(), Checked=new List<string>();
@@ -89,16 +122,23 @@ partial class Core {
     if(!Rt.Auth.Off||!Rt.World.Off||Rt.Conflict||sqlToo&&!Rt.Sql.Off)
       throw new InvalidOperationException("서버가 완전히 종료되지 않았습니다. 파일을 변경하지 않고 현재 단계를 중단합니다.");
   }
+  InstallLogBatch installLog;
   void StartDb() {
     EnsureOffline(true);
     StageName("서버 자료를 확인하기 위해 이 폴더의 MySQL을 시작합니다.");
-    using(var p=Rt.Start(Rt.Sql)) {
+    installLog=Rt.BatchInstall(PublishRoot,HasFullBackup)?new InstallLogBatch(Root):null;
+    using(var p=Rt.StartPatchSql(PublishRoot,HasFullBackup)) {
       var start=Stopwatch.StartNew();
       sqlId=p.Id;sqlStart=p.StartTime;sqlStarted=true;
       while(start.Elapsed.TotalSeconds<120){
         Rt.Poll();
         if(p.HasExited||Rt.Conflict)throw new IOException("MySQL 시작 실패. 서버 로그의 DB 기록을 확인하세요.");
-        if(Rt.Sql.Ready&&Rt.Sql.Pid==p.Id&&Rt.Sql.Since==sqlStart){UseDb();return;}
+        if(Rt.Sql.Ready&&Rt.Sql.Pid==p.Id&&Rt.Sql.Since==sqlStart){
+          UseDb();
+          if(installLog!=null&&Q("SELECT @@global.log_bin,@@global.sync_binlog")!="1\t64")
+            throw new IOException("새 서버의 임시 DB 기록 방식을 확인하지 못했습니다.");
+          return;
+        }
         Thread.Sleep(300);
       }
       throw new IOException("MySQL이 준비되지 않았습니다. DB 기록을 확인하세요.");
@@ -107,7 +147,11 @@ partial class Core {
   void EndDb() {
     if(!sqlStarted)return;
     EnsureOffline(false);
-    if(Rt.Sql.Off){sqlStarted=false;return;}
+    if(Rt.Sql.Off){
+      sqlStarted=false;
+      if(installLog!=null)throw new IOException("설치용 DB가 저장 확인 전에 종료되었습니다.");
+      return;
+    }
     if(!Rt.Sql.Ready||Rt.Sql.Pid!=sqlId||Rt.Sql.Since!=sqlStart)throw new IOException("MySQL 상태가 바뀌어서 종료하지 않았습니다.");
     StageName("DB 저장을 마치고 점검용 MySQL을 종료합니다.");
     var psi=Rt.MySqlCommand(true);
@@ -117,7 +161,16 @@ partial class Core {
       if(!child.WaitForExit(95000)||child.ExitCode!=0)throw new IOException("MySQL 종료를 확인하지 못했습니다.");
     }
     for(int i=0;i<100;i++){
-      Rt.Poll();if(Rt.Sql.Off){sqlStarted=false;return;}
+      Rt.Poll();
+      if(Rt.Sql.Off){
+        sqlStarted=false;
+        if(installLog!=null){
+          StageName("새 서버의 DB 변경 기록을 디스크에 저장합니다.");
+          installLog.Finish();
+          installLog=null;
+        }
+        return;
+      }
       Thread.Sleep(160);
     }
     throw new IOException("DB가 종료되지 않았습니다.");

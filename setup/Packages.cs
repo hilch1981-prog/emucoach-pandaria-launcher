@@ -141,7 +141,7 @@ static class SafeFiles {
   internal static void ClearStage(string parent,string stage) {
     try {
       if(!ServerFiles.SamePath(Path.GetDirectoryName(Full(stage)),Full(parent)) ||
-           !Regex.IsMatch(Path.GetFileName(stage),@"^\.(?:pandaria-|p)[a-f0-9]{12}\z") || !Directory.Exists(stage)) return;
+           !ServerFiles.IsStageName(stage) || !Directory.Exists(stage)) return;
       NoLinks(parent,stage);
       foreach(var path in Walk(stage)) if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0) return;
       Directory.Delete(stage,true);

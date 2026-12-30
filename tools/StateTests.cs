@@ -1153,7 +1153,50 @@ partial class ReleaseTests {
     rt.Login["Appender.Auth"]="2,2,0,Auth.log,a";
     check();check();Test(!gate.Allows(rt),"appended evidence from an unbounded previous session is not current");
   }
+
+  static void FreshDatabaseTests(string path){
+    Test(Core.TransferProgress(0,2000000)==0&&Core.TransferProgress(1500000,2000000)==75,
+      "DB transfer progress reports the bytes sent");
+    Test(Core.TransferProgress(1999999,2000000)==99&&Core.TransferProgress(2000000,2000000)==-1,
+      "writing the final byte cannot mark a pending SQL operation complete");
+    var parent=Path.Combine(path,"first-install");
+    var stage=SafeFiles.Stage(parent);
+    var dest=Path.Combine(parent,"MOPPREMIUM");
+    var rt=new ServerRuntime(stage,true);
+    Func<string,bool,bool> batched=(publish,backup)=>rt.SqlArguments(publish,backup).Contains(" --sync-binlog=64");
+    Test(!batched(dest,false)&&!batched(null,true)&&!batched(stage,true),"no batching before backup, without publication or when editing in place");
+    Test(!new ServerRuntime(stage).SqlArguments(dest,true).Contains("sync-binlog")&&
+      !new ServerRuntime(dest,true).SqlArguments(dest,true).Contains("sync-binlog"),"ordinary startup and an existing installation retain the MySQL defaults");
+    Test(!batched(Path.Combine(path,"MOPPREMIUM"),true)&&!batched(Path.Combine(parent,"another"),true),
+      "no batching for a different installation root");
+    Test(batched(dest,true)&&rt.SqlArguments(dest,true).Contains("--bind-address=127.0.0.1 --mysqlx=OFF --port="+rt.Sql.Port)
+      &&rt.SqlArguments(dest,true)==rt.SqlArguments(null,false)+" --sync-binlog=64","only a private fresh install writer batches binary log flushes");
+    Directory.CreateDirectory(dest);
+    Test(!batched(dest,true),"an existing destination cannot use fresh-install settings");
+    var db=Path.Combine(stage,@"Database\_Server\mysql\data");
+    Directory.CreateDirectory(db);
+    var index=Path.Combine(db,"binlog.index");
+    var existing=Path.Combine(db,"binlog.000007");
+    var fresh=Path.Combine(db,"binlog.000008");
+    File.WriteAllText(index,".\\binlog.000007\n");
+    File.WriteAllText(existing,"preserve");
+    var batch=new InstallLogBatch(stage);
+    Test(IoBlocked(()=>batch.Finish()),"an old binary log alone is not evidence of successful writes");
+    File.AppendAllText(index,".\\binlog.000008\n");
+    File.WriteAllText(fresh,"checked");
+    using(var lockNew=new FileStream(fresh,FileMode.Open,FileAccess.Read,FileShare.None))
+      Test(IoBlocked(()=>batch.Finish()),"an in-use new log blocks publication");
+    using(var lockIndex=new FileStream(index,FileMode.Open,FileAccess.Read,FileShare.None))
+      Test(IoBlocked(()=>batch.Finish()),"an in-use log index blocks publication");
+    using(var lockOld=new FileStream(existing,FileMode.Open,FileAccess.Read,FileShare.None))
+      Test(batch.Finish()==1,"old binary logs are not opened for write");
+    Test(File.ReadAllText(existing)=="preserve"&&File.ReadAllText(fresh)=="checked","a disk flush does not edit the binary log");
+    File.WriteAllText(fresh,"");
+    Test(IoBlocked(()=>batch.Finish()),"empty log blocks installation");
+    Test(IoBlocked(()=>new InstallLogBatch(dest)),"non-staging folders cannot be sealed as new installations");
+  }
   static void States(string path){
+    FreshDatabaseTests(path);
     InstallAndPlayChecks(path);
     InstallCompatibilityTests(path);
     WorldWaitChecks();

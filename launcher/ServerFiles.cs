@@ -7,6 +7,7 @@ using System.Text;
 
 // 런처와 패치 프로그램이 같은 파일명, 같은 설정 저장 규칙을 사용한다.
 static class ServerFiles {
+  internal static bool IsStageName(string stage){return System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(stage),@"^\.(?:pandaria-|p)[a-f0-9]{12}\z");}
   internal const string World = "worldserver_patched.exe";
   internal const string PatchedHash = "C20B0AD6FCF63C1A05463C241F000FDBF89333BAF7CCF0E5E5CDC60F7E5C59B8";
   internal const string BeforeShutdownFix = "C612BE03BB88C64FCADAEA55A727291E6B66BEC571BE0C6BD528DDAD02C54FF4";

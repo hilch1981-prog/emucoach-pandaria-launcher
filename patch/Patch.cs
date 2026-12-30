@@ -187,6 +187,10 @@ partial class Core {
     i.EnvironmentVariables["MYSQL_PWD"] = W;
     return i;
   }
+  internal static int TransferProgress(long done,long len) {
+    // The pipe can drain before MySQL has applied the last statements.
+    return done>=len?-1:(int)(done*100/Math.Max(1,len));
+  }
   string Run(string db, Stream sql) {
     var i = My("mysql", "--binary-mode --local-infile=0 -N " + db);
     i.StandardOutputEncoding = Encoding.UTF8;
@@ -211,10 +215,11 @@ partial class Core {
         while ((n = sql.Read(buf, 0, buf.Length)) > 0) {
           p.StandardInput.BaseStream.Write(buf, 0, n);
           done += n;
-          int q = (int)(done * 100 / Math.Max(1, len));
+          int q = TransferProgress(done,len);
           if (len > 1000000 && q != last) {
             last = q;
-            Pct(q);
+            if(q<0)Work.Send("DB에 자료를 보냈습니다. 적용 결과를 확인하고 있습니다.",-1);
+            else Pct(q);
           }
         }
         p.StandardInput.BaseStream.Flush();
