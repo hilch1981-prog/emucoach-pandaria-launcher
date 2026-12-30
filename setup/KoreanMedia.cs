@@ -46,6 +46,7 @@ sealed class KoreanMedia {
     return file.Exists&&file.Length<item.Size?file.Length:0L;
   }
   internal static string Amount(long bytes){
+    if(bytes==0)return "0 KB";
     if(bytes>=1000000000L)return (bytes/1000000000m).ToString("0.00")+" GB";
     if(bytes>=1000000L)return (bytes/1000000m).ToString("0.#")+" MB";
     return Math.Max(1,(bytes+999)/1000).ToString("N0")+" KB";

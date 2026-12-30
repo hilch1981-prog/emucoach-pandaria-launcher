@@ -9,7 +9,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 
 // 포트 번호만으로 준비 여부를 판단하지 않는다. TCP 수신 PID와 실제 파일 경로가 모두 맞아야 한다.
-static class TcpOwners {
+static partial class TcpOwners {
   [DllImport("iphlpapi.dll", SetLastError = true)]
   static extern uint GetExtendedTcpTable(IntPtr table, ref int size, bool order, int family, int tableClass, int reserved);
 

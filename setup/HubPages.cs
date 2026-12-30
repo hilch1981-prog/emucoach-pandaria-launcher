@@ -7,6 +7,9 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 
 sealed partial class Hub {
+  Panel clientIdentity;
+  Label clientEdition;
+  Btn newKoreanGame;
   void Client(Panel p){
     var top=Box(p,0,0,780,125,Design.Card);
     L(top,"게임 실행 파일",17,6,293,34,17,Ui.White,true);
@@ -31,6 +34,11 @@ sealed partial class Hub {
     L(clientHelp,"게임 설정 안내",17,9,744,30,16,Interior.Gold,true);
     koNote=L(clientHelp,"",17,43,744,30,15,Design.Clear);
     L(clientHelp,"변경 전에는 기존 Config.wtf를 백업합니다. 게임을 종료한 뒤 저장하세요.",17,77,744,31,14,Design.Sub);
+    clientIdentity=Box(p,0,363,780,58,Design.Card);
+    clientEdition=L(clientIdentity,"",17,7,740,44,14,Design.Clear);
+    clientEdition.Name="gameSource";
+    newKoreanGame=B(clientIdentity,"한국어판 설치","get",2,609,9,156,40,()=>NewInstall(false,null,null),14);
+    newKoreanGame.AccessibleDescription="기존 폴더를 남기고 새 폴더에 설치합니다. 설치 시작 전에 경로를 확인하세요.";
     local.CheckedChanged+=(s,e)=>{if(page==4)PlanCheck();};
   }
   void ClientLanguage(string state,Color color,string detail,string note,bool recovery){
@@ -39,16 +47,30 @@ sealed partial class Hub {
     koStatus.AccessibleName="게임 언어  "+state;
     Tips.SetToolTip(koStatus,detail);
     clientHelp.Top=recovery?289:225;
+    clientIdentity.Visible=!recovery;
     koRecovery.Visible=recovery;
     if(recovery)SetPath(koPath,source,"한글판이 있으면 선택하세요. 없으면 자동으로 받습니다.");
   }
   void ClientLanguagePending(){
     clientCheckPending=HasGame;
+    ClientSource(GameBinary.Kind.Unknown,clientCheckPending);
     if(!clientCheckPending){
       ClientLanguage("게임 선택 대기",Ui.Quiet,"빌드 18414의 게임을 선택하세요.",
         "게임 실행 파일을 선택하거나 이 화면에 끌어 놓으면 한글 자료를 확인합니다.",false);
     }else ClientLanguage("확인 중…",Design.Sub,"한국어 파일과 설정을 확인하고 있습니다.",
        "한글 자료가 확인되면 표시 언어와 설치 언어를 한국어로 맞춥니다.",source!=null);
+  }
+  void ClientSource(GameBinary.Kind kind,bool checking=false){
+    bool bundle=GameBinary.Bundled(kind);
+    bool install=!checking&&(bundle||!HasGame);
+    newKoreanGame.Visible=install;
+    clientEdition.Width=install?579:740;
+    clientEdition.Text=checking?"선택한 게임의 실행 파일 확인 중…":
+      !HasGame?"한국어판을 새로 설치하거나 위에서 보유한 게임을 선택하세요.":
+      bundle?"기존 ZIP 실행 파일  ·  로그인이 끊기면 ‘일반판 찾기’를 이용하세요.":
+      GameBinary.Summary(kind)+"  ·  접속 결과는 로그인 시도 후 홈에서 F5로 확인하세요.";
+    clientEdition.ForeColor=bundle?Ui.Gold:Design.Clear;
+    Tips.SetToolTip(clientEdition,clientEdition.Text);
   }
   void ClientLanguageResult(Core job){
     clientCheckPending=false;
@@ -97,7 +119,7 @@ sealed partial class Hub {
     note.Paint+=(s,e)=>Ui.Glyph(e.Graphics,"info",13,10,16,Interior.Gold);
     L(note,"KO_Patch\\backup 폴더에 적용 시각별로 백업합니다. 복구 전에는 서버와 게임을 먼저 종료하세요.",35,2,733,32,14,Interior.Gold);
     B(p,"서버 파일 받기","get",2,0,330,144,41,()=>Browse(Package.ServerUrl),14);
-    B(p,"게임 ZIP","controller",2,150,330,115,41,()=>Browse(Package.ClientUrl),14);
+    B(p,"게임 설치","controller",2,150,330,115,41,()=>NewInstall(false,null,null),14);
     B(p,"모델 페이지","world",2,271,330,128,41,()=>Browse(Package.ModelUrl),14);
     B(p,"백업 폴더","folder",2,405,330,118,41,OpenBackup,14);
     B(p,"복구 안내","info",2,529,330,122,41,RestoreHelp,14);
@@ -179,6 +201,7 @@ sealed partial class Hub {
     if(chosen!=null)try{ChooseKo(chosen);}catch(Exception x){Error(x);}
   }
   void FindGame(){SearchGame(false);}
+  internal void FindAlternate(){if(!IsDisposed&&page==4&&!Busy)SearchGame(true);}
   async void SearchGame(bool standard){
     if(Busy)return;
     var w=new WorkReport();SetBusy(w);Status("판다리아 5.4.8 게임을 찾고 있습니다.",-1);
@@ -191,12 +214,13 @@ sealed partial class Hub {
       });
       w.Check();
       if(standard&&all.Length==0){
-        Info("현재 게임과 다른 일반판 후보를 찾지 못했습니다. 다른 5.4.8 빌드 18414 게임이 있다면 ‘파일 선택’으로 지정하세요. 파일 이름만 바꿔도 실행 파일은 달라지지 않습니다.");
+        Info("다른 일반판을 찾지 못했습니다. 기존 연결을 유지합니다.\n\n보유한 5.4.8 빌드 18414 게임이 있으면 ‘파일 선택’을 누르세요. 새 한국어판은 ‘간편 설치 → 클라이언트 설치’에서 별도 폴더에 설치할 수 있습니다. 로그인 호환 여부는 게임에서 확인하세요.");
         Status("기존 게임 연결을 유지합니다.");return;
       }
-      string p=PickList(all,standard?"다른 게임 선택  ·  로그인 호환 여부는 접속 후 확인":"빌드 18414 게임 선택");
+      string p=PickList(all,standard?"다른 게임 선택  ·  로그인 호환 여부는 접속 후 확인":"빌드 18414 게임 선택",standard);
       if(p!=null){
         GameChosen(p);
+        if(page==4)clientCheckPending=true;
         if(standard)Status("다른 게임을 선택했습니다. 경로 확인 후 ‘연결 저장’을 누르세요.");
       }else Status("선택을 취소했습니다. 기존 게임을 유지합니다.");
     }catch(Exception x){Error(x);}finally{Unlock();}

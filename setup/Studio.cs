@@ -213,12 +213,12 @@ partial class Studio : LauncherWindow {
     if(!Busy){Dismiss();return;}
     if(Worker!=null){Worker.Cancel=true;CloseButton.Enabled=false;Status("안전하게 중단하는 중입니다.",-1);}
   }
-  protected string PickList(string[] list,string caption){
+  protected string PickList(string[] list,string caption,bool choose=false){
     if(list.Length==0){Info("대상을 찾지 못했습니다. 압축을 푼 상위 폴더나 실행 파일을 직접 선택하세요.");return null;}
-    if(list.Length==1)return list[0];
+    if(list.Length==1&&!choose)return list[0];
     using(var dlg=new Studio(caption,870,390)){
       dlg.L(dlg,caption,26,18,804,32,21,Ui.White,true);
-      dlg.L(dlg,"여러 설치 위치를 찾았습니다. 사용할 폴더를 하나 선택하세요.",26,56,804,25,15,Ui.Quiet);
+      dlg.L(dlg,choose?"실행 파일을 고르고 ‘연결 저장’을 눌러야 바뀝니다. 취소하면 기존 연결을 유지합니다.":"여러 설치 위치를 찾았습니다. 사용할 폴더를 하나 선택하세요.",26,56,804,25,15,Ui.Quiet);
       var options=dlg.Put(dlg,new ListBox{BackColor=Design.Card,ForeColor=Ui.White,HorizontalScrollbar=true,IntegralHeight=false,BorderStyle=BorderStyle.None,
         Font=Ui.F(15)},28,94,814,205);
       options.Items.AddRange(list);options.SelectedIndex=0;

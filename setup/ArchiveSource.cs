@@ -10,7 +10,6 @@ static class ArchiveSource {
   static string DriveId(Package p) {
     if(p==Package.Server)return "1XmeN7EIF3_epwv0sPWY9dZhYzDOesZvC";
     if(p==Package.World)return "1aMwB8IO3oS4BH5cusIJdWshpmE03NzpY";
-    if(p==Package.Client)return "1lixmTtMqvmJQpQgtEjpXddrwBfx_oyAm";
     throw new ArgumentException("지원하지 않는 설치 파일입니다.");
   }
   // Public viewer for the exact missing file, opened only by a user click.
@@ -33,11 +32,10 @@ static class ArchiveSource {
     }
     return Discovery.Archive(p,root);
   }
-  // Both client origins supply the same v4 ZIP. Only the exact client asset is
-  // allowed on the CDN, including after a redirect. No arbitrary URL input.
+  // Client ZIPs are accepted only as local, explicitly chosen game data.
   internal static Uri[] Sources(Package p) {
-    var drive=new Uri("https://drive.usercontent.google.com/download?id="+DriveId(p)+"&export=download&confirm=t");
-    return p==Package.Client?new[]{new Uri(Package.ClientUrl),drive}:new[]{drive};
+    if(p==Package.Client)return new Uri[0];
+    return new[]{new Uri("https://drive.usercontent.google.com/download?id="+DriveId(p)+"&export=download&confirm=t")};
   }
   internal static bool Allowed(Uri u) {
     return u!=null && u.IsAbsoluteUri && u.Scheme==Uri.UriSchemeHttps && u.IsDefaultPort && u.UserInfo.Length==0 &&
@@ -45,9 +43,7 @@ static class ArchiveSource {
        u.Host.EndsWith(".googleusercontent.com",StringComparison.OrdinalIgnoreCase));
   }
   internal static bool Allowed(Package p,Uri origin,Uri candidate){
-    if(Allowed(origin))return Allowed(candidate);
-    return p==Package.Client && origin!=null && origin.IsAbsoluteUri && origin.AbsoluteUri==Package.ClientUrl &&
-           candidate!=null && candidate.IsAbsoluteUri && candidate.AbsoluteUri==Package.ClientUrl;
+    return (p==Package.Server||p==Package.World)&&Allowed(origin)&&Allowed(candidate);
   }
   internal static bool ValidRange(int status,string range,long length,long pos,long expected) {
     if(pos<0||expected<=pos||length>=0 && length!=expected-pos)return false;
@@ -56,6 +52,8 @@ static class ArchiveSource {
   }
   internal static string Resolve(Package p,string local,string parent,WorkReport w) {
     w.Check();
+    if(p==Package.Client&&string.IsNullOrWhiteSpace(local))
+      throw new InvalidDataException("클라이언트 설치에서 한국어판을 직접 설치하세요.");
     Uri[] sources=Sources(p);
     if(!string.IsNullOrWhiteSpace(local)){
       if(!p.Size(local))throw new InvalidDataException(p.Name+" 크기가 다릅니다. 다운로드가 끝난 원본을 선택하세요.");
@@ -94,7 +92,8 @@ static class ArchiveSource {
   // Keep the same .part when switching origins. The response must begin at
   // exactly its current length, and the caller verifies the entire SHA-256.
   internal static void Transfer(Package p,string part,Uri[] sources,WorkReport w,Action<Uri,long,string> receive){
-    string title=p==Package.Client?"게임 클라이언트":p==Package.Server?"게임 서버":"월드 서버";
+    if(p==Package.Client||sources==null||sources.Length==0)throw new InvalidDataException("서버 설치 원본이 필요합니다.");
+    string title=p==Package.Server?"게임 서버":"월드 서버";
     bool[] blocked=new bool[sources.Length];
     string[] errors=new string[sources.Length];
     int last=-1;
@@ -106,7 +105,7 @@ static class ArchiveSource {
         if(index==(last+1)%sources.Length)throw Failure(p,errors);
       }
       var uri=sources[index];
-      string host=Allowed(uri)?"Google Drive":"WoWLibrary";
+      string host="Google Drive";
       if(turn>0&&turn>=sources.Length){
         for(int i=0;i<turn+1;i++){w.Check();Thread.Sleep(400);}
       }
@@ -141,11 +140,10 @@ static class ArchiveSource {
     var errors=string.Join(" / ",Array.FindAll(reasons,x=>!string.IsNullOrEmpty(x)));
     string next=errors.Contains(DriveQuota)
       ? "한도가 풀린 뒤 같은 위치에서 다시 시도하세요. 이미 받은 파일은 유지됩니다."+
-        (p==Package.Client?"":"\n‘직접 받기’도 같은 제공처의 한도가 적용됩니다.")
+        "\n‘직접 받기’도 같은 제공처의 한도가 적용됩니다."
       : "같은 설치 위치에서 다시 시도하세요. 받은 부분이 있으면 이어받습니다.";
     return new IOException(p.Name+" 다운로드를 완료하지 못했습니다.\n"+errors+"\n\n"+next+"\n"+
-      (p==Package.Client?"받아 둔 원본 ZIP은 ‘파일 선택’, 압축을 푼 게임은 ‘폴더 선택’으로 연결하세요.":
-        "이미 받은 "+p.Name+" 파일은 풀지 말고 ‘파일 선택’으로 연결하세요.\n두 파일이 함께 있다면 ‘받은 폴더 선택’을 누르세요."));
+      "이미 받은 "+p.Name+" 파일은 풀지 말고 ‘파일 선택’으로 연결하세요.\n두 파일이 함께 있다면 ‘받은 폴더 선택’을 누르세요.");
   }
   const string DriveQuota="다운로드 한도 초과";
   internal static bool QuotaText(string body) {

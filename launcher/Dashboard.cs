@@ -507,12 +507,15 @@ partial class Main {
     if (Is548(client)) {
       var kind=GameBinary.Inspect(client);
       text.AppendLine("선택 파일  ·  "+GameBinary.Summary(kind));
-      text.AppendLine("실행 확인  ·  "+Language.RunningSummary(client));
+      int running;
+      text.AppendLine("실행 확인  ·  "+Language.RunningSummary(client,out running));
       var since=runtime.Auth.Since;
       if (gameRequested>since&&ServerFiles.SamePath(client,launchedGame))since=gameRequested;
       var trace=LoginTrace.Read(client,DateTime.Now,since,runtime.Problem==null?runtime.Auth.Port:0);
       text.AppendLine(trace.Report());
-      guidance=trace.Advice(kind==GameBinary.Kind.Bundle32||kind==GameBinary.Kind.Bundle64)+Environment.NewLine+
+      var nowConnected=TcpOwners.AtCheck(running,runtime.Auth,runtime.World);
+      if(nowConnected!=null)text.AppendLine(nowConnected);
+      guidance=trace.Advice(GameBinary.Bundled(kind))+Environment.NewLine+
         "선택한 게임 폴더의 최근 15분 기록입니다. 서버 준비만으로 로그인 성공을 확인할 수 없습니다.";
     }
     if(startupExit!=null)text.AppendLine(startupExit);
@@ -618,7 +621,7 @@ sealed class DiagnosticsWin : LauncherWindow {
   readonly Btn timing;
   readonly Label reading;
   int generation;
-  internal DiagnosticsWin(ServerRuntime rt,ReadReport describe,Func<bool> allowed,Action gameSettings=null,Action participation=null) {
+  internal DiagnosticsWin(ServerRuntime rt,ReadReport describe,Func<bool> allowed,Action gameSettings=null,Action participation=null,Action findOther=null) {
     build = describe;
     logs = new[] { "", Path.Combine(rt.Repack,"Server.log"), Path.Combine(rt.Repack,"Auth.log"), Path.Combine(rt.Repack,"DBErrors.log"), rt.LogPath,
                    Path.Combine(rt.Db,"mysql","data","launcher-mysql.err"),rt.ExitLog };
@@ -695,7 +698,11 @@ sealed class DiagnosticsWin : LauncherWindow {
       if(participation!=null&&allowed())participation();
     });
     consent.AccessibleDescription="실행 수만 공유하거나 접속 오류 진단에도 참여할 수 있습니다. 기본값은 꺼짐입니다.";
-    Controls.AddRange(new Control[] {pages,live,copy,refresh,view,foot,timing,reading,help,settings,consent});
+    var alternate=new Btn("일반판 찾기","check",2,new Rectangle(480,64,144,40),15,(s,e)=>{
+      if(findOther!=null&&allowed())findOther();
+    });
+    alternate.AccessibleDescription="이 PC의 다른 18414 게임을 찾습니다. 연결 저장 전까지 선택한 게임을 바꾸지 않습니다.";
+    Controls.AddRange(new Control[] {pages,live,copy,refresh,view,foot,timing,reading,help,settings,consent,alternate});
     Action arrange=()=>{
       int width=ClientSize.Width;
       int left=width<910?12:20, gap=width<910?5:10;
@@ -705,13 +712,14 @@ sealed class DiagnosticsWin : LauncherWindow {
       timing.SetBounds(x,12,unit,40);live.Left=x;
       settings.SetBounds(width-left-unit,64,unit,40);
       consent.SetBounds(settings.Left-unit-gap,64,unit,40);
-      reading.SetBounds(left,64,(participation==null?settings.Left:consent.Left)-left-gap,40);
+      alternate.SetBounds((participation==null?settings.Left:consent.Left)-unit-gap,64,unit,40);
+      reading.SetBounds(left,64,(findOther!=null?alternate.Left:participation==null?settings.Left:consent.Left)-left-gap,40);
       help.SetBounds(x+unit+gap,12,unit,40);
       copy.SetBounds(x+2*(unit+gap),12,unit,40);
       refresh.SetBounds(x+3*(unit+gap),12,unit,40);
     };
     arrange();ClientSizeChanged+=(s,e)=>arrange();
-    pages.SelectedIndexChanged += (s,e)=>{help.Visible=pages.SelectedIndex==0;settings.Visible=pages.SelectedIndex==0&&gameSettings!=null;consent.Visible=pages.SelectedIndex==0&&participation!=null;};
+    pages.SelectedIndexChanged += (s,e)=>{help.Visible=pages.SelectedIndex==0;settings.Visible=pages.SelectedIndex==0&&gameSettings!=null;consent.Visible=pages.SelectedIndex==0&&participation!=null;alternate.Visible=pages.SelectedIndex==0&&findOther!=null;};
     pages.SelectedIndexChanged += (s,e) => LoadNow(true);
     pulse.Tick += (s,e) => { if (live.Checked && pages.SelectedIndex > 0 && view.SelectionLength == 0) LoadNow(false); };
     pulse.Start();
@@ -752,7 +760,7 @@ sealed class DiagnosticsWin : LauncherWindow {
     generation++;
     try {
       if (n == 0) {
-        reading.Text="로그인 실패 직후 ‘문의용 복사’를 눌러 주세요.";
+        reading.Text="접속 실패 직후 ‘문의용 복사’를 눌러 주세요.";
         view.Text = build(out currentSupport);
         view.Select(0,0);
         view.ScrollToCaret();

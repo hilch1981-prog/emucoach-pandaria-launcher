@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.5.8.0")]
-[assembly:AssemblyFileVersion("3.5.8.0")]
+[assembly:AssemblyVersion("3.5.9.0")]
+[assembly:AssemblyFileVersion("3.5.9.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -616,7 +616,7 @@ partial class Main : LauncherWindow {
   void OpenDiagnostics(bool logs) {
     if(currentPage is DiagnosticsWin){diagnostics.SelectPage(logs);return;}
     if(!Navigate())return;
-    diagnostics=new DiagnosticsWin(runtime,DiagnosticText,()=>!IsDisposed&&phase==0&&!prompting&&currentPage==diagnostics&&!releaseWriting&&!switching&&!opening,()=>OpenHub(4),OpenParticipation);
+    diagnostics=new DiagnosticsWin(runtime,DiagnosticText,()=>!IsDisposed&&phase==0&&!prompting&&currentPage==diagnostics&&!releaseWriting&&!switching&&!opening,()=>OpenHub(4),OpenParticipation,()=>OpenTarget(4,"@alternate"));
     ShowTab(diagnostics,bCheck,()=>diagnostics=null);
     diagnostics.SelectPage(logs);
   }

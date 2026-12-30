@@ -17,14 +17,12 @@ sealed class Package {
   internal readonly long Bytes;
   internal Package(string name,long size,string hash,string link) { Name=name; Bytes=size; Digest=hash; Link=link; }
   internal const string ServerUrl = "https://drive.google.com/drive/folders/1tB1i6RfegViMB7uCdjl0HTMMmhH_War4";
-  internal const string ClientUrl = "https://cdn.wowlibrary.com/clients/MOP-5.4.8.18414-enUS-Repack-v4.zip";
   internal const long ServerExpanded = 13301673072L; // All 39,306 files in the 8.1 media.
   internal const long ClientExpanded = 24927088212L; // Uncompressed total of the 214 entries in the pinned v4 ZIP.
-  internal const string ClientDriveUrl = "https://drive.google.com/file/d/1lixmTtMqvmJQpQgtEjpXddrwBfx_oyAm/view";
   internal const string ModelUrl = "https://huggingface.co/DevQuasar/kakaocorp.kanana-1.5-2.1b-instruct-2505-GGUF/blob/main/kakaocorp.kanana-1.5-2.1b-instruct-2505.Q4_K_M.gguf";
   internal static readonly Package Server = new Package("MOPPREMIUM.7z",2856484491L,"705D801ED1BF4A7E301EE25B3A0B2A66360552ED043DC6C98C124E8255FA308E",ServerUrl);
   internal static readonly Package World = new Package("worldserver_patched.7z",7678586,"5A209DA16598CD14C2D434E018424FFAB8AC62B3B0C50C5C1F96578E3EE024AD",ServerUrl);
-  internal static readonly Package Client = new Package("MOP-5.4.8.18414-enUS-Repack-v4.zip",24123147237L,"BA05C9991A4DFC896383DADD44A0E8E44F6C3F95E87D10410265F9A5206F799A",ClientUrl);
+  internal static readonly Package Client = new Package("MOP-5.4.8.18414-enUS-Repack-v4.zip",24123147237L,"BA05C9991A4DFC896383DADD44A0E8E44F6C3F95E87D10410265F9A5206F799A",null);
   internal static readonly Package Model = new Package(Core.Model,1522796768L,Core.KananaDigest.ToUpperInvariant(),ModelUrl);
   internal bool Size(string path) {
     try { return !string.IsNullOrEmpty(path) && File.Exists(path) && new FileInfo(path).Length==Bytes; } catch { return false; }

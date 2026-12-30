@@ -10,6 +10,75 @@ partial class ReleaseTests {
     catch(InvalidDataException){return true;}catch(IOException){return true;}
   }
   static void KoreanClientTests(string scratch){
+    Test(Client18414.ToolVersion=="1.0.15"&&E81Feed.Trusted(new Uri(Client18414.ToolUrl))&&
+      Client18414.ToolUrl.EndsWith("/v1.0.15/WoWClientRebuilder_x64_Release.zip"),"approved tool release only");
+    Test(KoreanMedia.Amount(0)=="0 KB"&&KoreanMedia.Amount(1)=="1 KB","empty and full caches distinguish zero from one kilobyte");
+    Test(Client18414.Media.Length==55&&Client18414.Media.Count(x=>x.Path.StartsWith("Data/koKR/"))==24&&
+      Client18414.Media.All(x=>!x.Path.Contains("enUS")&&x.Hash.Length==64)&&Client18414.Media.Sum(x=>x.Length)==23260311727L,
+      "direct Windows client 30 common, 24 Korean and one region-matched update");
+    Test(Client18414.Binaries.Length==23&&Client18414.Tools.Length==13&&Client18414.Tools.Sum(x=>x.Length)==3468096L&&
+      Client18414.Binaries.All(x=>!x.Path.Contains("-SF")),"separate tool and client allowlists");
+    Test(global::DirectInstall.Remaining(scratch,false,null,null)==0&&global::DirectInstall.Remaining(scratch,false,"manual.zip",null)==0,
+      "no automatic English ZIP download or double-counted local archive");
+    Test(IoBlocked(()=>Client18414.VerifyTool(new byte[1428716]))&&IoBlocked(()=>Client18414.VerifyTool(new byte[0])),
+      "wrong tool hashes stop even at the expected byte count");
+    var emptyClient=Path.Combine(scratch,"native-empty");
+    Directory.CreateDirectory(emptyClient);
+    Test(IoBlocked(()=>Client18414.Validate(emptyClient,new WorkReport())),"zero exit cannot publish missing client files");
+    Test(Client18414.Arguments.Contains("client 5.4.8 --locale koKR --region EU")&&
+      Client18414.Arguments.EndsWith("--yes payload")&&!Client18414.Arguments.Contains("enUS"),"direct Korean full client with fixed ASCII relative target");
+    Test(Client18414.CompatibleData(100,100)&&Client18414.CompatibleData(100,125)&&
+      !Client18414.CompatibleData(100,99)&&!Client18414.CompatibleData(100,101),"only full or streaming-size assets are candidates");
+    Test(!Client18414.AcceptManifest("Data/../Wow.exe")&&!Client18414.AcceptManifest("Data/enUS/locale-enUS.MPQ")&&
+      !Client18414.AcceptManifest("Data/koKR/wow-update-koKR-99999.MPQ")&&Client18414.AcceptManifest("Data/sound.MPQ"),
+      "ignore arbitrary data and non-Korean paths in a source ZIP");
+    Test(Client18414.ReloadLabel("x",100,300).Contains("33")&&Client18414.ReloadLabel("x",0,300).Contains("0%"),
+      "report measured data progress only");
+    Client18414.Entry media;long progress;
+    Test(Client18414.ProgressLine("  Updates/wow-0-18414-Win-final.MPQ  80%  16.60 MB / 20.72 MB",out media,out progress)&&
+         progress==21729424L*80/100&&Client18414.ProgressLine(" Updates/wow-0-18414-Win-final.MPQ 21729424 bytes  []",out media,out progress)&&progress==21729424L,
+         "recognize actual helper progress and final data counts");
+    Test(!Client18414.ProgressLine("  Data/koKR/locale-koKR.MPQ 100 bytes",out media,out progress)&&
+         !Client18414.ProgressLine("Data/koKR/locale-koKR.MPQ 154%",out media,out progress)&&
+         !Client18414.ProgressLine("Data/enUS/locale-enUS.MPQ 65%",out media,out progress)&&
+         !Client18414.ProgressLine("  base-Win.MPQ  81%",out media,out progress),"unlisted and preflight transfer messages do not advance the data total");
+    var restored=Path.Combine(scratch,"resume-synthetic");Directory.CreateDirectory(restored);
+    var stale=Path.Combine(restored,"copy.part");
+    File.WriteAllText(stale,"sample");
+    var demo=new Client18414.Entry("Data/test.MPQ",6,ServerFiles.Hash(stale));
+    Test(Client18414.TakeComplete(stale,demo.FileIn(restored),demo,new WorkReport())&&!File.Exists(stale)&&
+      File.ReadAllText(demo.FileIn(restored))=="sample","validated scratch data changes name on the same volume without a second copy");
+    File.WriteAllText(stale,"spoilt");
+    Test(!Client18414.TakeComplete(stale,Path.Combine(restored,"bad.MPQ"),demo,new WorkReport())&&File.Exists(stale)&&
+      !File.Exists(Path.Combine(restored,"bad.MPQ")),"invalid media never moves into staging");
+    var parent=Path.Combine(scratch,"client-cache-test");
+    var cache=Client18414.ResumeFolder(parent);Directory.CreateDirectory(cache);
+    var marker=Path.Combine(cache,"client18414.lock");
+    var sentinel=Path.Combine(cache,"personal.txt");File.WriteAllText(sentinel,"preserve");
+    Test(IoBlocked(()=>{using(Client18414.LockCache(parent,cache)){};})&&!File.Exists(marker),"preserve unknown cache folder");
+    File.WriteAllBytes(marker,new byte[0]);
+    Test(IoBlocked(()=>{using(Client18414.LockCache(parent,cache)){};})&&new FileInfo(marker).Length==0&&File.ReadAllText(sentinel)=="preserve",
+      "pre-existing empty marker is not owned by the launcher");
+    var owned=Client18414.ResumeFolder(Path.Combine(scratch,"cache-lock-test"));
+    using(Client18414.LockCache(scratch,owned)){
+      Test(IoBlocked(()=>{using(Client18414.LockCache(scratch,owned)){};}),"no two installers in the same cache");
+    }
+    using(Client18414.LockCache(scratch,owned)){
+      var one=Client18414.Media.OrderBy(i=>i.Length).First();
+      string prior=Path.Combine(owned,one.Hash+".part");
+      File.WriteAllBytes(prior,new byte[]{1,2,3});
+      long valid=Client18414.Seed(emptyClient,owned,null,null,new WorkReport());
+      Test(valid==0&&File.ReadAllBytes(one.FileIn(emptyClient)+".part").SequenceEqual(new byte[]{1,2,3})&&
+          File.ReadAllText(Path.Combine(emptyClient,".wcr-journal"))==Client18414.Header,"partial bytes never marked complete in the journal");
+      var broken=Path.Combine(scratch,"cache-corrupt");Directory.CreateDirectory(broken);
+      using(var stream=File.Open(prior,FileMode.Create))stream.SetLength(one.Length);
+      Test(Client18414.Seed(broken,owned,null,null,new WorkReport())==0&&!File.Exists(one.FileIn(broken))&&
+        !File.Exists(one.FileIn(broken)+".in")&&!File.Exists(one.FileIn(broken)+".part"),
+        "equal length corrupt cache must not be used or resumed");
+      bool interrupted=false;
+      try{Client18414.Seed(broken,owned,null,null,new WorkReport{Cancel=true});}catch(OperationCanceledException){interrupted=true;}
+      Test(interrupted&&File.Exists(prior),"cancelled preparation never discards original data");
+    }
     const string ct="text/plain";
     Test(Language.Items.All(i=>Language.ValidName(i.Name)&&i.Hash.Length==64&&i.Hash!=i.OldCache&&i.Size<i.WithMap),
       "signed file list keeps partial-cache digests separate from full SHA-256");
@@ -349,20 +418,18 @@ partial class ReleaseTests {
   }
   static void InstallMediaChecks(string path){
     CompressionChecks(path);
-    Uri[] locations=ArchiveSource.Sources(Package.Client);
-    Test(locations.Length==2&&locations[0].AbsoluteUri==Package.ClientUrl&&locations[0].Host=="cdn.wowlibrary.com"&&
-      ArchiveSource.Allowed(locations[1])&&locations[1].Query.Contains("1lixmTtMqvmJQpQgtEjpXddrwBfx_oyAm"),
-      "v4 CDN first, original Drive second");
-    Test(ArchiveSource.Sources(Package.Server).Length==1&&ArchiveSource.Sources(Package.World).Length==1,
+    Test(ArchiveSource.Sources(Package.Client).Length==0&&string.IsNullOrEmpty(Package.Client.Link),
+      "no remote English ZIP source, including fallback");
+    Test(IoBlocked(()=>ArchiveSource.Resolve(Package.Client,null,path,new WorkReport())),
+      "old ZIP cannot be requested through server media resolver");
+    Uri[] locations={ArchiveSource.Sources(Package.Server).Single(),ArchiveSource.Sources(Package.World).Single()};
+    Test(locations[0]!=locations[1]&&locations.All(u=>ArchiveSource.Allowed(u)),
       "server and world retain their separate sources");
-    Test(ArchiveSource.Allowed(Package.Client,locations[0],locations[0])&&
-      !ArchiveSource.Allowed(Package.Server,locations[0],locations[0])&&
-      !ArchiveSource.Allowed(Package.Client,locations[1],locations[0])&&
-      !ArchiveSource.Allowed(Package.Client,locations[0],new Uri(Package.ClientUrl.Replace("https:", "http:")))&&
-      !ArchiveSource.Allowed(Package.Client,locations[0],new Uri(Package.ClientUrl.Replace("com/","com.example.invalid/")))&&
-      !ArchiveSource.Allowed(Package.Client,locations[0],new Uri(Package.ClientUrl+"?url=test"))&&
-      !ArchiveSource.Allowed(Package.Client,locations[0],new Uri(Package.ClientUrl.Replace("v4.zip","v2.zip"))),
-      "only the exact public CDN asset is allowed");
+    Test(ArchiveSource.Allowed(Package.Server,locations[0],locations[0])&&
+      !ArchiveSource.Allowed(Package.Client,locations[0],locations[0])&&
+      !ArchiveSource.Allowed(Package.Server,locations[0],new Uri("http://drive.google.com/"))&&
+      !ArchiveSource.Allowed(Package.Server,locations[0],new Uri("https://drive.google.com.example.invalid/")),
+      "archive resolver restricted to server Drive destinations");
     const long total=24123147237L;
     Test(Package.Client.Bytes==total&&DirectInstall.RequiredSpace(false,total)>=total+24927088212L,
       "space accounts for both ZIP and uncompressed v4 files");
@@ -379,14 +446,14 @@ partial class ReleaseTests {
       var part=Path.Combine(scratch,"fixture.part");
       var w=new WorkReport();
       int calls=0;
-      ArchiveSource.Transfer(Package.Client,part,locations,w,(uri,pos,label)=>{
+      ArchiveSource.Transfer(Package.Server,part,locations,w,(uri,pos,label)=>{
         calls++;
         if(calls==1){
-          Test(uri==locations[0]&&pos==0,"fresh transfer starts from CDN");
+          Test(uri==locations[0]&&pos==0,"fresh test transfer starts from first supplied fixture");
           File.WriteAllBytes(part,new byte[]{1,2,3,4});
           throw new EndOfStreamException();
         }
-        Test(calls==2&&uri==locations[1]&&pos==4,"interrupted source resumes on Drive without restarting");
+        Test(calls==2&&uri==locations[1]&&pos==4,"interrupted test transfer resumes without restarting");
         ArchiveSource.CheckReply(206,"application/octet-stream","bytes 4-7/8",4,pos,8);
         using(var tail=new FileStream(part,FileMode.Append,FileAccess.Write))
           w.Pump(new MemoryStream(new byte[]{5,6,7,8}),tail,label,pos,8,4,true);
@@ -397,16 +464,16 @@ partial class ReleaseTests {
       File.WriteAllBytes(part,new byte[8]);
       Test(IoBlocked(()=>{using(media.Open(part,w)){};}),"same length alone never counts as verification");
       calls=0;
-      ArchiveSource.Transfer(Package.Client,part,locations,w,(uri,pos,label)=>{
+      ArchiveSource.Transfer(Package.Server,part,locations,w,(uri,pos,label)=>{
         calls++;if(uri==locations[0])ArchiveSource.CheckReply(200,"text/html",null,-1,pos,total);
       });
       Test(calls==2,"refresh from the other origin after quota page");
       calls=0;
-      Test(IoBlocked(()=>ArchiveSource.Transfer(Package.Client,part,locations,w,(uri,pos,label)=>{
+      Test(IoBlocked(()=>ArchiveSource.Transfer(Package.Server,part,locations,w,(uri,pos,label)=>{
         calls++;ArchiveSource.CheckReply(200,"text/html",null,-1,pos,total);
       }))&&calls==2&&new FileInfo(part).Length==8,"both sources unavailable, no false success or erasure");
       bool cancelled=false;
-      try{ArchiveSource.Transfer(Package.Client,part,locations,w,(uri,pos,label)=>{w.Cancel=true;throw new EndOfStreamException();});}
+      try{ArchiveSource.Transfer(Package.Server,part,locations,w,(uri,pos,label)=>{w.Cancel=true;throw new EndOfStreamException();});}
       catch(OperationCanceledException){cancelled=true;}
       Test(cancelled&&new FileInfo(part).Length==8,"cancel stops failover and retains partial");
       string invalid=Path.Combine(scratch,Package.Server.Name);
@@ -448,6 +515,47 @@ partial class ReleaseTests {
       GameConnection.Parse("SET realmlist \"127.0.0.1\"\nSET portal \" \"").Fault(3724)=="portal_left"&&
       GameConnection.Parse("SET realmlist \"127.0.0.1\"").Fault(3724)==null,"consent: route failures are codes without addresses");
     Test(!UsageReports.ValidEvent("a private error")&&!UsageReports.ValidEvent("SERVER_START")&&UsageReports.ValidEvent("active"),"consent: stage allowlist rejects text");
+    string denied=prefix+"LOGIN_STATE_DISCONNECTED result: LOGIN_FAILED\r\n";
+    string noConnection=start+response.Replace("LOGIN_OK","LOGIN_UNABLETOCONNECT")+"127.0.0.1:3724\n"+denied;
+    Test(check(noConnection).Contains("시도 주소")&&check(noConnection).Contains("연결 응답 단계")&&
+      !check(noConnection).Contains("127.0.0.1")&&stages(noConnection)=="","failed endpoint is a target, never a confirmed connection");
+    Test(check(start+response.Replace("LOGIN_OK","LOGIN_FAILED")+"203.0.113.45:3724  PRIVATE\n").Contains("로컬 설정과 다른 주소")&&
+      !check(start+response.Replace("LOGIN_OK","LOGIN_FAILED")+"203.0.113.45:3724  PRIVATE\n").Contains("PRIVATE"),
+      "failed response with external target never displays the address or free text");
+    Test(check(head+prefix+"LOGIN_STATE_CHECKINGVERSIONS result: LOGIN_OK\n"+denied).Contains("버전 확인 뒤")&&
+      check(head+prefix+"LOGIN_STATE_AUTHENTICATING result: LOGIN_OK\n"+denied).Contains("인증 시도 뒤"),
+      "a generic disconnect preserves the last observed login step");
+    Test(check(start+prefix+"LOGIN_STATE_DISCONNECTED result: LOGIN_BADPASSWORD\n").Contains("계정 입력 확인")&&
+      !check(start+prefix+"LOGIN_STATE_DISCONNECTED result: LOGIN_BADPASSWORD\n").Contains("BADPASSWORD"),
+      "allowed error group without a raw result, user name or password");
+    Test(check(start+denied+head+auth).Contains("로그인 인증 완료")&&!check(start+denied+head+auth).Contains("실패 응답"),
+      "fresh successful attempt supersedes prior failure");
+    string first=start+prefix+"LOGIN_STATE_CONNECTING result: LOGIN_FAILED\r\n";
+    Test(check(first).Contains("실패 응답")&&check(first).Contains("연결 시도 단계")&&!check(first).Contains("서버 거부")&&
+      stages(first)=="","first login before a confirmed destination is not a server rejection");
+    Test(check(start+denied).Contains("응답 주소 확인 전")&&check(start+denied).Contains("대상 미확인")&&stages(start+denied)=="",
+      "a ZIP client with correct config can still have no observed endpoint");
+    Test(check(head+denied).Contains("인증 완료 전")&&check(head+auth+denied).Contains("로그인 인증 후"),
+      "login stages distinguish a confirmed socket and a passed login");
+    Test(check(head+prefix+"LOGIN_STATE_CHECKINGVERSIONS result: LOGIN_FAILED\n"+end).Contains("버전 확인 단계")&&
+      check(head+prefix+"LOGIN_STATE_AUTHENTICATING result: LOGIN_FAILED\n").Contains("로그인 인증 단계"),
+      "version check and authentication failure report only the observed step");
+    Test(check(head+auth+stamp+"ClientConnection Completed: COP_AUTHENTICATE code=AUTH_FAILED result=FALSE\n").Contains("월드 인증 단계")&&
+      check(head+auth+stamp+"ClientConnection Completed: COP_CONNECT code=OTHER result=FALSE\n").Contains("월드 연결 단계")&&
+      check(head+auth+stamp+"ClientConnection Completed: COP_GET_REALMS code=OTHER result=FALSE\n").Contains("서버 목록 단계")&&
+      check(head+auth+stamp+"ClientConnection Completed: COP_GET_CHARACTERS code=OTHER result=FALSE\n").Contains("캐릭터 목록 단계"),
+      "distinct world, realms and character errors with no raw codes");
+    Test(check(start+response+"127.0.0.1:3724   unused-private-text\n"+denied).Contains("포트 일치")&&
+      !check(start+response+"127.0.0.1:3724   unused-private-text\n"+denied).Contains("private"),
+      "allow a fixed response with extra trailing fields, never copy them");
+    Test(check(start+denied.Replace("LOGIN_FAILED","LOGIN_BADVERSION")).Contains("버전 오류")&&
+      !check(start+denied.Replace("LOGIN_FAILED","USER_SECRET")).Contains("USER_SECRET"),
+      "only known responses become fixed Korean descriptions");
+    Test(check(head+auth+success+chars+end+first).Contains("연결 시도 단계")&&!check(head+auth+success+chars+end+first).Contains("포트 일치"),
+      "failed retry does not inherit a verified destination");
+    Test(LoginTrace.Parse(start+denied,when,DateTime.MinValue,3724).Advice(true).Contains("일반판 찾기")&&
+      LoginTrace.Parse(head+auth+stamp+"ClientConnection Completed: COP_AUTHENTICATE code=AUTH_FAILED result=FALSE\n",when,DateTime.MinValue,3724).Advice(true).Contains("월드"),
+      "diagnostic action follows the failed stage even for the ZIP");
     string local=check(head+end);
     Test(local.Contains("로그인 포트 일치")&&local.Contains("로그인 인증 완료 전")&&local.Contains("연결 종료 기록"),"log: disconnected before login despite valid config");
     Test(check(start+end).Contains("응답 미확인"),"log: disconnect plus LOGIN_OK is not authentication");

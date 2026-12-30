@@ -129,7 +129,7 @@ static partial class Discovery {
         work.Check();
         string candidate=Path.Combine(folder,name);
         if(!seen.Add(candidate)||ServerFiles.SamePath(candidate,game)||!ValidExe(candidate))continue;
-        if(InstallState.CheckGameFiles(candidate,false)!=Present.Yes||GameBinary.Inspect(candidate)!=GameBinary.Kind.Other)continue;
+        if(InstallState.CheckGameFiles(candidate,false)!=Present.Yes||!GameBinary.Alternative(GameBinary.Inspect(candidate)))continue;
         options.Add(candidate);
       }
     }
@@ -403,6 +403,10 @@ static class Language {
   // On-demand only. Respect the existing fail-closed installer lock below.
   // Do not include a process ID, filename or the other location in the text.
   internal static string RunningSummary(string selected) {
+    int ignored;return RunningSummary(selected,out ignored);
+  }
+  internal static string RunningSummary(string selected,out int current) {
+    current=0;
     bool same=false,folder=false,other=false,unknown=false;
     try{
       var processes=Process.GetProcesses();
@@ -411,7 +415,7 @@ static class Language {
           try{
             if(!Executables.Contains(p.ProcessName))continue;
             string file=p.MainModule.FileName;
-            if(ServerFiles.SamePath(file,selected))same=true;
+            if(ServerFiles.SamePath(file,selected)){current=same?0:p.Id;same=true;}
             else if(Discovery.ValidExe(file)){
               if(ServerFiles.SamePath(Path.GetDirectoryName(file),Path.GetDirectoryName(selected)))folder=true;
               else other=true;

@@ -41,7 +41,8 @@ static class DirectInstall {
     return path;
   }
   internal static long Remaining(string parent,bool server,string archive,string world){
-    long bytes=string.IsNullOrEmpty(archive)?ArchiveSource.Remaining(server?Package.Server:Package.Client,parent):0;
+    if(!server)return 0; // Direct download is already covered by the expanded client allowance.
+    long bytes=string.IsNullOrEmpty(archive)?ArchiveSource.Remaining(Package.Server,parent):0;
     if(server&&string.IsNullOrEmpty(world))bytes=checked(bytes+ArchiveSource.Remaining(Package.World,parent));
     return bytes;
   }
@@ -83,22 +84,15 @@ static class DirectInstall {
       if(Discovery.ValidExe(client))ServerFiles.SaveIni(Path.Combine(root,"launcher.ini"),client);
     });
   }
-  internal static string Client(string parent,string archive,string root,WorkReport w,Action committing) {
-    Destination(parent,false,Remaining(parent,false,archive,null));
+  // No automatic ZIP source. A user-picked ZIP can supply verified Data
+  // only, and follows exactly the same Korean executable installation.
+  internal static string Client(string parent,string archive,string root,WorkReport w,Action committing,string reuse=null) {
+    string target=Destination(parent,false);
+    w.Check();
     Directory.CreateDirectory(parent);
-    string media=ArchiveSource.Resolve(Package.Client,archive,parent,w);
-    using(var verified=Package.Client.Open(media,w))
-      return DeployGame(verified,parent,root,w,committing);
+    return Client18414.Install(parent,target,root,reuse,archive,w,committing);
   }
-  // The caller holds the verified archive open for the entire extraction.
-  internal static string DeployGame(Stream verified,string parent,string root,WorkReport w,Action committing){
-    var task=new Core(w){Root=root??ArchiveSource.Cache(parent),StandaloneGame=root==null,RepairAddons=true};
-    task.PreloadKorean(parent);w.Check();
-    string file=Install.ExtractGame(verified,parent,w,(temp,published)=>PrepareGame(task,temp,published,w,committing));
-    if(root!=null)Remember(root,file);
-    return file;
-  }
-  static void PrepareGame(Core task,string exe,string published,WorkReport w,Action committing) {
+  internal static void PrepareGame(Core task,string exe,string published,WorkReport w,Action committing) {
     if(InstallState.CheckGame(exe)!=Present.Yes)throw new InvalidDataException("게임 실행 파일과 18414 자료를 확인하지 못했습니다.");
     task.ClientExe=exe;task.PublishClient=Path.GetDirectoryName(published);
     task.On.UnionWith(E81Channel.AddonIds);

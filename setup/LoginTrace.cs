@@ -7,15 +7,41 @@ using System.Text.RegularExpressions;
 
 // 18414 writes Logs\connection.log in the game folder. This is a local,
 // on-demand observation, never an authorization decision or a network probe.
-// Only fixed vocabulary and a parsed local timestamp may reach the clipboard.
+// Only fixed wording and a parsed local timestamp may reach the clipboard.
 sealed class LoginTrace {
   enum Stage { Missing, Unavailable, Unrecognized, Old, Begin, Socket, Authenticating, Failed,
     Authenticated, Realms, Connecting, World, WorldAuth, Characters, Cancelled, Expired }
   enum Destination { Unknown, Match, Different, External, Loopback }
   Stage stage=Stage.Missing;
-  Destination where;
+  Destination where,attempted;
   DateTime attempt,latest;
   bool closed,badOrder,loginPassed,worldFailed,earlyError;
+  string errorStep,errorGroup,priorStep;
+  // These are names of client-side states, not conclusions about the server.
+  // Keep every free-form value out of support text and the usage feed.
+  void Failure(string key,string code) {
+    switch(key){
+      case "LOGIN_STATE_CONNECTING":errorStep="연결 시도 단계";break;
+      case "RESPONSE_CONNECTED":errorStep="연결 응답 단계";break;
+      case "LOGIN_STATE_AUTHENTICATING":errorStep="로그인 인증 단계";break;
+      case "LOGIN_STATE_CHECKINGVERSIONS":errorStep="버전 확인 단계";break;
+      case "LOGIN_STATE_HANDSHAKING":errorStep="로그인 연결 협상 단계";break;
+      case "COP_GET_REALMS":errorStep="서버 목록 단계";break;
+      case "COP_CONNECT":errorStep="월드 연결 단계";break;
+      case "COP_AUTHENTICATE":errorStep="월드 인증 단계";break;
+      case "COP_GET_CHARACTERS":errorStep="캐릭터 목록 단계";break;
+      default:errorStep=loginPassed?"로그인 인증 후":priorStep!=null?priorStep:
+        where==Destination.Unknown?"응답 주소 확인 전":"인증 완료 전";break;
+    }
+    switch(code){
+      case "LOGIN_BADVERSION":case "LOGIN_VERSION_MISMATCH":case "AUTH_VERSION_MISMATCH":errorGroup="버전 오류";break;
+      case "LOGIN_SERVER_DOWN":case "LOGIN_UNABLETOCONNECT":errorGroup="서버 연결 불가 표시";break;
+      case "LOGIN_UNKNOWN_ACCOUNT":case "LOGIN_INCORRECT_PASSWORD":case "LOGIN_BADUSERNAME":case "LOGIN_BADPASSWORD":errorGroup="계정 입력 확인";break;
+      case "LOGIN_ALREADYONLINE":case "AUTH_ALREADY_ONLINE":errorGroup="이미 접속 중 표시";break;
+      default:errorGroup=null;break;
+    }
+    stage=Stage.Failed;
+  }
   // A masked report and an optional stage event share the same evidence.
   // In particular a normal disconnect, a missing file or elapsed time is
   // not an error. Never forward remote endpoint strings or response codes.
@@ -36,7 +62,7 @@ sealed class LoginTrace {
   const int MaxBytes=65536;
   static readonly Regex State=new Regex(
     @"\A(?<at>\d{1,2}/\d{1,2} \d{1,2}:\d{2}:\d{2}(?:\.\d{1,3})?)\s+(?:"+
-    @"LOGIN: state: (?<login>[A-Z_0-9]+) result: (?<result>[A-Z_0-9]+)(?:\s+(?<endpoint>\S+))?|"+
+    @"LOGIN: state: (?<login>[A-Z_0-9]+) result: (?<result>[A-Z_0-9]+)(?:\s+(?<endpoint>\S+)(?:[ \t]+[^\r\n]*)?)?|"+
     @"ClientConnection (?<action>Initiating|Completed): (?<op>COP_[A-Z_]+) code=(?<code>[A-Z0-9_]+)(?: result=(?<success>TRUE|FALSE))?)\s*\z",
     RegexOptions.CultureInvariant);
   static readonly string[] Formats={"yyyy M/d H:mm:ss.FFF","yyyy M/d H:mm:ss"};
@@ -84,7 +110,7 @@ sealed class LoginTrace {
         if(m.Groups["result"].Value!="LOGIN_OK"&&!r.closed&&r.stage!=Stage.Cancelled&&r.stage!=Stage.Expired&&r.stage!=Stage.Failed){
           r.earlyError=!r.loginPassed&&(r.stage==Stage.Socket||r.stage==Stage.Authenticating);
           r.worldFailed=r.loginPassed;
-          r.stage=Stage.Failed;
+          r.Failure(key,m.Groups["result"].Value);
         }
         r.closed=true;continue;
       }
@@ -97,13 +123,22 @@ sealed class LoginTrace {
       bool progress=key=="LOGIN_STATE_AUTHENTICATING"||key=="LOGIN_STATE_HANDSHAKING"||key=="LOGIN_STATE_CHECKINGVERSIONS";
       if(progress&&r.stage!=Stage.Begin&&r.stage!=Stage.Socket&&r.stage!=Stage.Authenticating)r.badOrder=true;
       if(key.Length!=0){
-        if(m.Groups["result"].Value!="LOGIN_OK"){r.worldFailed=r.loginPassed;r.stage=Stage.Failed;continue;}
+        if(m.Groups["result"].Value!="LOGIN_OK"){
+          // A failed response may name the intended server. It is not a
+          // confirmed socket and must not become an opt-in success event.
+          if(key=="RESPONSE_CONNECTED"||begin)r.attempted=Target(m.Groups["endpoint"].Value,port);
+          r.worldFailed=r.loginPassed;r.Failure(key,m.Groups["result"].Value);continue;
+        }
         if(begin)continue;
         if(key=="RESPONSE_CONNECTED"){
           r.where=Target(m.Groups["endpoint"].Value,port);
           r.stage=Stage.Socket;
         }else if(key=="LOGIN_STATE_AUTHENTICATED"){r.loginPassed=true;r.stage=Stage.Authenticated;}
-        else if(progress)r.stage=Stage.Authenticating;
+        else if(progress){
+          r.stage=Stage.Authenticating;
+          r.priorStep=key=="LOGIN_STATE_CHECKINGVERSIONS"?"버전 확인 뒤":
+            key=="LOGIN_STATE_HANDSHAKING"?"연결 협상 뒤":"인증 시도 뒤";
+        }
         continue;
       }
       string op=m.Groups["op"].Value,code=m.Groups["code"].Value;
@@ -114,7 +149,9 @@ sealed class LoginTrace {
       bool ok=m.Groups["success"].Value=="TRUE";
       if(m.Groups["success"].Value=="FALSE"){
         r.worldFailed=op=="COP_CONNECT"||op=="COP_AUTHENTICATE"||op=="COP_GET_CHARACTERS";
-        r.stage=code=="RESPONSE_CANCELLED"?Stage.Cancelled:code=="AUTH_SESSION_EXPIRED"?Stage.Expired:Stage.Failed;
+        if(code=="RESPONSE_CANCELLED")r.stage=Stage.Cancelled;
+        else if(code=="AUTH_SESSION_EXPIRED")r.stage=Stage.Expired;
+        else r.Failure(op,code);
       }else if(ok){
         if(op=="COP_GET_REALMS"&&code=="REALM_LIST_SUCCESS")r.stage=Stage.Realms;
         else if(op=="COP_CONNECT"&&code=="RESPONSE_CONNECTED")r.stage=Stage.World;
@@ -162,9 +199,11 @@ sealed class LoginTrace {
       case Stage.Unrecognized:return head+"최근 시도 미확인";
       case Stage.Old:return head+"이전 기록 제외";
     }
-    string route=where==Destination.Match?"이 PC 로그인 포트 일치":
-      where==Destination.Different?"이 PC의 다른 포트":where==Destination.External?"로컬 설정과 다른 주소":
-      where==Destination.Loopback?"이 PC · 포트 미확인":"대상 미확인";
+    var address=where==Destination.Unknown?attempted:where;
+    string route=address==Destination.Match?"이 PC 로그인 포트 일치":
+      address==Destination.Different?"이 PC의 다른 포트":address==Destination.External?"로컬 설정과 다른 주소":
+      address==Destination.Loopback?"이 PC · 포트 미확인":"대상 미확인";
+    if(where==Destination.Unknown&&attempted!=Destination.Unknown)route="시도 주소 · "+route+" · 연결 미확인";
     string step;
     switch(stage){
       case Stage.Begin:step="연결 시도 · 응답 미확인";break;
@@ -177,36 +216,47 @@ sealed class LoginTrace {
       case Stage.Characters:step="캐릭터 목록 수신";break;
       case Stage.Cancelled:step="연결 취소 기록";break;
       case Stage.Expired:step="세션 만료 기록";break;
-      default:step="실패 응답 기록";break;
+      case Stage.Failed:step=errorStep+" · 실패 응답 기록"+(errorGroup==null?"":" · "+errorGroup);break;
+      default:step="결과 미확인";break;
     }
     return "게임 응답  ·  "+route+Environment.NewLine+head+attempt.ToString("HH:mm:ss",CultureInfo.InvariantCulture)+"  ·  "+step+(closed?" · 연결 종료 기록":"");
   }
   internal string Advice(bool bundled){
     if(stage==Stage.Old||stage==Stage.Unrecognized||stage==Stage.Missing||stage==Stage.Unavailable)
-      return "게임에서 로그인한 직후 F5를 누르세요. 기록이 없으면 실제 접속 단계를 알 수 없습니다.";
-    if(where==Destination.External||where==Destination.Different)
+      return "게임에서 로그인한 직후 F5를 누르세요. 오류가 떴다면 게임 창을 그대로 둔 채 점검하세요.";
+    if(where==Destination.External||where==Destination.Different||attempted==Destination.External||attempted==Destination.Different)
       return "접속 기록이 로컬 서버와 다릅니다. 게임을 닫고 ‘게임 설정’에서 실행 파일과 ‘내 서버로 연결’을 확인하세요.";
     if(stage==Stage.Expired)return "세션 만료 기록이 있습니다. 게임을 닫고 런처에서 다시 시작하세요.";
     if(stage==Stage.Cancelled)return "취소된 요청입니다. 다시 로그인한 직후 F5로 확인하세요.";
     if(stage==Stage.Begin)return "게임의 연결 응답 기록이 없습니다. 로그인 서버와 실행한 게임 폴더를 확인하세요.";
+    if(stage==Stage.Failed){
+      if(errorGroup=="계정 입력 확인")return "런처에서 만든 계정 이름과 비밀번호를 다시 확인하세요. 계정 정보는 문의에 적지 마세요.";
+      if(errorGroup=="이미 접속 중 표시")return "다른 게임 창이나 이전 접속이 남아 있는지 확인한 뒤 다시 시도하세요.";
+      if(worldFailed||loginPassed)return "로그인 이후의 실패 기록입니다. 월드 포트와 월드 서버 기록을 확인하세요.";
+      if(where==Destination.Unknown)return (attempted==Destination.Unknown?"실제 로그인 대상은 확인되지 않았습니다. ":"게임에서 서버에 연결했는지 확인되지 않았습니다. ")+(bundled?"위 ‘일반판 찾기’로 다른 18414 게임을 선택해 보세요.":"실행한 게임 폴더와 화면의 오류 번호를 확인하세요.");
+    }
     if(stage==Stage.Authenticating||stage==Stage.Socket||stage==Stage.Failed)
-      return (bundled?"게임 설정 → 일반판 찾기로 보유한 다른 18414 게임을 비교할 수 있습니다.":"실행한 게임 폴더와 런처에서 만든 아이디를 확인하세요.");
+      return (bundled?"위 ‘일반판 찾기’로 보유한 다른 18414 게임을 비교할 수 있습니다.":"실행한 게임 폴더와 런처에서 만든 아이디를 확인하세요.");
     if(stage==Stage.Authenticated||stage==Stage.Realms||stage==Stage.Connecting||stage==Stage.World)
       return "로그인 이후 단계입니다. 서버 목록과 월드가 같은 포트를 쓰는지 확인하세요.";
     return "최근 시도의 기록입니다. 현재 접속 여부는 실시간 지도에서 확인하세요.";
   }
 }
 
-// Match only the four executables present in the verified v4 archive. An
+// Identify the two original programs and four verified v4 programs. An
 // identical filename, build number or file size alone does not prove identity.
 static class GameBinary {
-  internal enum Kind { Unknown, Other, Bundle32, Bundle64 }
+  internal enum Kind { Unknown, Other, Bundle32, Bundle64, Original32, Original64 }
+  internal static bool Bundled(Kind kind){return kind==Kind.Bundle32||kind==Kind.Bundle64;}
+  internal static bool Alternative(Kind kind){return kind!=Kind.Unknown&&!Bundled(kind);}
   internal static Kind Inspect(string file){
     try{
       var info=new FileInfo(file);
       SafeFiles.NoLinks(info.DirectoryName,info.FullName);
       if(info.Length!=20915760&&info.Length!=13154864)return Kind.Other;
       switch(ServerFiles.Hash(file)){
+        case "2767411F0EF18BEDDD104AFF73323029714463DFA0F8BA07E09DA27248C96246":return Kind.Original64;
+        case "16FED3C2E5FF7DD260B213251C393DFF8635D8AB43D9558871B8B2D1D715C45D":return Kind.Original32;
         case "2BD6074BA70FA59703F358B75D08D8554A9E7DD9B3AFEBE1EA480DB988F37256":
         case "D103CBBDBA990174ACECBADB29B4D68C1E27B5E395B902EE3737C907E2912C15":return Kind.Bundle64;
         case "A750BE1F3ED673D0DB54695676948186F50EB34830DD080E7AE302F2D3E90C32":
@@ -216,6 +266,7 @@ static class GameBinary {
     }catch(Exception){return Kind.Unknown;}
   }
   internal static string Summary(Kind kind){
+    if(kind==Kind.Original64||kind==Kind.Original32)return "18414 원본과 동일 · "+(kind==Kind.Original64?"64":"32")+"비트";
     return kind==Kind.Bundle64?"설치 ZIP과 동일 · 64비트":kind==Kind.Bundle32?"설치 ZIP과 동일 · 32비트":
       kind==Kind.Other?"다른 실행 파일 · 호환 여부 미확인":"확인 불가";
   }

@@ -201,13 +201,19 @@ static class LauncherTests {
       Test(File.ReadAllText(test.ExitLog).Contains("Unit 416"),"preserve previous error even if Server.log is overwritten");
       string launcher=Path.Combine(build,"판다리아 통합 런처.exe");
       var a=Assembly.Load(File.ReadAllBytes(launcher));
-      Test(a.GetName().Version.ToString()=="3.5.8.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.5.9.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');
       Test(entries.Any(x=>x.Contains("/BotChatKR.toc|")) && entries.Any(x=>x.Contains("/GMminibar-LoA.toc|")) && entries.Any(x=>x.Contains("/MoP_BotControl_KR.toc|")),"three addon descriptors embedded");
       Test(entries.All(x=>!x.StartsWith("R/")),"no secondary legacy launcher");
-      Test(a.GetManifestResourceNames().Any(x=>x=="Shutdown81.r1") && a.GetManifestResourceNames().Any(x=>x=="koKR.list"),"patch and koKR list available");
+      Test(new[]{"Shutdown81.r1","koKR.list","Client18414.list"}.All(name=>a.GetManifestResourceNames().Contains(name)),"patch and both Korean client verification lists available");
+      using(var nativeList=new StreamReader(a.GetManifestResourceStream("Client18414.list"),Encoding.UTF8)){
+        var records=nativeList.ReadToEnd().Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);
+        Test(records.Length==69&&records.Count(x=>x.StartsWith("tool|"))==13&&records.Count(x=>x.StartsWith("bin|"))==23&&
+          records.Count(x=>x.StartsWith("data|"))==31&&records.Count(x=>x.StartsWith("prefs|"))==2&&records.All(x=>x.Split('|').Length==4),
+          "client tool and game pins embedded, no game payload");
+      }
       Test(!a.GetManifestResourceNames().Any(x=>new[]{".gguf",".mpq",".exe",".7z",".zip"}.Contains(Path.GetExtension(x).ToLowerInvariant())),"no model, game or server packages inside");
       BindingFlags flags=BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
       var opt=a.GetType("WorldOptions",true);

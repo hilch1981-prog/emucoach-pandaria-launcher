@@ -116,13 +116,6 @@ partial class Core {
     }
     korean.Plan(items);
   }
-  // Do this before extracting the large ZIP: a CDN outage should never
-  // require the user to wait through an extraction just to retry the download.
-  internal void PreloadKorean(string parent){
-    Client=parent;
-    PlanKorean(parent,Language.Items,null);
-    korean.Prepare();
-  }
   void InspectKorean(){
     string dir=Language.Folder(Client);
     SafeFiles.NoLinks(Client,dir);

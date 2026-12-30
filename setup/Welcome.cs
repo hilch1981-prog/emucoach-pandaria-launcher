@@ -33,8 +33,7 @@ sealed class Welcome:Studio {
     detail.Paint+=(s,e)=>Ui.Glyph(e.Graphics,"world",13,15,24,Ui.Gold);
     L(detail,"한글화 설치",43,9,129,36,19,Ui.White,true);
     koPresence=Badge(detail,159,9,180,36);
-    Link(detail,"서버 원본 보기",485,10,141,()=>Browse(Package.ServerUrl));
-    Link(detail,"게임 ZIP 받기",626,10,141,()=>Browse(Package.ClientUrl));
+    Link(detail,"서버 원본 보기",626,10,141,()=>Browse(Package.ServerUrl));
     note=L(detail,"",39,46,738,54,15,Design.Sub);
     Box(this,32,454,780,1,Design.Line);
     Footer(32,481,456);
@@ -117,7 +116,7 @@ sealed class Welcome:Studio {
     ShowPresence(serverRow,Present.Checking);ShowPresence(clientRow,Present.Checking);
     koPresence.Text="확인 중…";koPresence.ForeColor=Ui.Quiet;
     RenderFolder(serverRow.Path,ok?root:null,"새로 받으려면 ‘서버 설치’  ·  기존 서버나 7z 두 개가 있는 폴더는 ‘폴더 선택’");
-    RenderFolder(clientRow.Path,has?Path.GetDirectoryName(file):null,"새로 받으려면 ‘클라이언트 설치’  ·  5.4.8 빌드 18414 게임이 있으면 ‘폴더 선택’");
+    RenderFolder(clientRow.Path,has?Path.GetDirectoryName(file):null,"한국어판은 ‘클라이언트 설치’  ·  5.4.8 빌드 18414 게임이 있으면 ‘폴더 선택’");
     note.Text="서버에는 한글 패치와 로컬 AI를, 게임에는 GM 미니바, 봇 대화, 봇 제어를 설치합니다.\n"+
       (ok?"‘런처 열기’를 누르면 설치 상태를 확인하고 필요한 항목을 적용할 수 있습니다.":"‘서버 설치’에서 설치 위치를 확인한 뒤 ‘설치 시작’을 누르세요.");
     go.Enabled=false;

@@ -27,6 +27,7 @@ partial class Main {
     if(!Discovery.ValidExe(client))client=FindClient();
     var hub=new Hub(this,index){AfterSwap=resume};
     if(focus=="@bots"||focus=="@placement")hub.BotWorkspace(focus=="@placement");
+    else if(focus=="@alternate")hub.Shown+=(s,e)=>hub.FindAlternate();
     else if(focus!=null)hub.Shown+=(s,e)=>hub.FocusField(focus);
     ShowTab(hub,index==3?bCheck:index==5?bGuide:index==6?bUpdates:bHub,()=>{
       if(hub.RequestedUpdate!=null){SwitchToRelease(hub.RequestedUpdate,hub.ReturnSetup,hub.ResumeStart);return;}

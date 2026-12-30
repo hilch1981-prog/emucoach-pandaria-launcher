@@ -218,7 +218,7 @@ sealed class UsageReports : IDisposable {
             if(pass!=attemptId||!DetailedUnsafe)return;
             if(inspect&&type!=GameBinary.Kind.Unknown){
               knownGame=true;
-              EnqueueLocked(type==GameBinary.Kind.Other?"game_other":"game_zip");
+              EnqueueLocked(GameBinary.Bundled(type)?"game_zip":"game_other");
             }
             if(events.Length>0&&key!=prior){
               prior=key;

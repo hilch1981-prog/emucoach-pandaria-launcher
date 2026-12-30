@@ -13,6 +13,7 @@ sealed class InstallMedia:Studio {
   readonly Label target,source,patch,estimate,guide;
   readonly Choice copy,singleMap;
   readonly Btn start;
+  readonly Button resetSource;
   string parent,archive,world,pickedArchive,pickedWorld;
   internal string Installed;
   internal InstallMedia(bool isServer,string serverRoot,string game,string local,string companion)
@@ -33,23 +34,20 @@ sealed class InstallMedia:Studio {
     var files=Box(options,0,211,780,height,Design.Card);
     L(files,"설치 원본",19,5,168,33,16,Ui.Gold,true);
     if(server)Link(files,"받은 폴더 선택",448,5,163,PickSourceFolder);
-    else{
-      Link(files,"게임 ZIP 받기",302,5,144,()=>Browse(Package.ClientUrl));
-      Link(files,"예비 주소",451,5,160,()=>Browse(Package.ClientDriveUrl));
-    }
-    Link(files,"자동 선택",620,5,142,()=>{pickedArchive=pickedWorld=null;UpdateSources();});
+    else L(files,"WoWClientRebuilder "+Client18414.ToolVersion+"  ·  1.43 MB  ·  검증 후 실행",166,4,440,35,14,Design.Sub);
+    resetSource=Link(files,server?"자동 선택":"ZIP 선택 해제",620,5,142,()=>{pickedArchive=pickedWorld=null;UpdateSources();});
     source=Row(files,43,server?"서버":"게임",server?Package.Server:Package.Client,()=>Choose(false));
     if(server)patch=Row(files,92,"월드",Package.World,()=>Choose(true));
     else {
       var language=Box(options,0,312,780,44,Interior.Well);
-      L(language,"한국어판 18414  ·  화면과 음성은 필요한 파일만 받습니다. 애드온 3종도 함께 설치합니다.",18,4,745,36,14,Design.Clear);
+      L(language,"한국어판 18414  ·  본체와 한국어 화면·음성, 애드온 3종을 설치합니다. 기존 게임 폴더는 유지합니다.",18,4,745,36,14,Design.Clear);
     }
     estimate=L(Box(options,0,361,780,40,Interior.Well),"",18,0,745,40,14,Design.Clear);
     if(server){
       copy=C(options,"서버 폴더에 런처도 저장","",true,0,406,307,49);
       singleMap=C(options,"맵 처리 스레드 1개  ·  봇 사용 시 권장","",true,316,406,464,49);
       Tips.SetToolTip(singleMap,"맵 처리 중 멈춤을 줄이기 위한 설정입니다. 해제하면 8.1 원본의 4개를 유지합니다.");
-    }else L(options,"기존 게임은 새로 받지 않아도 됩니다. 간편 설치에서 ‘폴더 선택’을 누르세요.",2,408,768,44,14,Ui.Quiet);
+    }else L(options,"설치 후 새 게임으로 연결합니다. 서버 로그인 호환 여부는 게임에서 확인하세요.",2,408,768,44,14,Ui.Quiet);
     Activity=Put(this,new ActivityView{Visible=false},32,25,780,434);
     Box(this,32,482,780,1,Design.Line);
     Footer(32,508,465);
@@ -94,7 +92,7 @@ sealed class InstallMedia:Studio {
       get.AccessibleName=package.Name+" 직접 받기";
       Tips.SetToolTip(get,package.Name+" 원본을 브라우저에서 열기 · 자동 받기와 같은 제공처입니다.");
     }
-    B(box,"파일 선택","folder",3,618,y,144,39,pick,14).AccessibleName=text+" 원본 파일 선택";
+    B(box,server?"파일 선택":"보유 ZIP 사용","folder",3,618,y,144,39,pick,14).AccessibleName=text+" 원본 파일 선택";
     return label;
   }
   void PickSourceFolder(){
@@ -158,11 +156,12 @@ sealed class InstallMedia:Studio {
   void RefreshSources(){
     var p=server?Package.Server:Package.Client;
     archive=pickedArchive;world=pickedWorld;
+    resetSource.Visible=server||archive!=null;
     if(server){
       var media=new ServerMedia{Server=archive,World=world};media.Pair();
       archive=media.Server;world=media.World;
     }
-    if(archive==null)archive=ArchiveSource.Local(p,parent,root);
+    if(server&&archive==null)archive=ArchiveSource.Local(p,parent,root);
     if(server&&world==null){
       if(archive!=null)world=Discovery.ArchiveIn(Package.World,Path.GetDirectoryName(archive));
       if(world==null)world=ArchiveSource.Local(Package.World,parent,root);
@@ -170,11 +169,11 @@ sealed class InstallMedia:Studio {
     }
     string dest=Path.Combine(parent,server?DirectInstall.ServerName:DirectInstall.ClientName);
     RenderFolder(target,dest,"");
-    SetPath(source,archive,"자동 다운로드   ·   "+p.Name);
+    SetPath(source,archive,server?"자동 다운로드   ·   "+p.Name:"한국어판 직접 설치   ·   빌드 18414");
     if(server)SetPath(patch,world,"자동 다운로드   ·   "+Package.World.Name);
     guide.Text=server?ServerMedia.Guidance(archive,world):archive==null?
-      "게임 ZIP과 한국어 자료를 함께 설치합니다. ‘설치 시작’을 누르면 자동으로 받습니다.":
-      "받아 둔 게임 ZIP을 확인하고 한국어 자료까지 설치합니다.";
+      "‘설치 시작’을 누르면 본체부터 한국어판으로 받습니다. 기존 자료는 검증 후 재사용합니다.":
+      "보유 ZIP에서 공통 자료만 가져옵니다. 실행 파일과 한국어 자료는 따로 확인해 설치합니다.";
     DirectInstall.CheckFolder(parent,server);
     if(archive!=null&&!p.Size(archive))throw new InvalidDataException(p.Name+" 원본을 다시 선택하거나 ‘자동 선택’을 누르세요.");
     if(server&&world!=null&&!ServerMedia.IsWorld(world))throw new InvalidDataException("월드 원본을 다시 선택하거나 ‘자동 선택’을 누르세요.");
@@ -182,9 +181,9 @@ sealed class InstallMedia:Studio {
     var space=InstallSpace.Inspect(parent,server,bytes);
     string mode=bytes==0?"보유한 원본 사용":"다운로드 "+(bytes>=InstallSpace.Unit?
       (bytes/(double)InstallSpace.Unit).ToString("N1")+" GB":(bytes/1048576d).ToString("N1")+" MB");
-    if(!server)mode=(bytes==0?"보유 ZIP":"게임 약 "+KoreanMedia.Amount(bytes))+" + 한국어 약 "+KoreanMedia.Amount(Language.Bytes);
+    if(!server)mode=archive==null?"한국어판 약 23.4 GB  ·  보유 자료 우선":"보유 ZIP  ·  공통 자료만 재사용";
     estimate.Text=Path.GetPathRoot(parent).TrimEnd(Path.DirectorySeparatorChar)+"   "+space.Summary+"     ·     "+mode;
-    Tips.SetToolTip(estimate,estimate.Text+"\nWindows 표시 기준 최소 50 GB. 다운로드와 압축 해제"+
+    Tips.SetToolTip(estimate,estimate.Text+"\nWindows 표시 기준 최소 50 GB. 다운로드와 임시 파일"+
       (server?", DB 백업, 한글 패치, 로컬 AI":", 한국어 자료와 임시 저장 공간")+"에 더 필요하면 큰 값을 적용합니다.");
     estimate.ForeColor=space.Allowed?Design.Clear:Ui.Red;
     start.Enabled=space.Allowed;
@@ -208,7 +207,7 @@ sealed class InstallMedia:Studio {
     try {
       Installed=await Task.Run(()=>server
         ?DirectInstall.ServerWithMapChoice(parent,archive,world,save,client,w,commit,Discovery.Archive(Package.Model,root),single)
-        :DirectInstall.Client(parent,archive,root,w,commit));
+        :DirectInstall.Client(parent,archive,root,w,commit,client));
     }catch(Exception ex){
       // A previous step may already have completed (e.g. the small world archive).
       // Recheck the cache, keeping manual selections and the original failure text.
