@@ -14,7 +14,7 @@ sealed class WorldWarmup {
   internal const int Limit=300000;
   readonly Probe read;
   internal WorldWarmup(Probe probe){read=probe;}
-  int row=-1,attempts;
+  int row=-1,attempts,waitLimit;
   long began=-1,requested,next;
   internal bool Waiting {get;private set;}
   internal bool TimedOut {get;private set;}
@@ -34,17 +34,18 @@ sealed class WorldWarmup {
       return Native.WorldReport(p.Id,ref row,out rows);
     }
   }
-  internal bool Check(ServerRuntime rt,long now){
+  internal bool Check(ServerRuntime rt,long now,bool established){
     if(complete)return true;
-    if(began<0)began=now;
+    if(began<0){began=now;waitLimit=established?10000:Limit;}
     long elapsed=Math.Max(0,now-began);
-    if(elapsed>=Limit){
-      Waiting=false;TimedOut=true;Hint="월드 첫 응답 확인 지연 · F5 → 월드 지연 조회로 다시 확인하세요.";
+    if(elapsed>=waitLimit){
+      Waiting=false;TimedOut=true;
+      Hint=(waitLimit==Limit?"월드 첫 응답 확인 지연":"월드 응답 대기 10초 초과")+"\nF5 → 월드 지연 조회로 다시 확인하세요.";
       return false;
     }
     Waiting=true;
-    Hint=elapsed<10000?"월드의 첫 갱신을 확인하고 있습니다.":
-      "월드 응답 대기 "+(elapsed/1000)+"초 · 응답 후 게임 시작이 켜집니다.";
+    Hint=waitLimit!=Limit?"실행 중인 월드의 응답을 확인합니다.":
+      elapsed<10000?"월드의 첫 갱신을 확인하고 있습니다.":"월드 첫 응답 대기 중 · "+(elapsed/1000)+"초";
     if(now<next)return false;
     if(row<0){requested=now;attempts++;}
     string[] rows;

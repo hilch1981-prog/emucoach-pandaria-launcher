@@ -98,8 +98,9 @@ partial class Main {
     if(healthCard==null)return;
     healthCard.AccessibleDescription=h.Headline+"  "+h.Evidence+"  "+h.ModelLine;
     healthCard.Invalidate();
-    if(runtime.World.Off)FieldMonitor.Clear();
-    else FieldMonitor.Observe(OnlineSample,DateTime.UtcNow,false);
+    var people=OnlineSample;
+    if(people.Off||people.Unverified||!GameOnline)FieldMonitor.Clear();
+    else FieldMonitor.Observe(people,DateTime.UtcNow,false);
     links[5].AccessibleDescription=FactionText(false);links[5].Invalidate();
     if(currentHub!=null)currentHub.PulseFields();
     foreach(int i in new[]{2,3,4}){

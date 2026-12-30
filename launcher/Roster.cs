@@ -20,9 +20,26 @@ static class Roster {
     return q==""||(!string.IsNullOrEmpty(e.Name)&&e.Name.IndexOf(q,StringComparison.CurrentCultureIgnoreCase)>=0)||
       Place(e).IndexOf(q,StringComparison.CurrentCultureIgnoreCase)>=0||Faction(e).Contains(q)||(e.Bot?"봇":"유저").Contains(q);
   }
+  // Shared read-only placeholders. Re-reading the same unresponsive world
+  // produces fresh memory timestamps even when the update loop is stuck.
+  static readonly Snap stopped=new Snap{Off=true,State="월드 서버가 꺼져 있습니다."};
+  static readonly Snap pending=new Snap{Checking=true,State="월드 응답과 최신 접속 정보를 확인하고 있습니다."};
+  static readonly Snap unverified=new Snap{Unverified=true,State="월드 응답 미확인 · F5에서 월드 지연을 조회하세요."};
+  static readonly Snap failed=new Snap{State="서버 상태를 확인할 수 없습니다. F5에서 점검하세요."};
+  internal static Snap ForWorld(ServerRuntime rt,PlayGate gate,Snap sample){
+    if(rt.ScanProblem!=null||rt.World.Blocked)return failed;
+    if(rt.World.Off)return stopped;
+    if(rt.Issue!=null)return failed;
+    if(gate.Silent(rt)||gate.NeedsConsent)return unverified;
+    if(gate.Unavailable||rt.World.Ready&&!rt.Ready)return failed;
+    if(!gate.Allows(rt)||gate.ReadyTick==0||sample==null||sample.Off)return pending;
+    if(sample.Ok&&(sample.WorldPid!=rt.World.Pid||sample.Started<gate.ReadyTick))return pending;
+    return sample;
+  }
   internal static string State(Snap s){
     if(s==null||s.Checking)return "접속 확인 중";
     if(s.Off)return "서버 꺼짐";
+    if(s.Unverified)return "월드 응답 미확인";
     return s.Ok?"":"조회 실패";
   }
   internal static string Total(IEnumerable<Ent> people){
@@ -36,7 +53,8 @@ static class Roster {
   internal static List<Row> Groups(Snap s,bool others){
     var rows=new List<Row>();
     if(s==null||!s.Ok){
-      rows.Add(new Row{Head=true,A=State(s),B="실시간 집계 대기"});
+      var label=s!=null&&s.Unverified?(others?"맵별 유저와 봇":"지역별 유저와 봇"):State(s);
+      rows.Add(new Row{Head=true,A=label,B="실시간 집계 대기"});
       return rows;
     }
     var placed=s.All.Where(e=>e.InWorld&&e.Map>=0);

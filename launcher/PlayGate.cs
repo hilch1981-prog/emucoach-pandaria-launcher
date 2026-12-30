@@ -27,6 +27,10 @@ sealed class PlayGate {
       RegexOptions.Multiline|RegexOptions.CultureInvariant);
     readonly Dictionary<string,int> realms=new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
     internal string Realm;
+    // A recent write is ambiguous. Only shorten reconnect checks when the
+    // verified ONLINE marker was already in this run's log five minutes ago.
+    internal bool Established {get{return verified&&written!=default(DateTime)&&
+      DateTime.UtcNow-written>=TimeSpan.FromMilliseconds(WorldWarmup.Limit);}}
     internal int ListedPort(string name){
       int p;
       return !string.IsNullOrEmpty(name)&&realms.TryGetValue(name,out p)?p:0;
@@ -159,7 +163,10 @@ sealed class PlayGate {
     startup.Reset();
     Wait(NoAnswer,true);
   }
-  const string NoAnswer="월드 응답 대기 10초 초과 · F5 → 월드 지연 조회로 다시 확인하세요.";
+  const string NoAnswer="월드 응답 대기 10초 초과\nF5 → 월드 지연 조회로 다시 확인하세요.";
+  // A memory read started before the first verified update can still be
+  // returned by the reader after recovery. Compare on the monotonic clock.
+  internal long ReadyTick {get;private set;}
   internal long Session {get;private set;}
   internal string Hint {get;private set;}
   internal bool Unavailable {get;private set;}
@@ -176,7 +183,7 @@ sealed class PlayGate {
   internal bool Allows(ServerRuntime rt){return confirmed&&Same(rt);}
   internal void Reset(){
     if(first>=0||confirmed)Session++;
-    first=waitingSince=-1;confirmed=false;Unavailable=false;Hint=null;
+    ReadyTick=0;first=waitingSince=-1;confirmed=false;Unavailable=false;Hint=null;
     AdvertisedPort=0;auth.Clear();world.Clear();startup.Reset();
   }
   void Wait(string reason,bool missing){
@@ -184,7 +191,7 @@ sealed class PlayGate {
     // Route/log evidence is no longer valid. Do not keep a stale console
     // request or let the previous response unlock a corrected route.
     if(!startup.TimedOut)startup.Reset();
-    confirmed=false;first=-1;Unavailable=missing;Hint=reason;
+    ReadyTick=0;confirmed=false;first=-1;Unavailable=missing;Hint=reason;
   }
   internal void Refresh(ServerRuntime rt,long now){
     AdvertisedPort=0;
@@ -228,7 +235,8 @@ sealed class PlayGate {
     // window or clicking twice in the same tick is not another observation.
     if(now-first<750){confirmed=false;Hint="세 서버의 연결 상태를 한 번 더 확인하고 있습니다.";return;}
     if(measuring&&!confirmed){Hint="월드 응답 확인 중입니다.";return;}
-    confirmed=startup.Check(rt,now);Hint=startup.Hint;
+    confirmed=startup.Check(rt,now,world.Established);Hint=startup.Hint;
+    if(confirmed&&!NeedsConsent&&ReadyTick==0)ReadyTick=Stopwatch.GetTimestamp();
     if(startup.TimedOut){
       silentPid=rt.World.Pid;silentSince=rt.World.Since;
       Wait(Hint,true);

@@ -59,7 +59,9 @@ partial class Main {
       var studio=page as Studio;
       var hub=page as Hub;
       int mw=hub!=null?794:studio!=null?initialSheet.Width:page is MapWin?990:850;
-      int mh=hub!=null?610:studio!=null?initialSheet.Height:page is MapWin?548:450;
+      // The map scrolls its own two lists. An outer vertical bar used to
+      // scroll the selected list into view and hide the continent tabs.
+      int mh=hub!=null?610:studio!=null?initialSheet.Height:450;
       int width=body.Width,height=body.Height;
       bool vert=height<mh,horz=width-(vert?SystemInformation.VerticalScrollBarWidth:0)<mw;
       if(horz)height-=SystemInformation.HorizontalScrollBarHeight;

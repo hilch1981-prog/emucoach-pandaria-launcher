@@ -25,7 +25,9 @@ class Snap {
   public List<Ent> All = new List<Ent>();
   public DateTime At = DateTime.UtcNow;
   public string State;
-  public bool Ok,Checking,Off;
+  public bool Ok,Checking,Off,Unverified;
+  public int WorldPid;
+  internal readonly long Started=Stopwatch.GetTimestamp();
   public bool Stale(DateTime now) {return Ok&&(now<At||(now-At).TotalSeconds>6);}
   // Players in transit stay connected. The same flag excludes bots on the map and dashboard.
   public int Players { get { return All.Count(e=>!e.Bot); } }
@@ -159,7 +161,7 @@ class Reader : IDisposable {
   static float F(byte[] b, int o) { return BitConverter.ToSingle(b, o); }
   // 1 성공, 2 아직 준비 안 됨, 0 읽는 사이에 목록이 바뀜(다시 읽어야 함)
   int Read(out Snap s) {
-    s = new Snap { Ok = true };
+    s = new Snap { Ok = true, WorldPid = pid };
     if (!R(bas + List, q, 16)) return 0;
     long head = L(q, 0), n = L(q, 8);
     if (head == 0) return 2;
@@ -617,6 +619,7 @@ partial class MapWin : LauncherWindow {
   int overview;
   readonly VList groupList;
   Snap expired;
+  internal Func<Snap,Snap> SessionView;
   readonly Reader rd;
   readonly string maps, cache;
   Geo geo;
@@ -832,6 +835,7 @@ partial class MapWin : LauncherWindow {
 
   void Tick() {
     var n = rd.Last;
+    if(SessionView!=null)n=SessionView(n);
     if(n.Stale(DateTime.UtcNow)){
       if(expired==null)expired=new Snap{State="위치를 갱신하지 못했습니다. 다시 확인하고 있습니다."};
       n=expired;
@@ -911,7 +915,7 @@ partial class MapWin : LauncherWindow {
     list.H=byZone.On?30:51;
     var all=snap.All.Where(Show_).Where(e=>overview==1||(overview==2?e.InWorld&&e.Map>=0&&!Tabs.Contains(e.Map):e.InWorld&&e.Map==map))
       .Where(e=>Roster.Matches(e,q));
-    if(!snap.Ok)r.Add(new Row{Head=true,A=Roster.State(snap),B="목록 대기"});
+    if(!snap.Ok)r.Add(new Row{Head=true,A=snap.Unverified?"이름 · 진영 · 지역":Roster.State(snap),B="목록 대기"});
     if (byZone.On) {
       foreach (var m in all.Where(e => e.InWorld).GroupBy(e => e.Map).OrderByDescending(g => g.Key == map).ThenByDescending(g => g.Count())) {
         r.Add(new Row { Head = true, A = Names.MapName(m.Key), B = m.Count() + "명" });

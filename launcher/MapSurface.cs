@@ -55,7 +55,8 @@ partial class MapWin {
     Ui.T(g,overview==1?"전체 지역 접속 현황":"다른 지도  ·  던전과 전장 등",30,79,w,35,22,Interior.Gold,true);
     Ui.T(g,overview==1?"지도를 선택하면 해당 지역으로 이동합니다. 오른쪽에서 이름과 진영을 확인하세요.":
       "같은 맵의 인스턴스를 합산합니다. 위치가 확인된 유저와 봇만 셉니다.",31,113,w,23,14,Interior.Light);
-    string scope=snap.Ok?"전체 인원 기준  ·  검색과 필터는 오른쪽 목록에 적용됩니다.":snap.State;
+    string scope=snap.Ok?"전체 인원 기준  ·  검색과 필터는 오른쪽 목록에 적용됩니다.":
+      snap.Unverified?"월드가 응답하면 새로 읽은 인원과 위치를 표시합니다.":snap.State;
     Ui.T(g,scope,31,137,w,22,13,snap.Ok?Interior.Light:Ui.Gold);
     DrawSidebar(g);
   }
@@ -75,7 +76,7 @@ partial class MapWin {
     var scope=overview==1?"전체 지도":overview==2?"다른 지도":Names.MapName(map);
     Ui.T(g,Roster.Heading(snap),x+26,25,Side-47,33,21,snap.Ok?Interior.Ivory:Interior.Gold,true);
     string note=snap.Ok?"서버 전체 인원  ·  아래 목록은 "+scope+" 기준":snap.Off?"서버가 켜지면 자동으로 다시 확인합니다.":
-      snap.Checking?"실시간 접속 정보를 확인하고 있습니다.":"접속 정보를 읽지 못했습니다. 다시 확인 중입니다.";
+      snap.Unverified?"홈에서 F5 → 월드 지연 조회를 눌러 주세요.":snap.Checking?"실시간 접속 정보를 확인하고 있습니다.":"접속 정보를 읽지 못했습니다. 다시 확인 중입니다.";
     Ui.T(g,note,x+26,57,Side-47,23,13,Interior.Light);
     Ui.Rule(g,x+26,129,x+Side-26,129,Color.FromArgb(80,Interior.Soft));
     var search=new RectangleF(x+25,142,Side-50,33);

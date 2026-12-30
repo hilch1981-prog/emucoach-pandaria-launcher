@@ -358,15 +358,20 @@ partial class Main {
   internal static string PlayerText(bool off,Snap snapshot,DateTime now){
     if(off||snapshot!=null&&snapshot.Off)return "서버 꺼짐";
     if(snapshot==null||snapshot.Checking)return "접속 확인 중";
+    if(snapshot.Unverified)return "접속 미확인";
     if(!snapshot.Ok||snapshot.Stale(now))return "조회 실패";
     return "접속자 "+snapshot.Players.ToString("N0")+"명";
   }
   Snap OnlineSample {
-    get {return playerReader!=null&&runtime.World.Ready&&runtime.WorldProblem==null&&runtime.World.Pid==countedPid&&runtime.World.Since==countedSince?playerReader.Last:null;}
+    get {
+      var sample=playerReader!=null&&runtime.World.Pid==countedPid&&runtime.World.Since==countedSince?playerReader.Last:null;
+      return Roster.ForWorld(runtime,playGate,sample);
+    }
   }
   internal static string BotText(bool off,Snap snapshot,DateTime now){
     if(off||snapshot!=null&&snapshot.Off)return "접속 봇  ·  서버 꺼짐";
     if(snapshot==null||snapshot.Checking)return "접속 봇 확인 중";
+    if(snapshot.Unverified)return "접속 봇 미확인";
     if(!snapshot.Ok||snapshot.Stale(now))return "접속 봇 조회 실패";
     return "접속 봇 "+snapshot.All.Count(e=>e.Bot).ToString("N0")+"명";
   }
@@ -552,7 +557,8 @@ partial class Main {
     b.AppendLine(ClientLine(false,out linked));
     var people=OnlineSample;
     string counts=PlayerText(runtime.World.Off,people,DateTime.UtcNow);
-    if(people!=null&&people.Ok&&!people.Off&&!people.Checking&&!people.Stale(DateTime.UtcNow))
+    if(people.Unverified)counts+="   ·   월드 응답 미확인으로 유저·봇 인원 표시를 보류합니다.";
+    if(FieldReport.Fresh(people,DateTime.UtcNow))
       counts+="   ·   접속 중인 봇 "+people.All.Count(p=>p.Bot)+"명";
     b.AppendLine(counts);
     if(runtime.Problem==null)b.AppendLine("저장된 설정    맵 처리 스레드 "+runtime.Get(MapWorkers.Key)+"개    ·    봇 "+runtime.Get(MapWorkers.Bots)+"명");

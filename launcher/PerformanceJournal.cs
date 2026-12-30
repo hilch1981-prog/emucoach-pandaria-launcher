@@ -35,7 +35,9 @@ sealed class MeterPoint {
   internal readonly bool Lite;
   internal MeterPoint(ServerRuntime rt,LiveWorld world,SavedWorldState state,Snap snapshot,string file,bool light,string distribution){
     World=world;Game=file;Root=rt.Root;Lite=light;
-    Phase=rt.Issue!=null?"확인 불가":world.Stopped?"꺼짐":world.Starting?"시작 중":world.Pid>0?"가동":"확인 중";
+    Phase=rt.Issue!=null?"확인 불가":world.Stopped?"꺼짐":world.Starting?"시작 중":
+      snapshot!=null&&snapshot.Unverified?"응답 미확인":snapshot==null||snapshot.Checking?"확인 중":
+      world.Pid>0&&FieldReport.Fresh(snapshot,DateTime.UtcNow)?"가동":"확인 불가";
     SettingState=rt.Problem!=null?"확인 불가":state.Unknown?"적용 미확인":TuningKeys.Server.Any(state.Pending)?"재실행 대기":"파일 저장값";
     Values=String.Join("\t",TuningKeys.Server.Select(k=>rt.Problem==null?TuningKeys.Number(rt.Get(k)):"—"));
     bool ok=Phase=="가동"&&FieldReport.Fresh(snapshot,DateTime.UtcNow);

@@ -952,6 +952,7 @@ partial class ReleaseTests {
     long now=100;
     Action check=()=>{gate.Refresh(rt,now);now+=1100;};
     check();Test(!gate.Allows(rt),"off blocks play");
+    Test(Roster.ForWorld(rt,gate,new Snap{Ok=true}).Off,"offline overrides any last roster");
     int id=10;
     foreach(var service in rt.All){
       service.Pid=id++;service.Since=born;service.State=ServiceState.Starting;
@@ -991,8 +992,31 @@ partial class ReleaseTests {
       result=response;
       return null;
     });
+    // Attaching to a world that has already completed the whole cold-start
+    // interval should use the same 10 second check as a game launch.
+    var oldBirth=DateTime.UtcNow.AddHours(-1);
+    foreach(var service in rt.All)service.Since=oldBirth;
+    File.SetLastWriteTimeUtc(w,oldBirth.AddMinutes(1));
+    cold.Refresh(rt,0);cold.Refresh(rt,800);cold.Refresh(rt,10799);
+    Test(cold.Warming&&sent==1,"reconnecting keeps the full ten second response window");
+    cold.Refresh(rt,10800);
+    Test(cold.Silent(rt)&&!cold.Allows(rt)&&sent==1,"older confirmed ONLINE log never restarts the five minute loader");
+    cold.WorldAnswer(rt,world.Pid,world.Since,true);
+    cold.Reset();sent=reads=0;response=good;
+    cold.Refresh(rt,0);cold.Refresh(rt,800);cold.Refresh(rt,1500);
+    Test(cold.Allows(rt)&&sent==1,"old world still accepts timely replies");
+    cold.Reset();sent=reads=0;response=null;
+    File.SetLastWriteTimeUtc(w,DateTime.UtcNow);
+    cold.Refresh(rt,0);cold.Refresh(rt,800);cold.Refresh(rt,11800);
+    Test(cold.Warming&&!cold.Silent(rt)&&sent==1,"old process but recent log still gets the cold window");
+    foreach(var service in rt.All)service.Since=born;
+    cold.Reset();sent=reads=0;
     cold.Refresh(rt,0);cold.Refresh(rt,800);
     Test(!cold.Allows(rt)&&cold.Warming&&sent==1&&!cold.BeginMeasurement(),"ONLINE not enough; no parallel F5 command during warm-up");
+    var raw=new Snap{Ok=true,WorldPid=world.Pid};
+    raw.All.Add(new Ent{Bot=true,Team=67,InWorld=true,Map=870});
+    var joining=Roster.ForWorld(rt,cold,raw);
+    Test(joining.Checking&&!joining.Ok&&!joining.Off&&joining.All.Count==0,"no population during first world probe");
     cold.Refresh(rt,11000);cold.Refresh(rt,85000);
     Test(!cold.Allows(rt)&&cold.Warming&&sent==1&&reads==3&&cold.Hint.Contains("대기"),"single pending startup probe even through long HDD wait");
     response=good;
@@ -1000,19 +1024,41 @@ partial class ReleaseTests {
     Test(!cold.Allows(rt)&&cold.Warming,"do not count a stale slow reply as immediate readiness");
     cold.Refresh(rt,91000);cold.Refresh(rt,92000);
     Test(cold.Allows(rt)&&!cold.Warming&&sent==2&&!cold.NeedsConsent,"fresh quick reply completes cold start");
+    Test(Roster.ForWorld(rt,cold,raw).Checking,"memory read before the first positive answer cannot be replayed");
+    var emptyLive=new Snap{WorldPid=world.Pid,Ok=true};
+    Test(Roster.ForWorld(rt,cold,emptyLive)==emptyLive&&global::Main.PlayerText(false,emptyLive,DateTime.UtcNow)=="접속자 0명","confirmed empty live roster remains zero");
+    var counted=new Snap{WorldPid=world.Pid,Ok=true};
+    counted.All.AddRange(raw.All);
+    Test(Roster.ForWorld(rt,cold,counted)==counted&&FieldReport.Factions(counted,DateTime.UtcNow,true).Contains("호드 1"),"responding world preserves bot count and faction");
+    Test(Roster.ForWorld(rt,cold,new Snap{WorldPid=world.Pid+1,Ok=true}).Checking,"foreign world cannot supply a map");
+    Test(Roster.State(Roster.ForWorld(rt,cold,new Snap()))=="조회 실패","reader failure remains distinct");
     cold.Refresh(rt,120000);
     Test(sent==2&&reads==6,"no idle polling after startup");
     cold.Reset();sent=0;response=null;
     cold.Refresh(rt,130000);cold.Refresh(rt,131000);
     cold.Refresh(rt,131000+WorldWarmup.Limit+10);
     Test(cold.Silent(rt)&&!cold.Allows(rt)&&!cold.Warming&&sent==1&&cold.BeginMeasurement(),"unanswered cold start stays blocked and permits F5 recovery");
+    var stuck=Roster.ForWorld(rt,cold,counted);
+    Test(stuck.Unverified&&!stuck.Checking&&!stuck.Off&&!stuck.Ok&&stuck.All.Count==0&&
+      !FieldReport.Fresh(stuck,DateTime.UtcNow),"no coordinates or counts on silent world");
+    Test(global::Main.PlayerText(false,stuck,DateTime.UtcNow)=="접속 미확인"&&
+      global::Main.BotText(false,stuck,DateTime.UtcNow)=="접속 봇 미확인","dashboard and diagnostics do not conflate timeout with zero");
+    Test(Roster.Heading(stuck)=="월드 응답 미확인"&&Roster.Groups(stuck,true).Single().B=="실시간 집계 대기"&&
+      Roster.Groups(stuck,false).Single().B=="실시간 집계 대기"&&FieldReport.Factions(stuck,DateTime.UtcNow,true)==Roster.State(stuck),
+      "all-map, dungeon totals and field factions withhold last counts");
+    var savedView=new SavedWorldState();
+    var logPoint=new MeterPoint(rt,new LiveWorld(rt,savedView),savedView,stuck,null,false,null);
+    Test(logPoint.Phase=="응답 미확인"&&logPoint.Bots=="—"&&logPoint.Users=="—","performance journal separates an unanswered world from zero");
     cold.EndMeasurement();
     cold.WorldAnswer(rt,world.Pid,world.Since,true);
     cold.Refresh(rt,490000);cold.Refresh(rt,491000);
     Test(cold.Allows(rt)&&!cold.Silent(rt),"manual fresh response can recover startup");
+    Test(Roster.ForWorld(rt,cold,counted).Checking&&Roster.ForWorld(rt,cold,new Snap{Ok=true,WorldPid=world.Pid}).Ok,
+      "a new reply requires a new sample");
     cold.Reset();unavailable="콘솔 사용 불가";
     cold.Refresh(rt,500000);cold.Refresh(rt,501000);
     Test(cold.NeedsConsent&&cold.Allows(rt)&&!cold.Warming,"unavailable console is not a verified server answer");
+    Test(Roster.ForWorld(rt,cold,counted).Unverified,"console consent never confirms player counts");
     cold.Reset();unavailable=null;sent=0;
     response=new[]{good[0],good[1].Replace("300 ticks","0 ticks"),good[2]};
     cold.Refresh(rt,510000);cold.Refresh(rt,511000);cold.Refresh(rt,512000);
@@ -1041,12 +1087,14 @@ partial class ReleaseTests {
     check();check();
     Test(!gate.Allows(rt)&&gate.Unavailable&&gate.Hint.Contains("월드 지연 조회")&&gate.Session!=readySession,
       "a timed out world is still blocked even when log and TCP remain ready");
+    Test(Roster.ForWorld(rt,gate,new Snap{Ok=true,WorldPid=world.Pid}).Unverified,"even freshly read memory cannot override a timed-out F5");
     gate.WorldAnswer(rt,world.Pid,world.Since.AddSeconds(-1),true);
     gate.WorldAnswer(rt,world.Pid+1,world.Since,true);
     gate.Reset();check();check();
     Test(!gate.Allows(rt),"no recovery from stale answers or a UI-only reset");
     gate.WorldAnswer(rt,world.Pid,world.Since,true);
     check();check();Test(gate.Allows(rt),"a matching live reply restores play");
+    Test(Roster.ForWorld(rt,gate,new Snap{Ok=true,WorldPid=world.Pid}).Ok,"current samples return after F5 recovery");
     gate.WorldAnswer(rt,world.Pid,world.Since,false);
     world.Since=born.AddSeconds(3);check();check();
     Test(gate.Allows(rt),"a new world does not inherit a hung session");
