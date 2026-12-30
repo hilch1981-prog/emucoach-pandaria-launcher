@@ -17,9 +17,7 @@ sealed partial class Hub {
         c.ClientDefaults(true);
       }
     }else if(page==4){
-      c.On.Add("remember");
-      if(language.Checked)c.On.Add("locale");
-      if(local.Checked)c.On.Add("local");
+      c.ClientSettings(local.Checked);
     }
     c.Journal=line=>{lock(Messages){Messages.Add(line);}};
     return c;
@@ -28,6 +26,9 @@ sealed partial class Hub {
     var text=new StringBuilder();
     if(c.ServerSelected||c.WillStart)text.AppendLine("서버    "+root);
     if(c.ClientSelected)text.AppendLine("게임    "+game);
+    if(c.On.Contains("locale"))
+      text.AppendLine(result?"한국어 적용 확인  ·  locale / installLocale = koKR":
+        c.KoreanSettingsPending?"게임 언어 변경 예정  ·  locale / installLocale → koKR":"게임 언어 설정  ·  locale / installLocale = koKR");
     if(c.Sources.Count>0)text.AppendLine().AppendLine("릴리즈 및 설치 자료").AppendLine(string.Join("\r\n",c.Sources.Select(x=>"  •  "+x)));
     if(!result) {
       if(c.Todo.Count>0) {
@@ -40,7 +41,6 @@ sealed partial class Hub {
       }
       if(c.On.Contains("local")&&c.NeedsClient)
         text.AppendLine("  •  이 PC로 접속    127.0.0.1"+(rt.Auth.Port==3724?"":":"+rt.Auth.Port));
-      if(c.On.Contains("locale")&&c.NeedsClient)text.AppendLine("  •  게임 언어    koKR");
       if(c.Checked.Count>0)text.AppendLine().AppendLine("이미 확인한 항목").AppendLine("  "+string.Join("   ·   ",c.Checked));
       if(c.NeedsDb && !c.Rt.Sql.Ready)
         text.AppendLine().AppendLine("DB가 꺼져 있습니다. 실제 적용 단계에서만 DB를 켜서 누락된 부분을 확인합니다.");
@@ -88,11 +88,13 @@ sealed partial class Hub {
       Status("대상을 확인하고 있습니다.",-1);
       await Task.Run(()=>job.Inspect());
       job.Work.Check();
+      if(page==4)ClientLanguageResult(job);
       bool start=job.WillStart&&!job.Rt.Ready;
       bool action=execute&&(job.NeedsChanges||start);
       string banner=job.NeedsServer&&job.Rt.Busy?"저장을 요청한 뒤 서버를 정상 종료합니다.":job.NeedsDb?"변경할 자료가 있으면 DB 전체를 먼저 백업합니다.":job.NeedsClient?"변경할 게임 파일을 먼저 백업합니다.":"적용 전에 선택한 경로를 확인하세요.";
       banner+=job.WillStart?(job.NeedsServer||start?"  완료 후 서버를 켭니다.":"  서버는 계속 실행됩니다."):job.NeedsServer?"  완료 후 서버를 꺼 둡니다.":"";
       if(!action)banner=job.NeedsChanges?"점검만 마쳤습니다. 파일과 설정은 바뀌지 않았습니다.":"선택한 항목에서 추가로 적용할 내용이 없습니다.";
+      if(action&&job.KoreanCustom>0)banner="기존 한국어 파일 "+job.KoreanCustom+"개의 내용이 다릅니다. 아래 파일을 백업하고 복구합니다.";
       bool accepted;
       using(var dlg=new Review(action?"적용할 내용을 확인하세요":"설치 상태 점검",banner,Summary(job,false),action?"적용하기":null,null))
         accepted=dlg.ShowDialog(this)==DialogResult.OK;
@@ -100,6 +102,7 @@ sealed partial class Hub {
         if(execute&&!job.NeedsChanges&&job.On.Contains("ko"))job.RememberKo();
         Status(action?"적용을 취소했습니다.":"점검 완료  ·  "+(job.Todo.Count>0?job.Todo.Count+"개 항목 확인 필요":"추가 변경 없음"),100);return;
       }
+      if(page==4&&job.KoreanCustom>0)job.ApproveClientRepair();
       Status("설치 파일을 준비하고 있습니다.",-1);
       await Task.Run(()=>job.Prepare());
       job.Work.Check();NoCancel();
@@ -113,6 +116,7 @@ sealed partial class Hub {
       home.ReleaseIssue="";
       world=Discovery.WorldSource(root);
       if(job.On.Contains("ai"))model=null;
+      if(page==4)source=null;
       Sync();
       Status("선택 항목 검증 완료",100);
       if(easy&&job.Skips.Count==0){
@@ -122,6 +126,7 @@ sealed partial class Hub {
         Summary(job,true),null,job.Backup.Used?job.Backup.Where:null))result.ShowDialog(this);
       done=true;
     }catch(Exception x) {
+      if(page==4)ClientLanguageFailed(x);
       if(job!=null&&job.Backup!=null&&job.Backup.Used){
         Error(new IOException(x.Message+"\n\n"+(changing&&!rt.Busy?"서버는 꺼진 상태입니다. ":"")+"변경 내역과 백업을 확인하세요.\n"+job.Backup.Where));
       }else Error(x);

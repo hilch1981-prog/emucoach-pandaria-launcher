@@ -42,7 +42,7 @@ sealed class InstallMedia:Studio {
     if(server)patch=Row(files,92,"월드",Package.World,()=>Choose(true));
     else {
       var language=Box(options,0,312,780,44,Interior.Well);
-      L(language,"영문판 18414  ·  애드온 3종 포함  ·  보유한 한글 자료는 ‘게임 설정’에서 연결하세요.",18,4,745,36,14,Design.Clear);
+      L(language,"한국어판 18414  ·  화면과 음성은 필요한 파일만 받습니다. 애드온 3종도 함께 설치합니다.",18,4,745,36,14,Design.Clear);
     }
     estimate=L(Box(options,0,361,780,40,Interior.Well),"",18,0,745,40,14,Design.Clear);
     if(server){
@@ -173,8 +173,8 @@ sealed class InstallMedia:Studio {
     SetPath(source,archive,"자동 다운로드   ·   "+p.Name);
     if(server)SetPath(patch,world,"자동 다운로드   ·   "+Package.World.Name);
     guide.Text=server?ServerMedia.Guidance(archive,world):archive==null?
-      "‘설치 시작’을 누르면 WoWLibrary에서 받습니다. 연결이 끊기면 예비 주소로 전환합니다.":
-      "받아 둔 게임 ZIP을 찾았습니다. ‘설치 시작’을 누르면 검사 후 압축을 풉니다.";
+      "게임 ZIP과 한국어 자료를 함께 설치합니다. ‘설치 시작’을 누르면 자동으로 받습니다.":
+      "받아 둔 게임 ZIP을 확인하고 한국어 자료까지 설치합니다.";
     DirectInstall.CheckFolder(parent,server);
     if(archive!=null&&!p.Size(archive))throw new InvalidDataException(p.Name+" 원본을 다시 선택하거나 ‘자동 선택’을 누르세요.");
     if(server&&world!=null&&!ServerMedia.IsWorld(world))throw new InvalidDataException("월드 원본을 다시 선택하거나 ‘자동 선택’을 누르세요.");
@@ -182,9 +182,10 @@ sealed class InstallMedia:Studio {
     var space=InstallSpace.Inspect(parent,server,bytes);
     string mode=bytes==0?"보유한 원본 사용":"다운로드 "+(bytes>=InstallSpace.Unit?
       (bytes/(double)InstallSpace.Unit).ToString("N1")+" GB":(bytes/1048576d).ToString("N1")+" MB");
+    if(!server)mode=(bytes==0?"보유 ZIP":"게임 약 "+KoreanMedia.Amount(bytes))+" + 한국어 약 "+KoreanMedia.Amount(Language.Bytes);
     estimate.Text=Path.GetPathRoot(parent).TrimEnd(Path.DirectorySeparatorChar)+"   "+space.Summary+"     ·     "+mode;
     Tips.SetToolTip(estimate,estimate.Text+"\nWindows 표시 기준 최소 50 GB. 다운로드와 압축 해제"+
-      (server?", DB 백업, 한글 패치, 로컬 AI":"")+"에 더 필요하면 큰 값을 적용합니다.");
+      (server?", DB 백업, 한글 패치, 로컬 AI":", 한국어 자료와 임시 저장 공간")+"에 더 필요하면 큰 값을 적용합니다.");
     estimate.ForeColor=space.Allowed?Design.Clear:Ui.Red;
     start.Enabled=space.Allowed;
     Status(!space.Allowed?"공간을 확보하고 ‘다시 확인’을 누르거나 위치를 바꾸세요.":
@@ -201,7 +202,7 @@ sealed class InstallMedia:Studio {
     if(!start.Enabled)return;
     var w=new WorkReport();
     options.Visible=start.Visible=false;Activity.Visible=true;
-    Activity.Reset((server?"게임 서버와 한글 패치":"게임과 애드온")+"  ·  런처 "+LauncherUpdate.Current);BeginWork(w,true);
+    Activity.Reset((server?"게임 서버와 한글 패치":"한국어 게임과 애드온")+"  ·  런처 "+LauncherUpdate.Current);BeginWork(w,true);
     bool save=copy!=null&&copy.Checked,single=singleMap!=null&&singleMap.Checked;
     Action commit=()=>Invoke(new Action(NoCancel));
     try {

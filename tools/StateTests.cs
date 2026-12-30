@@ -9,6 +9,61 @@ partial class ReleaseTests {
     try{fn();return false;}
     catch(InvalidDataException){return true;}catch(IOException){return true;}
   }
+  static void KoreanClientTests(string scratch){
+    const string ct="text/plain";
+    Test(Language.Items.All(i=>Language.ValidName(i.Name)&&i.Hash.Length==64&&i.Hash!=i.OldCache&&i.Size<i.WithMap),
+      "signed file list keeps partial-cache digests separate from full SHA-256");
+    Test(Language.Items.All(i=>KoreanMedia.Origin(i,false).AbsolutePath=="/wow-pod-retail/NA/15890.direct/Data/koKR/"+i.Name&&
+      KoreanMedia.Origin(i,true).Host=="dist.blizzard.com.edgesuite.net"&&KoreanMedia.Origin(i,true).AbsolutePath.Contains("/EU/")),
+      "two fixed media paths contain only 18414 Korean data");
+    Test(new[]{@"..\a.MPQ","../koKR/locale-koKR.MPQ","locale-koKR.MPQ/","locale-koKR.MPQ?bad",
+      "locale-enUS.MPQ","Wow.exe","locale-koKR.MPQ\n","wow-update-koKR-1234.MPQ"}.All(x=>!Language.ValidName(x))&&
+      IoBlocked(()=>KoreanMedia.Origin(new Language.Item{Name="locale-koKR.MPQ"},false)),"no user URLs, executable or unlisted media");
+    Test(KoreanMedia.ResponseStart(200,ct,null,20,0,20)==0&&
+      KoreanMedia.ResponseStart(206,"application/octet-stream","bytes 5-19/20",15,5,20)==5&&
+      KoreanMedia.ResponseStart(200,ct,null,20,5,20)==0,"exact full, range and server ignoring Range");
+    Test(IoBlocked(()=>KoreanMedia.ResponseStart(302,ct,null,20,0,20))&&
+      IoBlocked(()=>KoreanMedia.ResponseStart(200,"text/html",null,20,0,20))&&
+      IoBlocked(()=>KoreanMedia.ResponseStart(206,ct,"bytes 4-19/20",16,5,20))&&
+      IoBlocked(()=>KoreanMedia.ResponseStart(200,ct,null,-1,0,20))&&
+      IoBlocked(()=>KoreanMedia.ResponseStart(200,ct,null,19,0,20)),
+      "reject redirects, HTML, offset mismatch, chunked and short bodies");
+    var bytes=new byte[9*16384+1];
+    var tiny=new Language.Item{Name="probe.bin",Size=bytes.Length,Build=18414,Hash=ServerFiles.Hash(new MemoryStream(bytes))};
+    var file=Path.Combine(scratch,tiny.Name);
+    File.WriteAllBytes(file,bytes);
+    Test(Language.Matches(scratch,tiny,true)&&Language.ProfileMatch(scratch,tiny,false),"complete raw data without a bitmap");
+    using(var output=new BinaryWriter(File.Open(file,FileMode.Append,FileAccess.Write))){
+      output.Write(new byte[]{255,3});
+      output.Write(0x33767470);output.Write(3);output.Write(tiny.Build);output.Write(tiny.Size);output.Write(16384);
+    }
+    var packet=File.ReadAllBytes(file);
+    Test(Language.Verify(file,tiny,true),"complete 10-block map");
+    packet[bytes.Length+1]=255;File.WriteAllBytes(file,packet);
+    Test(Language.Verify(file,tiny,false),"ignore padding bits outside the last block");
+    packet[bytes.Length]=254;File.WriteAllBytes(file,packet);
+    Test(!Language.CorrectSize(scratch,tiny)&&!Language.Matches(scratch,tiny,true),"preallocated cache with one missing block is incomplete");
+    packet[bytes.Length]=255;packet[0]=1;File.WriteAllBytes(file,packet);
+    Test(!Language.Verify(file,tiny,false),"complete bitmap never overrides a wrong SHA-256");
+    packet[0]=0;packet[bytes.Length+2]=0;File.WriteAllBytes(file,packet);
+    Test(!Language.Verify(file,tiny,false),"bad bitmap header");
+    var plan=new KoreanMedia(scratch,new WorkReport());plan.Reuse(Language.Items);plan.Plan(Language.Items);
+    string dir=ArchiveSource.Cache(scratch);
+    Test(plan.Remaining==Language.Bytes&&plan.Count==24&&!Directory.Exists(dir),"read-only plan never downloads or creates the client cache");
+    var selected=Language.Items.OrderBy(i=>i.Size).First();
+    var part=KoreanMedia.Part(scratch,selected);
+    Directory.CreateDirectory(Path.GetDirectoryName(part));
+    File.WriteAllBytes(part,new byte[selected.Size]);
+    var bad=new KoreanMedia(scratch,new WorkReport());bad.Reuse(Language.Items);bad.Plan(Language.Items);
+    Test(bad.Count==24&&bad.Remaining==Language.Bytes&&File.Exists(part),"invalid complete scratch is not trusted or changed by preview");
+    File.WriteAllBytes(part,new byte[121]);
+    var partial=new KoreanMedia(scratch,new WorkReport());partial.Reuse(Language.Items);partial.Plan(Language.Items);
+    Test(partial.Count==24&&partial.Remaining==Language.Bytes-121,"resumable byte budget in a read-only preview");
+    var stop=new WorkReport{Cancel=true};
+    bool cancelled=false;
+    try{new KoreanMedia(scratch,stop).Reuse(Language.Items);}catch(OperationCanceledException){cancelled=true;}
+    Test(cancelled&&new FileInfo(part).Length==121,"cancelled client leaves its cache undisturbed");
+  }
   static void InstallCompatibilityTests(string path){
     const string file="0003_dbfix_future.sql", sql="UPDATE sample SET x=1 WHERE id=7;";
     Test(WorldDataFix.MinimumLauncher(WorldDataFix.ArchiveFile,sql)==new Version(3,4,5),
@@ -381,9 +436,14 @@ partial class ReleaseTests {
       var report=GameConnection.ErrorFiles(exe);
       Test(report.Contains("최근 기록")&&!report.Contains("private")&&!report.Contains("example-local"),
         "game error reporting uses timestamps without file names or content");
+      KoreanClientTests(scratch);
       var data=Path.Combine(scratch,"Data","koKR");
       Directory.CreateDirectory(data);
       Test(Language.Items.Length==24&&Language.Missing(scratch,null).Contains("영문판 ZIP"),"empty koKR explains English media");
+      Test(Language.Items.Sum(i=>i.Size)==1252053846L&&Language.Items.Select(i=>i.Hash).Distinct().Count()==24,
+        "complete 18414 Korean media uses the lengths of all 24 published MPQs");
+      Test(DirectInstall.RequiredSpace(false,0)>=Package.ClientExpanded+1252053846L,
+        "first install budgets Korean data separately from the English ZIP");
       File.WriteAllBytes(Path.Combine(data,Language.Items[0].Name),new byte[1]);
       Test(Language.Missing(scratch,null).Contains("누락 23개, 크기 불일치 1개")&&Language.Supplement(scratch,null)==null,
         "distinguish wrong size and missing Korean resources");
@@ -407,16 +467,35 @@ partial class ReleaseTests {
     string converted=Language.Config(gb,true,true,3724);
     Test(converted=="  SeT locale \"koKR\"  # UK\nSET installLocale \"koKR\"\nSET gxWindow \"1\"\nSET realmlist \"127.0.0.1\"\n"&&
       Language.Config(converted,true,true,3724)==converted,"UK locale and installLocale, insert default local realm, preserve LF and comments");
+    string minimum="SET locale \"koKR\"\r\nSET installLocale \"koKR\"\r\nSET realmlist \"127.0.0.1\"\r\n";
+    Test(Language.Config("",true,true,3724)==minimum,"new verified client writes both Korean locale keys and loopback");
+    Test(Language.Config(minimum,true,true,3724)==minimum,"three-line default stays byte-identical");
     string compact="SET locale\"enUS\"\r\nSET realmlist\"old.example\"\r\n";
-    Test(Language.Config(compact,true,true,3724)=="SET locale \"koKR\"\r\nSET realmlist \"127.0.0.1\"\r\n",
-        "normalize quoted settings with a missing space, without creating a duplicate");
-    Test(Language.Config("",true,true,3724)=="SET locale \"koKR\"\r\nSET realmlist \"127.0.0.1\"\r\n"&&
-      Language.Config(gb,false,true,3724).StartsWith(gb),"new profile, or no Korean assets leaves the original language");
+    Test(Language.Config(compact,true,true,3724)=="SET locale \"koKR\"\r\nSET realmlist \"127.0.0.1\"\r\nSET installLocale \"koKR\"\r\n",
+        "insert absent installLocale, normalize compact settings and preserve line order");
+    string keep="SET gxWindow \"1\"\n# SET installLocale \"enGB\"\nSET localeBackup \"enGB\"\n";
+    Test(Language.Config(keep,true,true,3724)==keep+minimum.Replace("\r\n","\n"),
+         "insert both missing locale keys without touching comments, LF or unrelated settings");
+    Test(Language.Config(gb,false,true,3724)==gb+"SET realmlist \"127.0.0.1\"\n"&&
+         Language.Config("",false,true,3724)=="SET realmlist \"127.0.0.1\"\r\n",
+         "no Korean assets keeps the original language and creates no locale key");
+    Test(Language.Config("SET realmlist \"private.example\"\n",true,false,3724)==
+         "SET realmlist \"private.example\"\nSET locale \"koKR\"\nSET installLocale \"koKR\"\n",
+         "Korean setup with local connection unselected preserves the realm");
     Test(Reject(()=>Language.Config("SET locale \"enUS\n",true,true,3724))&&
+         Reject(()=>Language.Config("SET installLocale \"enUS\n",true,true,3724))&&
          Reject(()=>Language.Config("SET realmlist \"x\" extra",true,true,3724))&&
          Reject(()=>Language.Config(gb,true,true,65536)),"broken setting or invalid port fails before write");
     Test(Language.Config("SET locale \"enUS\"\nSET Locale \"enGB\"\n",true,true,3724)
-      =="SET locale \"koKR\"\nSET Locale \"koKR\"\nSET realmlist \"127.0.0.1\"\n","all duplicated language assignments agree");
+      =="SET locale \"koKR\"\nSET Locale \"koKR\"\nSET installLocale \"koKR\"\nSET realmlist \"127.0.0.1\"\n","all duplicated language assignments agree");
+    Test(Language.Config("SET installLocale \"enUS\"\nSET INSTALLLOCALE \"enGB\"\n",true,false,3724)
+      =="SET installLocale \"koKR\"\nSET INSTALLLOCALE \"koKR\"\nSET locale \"koKR\"\n","all duplicated install locale keys agree");
+    var clientPage=new Core();clientPage.ClientSettings(true);
+    Test(clientPage.ClientSelected&&clientPage.On.Contains("remember")&&clientPage.On.Contains("local")&&
+         !clientPage.On.Contains("locale"),"client settings waits for actual Korean data and remembers the game");
+    var keepRealm=new Core();keepRealm.ClientSettings(false);
+    Test(keepRealm.ClientSelected&&!keepRealm.On.Contains("local")&&!keepRealm.On.Contains("locale"),
+         "disabling the connection choice keeps automatic language inspection independent");
     var standard=GameConnection.Parse(next);
     var changedPort=GameConnection.Parse(korean);
     Test(standard.Local(3724)&&!standard.CanFix(3724)&&standard.CanFix(36724)&&!standard.Local(36724)&&

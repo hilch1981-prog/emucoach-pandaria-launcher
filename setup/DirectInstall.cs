@@ -11,7 +11,7 @@ static class DirectInstall {
   // The server grows during import. Include a cold DB copy, DB growth,
   // the local model and per-file allocation, not just the archive size.
   internal static long RequiredSpace(bool server,long download){
-    return checked((server?Package.ServerExpanded+2300000000L+Package.Model.Bytes+InstallPatch.ExtraStorage:Package.ClientExpanded)+download);
+    return checked((server?Package.ServerExpanded+2300000000L+Package.Model.Bytes+InstallPatch.ExtraStorage:Package.ClientExpanded+Language.Bytes*2)+download);
   }
   [DllImport("kernel32.dll",CharSet=CharSet.Unicode)]
   static extern bool GetDiskFreeSpace(string root,out uint sectors,out uint bytes,out uint unused,out uint total);
@@ -92,16 +92,15 @@ static class DirectInstall {
   }
   // The caller holds the verified archive open for the entire extraction.
   internal static string DeployGame(Stream verified,string parent,string root,WorkReport w,Action committing){
-    string file=Install.ExtractGame(verified,parent,w,(temp,published)=>PrepareGame(root,parent,temp,published,w,committing));
+    var task=new Core(w){Root=root??ArchiveSource.Cache(parent),StandaloneGame=root==null,RepairAddons=true};
+    task.PreloadKorean(parent);w.Check();
+    string file=Install.ExtractGame(verified,parent,w,(temp,published)=>PrepareGame(task,temp,published,w,committing));
     if(root!=null)Remember(root,file);
     return file;
   }
-  internal static void PrepareGame(string root,string parent,string exe,string published,WorkReport w,Action committing) {
+  static void PrepareGame(Core task,string exe,string published,WorkReport w,Action committing) {
     if(InstallState.CheckGame(exe)!=Present.Yes)throw new InvalidDataException("게임 실행 파일과 18414 자료를 확인하지 못했습니다.");
-    var task=new Core(w){
-      Root=root??ArchiveSource.Cache(parent),StandaloneGame=root==null,
-      ClientExe=exe,PublishClient=Path.GetDirectoryName(published),RepairAddons=true
-    };
+    task.ClientExe=exe;task.PublishClient=Path.GetDirectoryName(published);
     task.On.UnionWith(E81Channel.AddonIds);
     task.ClientDefaults(false);
     w.Send("GM 미니바, 봇 대화, 봇 제어의 최신 버전을 확인합니다.",-1);
@@ -109,6 +108,9 @@ static class DirectInstall {
     if(task.Skips.Count!=0)throw new IOException(string.Join("\n",task.Skips));
     task.Prepare();w.Check();committing();w.Check();
     task.Commit();
+    if(!Language.Installed(task.Client)||!task.On.Contains("locale")||
+       Language.Config(WorldOptions.Read(task.ConfigFile),true,true,task.StandaloneGame?3724:task.Rt.Auth.Port)!=WorldOptions.Read(task.ConfigFile))
+      throw new IOException("한국어 게임 자료와 로컬 접속 설정을 확인할 수 없습니다.");
     foreach(string id in E81Channel.AddonIds)
       if(task.Addon(id,false)!=0)throw new IOException(E81Channel.For(id).Title+" 설치를 확인하지 못했습니다.");
   }

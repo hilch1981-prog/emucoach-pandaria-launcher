@@ -25,13 +25,17 @@ sealed class InstallState {
       return f.Length>=min;
     }catch(FileNotFoundException){return false;}catch(DirectoryNotFoundException){return false;}
   }
-  internal static Present CheckGame(string game){
+  internal static Present CheckGame(string game){return CheckGameFiles(game,true);}
+  // A missing language directory can be repaired from the 18414 list.
+  // It must not count as an already installed, ready game.
+  internal static Present CheckGameFiles(string game,bool requireLocale){
     try{
       if(string.IsNullOrWhiteSpace(game)||!DataFile(game))return Present.No;
       if(!Discovery.ValidExe(game))return Present.Failed;
       string dir=Path.Combine(Path.GetDirectoryName(game),"Data");
       foreach(var file in new[]{"base-Win.MPQ","expansion4.MPQ","world.MPQ","interface.MPQ"})
         if(!DataFile(Path.Combine(dir,file),1048576))return Present.No;
+      if(!requireLocale)return Present.Yes;
       foreach(string locale in new[]{"koKR","enUS","enGB","deDE","frFR","esES","esMX","ruRU","zhCN","zhTW","ptBR","itIT"})
         if(DataFile(Path.Combine(dir,locale,"locale-"+locale+".MPQ"),1048576))return Present.Yes;
       return Present.No;

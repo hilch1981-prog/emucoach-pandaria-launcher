@@ -180,41 +180,105 @@ static partial class Discovery {
   }
 }
 static class Language {
-  internal class Item { internal string Name,Hash;internal long Size;}
+  // 18414 client archives. Size and Hash always describe the complete MPQ
+  // without the optional ptv3 map. The old digest identifies a known local
+  // cache for backup and upgrade, never proof of completeness.
+  internal class Item {
+    internal string Name,Hash,OldCache;
+    internal long Size;
+    internal int Build;
+    internal int Blocks { get{return (int)((Size+16383)/16384);} }
+    internal int Bitmap { get{return (Blocks+7)/8;} }
+    internal long WithMap { get{return Size+Bitmap+24;} }
+  }
   internal static readonly Item[] Items=ReadList();
+  internal static readonly long Bytes=Items.Sum(x=>x.Size);
   static Item[] ReadList() {
     var items=new List<Item>();
     using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("koKR.list"))using(var r=new StreamReader(s,Encoding.UTF8)) {
       while(!r.EndOfStream){var line=r.ReadLine();if(string.IsNullOrWhiteSpace(line))continue;
-        string[] v=line.Split('|'); items.Add(new Item{Name=v[0],Size=long.Parse(v[1]),Hash=v[2].Trim()});}
+        string[] v=line.Trim().Split('|');
+        if(v.Length!=5||!ValidName(v[0])||!Regex.IsMatch(v[2],@"\A[0-9A-F]{64}\z")||!Regex.IsMatch(v[4],@"\A[0-9A-F]{64}\z"))
+          throw new InvalidDataException("한글 자료 목록을 확인하세요.");
+        var item=new Item{Name=v[0],Size=long.Parse(v[1]),Hash=v[2],Build=int.Parse(v[3]),OldCache=v[4]};
+        if(item.Size<=0||item.Size>450000000||item.Build<15890||item.Build>18414)
+          throw new InvalidDataException("한글 자료의 크기와 빌드를 확인하세요.");
+        items.Add(item);
+      }
     }
-    if(items.Count!=24)throw new InvalidDataException("한글 자료 목록이 손상되었습니다.");
+    if(items.Count!=24||items.Select(x=>x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=24||items.Sum(x=>x.Size)!=1252053846L)
+      throw new InvalidDataException("한글 자료 목록이 손상되었습니다.");
     return items.ToArray();
   }
+  internal static bool ValidName(string name){
+    return name!=null&&Regex.IsMatch(name,@"\A(?:(?:expansion[1-4]-)?speech-koKR|locale-koKR|wow-update-koKR-[0-9]{5})\.MPQ\z");
+  }
   internal static string Folder(string client){return Path.Combine(client,"Data","koKR");}
-  internal static bool CorrectSize(string folder,Item i) {
-    try{var f=new FileInfo(Path.Combine(folder,i.Name));return f.Exists&&f.Length==i.Size;}catch{return false;}
+  // Files in streaming clients may be preallocated to their final length.
+  // Check only actual blocks. Unused high bits can be either zero or set.
+  internal static bool FullMap(Stream stream,Item item) {
+    if(stream.Length!=item.WithMap)return false;
+    stream.Position=item.Size;
+    var tail=new byte[item.Bitmap+24];
+    for(int pos=0;pos<tail.Length;){
+      int n=stream.Read(tail,pos,tail.Length-pos);if(n==0)return false;pos+=n;
+    }
+    int at=item.Bitmap;
+    if(BitConverter.ToUInt32(tail,at)!=0x33767470||BitConverter.ToInt32(tail,at+4)!=3||
+       BitConverter.ToInt32(tail,at+8)!=item.Build||BitConverter.ToInt64(tail,at+12)!=item.Size||
+       BitConverter.ToInt32(tail,at+20)!=16384)return false;
+    for(int i=0;i<at-1;i++)if(tail[i]!=255)return false;
+    int last=(1<<((item.Blocks-1)%8+1))-1;
+    return (tail[at-1]&last)==last;
+  }
+  internal static bool CorrectSize(string folder,Item item) {
+    try{
+      var f=new FileInfo(Path.Combine(folder,item.Name));
+      if(!f.Exists||(f.Attributes&FileAttributes.ReparsePoint)!=0)return false;
+      if(f.Length==item.Size)return true;
+      if(f.Length!=item.WithMap)return false;
+      using(var s=new FileStream(f.FullName,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
+        return FullMap(s,item);
+    }catch{return false;}
   }
   internal static bool Complete(string folder) {return Directory.Exists(folder)&&Items.All(i=>CorrectSize(folder,i));}
-  // A running game can keep MPQs open for writing. Share its handle during a read-only audit.
-  // Commit and copy operations still require the game to be closed.
-  internal static bool Matches(string folder,Item item,bool audit) {
-    if(!CorrectSize(folder,item))return false;
-    string file=Path.Combine(folder,item.Name);
-    if(!audit)return ServerFiles.Hash(file)==item.Hash;
+  internal static bool Verify(string file,Item item,bool audit) {
+    return Verify(file,item,audit,null);
+  }
+  // Check the exact bytes being copied, including when a source changes
+  // between preview and save. Verify the final game file independently.
+  internal static bool Verify(string file,Item item,bool audit,Stream copy) {
+    if(!File.Exists(file)||(File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)return false;
     DateTime stamp=File.GetLastWriteTimeUtc(file);
-    using(var s=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete,1<<20,FileOptions.SequentialScan)){
-      if(s.Length!=item.Size)return false;
-      bool same=ServerFiles.Hash(s)==item.Hash;
-      if(File.GetLastWriteTimeUtc(file)!=stamp||s.Length!=item.Size)
-        throw new IOException("점검 중 게임 자료가 바뀌었습니다. 게임을 종료한 뒤 다시 확인하세요.");
-      return same;
+    using(var s=new FileStream(file,FileMode.Open,FileAccess.Read,audit?FileShare.ReadWrite|FileShare.Delete:FileShare.Read,1<<20,FileOptions.SequentialScan)){
+      long length=s.Length;
+      if(length!=item.Size&&!FullMap(s,item))return false;
+      s.Position=0;
+      using(var sha=new System.Security.Cryptography.SHA256Cng()){
+        long left=item.Size;
+        byte[] block=new byte[(int)Math.Min(left,1<<20)];
+        while(left>0){
+          int n=s.Read(block,0,(int)Math.Min(left,block.Length));
+          if(n==0)return false;
+          sha.TransformBlock(block,0,n,null,0);
+          if(copy!=null)copy.Write(block,0,n);
+          left-=n;
+        }
+        sha.TransformFinalBlock(block,0,0);
+        if(copy!=null&&length>item.Size)s.CopyTo(copy);
+        if(File.GetLastWriteTimeUtc(file)!=stamp||s.Length!=length)
+          throw new IOException("점검 중 게임 자료가 바뀌었습니다. 게임을 종료한 뒤 다시 확인하세요.");
+        return BitConverter.ToString(sha.Hash).Replace("-","")==item.Hash;
+      }
     }
   }
+  internal static bool Matches(string folder,Item item,bool audit){
+    return Verify(Path.Combine(folder,item.Name),item,audit);
+  }
   // One session only. A cache hit can skip a repeated launch check, never an
-  // installation, a language switch, or the hash of a file being copied.
+  // installation, a locale change, or the hash of a file being copied.
   static readonly Dictionary<string,string> verified=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
-  static string Stamp(string file){
+  internal static string Stamp(string file){
     var f=new FileInfo(file);
     if(!f.Exists||(f.Attributes&FileAttributes.ReparsePoint)!=0)return null;
     return f.Length+"/"+f.LastWriteTimeUtc.Ticks+"/"+f.CreationTimeUtc.Ticks;
@@ -255,7 +319,7 @@ static class Language {
     var absent=needed.Where(i=>source==null||!File.Exists(Path.Combine(source,i.Name))).ToArray();
     var wrong=needed.Where(i=>source!=null&&File.Exists(Path.Combine(source,i.Name))&&!CorrectSize(source,i)).ToArray();
     if(absent.Length==Items.Length)
-      return "이 위치에서 18414용 한국어 게임 자료를 찾지 못했습니다.\n영문판 ZIP과 서버 한글 패치에는 게임의 한글 화면·음성 파일이 없습니다.\n\n‘한글 자료 찾기’를 누르거나 보유한 한글판 게임의 Data\\koKR 폴더를 선택하세요.\n자료가 없으면 ‘한국어로 실행’을 끄고 영문판으로 이용할 수 있습니다.";
+      return "이 위치에서 18414용 한국어 게임 자료를 찾지 못했습니다.\n영문판 ZIP과 서버 한글 패치에는 게임의 한글 화면·음성 파일이 없습니다.\n\n‘한글 자료 찾기’를 누르거나 보유한 한글판 게임의 Data\\koKR 폴더를 선택하세요.\n선택을 취소한 뒤 ‘연결 저장’을 누르면 필요한 한글 자료를 다운로드합니다.";
     if(absent.Length+wrong.Length==0)return "한글 자료의 실제 내용을 확인해야 합니다. ‘재점검’을 누르거나 다른 18414용 Data\\koKR 폴더를 선택하세요.";
     return "한국어 자료 "+Items.Length+"개 중 누락 "+absent.Length+"개, 크기 불일치 "+wrong.Length+"개입니다.\n"+
       string.Join("\n",absent.Concat(wrong).Take(3).Select(i=>"  ·  "+i.Name))+
@@ -309,7 +373,7 @@ static class Language {
   internal static string Config(string current,bool ko,bool local,int auth) {
     if(ko){
       current=Set(current,"locale","koKR");
-      if(Assignment("installLocale",false).IsMatch(current))current=Set(current,"installLocale","koKR");
+      current=Set(current,"installLocale","koKR");
     }
     if(local){
       if(auth<1||auth>65535)throw new InvalidDataException("서버 로그인 포트를 확인하세요.");

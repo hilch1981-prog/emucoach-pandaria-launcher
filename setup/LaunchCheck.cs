@@ -175,11 +175,13 @@ partial class Main {
     if(!Discovery.ValidExe(file)||!Discovery.IsServer(root))return;
     if(await Task.Run(()=>InstallState.CheckGame(file))!=Present.Yes)return;
     int port=runtime.Auth.Port;
+    long session=playGate.Session;
     Say("한국어 자료와 이 PC의 접속 주소를 확인합니다.");
     releaseWriting=true;RenderUpdates();
     try{
       if(!ServerFiles.SamePath(file,client))throw new IOException("게임 경로가 변경되었습니다.");
-      string note=await Task.Run(()=>Core.ConnectGame(root,file,w,false,port));
+      string note=await Task.Run(()=>Core.LinkProfile(root,file,w,false,port,
+        message=>(bool)Invoke(new Func<bool>(()=>!IsDisposed&&CheckPlay(session)&&Ask(message,true)&&CheckPlay(session))),null));
       nextClientRead=DateTime.MinValue;
       languageNotice=note;
       if(note!=null){Say(note);runtime.Log(note);}

@@ -186,7 +186,7 @@ static class LauncherTests {
       Test(File.ReadAllText(test.ExitLog).Contains("Unit 416"),"preserve previous error even if Server.log is overwritten");
       string launcher=Path.Combine(build,"판다리아 통합 런처.exe");
       var a=Assembly.Load(File.ReadAllBytes(launcher));
-      Test(a.GetName().Version.ToString()=="3.5.5.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.5.6.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');
@@ -316,7 +316,7 @@ static class LauncherTests {
       string sample="SET locale \"enUS\"\r\nSET realmlist \"example.invalid\"\r\nSET gxWindow \"1\"\r\n";
       var cfg=lang.GetMethod("Config",flags);
       string output=(string)cfg.Invoke(null,new object[]{sample,true,true,3724});
-      Test(output==sample.Replace("enUS","koKR").Replace("example.invalid","127.0.0.1"),"game language and local realmlist only");
+      Test(output==sample.Replace("enUS","koKR").Replace("example.invalid","127.0.0.1")+"SET installLocale \"koKR\"\r\n","game locale, missing install locale and local realmlist");
       Test((string)cfg.Invoke(null,new object[]{output,true,true,3724})==output,"repeating the client update is stable");
       Test((string)cfg.Invoke(null,new object[]{sample,false,false,3724})==sample,"client keeps all unselected settings");
       Test(((string)cfg.Invoke(null,new object[]{sample,false,true,13724})).Contains("127.0.0.1:13724"),"nonstandard login port retained");

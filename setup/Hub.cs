@@ -21,7 +21,7 @@ sealed partial class Hub : Studio {
   readonly string[] prompts={
     "받아 둔 서버 7z 두 개는 함께 끌어 놓으세요. 기존 설치는 ‘폴더 선택’을 누르세요.","","",
     "변경한 값과 적용 방식은 저장 전에 확인할 수 있습니다.",
-    "게임의 접속 주소와 언어를 관리합니다.",
+    "한국어 자료를 먼저 확인하고, 없는 파일은 연결 저장 시 받습니다.",
     "간편 설치부터 게임 접속과 종료까지 필요한 내용을 모았습니다.",
     "선택 항목을 적용하기 전에 원본을 백업합니다."
   };
@@ -29,10 +29,12 @@ sealed partial class Hub : Studio {
   Panel footerOptions;
   Btn apply,preview,guide;
   WorldSwitch aiEnabled;
-  Choice language,local;
+  Choice local;
+  Label koStatus,koDetail,koNote;
+  Panel koRecovery,clientHelp;
   CheckBox run;
   int page;
-  bool joined,manualModel;
+  bool joined,manualModel,clientCheckPending;
   readonly Dictionary<string,Control> editors=new Dictionary<string,Control>();
   readonly Dictionary<string,string> originals=new Dictionary<string,string>();
   readonly Dictionary<string,string> draft=new Dictionary<string,string>();

@@ -221,8 +221,7 @@ sealed class Welcome:Studio {
       if(pickedGame&&Discovery.ValidExe(game)){
         var w=new WorkReport();Lock(w);
         try{
-          NoCancel();
-          string note=await Task.Run(()=>Core.ConnectGame(detected,game,w,true,0));
+          string note=await Task.Run(()=>Core.LinkProfile(detected,game,w,true,0,null,()=>Invoke(new Action(NoCancel))));
           if(note!=null)Status(note,100);
         }finally{Unlock();}
       }

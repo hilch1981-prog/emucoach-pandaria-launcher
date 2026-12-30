@@ -207,7 +207,7 @@ static class Install {
       prepare(c,published);
       w.Check();
       Directory.Move(s,dest);
-      w.Send("클라이언트와 애드온 설치 완료",100);
+      w.Send("한국어 클라이언트와 애드온 설치 완료",100);
       return published;
     } finally {SafeFiles.ClearStage(parent,s);}
   }

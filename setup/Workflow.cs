@@ -161,6 +161,8 @@ partial class Core {
     if(!ServerSelected&&!ClientSelected&&!WillStart)throw new InvalidOperationException("적용할 항목을 하나 이상 선택하세요.");
     if(ClientSelected) {
       if(!Discovery.ValidExe(ClientExe))throw new InvalidDataException("간편 설치의 ‘게임 받기’에서 빌드 18414의 게임 폴더를 먼저 선택하세요.");
+      if(autoProfile&&InstallState.CheckGameFiles(ClientExe,false)!=Present.Yes)
+        throw new InvalidDataException("게임 공통 자료를 확인할 수 없습니다. 빌드 18414용 클라이언트를 설치하거나 폴더를 다시 선택하세요.");
       Client=Path.GetDirectoryName(ClientExe);
       if(!CheckOnly && Language.Running(Client))throw new IOException("게임이 열려 있습니다. 게임을 종료하고 적용하거나 게임 연결과 애드온을 끄고 서버만 선택하세요. 점검은 게임을 켠 채로 할 수 있습니다.");
     }
@@ -220,31 +222,7 @@ partial class Core {
       saveGamePath=string.IsNullOrEmpty(saved)||!ServerFiles.SamePath(Path.Combine(Root,saved),ClientExe);
       if(saveGamePath)Change("게임 실행 파일 경로 저장",false);
     }
-    if(On.Contains("locale")){
-      string dir=Language.Folder(Client);
-      SafeFiles.NoLinks(Client,dir);
-      int i=0;
-      foreach(var item in Language.Items){
-        Work.Check();
-        Work.Send("한국어 게임 자료 확인    "+(++i)+" / "+Language.Items.Length,100*i/Language.Items.Length);
-        SafeFiles.NoLinks(Client,Path.Combine(dir,item.Name));
-        try{
-          bool valid=autoProfile&&!CheckOnly?Language.ProfileMatch(dir,item,cachedProfile):Language.Matches(dir,item,CheckOnly);
-          if(!valid)needed.Add(item);
-        }
-        catch(IOException){throw new IOException(item.Name+" 자료가 사용 중이거나 변경되었습니다. 게임을 종료하고 점검을 다시 눌러 주세요.");}
-      }
-      if(needed.Count>0){
-        if(autoProfile&&needed.Any(item=>File.Exists(Path.Combine(dir,item.Name))))
-          throw new InvalidDataException("기존 한국어 자료 중 배포본과 다른 파일이 있습니다. 원본을 유지했습니다. 게임 설정에서 한글 자료를 선택해 복구하세요.");
-        var src=Language.Supplement(KoSource,dir);
-        if(src==null||ServerFiles.SamePath(src,dir)||needed.Any(item=>!Language.CorrectSize(src,item)))
-          throw new InvalidDataException("한국어 게임 자료 "+needed.Count+"개가 더 필요합니다.\n"+
-            string.Join("\n",needed.Take(3).Select(entry=>"  ·  "+entry.Name))+
-            "\n\n‘간편 설치 → 게임 설정 → 한글 자료 찾기’에서 다른 한글판을 찾거나 Data\\koKR를 선택하세요.\n한글 자료가 없다면 ‘한국어로 실행’을 끄고 영문판으로 이용하세요.");
-        KoSource=src; Change("한국어 게임 자료 "+needed.Count+"개를 보유 폴더에서 복사",false);
-      }else Checked.Add("한국어 게임 자료 24개");
-    }
+    if(On.Contains("locale"))InspectKorean();
     string proposed=Wtf(originalWtf);
     if(proposed!=originalWtf)Change("Config.wtf  ·  "+(On.Contains("locale")?"한국어 ":"")+(On.Contains("local")?"로컬 주소":"")+
       (On.Contains("local")&&GameConnection.Parse(originalWtf).VendorPortal?"  ·  SF portal 제거":""),false);
@@ -262,14 +240,7 @@ partial class Core {
       if(worldBytes==null)worldBytes=Install.World(WorldPath,Root,Work);
     }
     if(NeedsModel)modelPrepared=Kanana.Prepare(Root,ModelPath,Work);
-    if(needed.Count>0) {
-      SafeFiles.Space(Client,needed.Sum(i=>i.Size));
-      foreach(var i in needed){
-        Work.Check();
-        Work.Send("보유한 한국어 파일 확인  ·  "+i.Name,-1);
-        if(ServerFiles.Hash(Path.Combine(KoSource,i.Name))!=i.Hash)throw new InvalidDataException(i.Name+" 한글 자료 확인값이 다릅니다.");
-      }
-    }
+    PrepareKorean();
     Work.Check();
     if(NeedsDb) {
       long estimate=0;
@@ -284,31 +255,13 @@ partial class Core {
     if(!NeedsClient)return;
     if(!Discovery.ValidExe(ClientExe)||Language.Running(Client))throw new InvalidOperationException("클라이언트 실행 상태가 변경되었습니다.");
     SafeFiles.NoLinks(Client,ConfigFile);
-    if(autoProfile&&!StandaloneGame){
+    if(autoProfile&&On.Contains("local")&&!StandaloneGame){
       int port=Rt.Auth.Port;
       Rt.Reload(true);
       if(Rt.Problem!=null||Rt.Auth.Port!=port)throw new IOException("로그인 주소가 변경되었습니다. 다시 확인하세요.");
     }
     if(originalWtf!=WorldOptions.Read(ConfigFile)||originalIni!=WorldOptions.Read(Ini))throw new IOException("클라이언트 설정이 변경되었습니다. 다시 확인하세요.");
-    foreach(var item in needed) {
-      string file=SafeFiles.Under(Language.Folder(Client),item.Name);
-      SafeFiles.NoLinks(Client,file);
-      Directory.CreateDirectory(Path.GetDirectoryName(file));
-      string temp=file+"."+Guid.NewGuid().ToString("N").Substring(0,6)+".tmp";
-      try {
-        StageName("한국어 게임 자료  ·  "+item.Name);
-        File.Copy(Path.Combine(KoSource,item.Name),temp,false);
-        if(ServerFiles.Hash(temp)!=item.Hash)throw new IOException("복사 확인 실패  ·  "+item.Name);
-        Backup.Commit(temp,file);
-        if(autoProfile&&!Language.ProfileMatch(Language.Folder(Client),item,false))
-          throw new IOException("설치된 한글 자료를 확인할 수 없습니다. "+item.Name);
-      }finally{if(File.Exists(temp))File.Delete(temp);}
-    }
-    if(On.Contains("locale")&&!Language.Installed(Client))throw new IOException("한글 게임 데이터가 완전하지 않아 언어 설정을 유지했습니다.");
-    string changed=Wtf(originalWtf);
-    if(changed!=originalWtf)Backup.Replace(ConfigFile,WorldOptions.Bytes(ConfigFile,changed));
-    if(WorldOptions.Read(ConfigFile)!=changed || Wtf(changed)!=changed)
-      throw new IOException("Config.wtf의 저장 결과를 확인하세요.");
+    WriteKoreanProfile();
     foreach(var s in Steps.Where(x=>!x.Server&&Includes(x)))if(Pending(s)) {
       StageName(s.Name+" 애드온 설치");
       Apply(s);
@@ -390,6 +343,7 @@ partial class Core {
       if(NeedsServer)WriteServer();
       RememberKo();
       WriteClient();
+      if(korean!=null)korean.Finish();
       if(Backup.Used)Backup.Note("완료    "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
       foreach(var sk in Skips)Tell(sk);
       if(NeedsChanges)foreach(string source in Sources)Log(source);

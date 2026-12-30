@@ -23,7 +23,10 @@ sealed partial class Hub {
     InvalidateCheck();
     if(page==5||page==3)return;
     int key=revision;
-    if(page==4&&!HasGame){Status("클라이언트를 연결하면 자동으로 점검합니다.");return;}
+    if(page==4){
+      ClientLanguagePending();
+      if(!HasGame){Status("클라이언트를 연결하면 자동으로 점검합니다.");return;}
+    }
     bool updates=easy||page==6;
     if(updates){
       versionCheck=true;states=null;presence=new InstallState();
@@ -60,7 +63,9 @@ sealed partial class Hub {
         previewWork=c.Work;
         await Task.Run(()=>c.Inspect());
         if(Outdated(key))return;
-        Status("자동 점검 완료   ·   "+(c.Skips.Count>0?"보류 "+c.Skips.Count+"개":
+        if(page==4)ClientLanguageResult(c);
+        Status(c.KoreanCustom>0?"기존 한국어 파일 확인 필요  ·  복구 전 변경 내용을 확인하세요.":
+          "자동 점검 완료   ·   "+(c.Skips.Count>0?"보류 "+c.Skips.Count+"개":
           c.Todo.Count>0?"변경할 항목 "+c.Todo.Count+"개":"추가 변경 없음"),100);
         Tips.SetToolTip(MessageLine,Summary(c,false));
       }
@@ -72,7 +77,8 @@ sealed partial class Hub {
         UseStatus(null);
       }
       AfterSwap=false;
-      Status(page==4&&x.Message.StartsWith("한국어 게임 자료")?"한글 자료가 필요합니다. ‘한글 자료 찾기’를 누르세요.":"확인 실패  ·  다시 확인하세요.");
+      if(page==4)ClientLanguageFailed(x);
+      Status("확인 실패  ·  다시 확인하세요.");
       Tips.SetToolTip(MessageLine,x.Message);
     }finally{
       if(key==revision){

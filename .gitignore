@@ -17,3 +17,7 @@
 .env
 .vs/
 KO_Patch/
+*.[Mm][Pp][Qq]
+*.[Dd][Bb][Cc]
+*.part
+Pandaria-Downloads/
