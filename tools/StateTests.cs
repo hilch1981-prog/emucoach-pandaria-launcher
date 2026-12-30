@@ -439,7 +439,7 @@ partial class ReleaseTests {
       KoreanClientTests(scratch);
       var data=Path.Combine(scratch,"Data","koKR");
       Directory.CreateDirectory(data);
-      Test(Language.Items.Length==24&&Language.Missing(scratch,null).Contains("영문판 ZIP"),"empty koKR explains English media");
+      Test(Language.Items.Length==24&&Language.Missing(scratch,null).Contains("연결 저장")&&!Language.Missing(scratch,null).Contains("koKR"),"localization recovery gives a next action");
       Test(Language.Items.Sum(i=>i.Size)==1252053846L&&Language.Items.Select(i=>i.Hash).Distinct().Count()==24,
         "complete 18414 Korean media uses the lengths of all 24 published MPQs");
       Test(DirectInstall.RequiredSpace(false,0)>=Package.ClientExpanded+1252053846L,
@@ -454,7 +454,7 @@ partial class ReleaseTests {
       "SET locale \"enUS\"\r\nSET installLocale \"enUS\"\r\nSET gxResolution \"1920x1080\"\r\n";
     string old=orig.Replace("logon.stormforge.gg\"","127.0.0.1\"");
     var before=GameConnection.Parse(old);
-    Test(!before.Local(3724)&&before.CanRepair&&before.Summary(3724).Contains("SF"),"3.4.1 mixed endpoint is not described as local");
+    Test(!before.Local(3724)&&before.CanRepair&&!before.Summary(3724).Contains("SF")&&before.Summary(3724).Contains("접속"),"3.4.1 mixed endpoint is not described as local");
     var next=Language.Config(old,false,true,3724);
     Test(next==Language.Config(orig,false,true,3724)&&!next.Contains("portal")&&next.Contains("gxResolution")&&
       next.Contains("enUS")&&GameConnection.Parse(next).Local(3724),"new install and repair agree without changing graphics or language");
@@ -591,6 +591,19 @@ partial class ReleaseTests {
     var actual=InstallSpace.Inspect(probe,true,0);
     Test(actual.Free>0&&!Directory.Exists(probe),"lookup checks the existing volume without creating the destination");
     Test(IoBlocked(()=>InstallSpace.Inspect(@"\\invalid\share\install",false,0)),"network path cannot fall back to the system drive");
+    using(var self=System.Diagnostics.Process.GetCurrentProcess()){
+      var file=self.MainModule.FileName;
+      var srv=new Service("월드 서버",file,Path.GetDirectoryName(file),36885);
+      var owners=new Dictionary<int,HashSet<int>>();
+      srv.Check(self,file,owners);
+      using(var same=System.Diagnostics.Process.GetProcessById(self.Id))srv.Check(same,file,owners);
+      srv.Match(owners);
+      Test(srv.Pid==self.Id&&srv.State==ServiceState.Starting&&!srv.Blocked,"same PID and start time are one service");
+    }
+    Test(RealmRoute.Parse(new[]{"1\t8085\t1"},1)==8085,"one standard local realm");
+    foreach (var rows in new[]{new string[0],new[]{"1\t8085\t1","2\t8090\t1"},new[]{"1\t8085\t0"},
+      new[]{"2\t8085\t1"},new[]{"1\t0\t1"},new[]{"1\t65536\t1"},new[]{"1\tbad\t1"}})
+      Test(RealmRoute.Parse(rows,1)==0,"no automatic offer on ambiguous or unsupported login records");
     var root=Path.Combine(path,"game-start-guard");
     var rt=new ServerRuntime(root);
     Directory.CreateDirectory(rt.Repack);
@@ -629,6 +642,26 @@ partial class ReleaseTests {
     File.WriteAllText(a,login);
     check();Test(!gate.Allows(rt),"first sight of online waits for a stable service set");
     check();Test(gate.Allows(rt),"all three and current login and world evidence enable play");
+    // The login service publishes the destination the client will use next.
+    // A different, valid realm must not mask a bad entry for this world.
+    var previous=gate.Session;
+    File.WriteAllText(a,login.Replace(":8085.",":8095.")+"Added realm \"Other\" at 127.0.0.1:8085.\r\n");
+    check();check();
+    Test(!gate.Allows(rt)&&gate.Unavailable&&gate.Hint.Contains("8095")&&gate.Hint.Contains("8085")&&gate.Session!=previous,"wrong advertised world port for the matching realm");
+    File.AppendAllText(a,"Updated realm \"QA\" at localhost:8085.\r\n");
+    check();Test(!gate.Allows(rt),"corrected row still needs two samples");
+    check();Test(gate.Allows(rt),"updated login address matches current world");
+    File.AppendAllText(a,"Updated realm \"QA\" at 127.0.0.1:8195.\r\n");
+    check();Test(!gate.Allows(rt)&&gate.Unavailable,"a later address change revokes a cached launch");
+    File.WriteAllText(a,login.Replace("\"QA\"","\"Another realm\""));
+    check();check();Test(!gate.Allows(rt),"unrelated realm name cannot prove login readiness");
+    File.WriteAllText(a,login.Replace(":8085.",":80850."));
+    check();check();Test(!gate.Allows(rt),"no prefix match for malformed advertised port");
+    File.WriteAllText(a,login+"Added realm \"QA\" at 127.0.0.1:8185.\r\n");
+    check();check();Test(!gate.Allows(rt),"duplicate names with ambiguous ports cannot prove readiness");
+    File.WriteAllText(a,login.Replace("127.0.0.1:8085","example.invalid:8185"));
+    check();check();Test(gate.Allows(rt),"external port forwarding is not a local route repair");
+    File.WriteAllText(a,login);check();check();
     var session=gate.Session;
     foreach(var s in rt.All){
       s.Pid++;

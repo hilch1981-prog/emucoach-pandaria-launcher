@@ -92,10 +92,10 @@ sealed class GameConnection {
   internal string Summary(int port){
     if(Conflicting)return "여러 접속 설정이 달라 확인 필요";
     if(port<1||port>65535)return "서버 로그인 포트 확인 불가";
-    if(CanRepair)return "SF 접속 설정 남음 · 게임 시작 시 자동 적용";
+    if(CanRepair)return "게임 시작 시 이 PC로 접속 주소 변경";
     if(CanFix(port))return "로그인 포트 다름 · 게임 시작 시 자동 적용";
-    if(localPortal!=null&&!Matches(localPortal,port))return "로컬 portal 포트 확인 필요";
-    if(ExternalPortal)return "외부 portal 설정 있음 · 로컬 연결 확인 필요";
+    if(localPortal!=null&&!Matches(localPortal,port))return "이 PC의 접속 포트 확인 필요";
+    if(ExternalPortal)return "다른 서버 주소가 남아 있습니다. 게임 설정을 확인하세요.";
     if(string.IsNullOrEmpty(Address))return "접속 주소 미설정";
     return Local(port)?"로컬 주소 설정   "+Address:Loopback(Address)?"로그인 포트 확인 필요":"외부 접속 주소 설정";
   }

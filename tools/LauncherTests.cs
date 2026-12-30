@@ -67,7 +67,22 @@ static class LauncherTests {
         using (var child = Process.Start(psi)) {
           var probe = new Service("probe",psi.FileName,path,0) { Pid=child.Id, Since=child.StartTime };
           watcher = probe.WatchExit();
-          child.StandardInput.Close();
+          using (var parent = Process.GetCurrentProcess()) {
+            var ports = new System.Collections.Generic.Dictionary<int,System.Collections.Generic.HashSet<int>>();
+            probe.Check(child,psi.FileName,ports);
+            Test(!probe.Blocked,"seeing a single live PID again is not a duplicate");
+            var previous = new Service("probe",psi.FileName,path,0);
+            previous.Check(child,psi.FileName,ports);
+            probe.Check(parent,psi.FileName,ports);
+            Test(probe.Blocked&&probe.Duplicate&&probe.Other==parent.Id&&probe.Pid==child.Id&&
+              probe.Detail.Contains(parent.Id.ToString())&&probe.Detail.Contains(child.Id.ToString()),
+              "two distinct live PIDs for one image are still blocked with both IDs");
+            child.StandardInput.Close();
+            Test(child.WaitForExit(10000),"child exits before second scan");
+            previous.Check(parent,psi.FileName,ports);
+            previous.Match(ports);
+            Test(!previous.Blocked&&previous.Pid==parent.Id,"exited process does not block replacement image");
+          }
           Test(watcher != null && child.WaitForExit(10000),"observe exact process by start time before it exits");
         }
         Test(Service.ReadExit(watcher)==37,"retain nonzero exit code after original handle is closed");
@@ -186,7 +201,7 @@ static class LauncherTests {
       Test(File.ReadAllText(test.ExitLog).Contains("Unit 416"),"preserve previous error even if Server.log is overwritten");
       string launcher=Path.Combine(build,"판다리아 통합 런처.exe");
       var a=Assembly.Load(File.ReadAllBytes(launcher));
-      Test(a.GetName().Version.ToString()=="3.5.6.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.5.7.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');

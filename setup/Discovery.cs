@@ -319,11 +319,10 @@ static class Language {
     var absent=needed.Where(i=>source==null||!File.Exists(Path.Combine(source,i.Name))).ToArray();
     var wrong=needed.Where(i=>source!=null&&File.Exists(Path.Combine(source,i.Name))&&!CorrectSize(source,i)).ToArray();
     if(absent.Length==Items.Length)
-      return "이 위치에서 18414용 한국어 게임 자료를 찾지 못했습니다.\n영문판 ZIP과 서버 한글 패치에는 게임의 한글 화면·음성 파일이 없습니다.\n\n‘한글 자료 찾기’를 누르거나 보유한 한글판 게임의 Data\\koKR 폴더를 선택하세요.\n선택을 취소한 뒤 ‘연결 저장’을 누르면 필요한 한글 자료를 다운로드합니다.";
-    if(absent.Length+wrong.Length==0)return "한글 자료의 실제 내용을 확인해야 합니다. ‘재점검’을 누르거나 다른 18414용 Data\\koKR 폴더를 선택하세요.";
-    return "한국어 자료 "+Items.Length+"개 중 누락 "+absent.Length+"개, 크기 불일치 "+wrong.Length+"개입니다.\n"+
-      string.Join("\n",absent.Concat(wrong).Take(3).Select(i=>"  ·  "+i.Name))+
-      "\n\n‘한글 자료 찾기’를 누르거나 18414용 한글판 게임의 Data\\koKR 폴더를 선택하세요.";
+      return "여기에서 호환되는 한글 자료를 찾지 못했습니다.\n선택을 취소하고 ‘연결 저장’을 누르면 필요한 파일을 자동으로 받습니다.";
+    if(absent.Length+wrong.Length==0)return "한글 자료를 확인하지 못했습니다. ‘재점검’을 누르거나 다른 한글판 게임 폴더를 선택하세요.";
+    return "한국어 파일 누락 "+absent.Length+"개, 크기 불일치 "+wrong.Length+"개입니다.\n"+
+      "선택을 취소한 뒤 ‘연결 저장’을 눌러 필요한 파일을 받으세요.";
   }
   internal static string[] FindSources(string root,string file,WorkReport w){
     string target=Discovery.ValidExe(file)?Folder(Path.GetDirectoryName(file)):null;

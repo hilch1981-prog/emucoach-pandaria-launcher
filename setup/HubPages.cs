@@ -14,9 +14,9 @@ sealed partial class Hub {
     gameFull=PathLabel(top,game,"연결된 게임이 없습니다. 자동으로 찾거나 직접 선택하세요.",17,41,742,31);
     B(top,"자동 찾기","check",2,13,78,128,40,FindGame,14);
     B(top,"파일 선택","folder",3,147,78,128,40,PickGame,14);
-    B(top,"일반 18414 찾기","check",3,282,78,186,40,()=>SearchGame(true),14);
+    B(top,"일반판 찾기","check",3,282,78,186,40,()=>SearchGame(true),14);
     B(top,"게임 오류 기록","log",2,570,78,195,40,GameErrors,14);
-    local=C(Box(p,0,139,383,72,Design.Card),"내 서버로 연결","Config.wtf의 접속 주소를 이 PC로 설정",true,2,2,379,68);
+    local=C(Box(p,0,139,383,72,Design.Card),"내 서버로 연결","게임의 접속 주소를 이 PC로 설정",true,2,2,379,68);
     var localeBox=Box(p,397,139,383,72,Design.Card);
     L(localeBox,"게임 언어",16,4,125,32,16,Ui.White,true);
     koStatus=L(localeBox,"",143,4,223,32,16,Design.Sub,true);
@@ -24,7 +24,7 @@ sealed partial class Hub {
     koDetail=L(localeBox,"",16,34,351,31,14,Design.Sub);
     koRecovery=Box(p,0,225,780,50,Design.Bar);
     koRecovery.Name="clientLanguageRecovery";koRecovery.Visible=false;
-    koPath=PathLabel(koRecovery,null,"한글판 게임 또는 Data\\koKR 폴더를 선택하세요.",15,7,421,36);
+    koPath=PathLabel(koRecovery,null,"한글판 게임 폴더를 선택하세요.",15,7,421,36);
     B(koRecovery,"한글 자료 찾기","check",2,446,5,161,40,FindKo,14);
     B(koRecovery,"폴더 선택","folder",3,613,5,155,40,()=>ChooseKo(null),14).AccessibleName="한글 자료 폴더 선택";
     clientHelp=Box(p,0,225,780,126,Design.Card);
@@ -156,7 +156,7 @@ sealed partial class Hub {
     Sync();Status(easy?"게임 경로를 선택했습니다. 파일을 확인합니다.":"게임 경로 선택 완료  ·  연결 저장을 눌러 주세요.");
   }
   void ChooseKo(string existing){
-    var p=existing??Folder("같은 버전의 한글판 게임 또는 Data\\koKR 폴더를 선택하세요.",game==null?Path.GetDirectoryName(root):Path.GetDirectoryName(game));
+    var p=existing??Folder("같은 버전의 한글판 게임 폴더를 선택하세요.",game==null?Path.GetDirectoryName(root):Path.GetDirectoryName(game));
     if(p==null)return;
     string target=HasGame?Language.Folder(Path.GetDirectoryName(game)):null;
     string src=Language.Supplement(p,target);
@@ -171,7 +171,7 @@ sealed partial class Hub {
       var matches=await Task.Run(()=>Language.FindSources(root,game,w));
       w.Check();
       if(matches.Length==0){
-        Info("다른 18414용 한글 자료를 자동으로 찾지 못했습니다.\n\n보유한 한글판 게임의 Data\\koKR 폴더를 직접 선택할 수 있습니다.\n한글판이 없어도 ‘연결 저장’을 누르면 필요한 한국어 파일을 받습니다.");
+        Info("다른 한글판 게임을 찾지 못했습니다.\n\n‘연결 저장’을 누르면 필요한 한국어 파일을 받습니다. 갖고 있는 한글판이 있다면 게임 폴더를 직접 선택해도 됩니다.");
         Status("다른 한글 자료를 찾지 못했습니다.");
       }else chosen=PickList(matches,"한글 자료 선택  ·  저장 전에 파일 확인");
       if(matches.Length>0&&chosen==null)Status("한글 자료 선택을 취소했습니다.");

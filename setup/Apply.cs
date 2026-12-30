@@ -27,8 +27,8 @@ sealed partial class Hub {
     if(c.ServerSelected||c.WillStart)text.AppendLine("서버    "+root);
     if(c.ClientSelected)text.AppendLine("게임    "+game);
     if(c.On.Contains("locale"))
-      text.AppendLine(result?"한국어 적용 확인  ·  locale / installLocale = koKR":
-        c.KoreanSettingsPending?"게임 언어 변경 예정  ·  locale / installLocale → koKR":"게임 언어 설정  ·  locale / installLocale = koKR");
+      text.AppendLine(result?"한국어 설정 저장 확인":
+        c.KoreanSettingsPending?"게임 언어를 한국어로 변경":"게임 언어  ·  한국어");
     if(c.Sources.Count>0)text.AppendLine().AppendLine("릴리즈 및 설치 자료").AppendLine(string.Join("\r\n",c.Sources.Select(x=>"  •  "+x)));
     if(!result) {
       if(c.Todo.Count>0) {

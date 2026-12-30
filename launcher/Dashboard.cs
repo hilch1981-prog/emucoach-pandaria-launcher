@@ -370,7 +370,7 @@ partial class Main {
     if(!snapshot.Ok||snapshot.Stale(now))return "접속 봇 조회 실패";
     return "접속 봇 "+snapshot.All.Count(e=>e.Bot).ToString("N0")+"명";
   }
-  string OnlineText { get {return PlayerText(runtime.World.Off,OnlineSample,DateTime.UtcNow);} }
+  string OnlineText { get {return runtime.World.Off&&runtime.Busy?"월드 꺼짐":PlayerText(runtime.World.Off,OnlineSample,DateTime.UtcNow);} }
   string OnlineBots {
     get {
       if(runtime.Issue!=null)return "접속 봇 확인 불가";
@@ -392,7 +392,7 @@ partial class Main {
     Color tone = Ui.Quiet;
     if (starting) {
       title = phase + " / 3     " + runtime.All[phase-1].Name + " 시작 중     " + Clock(DateTime.UtcNow-since);
-      text = phase == 3 ? (Seconds>600?"최근 월드 파일 읽기 확인  ·  접속 준비 대기 중":currentStage)
+      text = doubleSince>=0 ? "월드 프로세스 두 개를 감지했습니다. 실행 상태를 다시 확인합니다." : phase == 3 ? (Seconds>600?"최근 월드 파일 읽기 확인  ·  접속 준비 대기 중":currentStage)
                         : "포트와 실행 파일을 확인한 뒤 다음 단계로 넘어갑니다.";
       tone = Ui.Gold;
     } else if (phase == 9) {
@@ -471,22 +471,55 @@ partial class Main {
     }catch(Exception){address="접속 설정 확인 불가";}
     if(compact){
       if(!valid)return "빌드 미확인 · 간편 설치에서 게임을 다시 선택하세요.";
-      return ready?Path.GetFileName(client)+"  ·  빌드 18414\n"+address:address;
+      return ready?"게임 연결 설정 확인  ·  빌드 18414\n"+address:address;
     }
     return Path.GetFileName(client) + "   ·   " + (valid ? "빌드 18414" : "빌드 미확인") + "   ·   " + address;
+  }
+  // Only fixed labels, numbers and measured state. No paths, account names,
+  // arbitrary error messages, log content, server names or addresses.
+  string SupportSummary() {
+    var text = new StringBuilder();
+    text.AppendLine("통합 런처 "+LauncherUpdate.Label+"  ·  "+DateTime.Now.ToString("MM/dd HH:mm:ss"));
+    foreach (var service in runtime.All) {
+      string port = runtime.Problem == null ? " "+service.Port+"번" : " 포트 미확인";
+      text.AppendLine(service.Name+port+"  ·  "+service.Label+(service.Duplicate?" (서로 다른 두 프로세스 확인)":""));
+    }
+    string route = playGate.AdvertisedPort>0 ? playGate.AdvertisedPort+"번"+
+      (playGate.AdvertisedPort==runtime.World.Port?" (월드 일치)":" (월드와 다름)") :
+      playGate.AdvertisedPort<0?"외부 주소 · 포트 비교 제외":"미확인";
+    text.AppendLine("서버 목록  ·  "+route);
+    text.AppendLine("게임 시작  ·  "+(GameOnline?"서버 준비 완료":playGate.Unavailable?"준비 확인 불가":runtime.Ready||starting?"준비 확인 중":"대기"));
+    string game="파일 미확인";
+    try {
+      if (client != null && File.Exists(client)) {
+        game=Is548(client)?"빌드 18414":"빌드 미확인";
+        var link=GameConnection.Read(client);
+        game+="  ·  "+(runtime.Problem!=null?"주소 미확인":link.Local(runtime.Auth.Port)?"이 PC로 설정":link.CanFix(runtime.Auth.Port)?"접속 주소 변경 예정":"접속 주소 점검 필요");
+      }
+    } catch (Exception) { game+="  ·  설정 확인 불가"; }
+    text.AppendLine("게임  ·  "+game);
+    if(startupExit!=null)text.AppendLine(startupExit);
+    return text.ToString();
   }
   string DiagnosticText() {
     if (phase == 0) runtime.Reload(true);
     runtime.Poll();
+    ObservePlay();
     if (phase == 0 && !noteBad) notice = null;
     Buttons();
     Invalidate();
     var b = new StringBuilder();
-    b.AppendLine("판다리아 5.4.8 (18414)    /    EmuCoach Premium 8.1    /    통합 런처 "+LauncherUpdate.Label);
-    b.AppendLine("점검 시각    " + DateTime.Now.ToString("yyyy-MM-dd  HH:mm:ss"));
+    b.AppendLine("[ 접속 점검 ]");
+    b.Append(SupportSummary());
+    if (runtime.World.Duplicate) b.AppendLine(runtime.World.Detail);
+    if (startupExit!=null)b.AppendLine("위쪽 목록의 ‘최근 월드 종료 기록’에서 종료 코드와 충돌 기록을 확인하세요.");
+    if (playGate.AdvertisedPort>0 && playGate.AdvertisedPort!=runtime.World.Port)
+      b.AppendLine("서버를 정상 종료하고 다시 켜세요. 로컬 단일 서버는 포트를 맞출지 확인합니다.");
+    else if (!GameOnline && playGate.Hint!=null)b.AppendLine(playGate.Hint);
+    b.AppendLine("로그인할 때는 런처 ‘계정 생성’에서 만든 아이디와 비밀번호를 사용하세요.");
+    b.AppendLine("연결이 끊기면 게임을 닫고 간편 설치 → 게임 설정 → 내 서버로 연결 → 연결 저장을 확인하세요.");
     b.AppendLine();
-    b.AppendLine("[ 접속과 부하 ]");
-    b.AppendLine("게임 시작    "+(GameOnline?"서버 준비 완료":playGate.Hint??"세 서버의 실행 상태를 확인하세요."));
+    b.AppendLine("[ 게임과 부하 ]");
     bool linked;
     b.AppendLine(ClientLine(false,out linked));
     var people=OnlineSample;
@@ -545,8 +578,8 @@ partial class Main {
       if(Discovery.ValidExe(client)){
         b.AppendLine(GameConnection.ErrorFiles(client));
         if(GameConnection.IsSF(client))
-          b.AppendLine("SF 실행 파일입니다. 접속 실패가 계속되면 보유한 일반 18414 게임 폴더를 선택해 보세요.");
-        b.AppendLine("한글 화면과 음성은 게임의 Data\\koKR 자료가 필요합니다. 서버 한글 패치와 별개입니다.");
+          b.AppendLine("연결이 계속 끊기면 ‘게임 설정 → 일반판 찾기’에서 보유한 5.4.8 (18414) 게임을 확인하세요.");
+        b.AppendLine("한국어 파일은 ‘게임 설정 → 연결 저장’에서 자동으로 확인합니다.");
       }
     }
     return b.ToString();
@@ -565,7 +598,7 @@ sealed class DiagnosticsWin : LauncherWindow {
   readonly Btn timing;
   readonly Label reading;
   int generation;
-  internal DiagnosticsWin(ServerRuntime rt, Func<string> describe,Func<bool> allowed) {
+  internal DiagnosticsWin(ServerRuntime rt, Func<string> describe,Func<string> support,Func<bool> allowed) {
     build = describe;
     logs = new[] { "", Path.Combine(rt.Repack,"Server.log"), Path.Combine(rt.Repack,"Auth.log"), Path.Combine(rt.Repack,"DBErrors.log"), rt.LogPath,
                    Path.Combine(rt.Db,"mysql","data","launcher-mysql.err"),rt.ExitLog };
@@ -623,7 +656,28 @@ sealed class DiagnosticsWin : LauncherWindow {
       }finally{if(!IsDisposed&&!Disposing){timing.Working=false;timing.Enabled=true;}}
     });
     timing.AccessibleDescription="실행 중인 월드 콘솔에 server info를 1회 요청합니다. 설정은 바꾸지 않습니다.";
-    Controls.AddRange(new Control[] {pages,live,copy,refresh,view,foot,timing,reading});
+    var help = new Btn("문의용 복사","file",2,new Rectangle(494,12,153,40),15,(s,e)=>{
+      try {
+        LoadNow(true);
+        Clipboard.SetText(support());
+        foot.Text="문의용 상태만 복사했습니다. 경로, 계정, 주소와 로그 원문은 제외했습니다.";
+      } catch(Exception) { foot.Text="문의용 요약을 복사하지 못했습니다. 잠시 후 다시 시도하세요."; }
+    });
+    help.AccessibleDescription="서버 상태와 접속 점검 결과만 복사합니다. 자동으로 전송되지 않습니다.";
+    Controls.AddRange(new Control[] {pages,live,copy,refresh,view,foot,timing,reading,help});
+    Action arrange=()=>{
+      int width=ClientSize.Width;
+      int left=width<910?12:20, gap=width<910?5:10;
+      int unit=(width-2*left-4*gap)/6;
+      pages.SetBounds(left,17,unit*2,32);
+      int x=pages.Right+gap;
+      timing.SetBounds(x,12,unit,40);live.Left=x;
+      help.SetBounds(x+unit+gap,12,unit,40);
+      copy.SetBounds(x+2*(unit+gap),12,unit,40);
+      refresh.SetBounds(x+3*(unit+gap),12,unit,40);
+    };
+    arrange();ClientSizeChanged+=(s,e)=>arrange();
+    pages.SelectedIndexChanged += (s,e)=>{help.Visible=pages.SelectedIndex==0;};
     pages.SelectedIndexChanged += (s,e) => LoadNow(true);
     pulse.Tick += (s,e) => { if (live.Checked && pages.SelectedIndex > 0 && view.SelectionLength == 0) LoadNow(false); };
     pulse.Start();
@@ -667,7 +721,7 @@ sealed class DiagnosticsWin : LauncherWindow {
         view.Text = build();
         view.Select(0,0);
         view.ScrollToCaret();
-        foot.Text = "‘월드 지연 조회’를 누르면 월드 콘솔에 server info를 한 번 요청합니다. 설정은 바뀌지 않습니다.";
+        foot.Text = "카페 문의 시 ‘문의용 복사’를 사용하세요. ‘내용 복사’에는 개인 폴더 경로가 포함될 수 있습니다.";
       } else {
         string file = logs[n];
         long when = File.GetLastWriteTimeUtc(file).Ticks, length = -1;

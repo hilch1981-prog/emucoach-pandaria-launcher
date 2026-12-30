@@ -38,7 +38,7 @@ partial class Main {
       runtime.Reload(false);client=null;LoadIni();nextClientRead=DateTime.MinValue;RefreshStatus();
     });
   }
-  internal void InstallComplete(){Say(Discovery.ValidExe(client)?"설치 완료  ·  서버가 준비되면 게임을 시작할 수 있습니다.":"간편 설치에서 클라이언트를 연결하세요.");}
+  internal void InstallComplete(){Say(Discovery.ValidExe(client)?"설치와 접속 준비 확인 완료  ·  게임 시작을 누르세요.":"간편 설치에서 클라이언트를 연결하세요.");}
   internal void ResetView(){
     runtime.Reload(true);client=null;LoadIni();nextClientRead=DateTime.MinValue;
     notice=null;noteBad=false;
@@ -81,7 +81,23 @@ partial class Main {
     if(phase!=0)throw new IOException("다른 서비스 작업이 진행 중입니다.");
     noteBad=false;notice=null;
     runtime.Reload(true);RefreshStatus();
-    if(runtime.Ready && runtime.Issue==null)return;
-    StartServer();await WaitPhase(w,true);
+    if(!runtime.Ready || runtime.Issue!=null) {
+      StartServer();await WaitPhase(w,true);
+    }
+    // Listening sockets alone cannot complete installation. Share the same
+    // current-session and advertised-realm check as the Home play button.
+    var elapsed=Stopwatch.StartNew();
+    while(true){
+      if(IsDisposed||Disposing)throw new OperationCanceledException();
+      runtime.Poll();ObservePlay();
+      if(runtime.Issue!=null||!runtime.Ready)
+        throw new IOException(runtime.Issue??"서버 연결이 끊겼습니다. 홈에서 F5로 상태를 확인하세요.");
+      if(GameOnline)return;
+      string status=playGate.Hint??"서버 접속 준비를 확인하고 있습니다.";
+      if(playGate.AdvertisedPort>0&&playGate.AdvertisedPort!=runtime.World.Port||elapsed.ElapsedMilliseconds>=16000)
+        throw new IOException("파일 적용 후 접속 준비를 확인하지 못했습니다.\n"+status);
+      w.Send(status,-1);
+      await Task.Delay(300);
+    }
   }
 }

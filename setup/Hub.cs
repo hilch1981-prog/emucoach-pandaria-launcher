@@ -90,7 +90,7 @@ sealed partial class Hub : Studio {
           else if(Package.Client.Size(f)){if(!easy)ShowPage(4);InstallZip(f);return;}
           else if(Package.Model.Size(f)){ShowPage(3);model=f;manualModel=true;aiEnabled.Checked=true;}
           else if(Package.World.Size(f)||Path.GetFileName(f).Equals(ServerFiles.World,SafeFiles.Ci)){world=f;ShowPage(0);}
-          else Info("서버용 월드 파일, 게임 ZIP 또는 실행 파일, koKR 폴더나 KANANA 모델을 끌어 놓으세요.");
+          else Info("서버용 월드 파일, 게임 ZIP 또는 실행 파일, 한글판 게임 폴더나 로컬 AI 모델을 끌어 놓으세요.");
         }
         Sync();
       }catch(Exception x){Error(x);}

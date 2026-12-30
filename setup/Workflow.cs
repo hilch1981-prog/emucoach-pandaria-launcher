@@ -225,9 +225,9 @@ partial class Core {
     if(On.Contains("locale"))InspectKorean();
     string proposed=Wtf(originalWtf);
     if(proposed!=originalWtf)Change("Config.wtf  ·  "+(On.Contains("locale")?"한국어 ":"")+(On.Contains("local")?"로컬 주소":"")+
-      (On.Contains("local")&&GameConnection.Parse(originalWtf).VendorPortal?"  ·  SF portal 제거":""),false);
+      (On.Contains("local")&&GameConnection.Parse(originalWtf).VendorPortal?"  ·  기존 배포판 접속 주소 제거":""),false);
     if(On.Contains("local")&&GameConnection.Parse(proposed).OtherPortal)
-      Skips.Add("다른 portal 설정을 유지했습니다. 로컬 접속 여부는 게임 설정에서 확인하세요.");
+      Skips.Add("추가로 지정한 다른 서버 주소를 유지했습니다. 로컬 접속 여부는 게임 설정에서 확인하세요.");
     foreach(var s in Steps.Where(x=>!x.Server&&Includes(x)))if(Pending(s))Change(s.Name+" 애드온",false);
     if(NeedsClient && !CheckOnly && Language.Running(Client))throw new IOException("게임을 먼저 종료한 뒤 클라이언트에 적용하세요.");
   }

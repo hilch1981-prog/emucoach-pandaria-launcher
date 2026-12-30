@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
+using System.Collections.Generic;
 
 // A listening socket is enough for service management, not for launching WoW.
 // In 8.1 the world explicitly reports login availability AFTER initialization.
@@ -15,7 +17,34 @@ sealed class PlayGate {
     long length;
     bool verified;
     internal StartupLog(bool isWorld){world=isWorld;}
-    internal void Clear(){path=null;verified=false;length=0;}
+    // 8.1 prints the destination supplied to the client in Auth.log. Compare
+    // the matching realm, never the first address from another realm.
+    static readonly Regex route=new Regex(
+      @"(?:^|[ \t])(?<action>Added|Updated) realm ""(?<name>[^""\r\n]{1,128})"" at (?<host>[^ \t\r\n]{1,255}):(?<port>[0-9]{1,5})\.?[ \t]*\r?$",
+      RegexOptions.Multiline|RegexOptions.CultureInvariant);
+    static readonly Regex identity=new Regex(
+      @"(?:^|[ \t])Realm:[ \t]*(?<name>[^\r\n]{1,128}?)[ \t]+World port:[ \t]*(?<port>[0-9]{1,5})[ \t]*\r?$",
+      RegexOptions.Multiline|RegexOptions.CultureInvariant);
+    readonly Dictionary<string,int> realms=new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
+    internal string Realm;
+    internal int ListedPort(string name){
+      int p;
+      return !string.IsNullOrEmpty(name)&&realms.TryGetValue(name,out p)?p:0;
+    }
+    internal void Clear(){path=null;verified=false;length=0;Realm=null;realms.Clear();}
+    void ReadRoutes(string text,int offset){
+      for(var m=route.Match(text,offset);m.Success;m=m.NextMatch()){
+        string name=m.Groups["name"].Value.Trim(),host=m.Groups["host"].Value;
+        int port=int.Parse(m.Groups["port"].Value,CultureInfo.InvariantCulture);
+        // A custom external gateway may forward a different port. The
+        // local launcher cannot infer its mapping or edit that address.
+        if(port<1||port>65535)port=0;
+        else if(!ServerRuntime.Local(host)&&host!="[::1]"&&host!="::1")port=-1;
+        int previous;
+        if(m.Groups["action"].Value=="Added"&&realms.TryGetValue(name,out previous)&&previous!=port)port=0;
+        if(realms.Count<256||realms.ContainsKey(name))realms[name]=port;
+      }
+    }
 
     internal static string Resolve(ServerRuntime rt,bool world){
       var options=world?rt.Config:rt.Login;
@@ -45,7 +74,10 @@ sealed class PlayGate {
     bool Evidence(string text,int port){
       if(!world){
         int opened=text.LastIndexOf("Started auth database connection pool.",StringComparison.Ordinal);
-        return opened>=0&&text.IndexOf("Added realm \"",opened,StringComparison.Ordinal)>opened;
+        realms.Clear();
+        if(opened<0||text.IndexOf("Added realm \"",opened,StringComparison.Ordinal)<=opened)return false;
+        ReadRoutes(text,opened);
+        return realms.Count>0;
       }
       int init=text.LastIndexOf("World initialized in ",StringComparison.Ordinal);
       if(init<0)return false;
@@ -53,11 +85,10 @@ sealed class PlayGate {
       if(ready<0)return false;
       int login=text.IndexOf("is ONLINE - players can log in now.",ready,StringComparison.Ordinal);
       if(login<0)return false;
-      string expected="World port: "+port.ToString(CultureInfo.InvariantCulture);
-      int at=text.IndexOf(expected,login,StringComparison.Ordinal);
-      if(at<0)return false;
-      int end=at+expected.Length;
-      return end<text.Length&&(text[end]=='\r'||text[end]=='\n'||text[end]==' ');
+      var match=identity.Match(text,login);
+      if(!match.Success||match.Groups["port"].Value!=port.ToString(CultureInfo.InvariantCulture))return false;
+      Realm=match.Groups["name"].Value.Trim();
+      return Realm.Length>0;
     }
     internal bool Check(string next,DateTime born,int port,out bool missing){
       missing=false;
@@ -72,13 +103,19 @@ sealed class PlayGate {
           // A long-lived world can write a large log. Look for startup at the
           // beginning and termination at the end, not just in the last 8 KB.
           long last=Math.Max(0,size-32768);
-          bool extended=verified&&next==path&&size>length&&at>=written;
+          // Re-evaluate changed login destinations even if the process and
+          // its socket are unchanged. Ordinary 8.1 auth logs are a few KB.
+          bool extended=world&&verified&&next==path&&size>length&&at>=written;
           bool ok=extended;
           if(!extended){
             string header=Read(fs,0,(int)Math.Min(size,4L*1024*1024));
             ok=Evidence(header,port)&&!Closing(header);
           }
-          if(ok&&(extended||size>4L*1024*1024))ok=!Closing(Read(fs,last,(int)(size-last)));
+          if(ok&&(extended||size>4L*1024*1024)){
+            var tail=Read(fs,last,(int)(size-last));
+            if(!world)ReadRoutes(tail,0);
+            ok=!Closing(tail);
+          }
           path=next;written=at;length=size;verified=ok;
           return ok;
         }
@@ -95,6 +132,7 @@ sealed class PlayGate {
   internal long Session {get;private set;}
   internal string Hint {get;private set;}
   internal bool Unavailable {get;private set;}
+  internal int AdvertisedPort {get;private set;}
   internal static long Clock {get{return (long)(Stopwatch.GetTimestamp()*(1000d/Stopwatch.Frequency));}}
   bool Same(ServerRuntime rt){
     if(!rt.Ready||rt.Issue!=null)return false;
@@ -108,13 +146,14 @@ sealed class PlayGate {
   internal void Reset(){
     if(first>=0||confirmed)Session++;
     first=waitingSince=-1;confirmed=false;Unavailable=false;Hint=null;
-    auth.Clear();world.Clear();
+    AdvertisedPort=0;auth.Clear();world.Clear();
   }
   void Wait(string reason,bool missing){
     if(first>=0||confirmed)Session++;
     confirmed=false;first=-1;Unavailable=missing;Hint=reason;
   }
   internal void Refresh(ServerRuntime rt,long now){
+    AdvertisedPort=0;
     if(!rt.Ready||rt.Issue!=null){Reset();return;}
     if(!Same(rt)){
       Reset();
@@ -135,6 +174,13 @@ sealed class PlayGate {
       }
       if(!world.Check(StartupLog.Resolve(rt,true),rt.World.Since,rt.World.Port,out missing)){
         Wait(missing||overdue?"월드 접속 준비를 확인할 수 없습니다. Server.log와 월드 포트를 확인하세요.":"월드 서버의 접속 준비 완료 기록을 기다리고 있습니다.",missing||overdue);return;
+      }
+      AdvertisedPort=auth.ListedPort(world.Realm);
+      if(AdvertisedPort==0){
+        Wait("서버 목록에서 이 월드를 확인할 수 없습니다. F5로 점검하세요.",true);return;
+      }
+      if(AdvertisedPort>0&&AdvertisedPort!=rt.World.Port){
+        Wait("서버 목록 "+AdvertisedPort+"번 · 월드 "+rt.World.Port+"번\n포트가 다릅니다. F5로 점검하세요.",true);return;
       }
     }catch(Exception ex){
       if(!(ex is ArgumentException||ex is IOException||ex is NotSupportedException||ex is System.Security.SecurityException))throw;

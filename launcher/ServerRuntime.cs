@@ -50,6 +50,7 @@ enum ServiceState { Off, Starting, Ready, Conflict, Unknown }
 sealed class Service {
   internal readonly string Name, PathName, WorkDir;
   internal int Port, Pid, Other;
+  internal bool Duplicate;
   internal DateTime Since;
   internal ServiceState State;
   internal string Detail = "";
@@ -65,29 +66,39 @@ sealed class Service {
   }
 
   internal void Reset() {
+    Duplicate = false;
     Pid = Other = 0;
     Since = DateTime.MinValue;
     State = ServiceState.Off;
     Detail = "";
   }
   internal void Check(Process p, string file, Dictionary<int, HashSet<int>> listeners) {
-    if (!ServerFiles.SamePath(file, PathName)) return;
+    if (!ServerFiles.SamePath(file, PathName) || Blocked || p.HasExited) return;
+    DateTime t = p.StartTime;
+    if (Pid == p.Id && Since == t) return;
     if (Pid != 0) {
+      // An earlier sample can disappear while enumerating. Only call two
+      // different live instances of the same image a duplicate.
+      using (var earlier = Current()) {
+        if (earlier == null) { Pid = p.Id; Since = t; return; }
+        if (p.HasExited) return;
+      }
       // 기존 MySQL.bat은 감시 프로세스도 같은 이름으로 만든다. 실제 포트를 연 인스턴스만 취급한다.
       HashSet<int> ids;
       if (Path.GetFileName(file).Equals("mysqld.exe", StringComparison.OrdinalIgnoreCase) &&
           listeners.TryGetValue(Port, out ids) && ids.Count == 1 && (ids.Contains(Pid) || ids.Contains(p.Id))) {
         if (ids.Contains(Pid)) return;
       } else {
-        Fail("같은 실행 파일이 두 번 실행되었습니다.", p.Id);
+        Fail("동시 실행 확인 (PID " + Pid + ", " + p.Id + "). 하나만 남기고 정상 종료하세요.", p.Id);
+        Duplicate = true;
         return;
       }
     }
-    DateTime t = p.StartTime;
     Pid = p.Id;
     Since = t;
   }
   internal void Fail(string problem, int id) {
+    Duplicate = false;
     Other = id;
     State = ServiceState.Conflict;
     Detail = problem;
@@ -263,9 +274,14 @@ sealed class ServerRuntime {
     Verify(force);
   }
 
+  readonly object pollLock = new object();
   internal void Poll() {
-    foreach (var x in All) x.Reset();
-    ScanProblem = null;
+    // Startup checks and the background checks can share this instance.
+    // Never interleave their enumerations or expose a reset during a scan.
+    lock (pollLock) Scan();
+  }
+  void Scan() {
+    var samples = All.Select(s => new Service(s.Name, s.PathName, s.WorkDir, s.Port)).ToArray();
     try {
       var ports = TcpOwners.Listeners();
       foreach (var p in Process.GetProcesses()) {
@@ -273,21 +289,29 @@ sealed class ServerRuntime {
           try {
             var name = p.ProcessName;
             bool world = name.StartsWith("worldserver", StringComparison.OrdinalIgnoreCase);
-            Service s = world ? World :
-              name.Equals("authserver", StringComparison.OrdinalIgnoreCase) ? Auth :
-              name.Equals("mysqld", StringComparison.OrdinalIgnoreCase) ? Sql : null;
+            Service s = world ? samples[2] :
+              name.Equals("authserver", StringComparison.OrdinalIgnoreCase) ? samples[1] :
+              name.Equals("mysqld", StringComparison.OrdinalIgnoreCase) ? samples[0] : null;
             if (s == null) continue;
+            if (p.HasExited) continue;
             var file = p.MainModule.FileName;
             if (world && ServerFiles.SamePath(Path.GetDirectoryName(file), Repack) && !ServerFiles.SamePath(file, World.PathName)) {
-              World.Fail(Path.GetFileName(file) + " 실행 중입니다. 기존 월드를 먼저 정상 종료하세요.", p.Id);
+              s.Fail(Path.GetFileName(file) + " 실행 중입니다. 기존 월드를 먼저 정상 종료하세요.", p.Id);
             } else s.Check(p, file, ports);
           } catch (InvalidOperationException) {} catch (Win32Exception) {}
         }
       }
-      foreach (var x in All) x.Match(ports);
+      foreach (var x in samples) x.Match(ports);
+      for (int i = 0; i < All.Length; i++) {
+        var dest = All[i];
+        var src = samples[i];
+        dest.Pid = src.Pid; dest.Other = src.Other; dest.Since = src.Since;
+        dest.Detail = src.Detail; dest.Duplicate = src.Duplicate; dest.State = src.State;
+      }
+      ScanProblem = null;
     } catch (Exception e) {
       ScanProblem = "포트 확인 실패 · " + e.Message;
-      foreach (var x in All) x.State = ServiceState.Unknown;
+      foreach (var x in All) { x.Reset(); x.State = ServiceState.Unknown; }
     }
   }
 

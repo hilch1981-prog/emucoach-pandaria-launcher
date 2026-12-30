@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.5.6.0")]
-[assembly:AssemblyFileVersion("3.5.6.0")]
+[assembly:AssemblyVersion("3.5.7.0")]
+[assembly:AssemblyFileVersion("3.5.7.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -136,6 +136,9 @@ partial class Main : LauncherWindow {
   string Ini { get { return Path.Combine(root, "launcher.ini"); } }
   string client, bgFile, notice, lastSeen;
   bool noteBad, prompting, inTick;
+  long doubleSince = -1;
+  string startupExit;
+  DateTime pendingBorn;
   DateTime until, since;
   Process pending, watchedWorld;
   int phase;
@@ -231,6 +234,11 @@ partial class Main : LauncherWindow {
     return Regex.Replace(message.Replace(Core.Model,"로컬 AI 모델"),"카나나|kanana","로컬 AI",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
   }
   void Say(string message, bool bad = false) {
+    // Live problems are rendered straight from the current scan. Do not
+    // turn one into a permanent second error after the process disappears.
+    if (bad && runtime.Conflict && message == runtime.Issue) {
+      notice = null; noteBad = false; Invalidate(); return;
+    }
     notice = HomeNotice(message);
     noteBad = bad;
     until = bad ? DateTime.MaxValue : DateTime.UtcNow.AddSeconds(7);
@@ -273,7 +281,13 @@ partial class Main : LauncherWindow {
     phase = next;
     if(next!=0)playGate.Reset();
     pending = p;
-    since = DateTime.UtcNow;
+    doubleSince = -1;
+    since = pendingBorn = DateTime.UtcNow;
+    if (starting && p != null) {
+      try { pendingBorn = p.StartTime.ToUniversalTime(); }
+      catch (InvalidOperationException) {} catch (System.ComponentModel.Win32Exception) {}
+      if (phase == 3) startupExit = null;
+    }
     notice = null;
     noteBad = false;
   }
@@ -296,7 +310,7 @@ partial class Main : LauncherWindow {
       CheckConfigFile();
       runtime.Poll();
       runtime.Verify(false);
-      ObserveWorld();
+      if (!(starting && phase == 3 && pending != null)) ObserveWorld();
       TrackPlayers();
       UpdateMonitor();
       string state = string.Join("  ", runtime.All.Select((x, index) => x.Name + " " + (stopping && index == 12-phase && x.Pid != 0 ? "종료 중" : x.Label) + (x.Pid != 0 ? " (" + x.Pid + ")" : "")
@@ -305,7 +319,9 @@ partial class Main : LauncherWindow {
         runtime.Log(state);
         lastSeen = state;
       }
+      bool worldStarting = phase == 3;
       if (phase != 0) Advance();
+      if (worldStarting && phase == 0 && runtime.World.Ready) ObserveWorld();
       ObservePlay();
     } catch (Exception e) { playGate.Reset(); Fail(e.Message); }
     finally {
@@ -330,6 +346,7 @@ partial class Main : LauncherWindow {
     if (runtime.Conflict) return;
     var w = runtime.World;
     if (w.Ready && (w.Pid != watchedPid || w.Since.ToUniversalTime() != worldBorn)) {
+      startupExit = null;
       ReleaseWatch();
       watchedPid = w.Pid;
       worldBorn = w.Since.ToUniversalTime();
@@ -369,7 +386,11 @@ partial class Main : LauncherWindow {
     for (int index = 0; index < runtime.All.Length; index++) {
       var s = runtime.All[index];
       if (s.Ready) continue;
-      if (s.Blocked) { Fail(s.Detail); return; }
+      if (s.Blocked) { Fail(runtime.Issue); return; }
+      if (s == runtime.Auth && s.Off && runtime.World.Off &&
+          !RealmRoute.Prepare(runtime, text => Ask(text, true))) {
+        Fail("포트 변경을 취소했습니다. 로그인과 월드는 시작하지 않았습니다."); return;
+      }
       if(s==runtime.World && s.Off)TransientParties.Prepare(runtime);
       Process proc = s.Off ? runtime.Start(s) : s.Current();
       if (proc == null) { Fail(s.Name + " 상태가 바뀌었습니다. 다시 확인하세요."); return; }
@@ -379,17 +400,40 @@ partial class Main : LauncherWindow {
     Go(0);
     runtime.Log("세 서버의 포트를 확인했습니다. 접속 준비 완료를 확인합니다.");
   }
+  bool StartupStopped() {
+    if (!starting || pending == null || !pending.HasExited) return false;
+    var service = runtime.All[phase - 1];
+    int? code = Service.ReadExit(pending);
+    if (service == runtime.World) {
+      string result = code.HasValue ? "0x" + code.Value.ToString("X8") : "코드 확인 불가";
+      startupExit = DateTime.Now.ToString("HH:mm:ss") + "  월드 시작 중 종료 (" + result + ")";
+      string report = runtime.WorldExitProblem(pendingBorn, code);
+      if (report != null) runtime.Log(report);
+      Fail("월드 시작 중 종료 (" + result + ")\nF5에서 최근 월드 종료 기록을 확인하세요.");
+    } else {
+      Fail(service.Name + " 시작 중 종료 (" + (code.HasValue ? code.Value.ToString() : "코드 확인 불가") + "). F5로 기록을 확인하세요.");
+    }
+    return true;
+  }
   void Advance() {
-    if (runtime.Conflict) { Fail(runtime.Issue); return; }
+    if (StartupStopped()) return;
+    if (runtime.Conflict) {
+      // If a second copy is already on its way out keep the original handle
+      // and game lock while rechecking. Never stop or select either by guess.
+      var w = runtime.World;
+      if (phase == 3 && pending != null && w.Duplicate && (pending.Id == w.Pid || pending.Id == w.Other) &&
+          runtime.Sql.Ready && runtime.Auth.Ready && runtime.ScanProblem == null) {
+        long now = PlayGate.Clock;
+        if (doubleSince < 0) doubleSince = now;
+        if (now - doubleSince < 2500) return;
+      }
+      Fail(runtime.Issue); return;
+    }
+    doubleSince = -1;
     if (starting) {
       var s = runtime.All[phase - 1];
       if (runtime.Issue != null) { Fail(runtime.Issue); return; }
       if (!runtime.All.Take(phase - 1).All(x => x.Ready)) { Fail("앞서 켠 서버의 연결이 끊어졌습니다. 로그를 확인하세요."); return; }
-      if (pending != null && pending.HasExited) {
-        int code = pending.ExitCode;
-        Fail(s.Name + "가 종료되었습니다 (코드 " + code + "). " + (s == runtime.Sql ? "서버 로그에서 MySQL 기록을 확인하세요." : "서버 로그를 확인하세요."));
-        return;
-      }
       if (s.Ready) {
         if (pending != null && s.Pid != pending.Id) { Fail(s.Name + " PID가 변경되었습니다."); return; }
         StartNext();
@@ -554,7 +598,7 @@ partial class Main : LauncherWindow {
   void OpenDiagnostics(bool logs) {
     if(currentPage is DiagnosticsWin){diagnostics.SelectPage(logs);return;}
     if(!Navigate())return;
-    diagnostics=new DiagnosticsWin(runtime,DiagnosticText,()=>!IsDisposed&&phase==0&&!prompting&&currentPage==diagnostics&&!releaseWriting&&!switching&&!opening);
+    diagnostics=new DiagnosticsWin(runtime,DiagnosticText,SupportSummary,()=>!IsDisposed&&phase==0&&!prompting&&currentPage==diagnostics&&!releaseWriting&&!switching&&!opening);
     ShowTab(diagnostics,bCheck,()=>diagnostics=null);
     diagnostics.SelectPage(logs);
   }
