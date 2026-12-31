@@ -5,21 +5,16 @@ local function paired()
     return MoPBotControlKR81 and MoPBotControlKR81.revision==1 and type(MoPBotControlKR81.receive)=="function"
 end
 function B.linked() return B.db and B.db.link~=false and paired() and L.supported() end
-local switches={["상태"]=true,["연동"]=true,["복구"]=true,["자동켜기"]=true,["자동끄기"]=true,
-    ["로컬켜기"]=true,["로컬끄기"]=true,["켜기"]=true,["끄기"]=true}
-BotChatKRBridge81={revision=1,enabled=B.linked,
-    status=function()
-        if not B.db or not W.pref then return end
-        return {summary=W.summary(),on=B.db.on,auto=W.pref.auto,ambient=B.db.ambient~=false,
-            link=B.linked(),gap=B.db.gap,ai=B.db.llm,received=W.received}
-    end,
-    options=function(s)
-        if not B.db or not W.pref then return end
-        if switches[s] then B.slash(s)
-        elseif s=="slower" or s=="faster" then
-            B.db.gap=math.max(10,math.min(600,B.db.gap+(s=="slower" and 10 or -10)))
-        end
-    end}
+-- Expose only the optional party link. All channel and conversation
+-- settings belong to BotChatKR's own slash command.
+local function toggleParty()
+    if not B.db then return end
+    B.db.link=B.db.link==false
+    if not B.db.link and MoPBotControlKR81 and MoPBotControlKR81.cancel then MoPBotControlKR81.cancel() end
+    B.notice("파티 대화 연동 "..(B.linked() and "켜짐" or "꺼짐"))
+end
+BotChatKRBridge81={revision=1,enabled=B.linked,toggleParty=toggleParty,
+    options=function(s) if s=="연동" then toggleParty() end end}
 local intents={}
 local function words(kind,values)
     for s in values:gmatch("[^/]+") do intents[s:gsub("%s+","")]=kind end
@@ -33,7 +28,7 @@ words("attack","공격/공격해/저거 쳐/저거 공격/대상 공격")
 words("follow","따라와/따라오기/따라오기 켜/따라 와요")
 words("followOff","따라오기 꺼/따라오지 마/따라오기 해제")
 words("flee","후퇴/후퇴해/후퇴 켜")
-words("fleeOff","후퇴 꺼/후퇴 해제")
+words("fleeOff","후퇴 꺼/후퇴 해제/후퇴 취소/후퇴 끝")
 words("aggro","선공 켜/공격 태세 켜")
 words("aggroOff","선공 꺼/공격 태세 꺼/선공 해제")
 words("party","파티 관리/봇 관리")
@@ -66,7 +61,7 @@ words("noTarget","탱만 계속 힐해")
 words("noToggle","이 주문 자동 사용 꺼/다시 켜")
 words("roleOnly","탱만 공격/방어 담당 먼저 쳐/딜러만 공격/힐러만 후퇴/딜러만 선공 꺼/힐러만 따라와")
 words("food","법사님 식탁 좀/물빵 깔아줘/법사님 빵 만들어줘")
-words("healing","나 힐/나 힐 좀/탱커 힐/단일힐/큰 힐/회개/파티힐/광역힐/보호막 좀/고치 줘/힐러 외생기/탱 살려")
+words("healing","살려줘/살려 줘/나 살려줘/나 힐/나 힐 좀/탱커 힐/단일힐/큰 힐/회개/파티힐/광역힐/보호막 좀/고치 줘/힐러 외생기/탱 살려")
 words("revive","사제님 부활/부활 좀/전부 줘/전투부활")
 words("dispel","해제해/디버프 풀어/적 버프 지워/마훔/대무/대규모 무효화")
 words("interrupt","법사 차단/킥/짤/펫 차단/주문 잠금")
@@ -76,12 +71,14 @@ words("utility","자극 줘/환기 써/블러드/영웅심/시간 왜곡/생석 
 local recent={}
 local lastKey,lastAt
 function B.party(event,text,who,guid,line)
-    if not L.supported() or not B.db or B.db.link==false or not guid or guid~=UnitGUID("player") then return end
-    if type(text)~="string" or #text>96 or text:find("[|\r\n]") then return end
+    if not L.supported() or not B.db or not guid or guid~=UnitGUID("player") then return end
+    if type(text)~="string" or #text>200 or text:find("[|\r\n]") then return end
     if not who or who:match("^[^%-]+")~=UnitName("player") then return end
     local k=text:gsub("%s+",""):gsub("[!.]+$","")
     local kind=intents[k]
-    if not kind then return end
+    -- Fixed command words stay commands. Everything else is talk and never becomes a command.
+    if not kind then if B.chat then B.chat(text,event) end;return end
+    if B.db.link==false then return end
     local t=GetTime()
     for id,seen in pairs(recent) do if t-seen>10 then recent[id]=nil end end
     local route=event:gsub("_LEADER$","")

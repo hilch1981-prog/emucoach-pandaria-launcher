@@ -2,8 +2,26 @@
 local addon=...
 local L=EmuCoachBotLocale81
 L.owners[addon]=true
+-- EmuCoach 8.1 sends player GUIDs with a 0x07000000 high word on the
+-- Korean realm. Parse only the low word as a number (Lua 5.1 doubles).
+-- Keep old zero-prefix clients working without accepting creature GUIDs.
+if not L.playerID then
+    function L.playerID(guid)
+        if type(guid)~="string" or #guid>18 then return end
+        local high,low=guid:match("^0[xX](%x*)(%x%x%x%x%x%x%x%x)$")
+        if not high or not (high:match("^0*$") or high=="07000000" or high=="7000000") then return end
+        return tonumber(low,16)
+    end
+    function L.bot(guid,name)
+        local people=type(BotChatKRDB)=="table" and BotChatKRDB.human
+        if type(people)=="table" and type(name)=="string" and people[name:match("^[^%-]+") or ""] then return false end
+        local id=L.playerID(guid)
+        return id~=nil and id>=400000000 and id<400100000
+    end
+end
 if L.active then return end
 L.active=true
+L.menuRevision=2
 
 local function supported()
     local v,b,_,i=GetBuildInfo()
@@ -11,14 +29,6 @@ local function supported()
 end
 L.supported=supported
 
--- Player GUID, not a creature GUID with a similar low word. A name is never proof.
-function L.bot(guid,name)
-    local people=type(BotChatKRDB)=="table" and BotChatKRDB.human
-    if type(people)=="table" and type(name)=="string" and people[name:match("^[^%-]+") or ""] then return false end
-    if type(guid)~="string" or not guid:match("^0[xX]0*%x%x%x%x%x%x%x%x$") or #guid>18 then return false end
-    local id=tonumber(guid:sub(-8),16)
-    return id and id>=400000000 and id<400100000
-end
 
 local defaults={}
 function L.settings()
@@ -81,6 +91,8 @@ local function lookup(k,context)
     end
 end
 local function stateOf(body)
+    local gear,mode=body:match("^(.-)%s+(%a+)$")
+    if gear and key(gear)=="pvp gear" and states[key(mode)] then return gear," ("..states[key(mode)]..")" end
     local label,start,word,finish=body:match("^(.-)%s*(|c%x%x%x%x%x%x%x%x)%((%a+)%)%s*(|r)$")
     if label and states[key(word)] then return label," "..start.."("..states[key(word)]..")"..finish end
     local head,s=body:match("^(.-)%s*%((.-)%)$")
@@ -133,7 +145,7 @@ function L.preview()
     local rows={}
     local data=L.settings().missing
     if type(data)~="table" then return "" end
-    local owner=L.owners.MoP_BotControl_KR and "봇 제어 1.3.0" or "봇 대화 5.2.0"
+    local owner=L.owners.MoP_BotControl_KR and "봇 제어 1.5.1" or "봇 대화 5.3.0"
     for k,n in pairs(data) do
         rows[#rows+1]=owner.." · "..k.." · "..n.."회"
     end
@@ -162,6 +174,14 @@ local expected={
     [".bots control attack"]="attack",[".bots addRoleBotsToGroup"]="invite"
 }
 local waiting,active,lastDraw,systemUntil,systemTag,systemTarget
+-- Order of menu events, for finding a missed translation. Fixed words and counts only.
+local function trace(what)
+    local db=L.settings()
+    local log=type(db.trace)=="table" and db.trace or {}
+    db.trace=log
+    log[#log+1]=("%.2f %s w=%s a=%s"):format(GetTime(),what,waiting and waiting.kind or "-",active and active.kind or "-")
+    while #log>80 do table.remove(log,1) end
+end
 function L.reset()
     waiting,active,lastDraw=nil,nil,nil
 end
@@ -169,12 +189,13 @@ function L.observe(cmd,channel)
     if channel~="SAY" or not supported() or type(cmd)~="string" or not cmd:match("^%.bots ") then return end
     L.reset()
     local kind=requests[cmd]
-    systemTag=expected[cmd]
+    systemTag=expected[cmd] or cmd:match("^%.bots control botcast ") and "cast" or nil
     systemTarget=systemTag=="attack" and UnitName("target") or nil
     systemUntil=(kind or systemTag) and GetTime()+6 or nil
-    if kind then waiting={kind=kind,expires=GetTime()+8} end
+    if kind then waiting={kind=kind,expires=GetTime()+8,bot=kind=="selected" and UnitGUID("target") or nil} end
 end
 local function follow(i)
+    trace("pick "..tostring(i))
     -- Blizzard repeats SelectGossipOption after the user accepts a popup.
     if waiting and waiting.pick==i and GetTime()<=waiting.expires then return end
     if not active or GetTime()>active.expires then L.reset();return end
@@ -182,10 +203,15 @@ local function follow(i)
     if not k then L.reset();return end
     local kind=active.kind
     if k=="development" then kind="advanced"
-    elseif k=="party management" then kind="party"
+    elseif k=="party management" then kind="role"
     elseif k:match(" by spec$") or k=="talent management" then kind="spec"
-    elseif k=="back" then kind=active.parent or kind end
-    waiting={kind=kind,expires=GetTime()+8,npc=active.npc,child=true,parent=active.kind,pick=i,label=k}
+    elseif k=="back" then kind=kind=="role" and "party" or active.parent or kind end
+    if L.onPick then L.onPick(active.kind,k,active.bot,active.role) end
+    local role=active.role
+    if active.kind=="role" and kind=="spec" then role=k end
+    if kind~="spec" then role=nil end
+    waiting={kind=kind,expires=GetTime()+8,npc=active.npc,child=true,parent=kind==active.kind and active.parent or active.kind,
+        pick=i,label=k,bot=active.bot,role=role}
     active,lastDraw=nil,nil
     systemUntil=GetTime()+6
 end
@@ -194,16 +220,60 @@ local function safeOptions()
     local ok,items=pcall(function() return {GetGossipOptions()} end)
     if ok and #items>0 and #items%2==0 then return items end
 end
-local function draw()
-    if not (waiting or active) or not supported() then return end
-    local req=waiting or active
-    local redraw=not waiting
+-- The window title of a bot menu is the player, or a bot. Its options are then
+-- enough to know the page, however it was opened and whatever closed before it.
+local function recognize(options)
+    local npc,name=UnitGUID("npc"),UnitName("npc")
+    local own=(npc and (npc==UnitGUID("player") or L.bot(npc,name))) or (name and name==UnitName("player"))
+    if npc and not own then return end
+    local best,top,most
+    for _,kind in ipairs({"party","role","selected","spec","advanced"}) do
+        local known,hits,seen=0,0,{}
+        for n=1,#options,2 do
+            local ko,k,group=L.translate(options[n],kind)
+            if ko then
+                known=known+1
+                if not seen[k] and (group==kind or (kind=="spec" and group=="class")) then seen[k]=true;hits=hits+1 end
+            end
+        end
+        if (own and hits>0 or hits>4 and known==#options/2) and (not best or hits>top or hits==top and known>most) then
+            best,top,most=kind,hits,known
+        end
+    end
+    return best
+end
+local function paint(options,translations,kind)
+    local changed=0
+    if L.legacy() or not GossipFrame then return changed end
+    local bound=math.min((GossipFrame.buttonIndex or 1)-1,NUMGOSSIPBUTTONS or 32)
+    for i=1,bound do
+        local b=_G["GossipTitleButton"..i]
+        if b and b.type=="Gossip" and b.GetID then
+            local id=b:GetID()
+            local original=type(id)=="number" and options[2*id-1]
+            if original and translations[id] and b:GetText()==original then
+                local new=formatted(original,translations[id])
+                if new~=original then
+                    b:SetText(new);changed=changed+1
+                    if GossipResize then GossipResize(b) end
+                end
+            end
+        end
+    end
+    if GossipGreetingText and GossipGreetingText.GetText then
+        local s=GossipGreetingText:GetText()
+        local ko=L.translate(s,kind)
+        if ko and formatted(s,ko)~=s then GossipGreetingText:SetText(formatted(s,ko)) end
+    end
+    return changed
+end
+local function attempt(req,redraw,options)
     local target=UnitGUID("npc")
-    if GetTime()>req.expires or (req.npc and target~=req.npc) then L.reset();return end
-    local options=safeOptions()
-    if not options then L.reset();return end
+    if GetTime()>req.expires or (req.npc and target~=req.npc) or
+       (req.closed and target and target~=req.npc and target~=UnitGUID("player")) or
+       (req.bot and req.bot~=UnitGUID("target")) then return end
     local fingerprint=table.concat(options,"\001")
-    if redraw and req.fingerprint~=fingerprint then L.reset();return end
+    if redraw and req.fingerprint~=fingerprint then return end
     local count,seen,keys,translations,summary=0,{},{},{},{}
     for n=1,#options,2 do
         local i=(n+1)/2
@@ -215,9 +285,10 @@ local function draw()
             end
         end
     end
-    if count<(req.child and 1 or 2) then L.reset();return end
+    local emptyTalent=req.child and req.label=="talent management" and #options==2 and keys[1]=="back"
+    if count<(req.child and 1 or 2) and not emptyTalent then return end
     active={kind=req.kind,keys=keys,expires=redraw and req.expires or GetTime()+90,npc=target,
-        child=req.child,parent=req.parent,fingerprint=fingerprint}
+        child=req.child,parent=req.parent,fingerprint=fingerprint,translations=translations,bot=req.bot,role=req.role,label=req.label}
     waiting=nil
     local legacy=L.legacy()
     for n=1,#options,2 do
@@ -225,37 +296,41 @@ local function draw()
         if ko then summary[#summary+1]=formatted(options[n],ko)
         elseif not redraw then missing(labels[req.kind],options[n]) end
     end
-    if not legacy and GossipFrame then
-        local bound=math.min((GossipFrame.buttonIndex or 1)-1,NUMGOSSIPBUTTONS or 32)
-        for i=1,bound do
-            local b=_G["GossipTitleButton"..i]
-            if b and b.type=="Gossip" and b.GetID then
-                local id=b:GetID()
-                local original=type(id)=="number" and options[2*id-1]
-                if original and translations[id] and b:GetText()==original then
-                    local new=formatted(original,translations[id])
-                    if new~=original then
-                        b:SetText(new)
-                        if GossipResize then GossipResize(b) end
-                    end
+    local changed=paint(options,translations,req.kind)
+    if not redraw and not legacy and GossipGreetingText and GossipGreetingText.GetText then
+        local s=GossipGreetingText:GetText()
+        if s and s~=UnitName("npc") and s:find("%a") and not L.translate(s,req.kind) then missing("인사말",s) end
+    end
+    lastDraw=GetTime()
+    if L.onMenu and not redraw and not req.found then
+        local flags={}
+        if req.kind=="selected" and req.bot then
+            for i,k in pairs(keys) do
+                if k=="aggressive" or k=="follow" or k=="flee" then
+                    local plain=options[2*i-1]:lower():gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r","")
+                    local value=plain:match("%((%a+)%)%s*$")
+                    if value=="on" or value=="off" then flags[k]=value=="on" end
                 end
             end
         end
-        if GossipGreetingText and GossipGreetingText.GetText then
-            local s=GossipGreetingText:GetText()
-            local ko=L.translate(s,req.kind)
-            if ko then GossipGreetingText:SetText(formatted(s,ko))
-            elseif not redraw and s and s~=UnitName("npc") then missing("인사말",s) end
-        end
+        L.onMenu(req.kind,summary,legacy,req.bot,flags)
     end
-    lastDraw=GetTime()
-    if L.onMenu and not redraw then L.onMenu(req.kind,summary,legacy) end
+    if not redraw or changed>0 then trace((req.found and "found " or "drawn ")..changed.."/"..#options/2) end
+    return true
+end
+local function draw()
+    if not supported() then return end
+    local options=safeOptions()
+    if options and (waiting or active) and attempt(waiting or active,not waiting,options) then return end
+    if waiting or active then trace("missed");L.reset() end
+    local kind=options and recognize(options)
+    if kind then attempt({kind=kind,expires=GetTime()+90,child=true,found=true},false,options) end
 end
 if GossipFrameOptionsUpdate then hooksecurefunc("GossipFrameOptionsUpdate",draw) end
 if SelectGossipOption then hooksecurefunc("SelectGossipOption",follow) end
 hooksecurefunc("SendChatMessage",L.observe)
 local function popup(which,id,message)
-    if L.legacy() or not StaticPopup_Visible or not supported() or not waiting or waiting.pick~=id then return end
+    if L.legacy() or not StaticPopup_Visible or not supported() or not waiting or waiting.closed or waiting.pick~=id then return end
     if GetTime()>waiting.expires or (waiting.npc and UnitGUID("npc")~=waiting.npc) then L.reset();return end
     local name,dialog=StaticPopup_Visible(which)
     if not dialog or dialog.data~=id then return end
@@ -274,13 +349,51 @@ local function popup(which,id,message)
         if StaticPopup_Resize then StaticPopup_Resize(dialog,which) end
     elseif not ko then missing("확인창",raw,which) end
 end
+-- Another redraw or a late event can put the English text back, so keep checking
+-- while the window is visible. It only relabels; options are never selected here.
+local skipped
+if GossipFrame then
+    local due=0
+    CreateFrame("Frame",nil,GossipFrame):SetScript("OnUpdate",function(_,dt)
+        due=due-dt
+        if due>0 then return end
+        due=.1
+        if not supported() or waiting and GetTime()<=waiting.expires then return end
+        local options=safeOptions()
+        if not options then return end
+        local fingerprint=table.concat(options,"\001")
+        if active and active.fingerprint==fingerprint then
+            active.expires=GetTime()+90
+            local n=paint(options,active.translations,active.kind)
+            if n>0 then trace("repaired "..n) end
+        elseif skipped~=fingerprint then
+            draw()
+            skipped=not active and fingerprint or nil
+        end
+    end)
+end
 local watcher=CreateFrame("Frame")
 for _,e in ipairs({"GOSSIP_SHOW","GOSSIP_CLOSED","GOSSIP_CONFIRM","GOSSIP_ENTER_CODE","GOSSIP_CONFIRM_CANCEL","PLAYER_ENTERING_WORLD"}) do watcher:RegisterEvent(e) end
 watcher:SetScript("OnEvent",function(_,e,...)
+    if e~="PLAYER_ENTERING_WORLD" then trace(e) end
+    -- 18414 reports this inside every SelectGossipOption call, before our post-hook.
+    -- Treating it as a cancelled menu lost the page the player had just used.
+    if e=="GOSSIP_CONFIRM_CANCEL" then return end
     if e=="GOSSIP_CONFIRM" or e=="GOSSIP_ENTER_CODE" then popup(e,...);return end
+    -- This core sends CLOSE followed by SHOW even for a child page. Keep
+    -- only a known, explicitly selected transition for a short round trip.
+    -- GossipFrame's OnHide then calls CloseGossip, so the event arrives twice.
+    if e=="GOSSIP_CLOSED" and waiting and waiting.child then
+        if not waiting.closed then
+            waiting.closed=true
+            waiting.expires=math.min(waiting.expires,GetTime()+2)
+        end
+        return
+    end
     if e=="GOSSIP_SHOW" then
-        if waiting then draw()
-        elseif active and lastDraw and GetTime()-lastDraw>.1 then L.reset() end
+        skipped=nil
+        if not waiting and active and lastDraw and GetTime()-lastDraw>.1 then L.reset() end
+        if waiting or not active then draw() end
     else L.reset() end
 end)
 
@@ -290,6 +403,9 @@ local errors={
     ["you do not have access to that command."]="이 명령을 사용할 권한이 없습니다.",
     ["there is no such command."]="지원하지 않는 명령입니다.",
     ["there is no such subcommand."]="지원하지 않는 세부 명령입니다.",
+    ["incorrect syntax."]="대상과 봇 명령을 확인하세요.",
+    ["incorrect syntax"]="대상과 봇 명령을 확인하세요.",
+    ["incorrect values."]="봇이 배우지 않았거나 지금 쓸 수 없는 주문입니다.",
     ["invalid argument"]="입력값이 올바르지 않습니다.",
     ["invalid target/source selection."]="대상을 올바르게 선택하세요.",
     ["player not found or is not in a group"]="플레이어를 찾지 못했거나 파티에 속하지 않았습니다.",
@@ -318,6 +434,16 @@ function L.response(msg,system)
     if n then return a..n.." 공격!"..z,"attack",n end
     n=b:match("^Inviting (.+) to group$")
     if n then return a..n.." 님을 파티에 초대할게요."..z,"invite",n end
+    n=b:match("^loaded (%d+) actions from the db$")
+    if n then return a.."행동 "..n.."개를 불러왔어요."..z,"loaded" end
+    -- Movement reports end in zone numbers or coordinates: keep those.
+    for _,v in ipairs(L.route) do
+        if k:sub(1,#v[1])==v[1] then
+            local rest={}
+            for x in b:sub(#v[1]+1):gmatch("%-?%d[%d%.]*") do rest[#rest+1]=x end
+            return a..v[2]..(#rest>0 and " ("..table.concat(rest,", ")..")" or "")..z,"route"
+        end
+    end
 end
 L.events={"CHAT_MSG_WHISPER","CHAT_MSG_SAY","CHAT_MSG_YELL","CHAT_MSG_PARTY","CHAT_MSG_PARTY_LEADER",
     "CHAT_MSG_RAID","CHAT_MSG_RAID_LEADER","CHAT_MSG_INSTANCE_CHAT","CHAT_MSG_INSTANCE_CHAT_LEADER","CHAT_MSG_SYSTEM"}
@@ -330,3 +456,39 @@ local function filter(_,e,m,who,...)
     return false
 end
 for _,e in ipairs(L.events) do ChatFrame_AddMessageEventFilter(e,filter) end
+-- Speech bubbles are unnamed WorldFrame children that ignore the chat filters.
+-- Relabel only the exact sentence that a party bot has just said.
+if WorldFrame then
+    local said,untilAt,due={},0,0
+    local function relabel(...)
+        for i=1,select("#",...) do
+            local f=select(i,...)
+            local back=not f:GetName() and f:IsShown() and f.GetBackdrop and f:GetBackdrop()
+            if back and type(back.bgFile)=="string" and back.bgFile:find("ChatBubble",1,true) then
+                for n=1,f:GetNumRegions() do
+                    local r=select(n,f:GetRegions())
+                    local ko=r:GetObjectType()=="FontString" and said[r:GetText() or ""]
+                    if ko then
+                        r:SetText(ko)
+                        -- The bubble was sized for the English text.
+                        if r.GetStringWidth then r:SetWidth(math.max(r:GetWidth(),math.min(r:GetStringWidth()+4,300))) end
+                    end
+                end
+            end
+        end
+    end
+    local bubbles=CreateFrame("Frame")
+    for _,e in ipairs({"CHAT_MSG_SAY","CHAT_MSG_YELL","CHAT_MSG_PARTY","CHAT_MSG_PARTY_LEADER"}) do bubbles:RegisterEvent(e) end
+    bubbles:SetScript("OnEvent",function(_,_,m,who,...)
+        if not supported() or L.legacy() or L.settings().replies==false or not L.bot(select(10,...),who) then return end
+        local ko=L.response(m,false)
+        if not ko then return end
+        if GetTime()>untilAt then said={} end
+        said[m]=ko;untilAt=GetTime()+2;due=0
+    end)
+    bubbles:SetScript("OnUpdate",function(_,dt)
+        if GetTime()>untilAt then return end
+        due=due-dt
+        if due<=0 then due=.05;relabel(WorldFrame:GetChildren()) end
+    end)
+end

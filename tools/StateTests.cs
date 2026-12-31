@@ -1404,11 +1404,11 @@ partial class ReleaseTests {
     controlStep.Installed=BotPair.Control;
     Test(BotPair.Guide(pair).Contains("봇 대화")&&BotPair.Guide(pair).Contains("공쳇"),"offer absent chat without automatic install");
     chatStep.Installed=new Version(5,1,4);
-    Test(BotPair.Guide(pair).Contains("5.2.0"),"explain missing bridge when chat lags");
+    Test(BotPair.Guide(pair).Contains("5.3.0"),"explain missing bridge when chat lags");
     chatStep.Installed=BotPair.Chat;
     Test(BotPair.Guide(pair).Contains("게임 안에서")&&BotPair.Detail(ctrlChannel,pair).Contains("확인할 수 없습니다"),"file state is distinct from in-game enablement");
     Test(BotPair.Prefer(talkChannel,new Version(5,1,4),BotPair.Chat)&&BotPair.Prefer(ctrlChannel,null,BotPair.Control),"prefer newer embedded bot files offline");
-    Test(!BotPair.Prefer(ctrlChannel,BotPair.Control,BotPair.Control)&&!BotPair.Prefer(talkChannel,new Version(5,2,1),BotPair.Chat),"never shadow same or newer signed cache");
+    Test(!BotPair.Prefer(ctrlChannel,BotPair.Control,BotPair.Control)&&!BotPair.Prefer(talkChannel,new Version(5,3,1),BotPair.Chat),"never shadow same or newer signed cache");
     Test(!BotPair.Has(E81Channel.For("gm"))&&BotPair.Prefer(E81Channel.For("gm"),new Version(1,2,1),new Version(1,2,2))&&!BotPair.Prefer(E81Channel.For("ko"),null,BotPair.Chat),"bot pair handling isolated from other channels");
     WorldShutdownTests();
     FreshDatabaseTests(path);

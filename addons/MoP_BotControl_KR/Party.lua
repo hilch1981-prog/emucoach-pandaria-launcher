@@ -23,11 +23,59 @@ local function record(unit)
     local player=UnitIsUnit("player",unit)
     local power=UnitPowerType(unit)
     local m={unit=unit,role=C.roles[role] and role or "NONE",class=C.className[token] or "미확인",
-        name=name or "이름 미확인",guid=guid,bot=L.bot(guid,name),me=player,
+        name=name or "이름 미확인",guid=guid,token=token,level=UnitLevel(unit),bot=L.bot(guid,name),me=player,
         offline=not UnitIsConnected(unit),dead=UnitIsDeadOrGhost(unit),combat=UnitAffectingCombat(unit),
         hp=pct(UnitHealth(unit),UnitHealthMax(unit)),mana=power==0,unknownPower=power==nil}
     if m.mana then m.mp=pct(UnitPower(unit,0),UnitPowerMax(unit,0)) end
     return m
+end
+-- This realm can report role NONE for every slot, including a just-added
+-- bot. Keep the last unambiguous manual choice for this roster only.
+local hints,pending={},nil
+local choice={["add tank"]="TANK",["add healer"]="HEALER",["add dps"]="DAMAGER",
+    ["tank by spec"]="TANK",["healer by spec"]="HEALER",["dps by spec"]="DAMAGER"}
+function L.onPick(kind,k,bot,branch)
+    pending=nil
+    if kind=="selected" and bot and C.forgetFlags then C.forgetFlags(bot) end
+    local role
+    if kind=="role" and k:match("^add ") then role=choice[k]
+    elseif kind=="spec" and L.spec[k] then role=choice[branch] end
+    if not role then return end
+    local s=C.snapshot()
+    if s.block or s.n>=5 then return end
+    local prior={}
+    for _,m in ipairs(s.rows) do
+        if not m.guid then return end
+        prior[m.guid]=true
+    end
+    pending={prior=prior,role=role,count=s.n,untilAt=GetTime()+5}
+end
+local function applyRoles(s)
+    local present,fresh={},{}
+    for _,m in ipairs(s.rows) do
+        if m.guid then
+            present[m.guid]=true
+            if pending and not pending.prior[m.guid] then fresh[#fresh+1]=m end
+        end
+    end
+    for guid in pairs(hints) do if not present[guid] then hints[guid]=nil end end
+    if pending then
+        if s.block or GetTime()>pending.untilAt or s.n<pending.count or s.n>pending.count+1 then
+            pending=nil
+        elseif #fresh>0 then
+            local m=fresh[1]
+            if #fresh==1 and s.n==pending.count+1 and m.bot and not m.me then
+                local intact=true
+                for guid in pairs(pending.prior) do if not present[guid] then intact=false end end
+                if intact then hints[m.guid]=pending.role end
+            end
+            pending=nil
+        end
+    end
+    for _,m in ipairs(s.rows) do
+        if m.guid and (not m.bot or m.role~="NONE") then hints[m.guid]=nil end
+        if m.bot and hints[m.guid] then m.role=hints[m.guid];m.inferred=true;s.inferred=true end
+    end
 end
 local function inspect(s,m)
     local list={}
@@ -62,7 +110,7 @@ function C.snapshot()
     local raid=IsInRaid() and true or false
     local n=raid and GetNumGroupMembers() or (GetNumSubgroupMembers()+1)
     local inst,home=grouped(LE_PARTY_CATEGORY_INSTANCE),grouped(LE_PARTY_CATEGORY_HOME)
-    local s={kind=kind,raid=raid,n=n,inst=inst,overlap=inst and home,leader=UnitIsGroupLeader("player"),
+    local s={kind=kind,raid=raid,n=n,inst=inst,overlap=inst and home,leader=UnitIsGroupLeader("player"),bots=0,
         zone=inside and (title or areas[kind]) or (GetRealZoneText() or "필드"),
         area=areas[kind] or "기타 지역",rows={},counts={TANK=0,HEALER=0,DAMAGER=0,NONE=0},classes={},reasons={}}
     if s.overlap then s.block="일반 파티와 인스턴스 파티가 겹칩니다."
@@ -75,6 +123,10 @@ function C.snapshot()
         local m=record(u)
         ids[#ids+1]=m.guid or "?"..u
         s.rows[i]=m
+    end
+    applyRoles(s)
+    for _,m in ipairs(s.rows) do
+        if m.bot and not m.me and not m.offline then s.bots=s.bots+1 end
         s.counts[m.role]=s.counts[m.role]+1
         s.classes[m.class]=(s.classes[m.class] or 0)+1
         inspect(s,m)
@@ -85,12 +137,12 @@ function C.snapshot()
     if C.group~=s.id then
         C.group=s.id
         C.rest=nil;C.manaWait=nil;C.reported=nil
-        if C.cancel then C.cancel() end
     end
     if C.rest then table.insert(s.reasons,1,"휴식 중 · 재개를 누르세요.") end
     if not C.rest and #s.reasons>0 then s.lacking=true end
     local count=s.counts
     s.summary=("방어 %d   치유 %d   공격 %d   미지정 %d"):format(count.TANK,count.HEALER,count.DAMAGER,count.NONE)
+    if s.inferred then s.summary=s.summary.."  ·  선택 기준 포함" end
     s.wait=s.block or (n<2 and "파티를 먼저 구성하세요.") or s.reasons[1]
     return s
 end
@@ -113,7 +165,6 @@ function C.brief(s)
     return s.reasons[1]..(n>1 and " 외 "..(n-1).."건" or "")
 end
 function C.pause(key,s)
-    C.cancel()
     if key=="rest" then
         C.rest=true
         C.notice("휴식 중 · 새 공격 요청을 보류합니다. 이미 시작한 전투는 계속될 수 있습니다.")

@@ -5,7 +5,10 @@ local amber="|cffffd682"
 local green="|cff83e1cb"
 local pale="|cffaec5d1"
 local warn="|cffffa778"
-local W,H=532,456
+local W=340
+-- Each tab is only as tall as its content. The top edge stays where it is.
+local heights={party=306,dungeon=344,plan=298,bots=344,history=318,settings=349}
+local H=349
 local function rect(f,x,y,w,h,r,g,b,a,layer)
     local t=f:CreateTexture(nil,layer or "BACKGROUND")
     t:SetPoint("TOPLEFT",x,-y);t:SetSize(w,h)
@@ -19,10 +22,58 @@ local function text(f,x,y,w,h,s,font)
     t:SetText(s or "")
     return t
 end
-local function bar(f,x,y,w) rect(f,x,y,w,1,.38,.51,.54,.55,"BORDER") end
-local function block(f,x,y,w,h)
-    rect(f,x,y,w,h,.076,.13,.16,.96,"BORDER")
-    rect(f,x,y,3,h,.31,.7,.64,1,"ARTWORK")
+-- Only art that ships with the 18414 client: released launchers accept Lua
+-- and TOC files in an addon package, so no image may be added here.
+local WHITE="Interface\\Buttons\\WHITE8X8"
+local art={
+    plus="Interface\\PaperDollInfoFrame\\Character-Plus",
+    gear="Interface\\Buttons\\UI-OptionsButton",
+    target="Interface\\Minimap\\Tracking\\Target",
+    swords={"Interface\\CharacterFrame\\UI-StateIcon",.5,1,0,.49},
+    alert="Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew",
+    on="Interface\\COMMON\\Indicator-Green",off="Interface\\COMMON\\Indicator-Red",
+    ask="Interface\\COMMON\\Indicator-Yellow",unknown="Interface\\COMMON\\Indicator-Gray",
+    locked="Interface\\Buttons\\LockButton-Locked-Up",unlocked="Interface\\Buttons\\LockButton-Unlocked-Up",
+    TANK={"Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES",0,19/64,22/64,41/64},
+    HEALER={"Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES",20/64,39/64,1/64,20/64},
+    DAMAGER={"Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES",20/64,39/64,22/64,41/64},
+    NONE="Interface\\RAIDFRAME\\ReadyCheck-Waiting",
+}
+local function picture(t,key)
+    if t.key==key then return end
+    t.key=key
+    local a=art[key]
+    if type(a)=="table" then t:SetTexture(a[1]);t:SetTexCoord(a[2],a[3],a[4],a[5])
+    else t:SetTexture(a);t:SetTexCoord(0,1,0,1) end
+end
+local function icon(f,x,y,size,key)
+    local t=f:CreateTexture(nil,"OVERLAY")
+    t:SetSize(size,size);t:SetPoint("TOPLEFT",x,-y)
+    picture(t,key)
+    return t
+end
+local function skin(f,bg,edge,size)
+    f:SetBackdrop({bgFile=WHITE,edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=size or 12,
+        insets={left=3,right=3,top=3,bottom=3}})
+    f:SetBackdropColor(bg[1],bg[2],bg[3],bg[4] or 1)
+    f:SetBackdropBorderColor(edge[1],edge[2],edge[3],1)
+end
+local function shade(f,h,r,g,b,a)
+    local t=f:CreateTexture(nil,"ARTWORK")
+    t:SetPoint("TOPLEFT",3,-3);t:SetPoint("TOPRIGHT",-3,-3);t:SetHeight(h)
+    t:SetTexture(WHITE);t:SetGradientAlpha("VERTICAL",r,g,b,0,r,g,b,a)
+end
+C.ui={skin=skin,text=text}
+local function bar(f,x,y,w) rect(f,x,y,w,1,.38,.51,.54,.45,"ARTWORK") end
+-- Cards sit one level below the panel, so its text and buttons stay on top.
+local function block(f,x,y,w,h,accent)
+    local b=CreateFrame("Frame",nil,f)
+    b:SetPoint("TOPLEFT",x,-y);b:SetSize(w,h);b:SetFrameLevel(math.max(0,f:GetFrameLevel()-1))
+    skin(b,{.055,.105,.13,.96},{.24,.38,.43})
+    shade(b,h/2,.35,.75,.75,.07)
+    accent=accent or {.31,.7,.64}
+    rect(b,3,4,3,h-8,accent[1],accent[2],accent[3],1,"OVERLAY")
+    return b
 end
 local function frame(name,w,h,dx,dy)
     local f=CreateFrame("Frame",name,UIParent)
@@ -31,42 +82,56 @@ local function frame(name,w,h,dx,dy)
     f:SetFrameStrata("DIALOG")
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart",function(self)
-        if C.db and not C.db.locked and not C.edit then self:StartMoving() end
+        if not C.db or C.db.locked or C.edit then return end
+        if C.quickOn(self) and InCombatLockdown() then C.notice("창은 전투가 끝난 뒤에 옮기세요.");C.refresh();return end
+        self.moving=true;self:StartMoving()
     end)
     f:SetScript("OnDragStop",function(self)
+        if not self.moving then return end
+        self.moving=nil
         self:StopMovingOrSizing()
         if self.storage then
             local p,_,r,x,y=self:GetPoint()
+            if self.GetTop and self:GetTop() then
+                p,r,x,y="TOPLEFT","BOTTOMLEFT",self:GetLeft(),self:GetTop()
+                self:ClearAllPoints();self:SetPoint(p,UIParent,r,x,y)
+            end
             local d=self.storage
             d.point,d.relativePoint,d.x,d.y=p,r,x,y
+            self.home=nil
         end
+        C.syncQuick()
     end)
-    rect(f,0,0,w,h,.35,.44,.48,1)
-    rect(f,1,1,w-2,h-2,.029,.054,.072,.995,"BORDER")
-    rect(f,1,1,w-2,2,.83,.62,.29,1,"ARTWORK")
+    skin(f,{.024,.052,.068,.985},{.86,.68,.36},16)
     f:Hide()
     return f
 end
-local function button(f,x,y,w,h,label,fn,help)
+local function button(f,x,y,w,h,label,fn,help,pic)
     local b=CreateFrame("Button",nil,f)
     b:SetPoint("TOPLEFT",x,-y);b:SetSize(w,h)
-    local bg=rect(b,0,0,w,h,.11,.19,.235,1)
-    b.surfaces={bg,rect(b,0,h-1,w,1,.33,.51,.54,.75,"BORDER"),
-        rect(b,0,0,w,h,1,.8,.4,.16,"HIGHLIGHT")}
+    skin(b,{.11,.19,.235},{.27,.43,.48},10)
+    shade(b,h/2,.6,.85,.95,.09)
+    local glow=b:CreateTexture(nil,"HIGHLIGHT")
+    glow:SetPoint("TOPLEFT",3,-3);glow:SetPoint("BOTTOMRIGHT",-3,3);glow:SetTexture(1,.8,.4,.16)
     local font=b:CreateFontString(nil,"OVERLAY","GameFontHighlight")
-    font:SetPoint("CENTER");font:SetWidth(w-5);font:SetJustifyH("CENTER")
+    font:SetPoint("CENTER",pic and 9 or 0,0);font:SetJustifyH("CENTER")
+    if pic then
+        b.pic=icon(b,0,0,16,pic)
+        b.pic:ClearAllPoints();b.pic:SetPoint("RIGHT",font,"LEFT",-4,0)
+    else font:SetWidth(w-5) end
     b:SetFontString(font)
     b:SetNormalFontObject("GameFontHighlight")
     b:SetText(label)
     b:SetScript("OnClick",function(self)
-        if not self.reason then fn(self) end
+        if self.reason then C.notice(self.reason);C.refresh();return end
+        fn(self)
     end)
     b.info=help
     b:SetScript("OnEnter",function(self)
         local tip=type(self.info)=="function" and self.info(self) or self.info
         if not tip and not self.reason then return end
         GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
-        GameTooltip:AddLine(self:GetText(),1,.85,.5,true)
+        GameTooltip:AddLine(self.caption or self:GetText(),1,.85,.5,true)
         if type(tip)=="string" then GameTooltip:AddLine(tip,.86,.92,.96,true) end
         if self.reason then GameTooltip:AddLine(self.reason,1,.63,.4,true) end
         GameTooltip:Show()
@@ -75,140 +140,202 @@ local function button(f,x,y,w,h,label,fn,help)
     function b:paint(active,reason)
         if self.painted and self.active==active and self.reason==reason then return end
         self.painted=true;self.active=active;self.reason=reason
-        if reason then bg:SetTexture(.073,.105,.124,1);font:SetTextColor(.58,.64,.68)
-        elseif active then bg:SetTexture(.085,.32,.305,1);font:SetTextColor(1,.94,.77)
-        else bg:SetTexture(.11,.19,.235,1);font:SetTextColor(.95,.965,.98) end
+        -- "off" and "ask" keep a confirmed OFF and an unanswered request apart
+        -- from a plain button, whose state is not known.
+        local c=reason and {.05,.078,.093,.15,.21,.24,.5,.56,.6} or
+            active=="off" and {.27,.105,.10,.86,.42,.36,1,.84,.8} or
+            active=="ask" and {.20,.16,.07,.92,.70,.30,1,.90,.66} or
+            active and {.05,.33,.33,.38,.90,.84,1,.95,.80} or {.09,.165,.205,.27,.43,.48,.95,.965,.98}
+        b:SetBackdropColor(c[1],c[2],c[3],1);b:SetBackdropBorderColor(c[4],c[5],c[6],1)
+        font:SetTextColor(c[7],c[8],c[9])
+        if b.pic then b.pic:SetAlpha(reason and .35 or 1) end
+        if b.mark then if active then b.mark:Show() else b.mark:Hide() end end
     end
     return b
 end
+C.ui.button=button
 local function set(f,v) if f:GetText()~=v then f:SetText(v) end end
 local function visible(f,on) if on then f:Show() else f:Hide() end end
-local main=frame("MoPBotControlKRFrame",W,H,0,0)
-local mini=frame("MoPBotMini81",500,90,0,-180)
-local prompt=frame("MoPBotConfirm81",388,148,0,145)
-C.main,C.mini,C.prompt=main,mini,prompt
-prompt:SetFrameStrata("FULLSCREEN_DIALOG")
-text(prompt,14,8,360,21,"파티 대화  ·  10초 안에 직접 확인","GameFontNormal")
-local confirmTitle=text(prompt,14,31,360,24,nil,"GameFontNormalLarge")
-local confirmHelp=text(prompt,14,56,360,48,nil,"GameFontHighlightSmall")
-button(prompt,14,109,173,28,"요청 보내기",C.confirm):paint(true)
-button(prompt,193,109,180,28,"취소",C.cancel)
-function C.ask(title,scope,help)
-    set(confirmTitle,title.."   "..green..scope.."|r")
-    set(confirmHelp,help)
-    prompt:Show()
+local main=frame("MoPBotControlKRFrame",W,heights.party,0,0)
+local mini=frame("MoPBotMini81",W,56,0,-180)
+C.main,C.mini=main,mini
+local function resize(tab)
+    local h=heights[tab]
+    if main.high==h then return end
+    local row=C.quickRow()
+    -- Remember the place chosen by the player: clamping a tall tab to the
+    -- screen must not push the short one upwards.
+    if main.high and not main.home and main.GetTop and main:GetTop() then main.home={main:GetLeft(),main:GetTop()} end
+    if C.quickOn(main) and InCombatLockdown() then
+        -- The quick buttons may not move in a fight, so the bottom edge stays and the
+        -- top follows the tab. C.settle puts the top back afterwards.
+        local left,bottom=main:GetLeft(),main:GetBottom()
+        main:SetHeight(h+row);main.high=h
+        main:ClearAllPoints();main:SetPoint("BOTTOMLEFT",UIParent,"BOTTOMLEFT",left,bottom)
+        main.lifted=true
+        return
+    end
+    main:SetHeight(h+row);main.high=h
+    C.settle(true)
 end
-text(main,16,10,240,23,"봇 제어  "..pale.."·  1.3.0|r","GameFontNormalLarge")
-local linkLabel=text(main,212,11,145,22)
-local lockButton=button(main,362,9,56,26,"잠금",function() C.slash("잠금") end,"전체 창과 소형 바의 이동 잠금을 전환합니다.")
-button(main,423,9,54,26,"소형",function() C.view(true) end,"마지막 탭을 기억하고 즐겨찾기만 표시합니다.")
-button(main,482,9,36,26,"닫기",function() C.hide() end)
+function C.settle(force)
+    if main.home and (force or main.lifted) then
+        main:ClearAllPoints();main:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",main.home[1],main.home[2])
+    end
+    main.lifted=nil
+    C.syncQuick()
+end
+-- Last row of both windows, where Quick.lua lays its secure buttons.
+for _,f in ipairs({main,mini}) do
+    f.row=CreateFrame("Frame",nil,f)
+    f.row:SetPoint("BOTTOMLEFT",0,0);f.row:SetSize(W,34)
+    rect(f.row,8,0,W-16,1,.86,.68,.36,.45,"OVERLAY")
+    f.row.hint=text(f.row,12,4,W-24,24,"빠른 단추는 전투가 끝나면 나타납니다. 단축키는 쓸 수 있습니다.","GameFontDisableSmall")
+    f.row.hint:SetJustifyH("CENTER");f.row.hint:Hide()
+end
+local head=main:CreateTexture(nil,"ARTWORK")
+head:SetPoint("TOPLEFT",4,-4);head:SetSize(W-8,26);head:SetTexture(WHITE)
+head:SetGradientAlpha("VERTICAL",.05,.13,.16,.5,.10,.27,.30,.9)
+rect(main,5,30,W-10,1,.86,.68,.36,.55,"OVERLAY")
+for _,p in ipairs({{"TOPLEFT",1,-1},{"TOPRIGHT",-1,-1},{"BOTTOMLEFT",1,1},{"BOTTOMRIGHT",-1,1}}) do
+    for i=1,2 do
+        local t=main:CreateTexture(nil,"OVERLAY")
+        t:SetTexture(.93,.75,.42,.9);t:SetSize(i==1 and 11 or 1,i==1 and 1 or 11);t:SetPoint(p[1],p[2]*6,p[3]*6)
+    end
+end
+text(main,13,7,90,20,"봇 제어","GameFontNormal")
+local linkDot=icon(main,104,10,14,"unknown")
+local linkLabel=text(main,121,7,120,20,nil,"GameFontHighlightSmall")
+local lockButton=button(main,251,6,25,22,"",function() C.slash("잠금") end,"전체 창, 소형 바, 미니맵 아이콘의 이동 잠금을 전환합니다.","locked")
+lockButton.pic:ClearAllPoints();lockButton.pic:SetPoint("CENTER",0,0);lockButton.pic:SetSize(24,24)
+local small=button(main,279,6,25,22,"",function() C.view(true) end,"즐겨찾기만 있는 작은 막대로 바꿉니다.")
+small.caption="소형";rect(small,8,13,9,2,.95,.85,.6,1,"OVERLAY")
+local shut=button(main,307,6,25,22,"×",function() C.hide() end)
+shut.caption="닫기"
 local panels,tabs={},{}
-local order={"party","dungeon","plan","chat","history","settings"}
-local names={"파티","던전","구성","대화","내역","설정"}
+local order={"party","dungeon","bots","plan","history","settings"}
+local names={"파티","던전","상태","구성","내역","설정"}
 for i,tab in ipairs(order) do
     local value=tab
-    tabs[value]=button(main,14+(i-1)*85,43,79,30,names[i],function() C.open(value) end)
+    local b=button(main,8+(i-1)*54,34,54,24,names[i],function() C.open(value) end)
+    b.mark=rect(b,6,20,42,2,.96,.78,.42,1,"OVERLAY");b.mark:Hide()
+    tabs[value]=b
     local panel=CreateFrame("Frame",nil,main)
-    panel:SetPoint("TOPLEFT",14,-83);panel:SetSize(504,310)
+    panel:SetPoint("TOPLEFT",8,-62);panel:SetSize(324,heights[tab]-86)
+    panel:SetFrameLevel(main:GetFrameLevel()+3)
     panels[value]=panel;panel:Hide()
 end
-bar(main,14,396,504)
-local info=text(main,16,400,500,26)
-local note=text(main,16,427,500,19,nil,"GameFontHighlightSmall")
+local infoIcon=icon(main,11,0,14,"unknown")
+infoIcon:ClearAllPoints();infoIcon:SetPoint("BOTTOMLEFT",11,7)
+local info=text(main,0,0,302,18,nil,"GameFontHighlightSmall")
+info:ClearAllPoints();info:SetPoint("BOTTOMLEFT",29,5)
 local function help(id,s)
     local a=C.actions[id]
     return a.help.."\n적용 범위  "..C.range(id,s)..(C.db.commands and "\n"..a.cmd or "")
 end
 local controls={}
-local function action(f,x,y,w,id,label,dungeon)
+local function action(f,x,y,w,id,label,dungeon,pic,h)
     local a=C.actions[id]
-    local b=button(f,x,y,w,32,label or a.caption,function() C.send(id,dungeon) end,function() return help(id,C.snapshot()) end)
+    local b=button(f,x,y,w,h or 26,label or a.caption,function() C.send(id,dungeon) end,function() return help(id,C.snapshot()) end,pic)
+    if label=="켜기" or label=="끄기" or label=="끌어오기" then b.caption=a.caption end
     b.key,b.dungeon=id,dungeon;controls[#controls+1]=b
     return b
 end
+-- Most used first: whom it applies to, attack, the three switches.
 local party=panels.party
-block(party,0,0,504,61)
-local selected=text(party,13,4,480,25)
-local selectedReason=text(party,13,29,480,25,nil,"GameFontHighlightSmall")
-for i,id in ipairs({"add","party","selected"}) do action(party,(i-1)*170,70,164,id) end
-action(party,0,109,249,"attack")
-action(party,255,109,249,"pull")
-local partyState=text(party,3,146,500,24)
-bar(party,0,175,504)
-text(party,3,179,500,24,pale.."따라오기는 파티 전체에, 후퇴와 공격 태세는 선택에 따라 적용됩니다.|r","GameFontHighlightSmall")
-for i,id in ipairs({"follow","flee","aggro"}) do
-    action(party,(i-1)*170,208,164,id)
-    action(party,(i-1)*170,246,164,id.."Off")
+block(party,0,0,324,28,{.93,.75,.42})
+local selected=text(party,12,2,214,24,nil,"GameFontHighlightSmall")
+action(party,230,2,92,"selected",nil,nil,"target",24)
+action(party,0,31,324,"attack",nil,nil,"swords",32)
+-- The lamp and text show what the bots reported. The two buttons only ask.
+local toggles={}
+for i,v in ipairs({{"follow","따라오기"},{"flee","후퇴"},{"aggro","공격 태세"}}) do
+    local y=66+(i-1)*31
+    block(party,0,y,324,29)
+    local t={id=v[1],lamp=icon(party,74,y+7,15,"unknown"),label=text(party,91,y+2,121,25,nil,"GameFontHighlightSmall")}
+    text(party,12,y+2,62,25,v[2],"GameFontHighlightSmall")
+    t.on=action(party,214,y+2,53,v[1],"켜기",nil,nil,25)
+    t.off=action(party,269,y+2,53,v[1].."Off","끄기",nil,nil,25)
+    toggles[i]=t
 end
-local partyBottom=text(party,2,283,500,26,nil,"GameFontHighlightSmall")
+local chips={}
+for i,v in ipairs({{"TANK",.10,.19,.30,.36,.60,.88},{"HEALER",.07,.21,.13,.33,.72,.43},{"DAMAGER",.27,.10,.10,.85,.38,.34},{"NONE",.15,.16,.18,.50,.54,.58}}) do
+    local f=CreateFrame("Frame",nil,party)
+    f:SetPoint("TOPLEFT",(i-1)*82,-160);f:SetSize(78,23)
+    skin(f,{v[2],v[3],v[4]},{v[5],v[6],v[7]},10)
+    icon(f,5,4,15,v[1])
+    chips[v[1]]=text(f,23,1,53,21,nil,"GameFontHighlightSmall")
+end
+action(party,0,186,106,"add",nil,nil,"plus")
+action(party,109,186,106,"party",nil,nil,"gear")
+action(party,218,186,106,"pull","끌어오기")
 
 local dungeon=panels.dungeon
-local zone=text(dungeon,2,0,352,24,nil,"GameFontNormal")
+local zone=text(dungeon,3,0,216,22,nil,"GameFontNormalSmall")
 local roleIndex,page=0,1
-local roleBtn=button(dungeon,364,0,140,24,"역할 전체",function()
+local roleBtn=button(dungeon,224,0,100,22,"역할 전체",function()
     roleIndex=(roleIndex+1)%5;page=1;C.refresh()
 end,"표시하는 역할만 바꿉니다. 준비 검사에는 모든 파티원이 포함됩니다.")
-local counts=text(dungeon,2,25,500,20,nil,"GameFontHighlightSmall")
+local counts=text(dungeon,3,23,320,18,nil,"GameFontHighlightSmall")
 local rows={}
 for i=1,5 do
-    local y=48+(i-1)*31
-    rect(dungeon,0,y,504,29,.07,.13,.16,i%2==1 and .98 or .58,"BORDER")
-    rows[i]={text(dungeon,7,y,145,29),text(dungeon,155,y,100,29,nil,"GameFontHighlightSmall"),
-        text(dungeon,259,y,237,29,nil,"GameFontHighlightSmall")}
+    local y=43+(i-1)*24
+    rect(dungeon,0,y,324,23,.07,.13,.16,i%2==1 and .98 or .58,"BORDER")
+    rows[i]={text(dungeon,5,y,88,23,nil,"GameFontHighlightSmall"),text(dungeon,95,y,96,23,nil,"GameFontHighlightSmall"),
+        text(dungeon,193,y,130,23,nil,"GameFontHighlightSmall")}
 end
 local function flip(step) page=page+step;C.refresh() end
-button(dungeon,0,205,44,24,"이전",function() flip(-1) end)
-local counter=text(dungeon,53,205,61,24)
-button(dungeon,112,205,44,24,"다음",function() flip(1) end)
-local moreBtn=button(dungeon,163,205,155,24,"대기 사유",function() C.details() end,"숨겨진 행을 포함해 전체 대기 사유를 내 화면에 표시합니다.")
-local pause=button(dungeon,325,205,179,24,"휴식",function() C.pause(C.rest and "resume" or "rest",C.snapshot()) end)
-local wait=text(dungeon,2,233,500,38)
-action(dungeon,0,277,164,"attack","다음 전투",true)
-action(dungeon,170,277,164,"follow")
-action(dungeon,340,277,164,"party")
+local pager={button(dungeon,220,166,28,24,"<",function() flip(-1) end),text(dungeon,251,166,42,24,nil,"GameFontHighlightSmall"),
+    button(dungeon,296,166,28,24,">",function() flip(1) end)}
+local counter=pager[2]
+local moreBtn=button(dungeon,0,166,110,24,"대기 사유",function() C.details() end,"숨겨진 행을 포함해 전체 대기 사유를 내 화면에 표시합니다.")
+local pause=button(dungeon,113,166,104,24,"휴식",function() C.pause(C.rest and "resume" or "rest",C.snapshot()) end)
+local wait=text(dungeon,3,193,320,30,nil,"GameFontHighlightSmall")
+action(dungeon,0,226,130,"attack","다음 전투",true)
+action(dungeon,133,226,94,"follow")
+action(dungeon,230,226,94,"party")
 
 local plan=panels.plan
-text(plan,2,2,502,24,"선호 파티 구성","GameFontNormalLarge")
-text(plan,2,31,500,24,"본인 포함 목표 인원입니다. 봇 추가 메뉴에서 역할을 직접 골라 주세요.","GameFontHighlightSmall")
+text(plan,3,0,320,20,"본인 포함 목표 인원  "..pale.."·  봇 추가에서 역할을 직접 고르세요.|r","GameFontHighlightSmall")
 local needs={}
 for i=1,3 do
     local role=C.order[i]
-    local y=62+(i-1)*44
-    block(plan,0,y,504,38)
-    needs[i]=text(plan,13,y,350,38)
+    local y=23+(i-1)*31
+    block(plan,0,y,324,29)
+    icon(plan,11,y+6,17,role)
+    needs[i]=text(plan,33,y+1,205,27,nil,"GameFontHighlightSmall")
     local function change(n)
         C.db.plan[role]=math.max(0,math.min(5,C.db.plan[role]+n));C.refresh()
     end
-    button(plan,373,y+5,54,28,"−",function() change(-1) end)
-    button(plan,433,y+5,60,28,"+",function() change(1) end)
+    button(plan,246,y+2,37,25,"−",function() change(-1) end)
+    button(plan,285,y+2,37,25,"+",function() change(1) end)
 end
-local classBtn=button(plan,0,202,196,30,"선호 없음",function()
+local classBtn=button(plan,0,119,160,26,"선호 없음",function()
     C.db.prefer=C.db.prefer%#C.classes+1;C.refresh()
 end,"클릭할 때마다 선호 직업을 바꿉니다. /봇 선호 마법사처럼 입력해도 됩니다.")
-local classInfo=text(plan,207,202,294,30)
-local total=text(plan,2,236,500,34)
-button(plan,0,277,249,32,"기본 구성 복원",function() C.db.plan={TANK=1,HEALER=1,DAMAGER=3};C.db.prefer=1;C.refresh() end)
-action(plan,255,277,249,"add")
+local classInfo=text(plan,166,119,158,26,nil,"GameFontHighlightSmall")
+local total=text(plan,3,148,320,30,nil,"GameFontHighlightSmall")
+button(plan,0,181,160,28,"기본 구성 복원",function() C.db.plan={TANK=1,HEALER=1,DAMAGER=3};C.db.prefer=1;C.refresh() end)
+action(plan,163,181,161,"add",nil,nil,"plus",28)
 
 local history=panels.history
 local logPage=1
-text(history,2,0,500,28,"최근 요청   "..pale.."·   현재 접속 중 최대 12개만 보관|r","GameFontNormal")
+text(history,3,0,320,20,"최근 요청 최대 12개  "..pale.."·  접속 중에만 보관|r","GameFontHighlightSmall")
 local logs={}
 for i=1,6 do
-    local y=36+(i-1)*35
-    bar(history,0,y,504)
-    logs[i]={text(history,1,y+1,68,33,nil,"GameFontHighlightSmall"),text(history,75,y+1,166,33),
-        text(history,245,y+1,143,33,nil,"GameFontHighlightSmall"),text(history,391,y+1,112,33)}
+    local y=22+(i-1)*24
+    rect(history,0,y,324,23,.07,.13,.16,i%2==1 and .98 or .58,"BORDER")
+    logs[i]={text(history,4,y,52,23,nil,"GameFontHighlightSmall"),text(history,58,y,92,23,nil,"GameFontHighlightSmall"),
+        text(history,152,y,94,23,nil,"GameFontHighlightSmall"),text(history,248,y,75,23,nil,"GameFontHighlightSmall")}
 end
-text(history,1,246,500,30,"서버 응답은 행동 완료와 다를 수 있습니다. 자동 재시도는 하지 않습니다.","GameFontHighlightSmall")
-local logBtn=button(history,0,279,249,30,"이전 요청",function() logPage=3-logPage;C.refresh() end)
-button(history,255,279,249,30,"내역 비우기",function() C.history={};logPage=1;C.refresh() end)
+text(history,3,169,320,30,"응답은 행동 완료와 다를 수 있습니다. 자동으로 다시 보내지 않습니다.","GameFontHighlightSmall")
+local logBtn=button(history,0,203,160,26,"이전 요청",function() logPage=3-logPage;C.refresh() end)
+button(history,163,203,161,26,"내역 비우기",function() C.history={};logPage=1;C.refresh() end)
 
 local settings=panels.settings
 local opts={}
 local function option(i,fn,tip)
-    opts[i]=button(settings,((i-1)%2)*255,math.floor((i-1)/2)*38,249,32,"",function() fn();C.refresh() end,tip)
+    opts[i]=button(settings,((i-1)%2)*163,math.floor((i-1)/2)*27,161,25,"",function() fn();C.refresh() end,tip)
 end
 option(1,function()
     local v=L.settings().mode;C.slash(v=="both" and "원문" or v=="original" and "한글" or "병기")
@@ -218,60 +345,67 @@ option(3,function() C.db.commands=not C.db.commands end,"버튼 도움말에서 
 option(4,function() C.db.autoMini=not C.db.autoMini end,"전투를 시작할 때 전체 창을 소형으로 바꾸고 전투 후 복원합니다.")
 option(5,function() C.slash("크기 "..(C.db.scale<=.8 and 80 or math.floor(C.db.scale*100+.5)-5)) end)
 option(6,function() C.slash("크기 "..math.min(125,math.floor(C.db.scale*100+.5)+5)) end)
-option(7,function() C.slash("위치 초기화") end,"전체 창과 소형 바를 기본 위치로 되돌립니다.")
+option(7,function() C.slash("위치 초기화") end,"전체 창, 소형 바, 미니맵 아이콘을 기본 위치로 되돌립니다.")
 option(8,function() C.slash(L.settings().diagnostic and "진단 끄기" or "진단 켜기") end,"봇 메뉴의 미번역 문구 유형만 셉니다. 이름과 원문은 기록하지 않습니다.")
 option(9,function() C.preview() end,"선택한 내용을 복사하려면 Ctrl+C를 누르세요. 자동으로 전송하지 않습니다.")
 option(10,function() C.slash("진단 초기화") end)
-local function chat(s)
-    if BotChatKRBridge81 and BotChatKRBridge81.revision==1 then BotChatKRBridge81.options(s)
-    else C.notice("공쳇과 파티 대화는 봇 대화 5.2.0 이상을 켜야 사용할 수 있습니다.") end
-end
-option(11,function() chat("상태") end)
-option(12,function() chat("연동") end,"내 파티 대화를 인식할지 선택합니다. 행동 요청은 반드시 버튼으로 확인해야 합니다.")
-local settingInfo=text(settings,2,234,502,72,nil,"GameFontHighlightSmall")
-local function yn(b) return b and "켜짐" or "꺼짐" end
-local talk=panels.chat
-block(talk,0,0,504,69)
-local worldStatus=text(talk,13,3,477,40,nil,"GameFontHighlight")
-local talkStatus=text(talk,13,43,477,22,nil,"GameFontHighlightSmall")
-local talkButtons={}
-local talkTips={
-    "내 파티·인스턴스 대화를 읽어 확인창과 준비 안내를 표시합니다.",
-    "공쳇 가입 상태와 표시 탭을 확인합니다. 수동 퇴장 후에는 자동 참여도 다시 켭니다.",
-    "자동 참여를 꺼도 현재 참여 중인 채널에서는 나가지 않습니다.",
-    "내 화면의 봇 잡담만 전환합니다. 실제 이용자 채팅은 유지됩니다.",
-    "잡담 사이의 평균 대기 시간을 10초 줄입니다. 최솟값은 10초입니다.",
-    "잡담 사이의 평균 대기 시간을 10초 늘립니다. 최댓값은 600초입니다.",
-    "공쳇 대화와 길드 잡담을 전환합니다. 파티 제어 연동은 별도입니다.",
-    "참여 상태, 봇 후보 수, 실제 채널 글 수신 여부를 내 대화창에 표시합니다."
-}
-for i=1,8 do
-    talkButtons[i]=button(talk,((i-1)%2)*255,79+math.floor((i-1)/2)*37,249,31,"",
-        function(self) chat(self.option);C.refresh() end,talkTips[i])
-end
-local examples=text(talk,3,230,498,78,nil,"GameFontHighlightSmall")
-local function drawChat()
+local function toggleParty()
     local bridge=BotChatKRBridge81
-    local s=bridge and bridge.revision==1 and bridge.status and bridge.status()
-    set(worldStatus,s and s.summary or "봇 대화 5.2.0 이상이 필요합니다.")
-    set(talkStatus,s and (pale.."잡담 간격 약 "..s.gap.."초   ·   서버 AI "..yn(s.ai).."   ·   봇 대사는 내 화면 전용|r") or "런처에서 봇 대화를 설치한 뒤 캐릭터 선택 화면에서 켜세요.")
-    local model=s and {
-        {s.link and "연동 끄기" or "연동 켜기","연동"},
-        {"공쳇 복구","복구"},
-        {s.auto and "자동 참여 끄기" or "자동 참여 켜기",s.auto and "자동끄기" or "자동켜기"},
-        {s.ambient and "잡담 끄기" or "잡담 켜기",s.ambient and "로컬끄기" or "로컬켜기"},
-        {"간격 −10초","faster"},{"간격 +10초","slower"},
-        {s.on and "봇 대화 끄기" or "봇 대화 켜기",s.on and "끄기" or "켜기"},
-        {"상태 자세히","상태"}}
-    for i,b in ipairs(talkButtons) do
-        visible(b,s)
-        if s then
-            set(b,model[i][1]);b.option=model[i][2]
-            b:paint(i==2,not s.on and (i==2 or (i==3 and not s.auto)) and "먼저 봇 대화를 켜세요." or nil)
-        end
+    if bridge and bridge.revision==1 and type(bridge.toggleParty)=="function" then
+        bridge.toggleParty()
+    elseif bridge then C.notice("이전 봇 대화에서는 /봇대화 연동 으로 전환하세요.")
+    else C.notice("파티에서 쓴 말을 연결하려면 봇 대화를 켜세요. 수동 제어는 그대로 쓸 수 있습니다.") end
+end
+option(11,function()
+    if C.db.openAtLogin==nil then C.db.openAtLogin=not C.db.hideOnLogin
+    elseif C.db.openAtLogin then C.db.openAtLogin=false
+    else C.db.openAtLogin=nil end
+end,"마지막 상태 기억, 항상 열기, 항상 숨기기를 선택합니다. /봇 파티로 다시 열 수 있습니다.")
+option(12,toggleParty,"내 파티 대화를 인식할지 선택합니다. ‘따라와’처럼 정해진 말은 확인 창 없이 바로 요청합니다.")
+option(13,function() C.db.autoRead=C.db.autoRead==false or false;C.peekOff=nil end,
+    "같은 파티의 봇을 고르면 그 봇의 설정을 한 번 물어보고 창은 바로 닫습니다. 전투 중이거나 다른 대화창이 열려 있으면 묻지 않습니다.")
+option(14,function() C.toggleQuick() end,"창 맨 아래 줄의 살려줘, 출발 준비, 봇 상태 읽기 단추입니다. 전투 중에는 켜고 끌 수 없습니다.")
+option(15,function() C.keySlash("") end,"지정한 단축키를 봅니다. 빠른 단추를 오른쪽 클릭하면 키를 지정합니다.")
+local settingInfo=text(settings,166,189,158,25,nil,"GameFontHighlightSmall")
+local settingHelp=text(settings,3,217,320,72,nil,"GameFontHighlightSmall")
+settingHelp:SetJustifyV("TOP")
+local function yn(b) return b and "켜짐" or "꺼짐" end
+local bots=panels.bots
+local botsTitle=text(bots,3,0,320,20,nil,"GameFontHighlightSmall")
+local botRows={}
+for i=1,4 do
+    local y=22+(i-1)*42
+    block(bots,0,y,324,40)
+    botRows[i]={text(bots,12,y+2,306,18,nil,"GameFontHighlightSmall"),text(bots,12,y+20,306,18,nil,"GameFontHighlightSmall")}
+end
+local botHint=text(bots,3,192,320,32,nil,"GameFontHighlightSmall")
+action(bots,0,227,130,"selected","선택 봇 메뉴")
+action(bots,133,227,94,"add")
+action(bots,230,227,94,"party")
+local function stateLabel(v)
+    if v then return green.."켜짐|r" end
+    return "|cffee8a80꺼짐|r"
+end
+local function drawBots(s)
+    local botList={}
+    for _,m in ipairs(s.rows) do if m.bot and not m.me then botList[#botList+1]=m end end
+    set(botsTitle,amber.."파티 봇  "..#botList.."명|r   "..pale.."초상화로 고르면 상태를 읽습니다.|r")
+    for i,row in ipairs(botRows) do
+        local m=botList[i]
+        local name,value="",""
+        if m then
+            name=(UnitGUID("target")==m.guid and amber.."▶ "..m.name.."|r" or m.name).."   "..pale..C.roles[m.role].." · "..m.class
+                ..(m.inferred and " (선택 기준)" or "").."|r"
+            local flags=C.flags(m)
+            if m.offline then value=warn.."접속 끊김|r"
+            elseif flags then
+                value="따라오기 "..stateLabel(flags.follow).."   후퇴 "..stateLabel(flags.flee).."   선공 "..stateLabel(flags.aggressive)
+                    .."   "..pale..C.ago(flags.time).."|r"
+            else value=pale.."미확인|r" end
+        elseif i==1 then name="봇 없음";value="봇 추가에서 필요한 역할을 선택하세요." end
+        set(row[1],name);set(row[2],value)
     end
-    set(examples,s and ("내 파티 대화  ·  쉬자 / 엠탐 / 가자 / 상태 / 물빵 좀\n공격과 후퇴는 대상과 범위를 확인한 뒤 요청 보내기를 누르세요.\n공쳇에서 하는 말은 파티 행동으로 연결되지 않습니다.") or
-        "봇 대화가 없어도 메뉴 번역과 수동 제어를 사용할 수 있습니다.\n/봇 휴식 · /봇 재개 · /봇 상태")
+    set(botHint,s.block or "명령을 보내면 고른 봇의 상태를 다시 읽습니다. 한 번에 읽으려면 빠른 단추의 봇 읽기를 누르세요.")
 end
 
 local preview=frame("MoPBotPreview81",506,308,0,0)
@@ -297,12 +431,11 @@ button(preview,175,262,155,30,"다음",function() diagPage=diagPage+1;showPrevie
 button(preview,336,262,154,30,"닫기",function() preview:Hide() end)
 function C.preview() diagPage=1;showPreview() end
 
-local miniState=text(mini,9,6,290,22,nil,"GameFontHighlightSmall")
-local miniEdit=button(mini,309,5,52,23,"편집",function() C.edit=not C.edit;C.refresh() end)
-local fewer=button(mini,365,5,29,23,"−",function()
+local miniState=text(mini,9,5,222,20,nil,"GameFontHighlightSmall")
+local fewer=button(mini,187,5,22,20,"−",function()
     local f=C.db.favorites;if #f>4 then table.remove(f) end;C.refresh()
 end)
-local more=button(mini,397,5,29,23,"+",function()
+local more=button(mini,211,5,22,20,"+",function()
     local f=C.db.favorites
     if #f<6 then
         local used={};for _,id in ipairs(f) do used[id]=true end
@@ -310,11 +443,12 @@ local more=button(mini,397,5,29,23,"+",function()
     end
     C.refresh()
 end)
-button(mini,432,5,60,23,"전체",function() C.view(false) end)
+local miniEdit=button(mini,236,5,47,20,"편집",function() C.edit=not C.edit;C.refresh() end)
+button(mini,285,5,48,20,"전체",function() C.view(false) end)
 local favorites={}
 for i=1,6 do
     local index=i
-    favorites[i]=button(mini,0,0,75,30,"",function()
+    favorites[i]=button(mini,0,0,75,25,"",function()
         local f=C.db.favorites
         if not C.edit then C.send(f[index]);return end
         local used,start={},0
@@ -330,11 +464,10 @@ for i=1,6 do
         return help(C.db.favorites[index],C.snapshot())
     end)
 end
-local miniNote=text(mini,10,64,480,22,nil,"GameFontHighlightSmall")
 
 local function drawRoster(s)
-    set(zone,s.kind=="party" and ("던전  ·  "..s.zone) or ("던전 밖  ·  "..s.area.."  ·  "..s.zone))
-    set(counts,s.summary.."     "..pale.."기준  생명력 65% · 마나 35%|r")
+    set(zone,s.kind=="party" and ("던전  ·  "..s.zone) or ("던전 밖 · "..s.zone))
+    set(counts,s.summary:gsub("  ·  선택 기준 포함","").."   "..pale..(s.inferred and "* 고른 역할" or "기준 65% · 35%").."|r")
     local role=C.order[roleIndex]
     set(roleBtn,role and ("표시  ·  "..C.roles[role]) or "역할 전체")
     local filtered={}
@@ -342,14 +475,15 @@ local function drawRoster(s)
     local pages=math.max(1,math.ceil(#filtered/5))
     page=math.min(pages,math.max(1,page))
     set(counter,page.." / "..pages)
+    for _,f in ipairs(pager) do visible(f,pages>1) end
     for i=1,5 do
         local m=filtered[(page-1)*5+i]
         local col=rows[i]
         set(col[1],m and ((m.me and amber or m.bot and green or pale)..m.name.."|r") or "")
-        set(col[2],m and (C.roles[m.role].." · "..m.class) or "")
+        set(col[2],m and (C.roles[m.role]..(m.inferred and "*" or "").." · "..m.class) or "")
         local data=""
         if m then
-            data=m.reason~="" and (warn..m.reason.."|r") or ("생명력 "..C.percent(m.hp)..(m.mana and "    마나 "..C.percent(m.mp) or ""))
+            data=m.reason~="" and (warn..m.reason.."|r") or ("생명력 "..C.percent(m.hp)..(m.mana and "  마나 "..C.percent(m.mp) or ""))
         end
         set(col[3],data)
     end
@@ -371,13 +505,13 @@ local function drawPlan(s,d)
         local want,have=d.plan[r],s.counts[r]
         sum=sum+want
         local value=want>have and warn.."부족 "..(want-have) or green.."충족"
-        set(needs[i],C.roles[r].." 담당      현재 "..have.."명     목표 "..want.."명     "..value.."|r")
+        set(needs[i],C.roles[r].."   현재 "..have.." / 목표 "..want.."   "..value.."|r")
     end
     local cls=C.classes[d.prefer]
     set(classBtn,d.prefer==1 and "선호 없음" or "선호  ·  "..cls)
-    set(classInfo,d.prefer==1 and "왼쪽을 눌러 직업을 선택하세요." or cls.."  "..(s.classes[cls] or 0).."명 참여 중")
-    set(total,(sum>5 and warn or pale).."목표 "..sum.."명    ·    빈자리 "..math.max(0,5-s.n).."개    ·    "..
-        (sum>5 and "5인에 맞게 목표를 줄이세요." or "미지정 역할은 따로 확인하세요.").."|r")
+    set(classInfo,d.prefer==1 and "눌러서 직업 선택" or cls.."  "..(s.classes[cls] or 0).."명 참여 중")
+    set(total,(sum>5 and warn or pale).."목표 "..sum.."명 · 빈자리 "..math.max(0,5-s.n).."개 · "..
+        (sum>5 and "5인에 맞게 목표를 줄이세요." or s.inferred and "직접 선택한 역할도 포함됩니다." or "미지정 역할은 따로 확인하세요.").."|r")
 end
 local function drawLog()
     set(logBtn,logPage==1 and "이전 요청" or "최근 요청")
@@ -387,7 +521,7 @@ local function drawLog()
         set(row[1],item and item.stamp or "")
         set(row[2],item and item.caption or (i==1 and "표시할 요청 없음" or ""))
         set(row[3],item and item.scope or "")
-        set(row[4],item and ((item.state=="응답 확인" and green or item.state=="요청 전송" and amber or warn)..item.state.."|r") or "")
+        set(row[4],item and (((item.state=="응답 확인" or item.state=="상태 일치" or item.state=="대상 일치" or item.state=="시전 확인") and green or item.state=="요청 전송" and amber or warn)..item.state.."|r") or "")
     end
 end
 local function drawSettings(d)
@@ -395,16 +529,19 @@ local function drawSettings(d)
     local labels={"메뉴  ·  "..(cfg.mode=="original" and "원문" or cfg.mode=="both" and "한·영 병기" or "한국어"),
       "대사 번역  ·  "..yn(cfg.replies~=false),"명령어 표시  ·  "..yn(d.commands),"전투 시 소형  ·  "..yn(d.autoMini),
       "창 축소  ·  "..math.floor(d.scale*100+.5).."%","창 확대","위치 초기화","미번역 진단  ·  "..yn(cfg.diagnostic),
-      "진단 미리보기","진단 초기화","공쳇 상태 확인","파티 대화 연동  ·  "..yn(C.linked())}
+      "진단 미리보기","진단 초기화","로그인  ·  "..(d.openAtLogin==nil and "마지막 상태 기억" or d.openAtLogin and "항상 열기" or "항상 숨기기"),"파티 대화 연동  ·  "..yn(C.linked()),"고르면 상태 읽기  ·  "..yn(d.autoRead~=false),
+      "빠른 단추  ·  "..yn(d.quickBar~=false),"단축키 보기"}
     for i,v in ipairs(labels) do set(opts[i],v) end
     local link=L.legacy() and "이전 봇 대화가 메뉴 번역을 맡습니다. 5.2.0 이상으로 갱신하세요." or
         (C.linked() and "내 파티 대화에서 엠탐, 쉬자, 가자, 상태, 공격 등을 인식합니다." or "파티 대화는 봇 대화 5.2.0 이상을 켜고 연동을 선택하세요.")
-    set(settingInfo,link.."\n/봇 소형 · /봇 휴식 · /봇 재개 · /봇 상태 · /봇대화 상태\n진단은 화면 종류와 가린 문구 유형만 저장합니다. 자동 전송하지 않습니다.")
+    set(settingInfo,pale.."버전 1.5.1|r")
+    set(settingHelp,link.."\n/봇 소형 · 휴식 · 재개 · 상태 · 확인 · 복구\n"..pale.."진단은 가린 문구 유형만 저장하며 보내지 않습니다.|r")
 end
 local function drawMini(s,d,last)
     local n=#d.favorites
-    local w=math.floor(486/n)
-    set(miniState,C.edit and "버튼을 눌러 변경  ·  4~6개" or (s.wait and warn.."대기  ·  "..s.wait.."|r" or green.."봇 제어   "..s.n.."명   ·   "..(UnitName("target") or "대상 없음").."|r"))
+    local w=math.floor(328/n)
+    miniState:SetWidth(C.edit and 174 or 222)
+    set(miniState,C.edit and "눌러서 변경 · 4~6개" or last or (s.wait and warn.."대기 · "..s.wait.."|r" or green.."봇 "..s.bots.."명 · "..(UnitName("target") or "대상 없음").."|r"))
     set(miniEdit,C.edit and "완료" or "편집")
     visible(fewer,C.edit);visible(more,C.edit)
     for i,b in ipairs(favorites) do
@@ -412,54 +549,63 @@ local function drawMini(s,d,last)
         visible(b,id)
         if id then
             if b.columns~=n then
-                b:ClearAllPoints();b:SetPoint("TOPLEFT",7+(i-1)*w,-31)
-                b:SetWidth(w-4);b.columns=n
-                b:GetFontString():SetWidth(w-8)
-                for _,tex in ipairs(b.surfaces) do tex:SetWidth(w-4) end
+                b:ClearAllPoints();b:SetPoint("TOPLEFT",7+(i-1)*w,-27)
+                b:SetWidth(w-2);b.columns=n
+                b:GetFontString():SetWidth(w-6)
             end
             set(b,C.actions[id].short)
             b:paint(C.edit,not C.edit and C.guard(id,s) or nil)
         end
     end
-    set(miniNote,C.edit and "편집 중에는 요청이 전송되지 않습니다." or last)
 end
 function C.refresh(s)
     local d=C.db
     if not d or (not main:IsShown() and not mini:IsShown()) then return end
     s=s or C.snapshot()
     local r=C.history[1]
-    local last=r and ("최근  ·  "..r.stamp.."  "..r.caption.."  ·  "..r.state) or "전송 내역 없음  ·  도움말은 버튼 위에 마우스를 올리세요."
-    if mini:IsShown() then drawMini(s,d,last);return end
+    -- One line: the answer to the latest request, then what holds an attack.
+    local now=GetTime()
+    local fresh=C.feedback and now-(C.feedbackAt or 0)<5 and C.feedback
+    if r and now-r.time<10 and (C.feedbackAt or 0)<=r.time then fresh=r.caption.."  ·  "..r.state end
+    if mini:IsShown() then drawMini(s,d,fresh);return end
+    resize(panels[d.tab] and d.tab or "party")
     for k,v in pairs(panels) do visible(v,d.tab==k);tabs[k]:paint(d.tab==k) end
-    set(lockButton,d.locked and "해제" or "잠금")
-    set(linkLabel,C.linked() and green.."파티 대화 연결|r" or pale.."수동 제어|r")
+    picture(lockButton.pic,d.locked and "locked" or "unlocked")
+    lockButton.caption=d.locked and "해제" or "잠금"
+    picture(linkDot,C.linked() and "on" or "unknown")
+    set(linkLabel,C.linked() and green.."파티 대화 연결|r" or pale.."버튼으로만 제어|r")
     if d.tab=="party" then
-        local tid=UnitGUID("target")
         local hint=C.guard("selected",s)
-        local name=UnitName("target") or "없음"
-        set(selected,"선택  ·  "..amber..name.."|r   "..(not tid and "" or not hint and green.."파티 봇 확인|r" or ""))
-        local guide=hint and UnitCanAttack("player","target") and "공격할 적입니다. 선택 봇 관리는 파티 봇을 대상으로 합니다."
-        set(selectedReason,guide or hint or "선택 봇 메뉴에서 장비와 행동을 직접 관리하세요.")
-        set(partyState,s.summary)
-        set(partyBottom,s.block or "켜기와 끄기는 각각 요청입니다. 버튼 색은 서버의 현재 상태를 뜻하지 않습니다.")
+        local name=UnitName("target")
+        set(selected,not name and "봇 "..s.bots.."명 전체  "..pale.."·  대상 없음|r" or
+            not hint and amber..name.."|r  "..pale.."·  후퇴·태세는 이 봇만|r" or
+            UnitCanAttack("player","target") and warn..name.."|r  "..pale.."·  적|r" or name.."  "..pale.."·  파티 봇 아님|r")
+        for role,f in pairs(chips) do set(f,(role=="NONE" and "미지정" or C.roles[role]).." "..s.counts[role]) end
+        for _,t in ipairs(toggles) do
+            local state,label,want=C.state(t.id,s)
+            picture(t.lamp,state=="mixed" and "ask" or state)
+            set(t.label,label)
+            t.on.lit=state=="on" or state=="ask" and want and "ask" or nil
+            t.off.lit=state=="off" and "off" or state=="ask" and not want and "ask" or nil
+        end
     elseif d.tab=="dungeon" then drawRoster(s)
     elseif d.tab=="plan" then drawPlan(s,d)
-    elseif d.tab=="chat" then drawChat()
+    elseif d.tab=="bots" then drawBots(s)
     elseif d.tab=="history" then drawLog()
     else drawSettings(d) end
     for _,b in ipairs(controls) do
-        if b:IsVisible() then b:paint(b.key=="attack",C.guard(b.key,s,b.dungeon)) end
+        if b:IsVisible() then b:paint(b.key=="attack" or b.lit,C.guard(b.key,s,b.dungeon)) end
     end
     local why=C.guard("attack",s)
-    local feedback=C.feedback and GetTime()-(C.feedbackAt or 0)<5 and C.feedback
     local guidance
-    if d.tab=="chat" then guidance="지역 공개 채널에는 자동으로 말하지 않습니다."
-    elseif d.tab=="plan" then guidance="구성을 바꿔도 파티원이 자동으로 추가되거나 빠지지 않습니다."
-    elseif d.tab=="settings" then guidance="표시 설정은 다음에 여는 봇 메뉴부터 반영됩니다."
-    elseif d.tab=="history" then guidance="8초 안에 응답을 확인하지 못하면 ‘확인 안 됨’으로 표시합니다."
+    if d.tab=="bots" then guidance=C.guard("selected",s) or ("선택한 봇  ·  "..(UnitName("target") or "미확인"))
+    elseif d.tab=="plan" then guidance="목표를 바꿔도 파티원은 그대로입니다."
+    elseif d.tab=="settings" then guidance="메뉴 표시는 다음에 여는 메뉴부터 바뀝니다."
+    elseif d.tab=="history" then guidance="봇 설정은 요청 뒤 60초 안에 확인합니다."
     elseif d.tab=="dungeon" then guidance=UnitName("target") and ("현재 대상  ·  "..UnitName("target")) or "다음 전투를 요청하려면 적을 선택하세요." end
-    set(info,feedback or guidance or (why and warn.."공격 보류  ·  "..why.."|r" or green.."선택한 적에게 공격 요청 가능|r"))
-    set(note,pale..last.."|r")
+    if s.block then guidance=nil;why=s.block end
+    picture(infoIcon,(fresh or guidance) and "unknown" or why and "alert" or "on")
+    set(info,fresh or guidance or (why and warn.."공격 보류  ·  "..why.."|r" or green.."선택한 적에게 공격 요청 가능|r"))
 end
 local points={TOP=1,TOPLEFT=1,TOPRIGHT=1,BOTTOM=1,BOTTOMLEFT=1,BOTTOMRIGHT=1,LEFT=1,RIGHT=1,CENTER=1}
 local function position(f,store,dy)
@@ -469,19 +615,84 @@ local function position(f,store,dy)
         f:SetPoint(store.point,UIParent,store.relativePoint,store.x,store.y)
     else f:SetPoint("CENTER",UIParent,"CENTER",0,dy) end
 end
+-- Keep access to both windows even when they were closed before login.
+local mapButton
+local function placeButton()
+    -- Stay clear of tracking, the GM menu and the clock on the 18414 minimap.
+    local a=math.rad(C.db.minimapLower==true and 240 or 140)
+    mapButton:ClearAllPoints()
+    mapButton:SetPoint("CENTER",Minimap,"CENTER",
+        math.cos(a)*(Minimap:GetWidth()/2+10),math.sin(a)*(Minimap:GetHeight()/2+10))
+end
+function C.layoutMinimap()
+    if not Minimap or not L.supported() then return end
+    if mapButton then placeButton();return end
+    local b=CreateFrame("Button","MoPBotControlKRMinimapButton",Minimap)
+    mapButton=b
+    b:SetSize(32,32)
+    b:SetFrameStrata("MEDIUM")
+    b:SetFrameLevel(Minimap:GetFrameLevel()+9)
+    b:RegisterForClicks("LeftButtonUp","RightButtonUp","MiddleButtonUp")
+    local icon=b:CreateTexture(nil,"ARTWORK")
+    icon:SetTexture("Interface\\Icons\\INV_Misc_Head_ClockworkGnome_01")
+    icon:SetTexCoord(.07,.93,.07,.93)
+    icon:SetSize(21,21)
+    icon:SetPoint("CENTER",0,0)
+    local ring=b:CreateTexture(nil,"OVERLAY")
+    ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    ring:SetSize(54,54)
+    ring:SetPoint("TOPLEFT",0,0)
+    b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight","ADD")
+    b:SetScript("OnEnter",function(self)
+        GameTooltip:SetOwner(self,"ANCHOR_LEFT")
+        GameTooltip:SetText("봇 제어",1,.82,.2)
+        GameTooltip:AddLine("왼쪽 클릭  ·  제어창 열기/닫기",1,1,1)
+        GameTooltip:AddLine("오른쪽 클릭  ·  소형 바 열기/닫기",1,1,1)
+        GameTooltip:AddLine(C.db.locked and "위치 잠김  ·  /봇 잠금으로 해제" or "휠 클릭  ·  아이콘 위아래 이동",.55,.85,1)
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    b:SetScript("OnClick",function(_,key)
+        if key=="MiddleButton" then
+            if C.db.locked then return end
+            C.db.minimapLower=C.db.minimapLower~=true or nil
+            GameTooltip:Hide()
+            placeButton()
+            return
+        end
+        local small=key=="RightButton"
+        if (small and mini or main):IsShown() then C.hide() else C.view(small) end
+    end)
+    placeButton()
+end
+
 function C.layout(reset)
     local d=C.db
+    if InCombatLockdown() and C.quick:IsShown() then
+        -- The buttons could not follow. Size and place are applied after the fight.
+        C.later=(reset or C.later=="reset") and "reset" or "size"
+        return
+    end
     if reset then
         d.point,d.relativePoint,d.x,d.y=nil,nil,nil,nil
         d.miniPos={}
+        d.minimapLower=nil
     end
+    C.layoutMinimap()
+    local tab=heights[d.tab] and d.tab or "party"
+    local row=C.quickRow()
+    main.home=nil;main.lifted=nil;main.high=heights[tab];main:SetHeight(main.high+row);mini:SetHeight(56+row)
+    infoIcon:ClearAllPoints();infoIcon:SetPoint("BOTTOMLEFT",11,7+row)
+    info:ClearAllPoints();info:SetPoint("BOTTOMLEFT",29,5+row)
+    for _,f in ipairs({main,mini}) do if row>0 then f.row:Show() else f.row:Hide() end end
     position(main,d,0);position(mini,d.miniPos,-180)
-    local scale=math.min(d.scale,(UIParent:GetWidth()-12)/W,(UIParent:GetHeight()-12)/H)
+    local scale=math.min(d.scale,(UIParent:GetWidth()-12)/W,(UIParent:GetHeight()-12)/(H+C.quickRow()))
     main:SetScale(scale);mini:SetScale(scale)
+    C.layoutQuick()
 end
 function C.hide()
     C.db.hideOnLogin=true;C.edit=false;C.auto=nil
-    main:Hide();mini:Hide();preview:Hide();C.cancel();L.reset()
+    main:Hide();mini:Hide();preview:Hide();L.reset()
 end
 function C.view(small,temporary)
     C.edit=false
@@ -492,6 +703,7 @@ function C.view(small,temporary)
 end
 function C.open(tab)
     L.reset()
+    C.closeBotMenu()
     C.db.tab=panels[tab] and tab or "party"
     C.db.dungeon=C.db.tab=="dungeon"
     C.view(false)

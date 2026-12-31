@@ -10,8 +10,10 @@ local function migrate()
     local d=tableOrNew(MoPBotControlKRDB)
     C.db=d;MoPBotControlKRDB=d
     d.tab=d.tab or (d.dungeon and "dungeon" or "party")
+    if d.tab=="chat" then d.tab="bots" end
     d.scale=clamp(d.scale,.8,1.25,1)
     d.miniPos=tableOrNew(d.miniPos)
+    d.quickPos=nil;d.keys=tableOrNew(d.keys)
     d.plan=tableOrNew(d.plan)
     for k,n in pairs({TANK=1,HEALER=1,DAMAGER=3}) do d.plan[k]=math.floor(clamp(d.plan[k],0,5,n)) end
     d.prefer=math.floor(clamp(d.prefer,1,#C.classes,1))
@@ -22,13 +24,14 @@ local function migrate()
     d.favorites=#fav>=4 and fav or {"attack","follow","flee","aggroOff","party"}
     d.schema=2
     C.layout()
-    if not d.hideOnLogin and L.supported() then
+    if d.openAtLogin~=nil and type(d.openAtLogin)~="boolean" then d.openAtLogin=nil end
+    if (d.openAtLogin or (d.openAtLogin==nil and not d.hideOnLogin)) and L.supported() then
         if d.mini then C.view(true) else C.open(d.tab) end
     end
 end
 
 local open={["파티"]="party",party="party",["던전"]="dungeon",dungeon="dungeon",
-            ["구성"]="plan",["대화"]="chat",["내역"]="history",["설정"]="settings"}
+            ["구성"]="plan",["봇 상태"]="bots",["봇상태"]="bots",["확인"]="bots",["대화"]="settings",["내역"]="history",["설정"]="settings"}
 local rest={["엠탐"]="mana",["휴식"]="rest",["쉬자"]="rest",["재개"]="resume",["가자"]="resume"}
 function C.slash(s)
     if not C.db or type(s)~="string" or s:find("[\r\n]") then return end
@@ -41,9 +44,18 @@ function C.slash(s)
     elseif m=="소형" then C.view(true)
     elseif m=="전체" then C.view(false)
     elseif m=="상태" then C.details()
+    elseif m=="게임 메뉴" then
+        d.gameMenu=not d.gameMenu
+        C.notice(d.gameMenu and "봇 메뉴를 게임의 대화창에 표시합니다." or "봇 메뉴를 봇 제어 창 안에 표시합니다.")
+    elseif m=="빠른" or m=="빠른 단추" then C.toggleQuick()
+    elseif m:match("^단축키") then C.keySlash(m:match("^단축키%s*(.*)$"))
     elseif rest[m] then C.pause(rest[m],C.snapshot())
     elseif m=="잠금" then d.locked=not d.locked
     elseif m=="위치 초기화" then C.layout(true)
+    elseif m=="복구" then
+        d.scale=1;d.locked=false
+        C.layout(true);C.open("party")
+        C.notice("파티 창을 기본 위치와 크기로 열었습니다. 즐겨찾기와 계획은 유지됩니다.")
     elseif m=="진단" or m=="진단 미리보기" then C.preview()
     elseif m:match("^크기 %d+$") then d.scale=clamp(tonumber(m:match("%d+$"))/100,.8,1.25,1);C.layout()
     elseif m:match("^선호 ") then
@@ -51,15 +63,16 @@ function C.slash(s)
         for i,name in ipairs(C.classes) do if cls==name or (i==1 and cls=="없음") then d.prefer=i;C.open("plan");return end end
         C.notice("직업 이름을 확인하세요. 예시는 /봇 선호 마법사 입니다.")
     elseif L.options(m) then C.notice("표시 설정 변경 · "..m)
-    else C.notice("/봇 파티 · 던전 · 소형 · 구성 · 대화 · 내역 · 설정 · 상태 · 휴식 · 재개 · 한글 · 병기 · 원문") end
+    else C.notice("/봇 파티 · 추가 · 관리 · 선택 · 공격 · 봇 상태 · 던전 · 소형 · 구성 · 내역 · 설정 · 복구 · 휴식 · 재개 · 빠른 · 단축키") end
     C.refresh()
 end
 SLASH_MOPBOTCONTROLKR1="/botui"
 SLASH_MOPBOTCONTROLKR2="/봇"
 SLASH_MOPBOTCONTROLKR3="/mbot"
 SlashCmdList.MOPBOTCONTROLKR=C.slash
-MoPBotControlKR81={revision=1,receive=C.speech,cancel=C.cancel}
+MoPBotControlKR81={revision=1,receive=C.speech}
 local events=CreateFrame("Frame")
+events:RegisterEvent("UNIT_TARGET")
 for _,e in ipairs({"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","GROUP_ROSTER_UPDATE","PLAYER_TARGET_CHANGED",
     "ZONE_CHANGED_NEW_AREA","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","UI_SCALE_CHANGED","DISPLAY_SIZE_CHANGED"}) do events:RegisterEvent(e) end
 for _,e in ipairs(L.events) do events:RegisterEvent(e) end
@@ -68,28 +81,35 @@ events:SetScript("OnEvent",function(_,e,...)
         migrate()
         if not L.supported() then C.notice("지원 대상은 5.4.8 빌드 18414입니다.")
         elseif L.legacy() then C.notice("이전 봇 대화가 메뉴를 표시합니다. 5.2.0 이상으로 업데이트하세요.")
-        elseif DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cff83e1cb[봇 제어]|r  /봇 파티 · /봇 던전 · /봇 소형 · /봇 설정") end
+        elseif DEFAULT_CHAT_FRAME then
+            local hint=not C.main:IsShown() and not C.mini:IsShown() and "창 숨김  ·  미니맵 로봇 아이콘 또는 /봇 파티로 열기  ·  /봇 복구로 위치 초기화" or
+                "/봇 추가 · /봇 선택 · /봇 확인 · /봇 소형 · /봇 설정"
+            DEFAULT_CHAT_FRAME:AddMessage("|cff83e1cb[봇 제어]|r  "..hint)
+        end
         return
     end
     if not C.db or not L.supported() then return end
+    if e=="PLAYER_ENTERING_WORLD" then C.layoutMinimap() end
+    if e=="UNIT_TARGET" then C.checkAttack();return end
     if e:find("^CHAT_MSG_") then C.reply(e,...);return end
     if e=="PLAYER_REGEN_DISABLED" then
-        C.cancel()
         if C.db.autoMini and C.main:IsShown() then C.auto=true;C.view(true,true) end
     elseif e=="PLAYER_REGEN_ENABLED" then
         if C.auto then C.auto=nil;C.view(false,true) end
-    elseif e=="PLAYER_TARGET_CHANGED" or e=="PLAYER_ENTERING_WORLD" or e=="ZONE_CHANGED_NEW_AREA" then C.cancel()
+    elseif e=="PLAYER_TARGET_CHANGED" then C.askSoon()
     elseif e=="UI_SCALE_CHANGED" or e=="DISPLAY_SIZE_CHANGED" then C.layout() end
     local s=C.snapshot();C.invalidate(s);C.refresh(s)
 end)
 local elapsed=0
 events:SetScript("OnUpdate",function(_,dt)
+    if C.closeMenu then C.closeMenu=nil;CloseGossip() end
+    if C.db and (C.peekAt or C.peekGuid) then C.peek() end
     elapsed=elapsed+dt
     if elapsed<1 then return end
     elapsed=0
     if not C.db or not L.supported() then return end
-    C.checkProposal();C.expire()
-    if C.main:IsShown() or C.mini:IsShown() or C.manaWait or C.rest or C.prompt:IsShown() then
+    C.expire();C.checkAttack()
+    if C.main:IsShown() or C.mini:IsShown() or C.manaWait or C.rest then
         local s=C.snapshot()
         C.invalidate(s);C.tickParty(s);C.refresh(s)
     end

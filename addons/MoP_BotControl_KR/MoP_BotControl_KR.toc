@@ -4,7 +4,7 @@
 ## Notes: EmuCoach 8.1 · /봇 파티 · /봇 던전 · /봇 소형
 ## Notes-koKR: 봇 메뉴 한국어 표시, 즐겨찾기, 파티 구성, 던전 준비와 수동 요청 확인
 ## Author: hilch1981-prog
-## Version: 1.3.0
+## Version: 1.5.1
 ## X-EmuCoach: 8.1
 ## X-Build: 18414
 ## SavedVariables: MoPBotControlKRDB
@@ -14,4 +14,6 @@ Display.lua
 Party.lua
 Actions.lua
 Panels.lua
+Menu.lua
+Quick.lua
 MoP_BotControl_KR.lua

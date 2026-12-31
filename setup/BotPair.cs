@@ -8,7 +8,7 @@ using System.Linq;
 // as a newly confirmed GitHub release, or use it to ignore a bad signature.
 static class BotPair {
   internal static bool Has(E81Channel c){return c!=null&&(c.Id=="chat"||c.Id=="control");}
-  internal static readonly Version Control=new Version(1,3,0), Chat=new Version(5,2,0);
+  internal static readonly Version Control=new Version(1,5,1), Chat=new Version(5,3,0);
   internal static bool Prefer(E81Channel c,Version cached,Version bundled){
     return c!=null&&c.IsAddon&&bundled!=null&&(cached==null||cached<bundled);
   }
@@ -23,7 +23,7 @@ static class BotPair {
     if(control.Installed==null)return "봇 제어를 선택해 설치하면 파티 연동이 가능합니다.";
     if(chat.Installed==null)return "봇 대화를 선택해 설치하면 공쳇을 쓸 수 있습니다.";
     if(control.Missing||chat.Missing||control.Modified||chat.Modified)return "두 봇 애드온의 파일과 복구 선택을 확인하세요.";
-    if(control.Installed<Control||chat.Installed<Chat)return "파티 연동에는 제어 1.3.0과 대화 5.2.0 이상이 필요합니다.";
+    if(control.Installed<Control||chat.Installed<Chat)return "파티 연동에는 제어 1.5.1과 대화 5.3.0 이상이 필요합니다.";
     return normal;
   }
   internal static string Detail(E81Channel c,ReleaseStatus[] states){

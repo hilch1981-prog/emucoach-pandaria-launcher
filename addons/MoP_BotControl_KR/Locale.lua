@@ -264,6 +264,12 @@ L.advanced={
     ["unknown target type"]="알 수 없는 대상 유형",
     ["symbol"]="기호",
 }
+L.route={
+    {"bot tried starting path in zone","길 정보가 없는 지역이라 출발하지 못했어요."},
+    {"bot tried moveing to zone","길 정보가 없는 지역이라 이동하지 못했어요."},
+    {"bot wasn't able to find path between positions","두 지점 사이의 길을 찾지 못했어요."},
+    {"bot failed taking paths in zone","이 지역에서 길을 따라가지 못했어요."},
+}
 L.reply={
     ["my group is already full"]="파티에 빈자리가 없어요.",
     ["fleeing"]="후퇴할게요.",
@@ -280,5 +286,12 @@ L.reply={
     ["waiting for pull"]="끌어오기를 기다리고 있습니다.",
     ["no pull spell"]="끌어올 때 쓸 기술이 없습니다.",
     ["pull spell not ready"]="끌어오기 기술을 아직 쓸 수 없습니다.",
+    ["invalid spell"]="주문을 찾지 못했어요.",
+    ["not yet implemented"]="아직 지원하지 않는 기능이에요.",
+    ["reloaded spells"]="기술 목록을 다시 불러왔어요.",
+    ["bot wasn't able to find path between zones to reach end zone"]="목적지까지 가는 길을 찾지 못했어요.",
+    ["bot failed taking a connection path between zones"]="지역을 잇는 길로 이동하지 못했어요.",
+    ["bot failed taking path between zones"]="다른 지역으로 이동하지 못했어요.",
+    ["bot failed reaching point in final zone"]="목적지에 도착하지 못했어요.",
     ["our group does not have a bot tank"]="파티에 방어 담당 봇이 없습니다.",
 }

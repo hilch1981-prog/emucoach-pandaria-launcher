@@ -181,7 +181,7 @@ local function candidate(n)
     return names[n]
 end
 local function learn(n,guid)
-    if not n or n=="" or n==me or type(guid)~="string" or not guid:match("^0[xX]0*%x%x%x%x%x%x%x%x$") then return end
+    if not n or n=="" or n==me or not L.playerID(guid) then return end
     if L.bot(guid,n) then verified[n]=guid;return true end
     verified[n]=nil;pending[n]=nil
     -- Respect previous exclusions. Do not store newly seen player names on disk.
@@ -335,10 +335,141 @@ end
 -- AI answers are local, never re-broadcast. Incoming human whispers and
 -- outgoing text edited by the player stay on the game's original route.
 local consumed={}
+-- Party talk. What the player types in party chat goes to ONE party bot as a whisper,
+-- and its answer is printed as a party line on this screen only. AddMessage raises no
+-- chat event, so an answer can never be read as a command.
+local say,lastTalk,turn={},nil,0
+local roleWords={["힐러"]="HEALER",["치유"]="HEALER",["탱커"]="TANK",["탱"]="TANK",["방어"]="TANK",["딜러"]="DAMAGER"}
+local classKO={WARRIOR="전사",PALADIN="성기사",HUNTER="사냥꾼",ROGUE="도적",PRIEST="사제",DEATHKNIGHT="죽음의 기사",
+    SHAMAN="주술사",MAGE="마법사",WARLOCK="흑마법사",MONK="수도사",DRUID="드루이드"}
+local small={
+    {"안녕/하이/ㅎㅇ/반가/반갑","안녕하세요!/반가워요. 오늘 잘 부탁드려요./어서 오세요, 준비되면 말씀 주세요."},
+    {"고마/감사/땡큐/ㄳ/ㄱㅅ","별말씀을요./저도 덕분에 편했어요./헤헤, 다음에도 불러 주세요."},
+    {"잘하/잘했/최고/멋지/굿/나이스/ㄴㅇㅅ","호흡이 잘 맞네요!/칭찬 들으니까 힘 나요./다 같이 잘한 거죠."},
+    {"미안/죄송/실수/ㅈㅅ","괜찮아요, 다시 하면 되죠./누구나 그럴 때 있어요./신경 쓰지 마세요."},
+    {"배고/밥/먹","저도 슬슬 출출하네요./한 판 끝나고 뭐 좀 드세요./밥은 챙겨 드셔야죠."},
+    {"심심/지루","그럼 던전 한 바퀴 돌까요?/낚시라도 하러 갈까요?/퀘스트 하나 잡고 가죠."},
+    {"던전/인던/어디 갈/어디로","길 아는 곳이면 어디든 좋아요./가까운 데부터 가볍게 돌아요./장비 필요한 데로 골라 보세요."},
+    {"힘들/피곤/졸려/어렵","잠깐 쉬었다 가요./천천히 해도 괜찮아요./무리하지 말고 마나 채우고 가죠."},
+    {"수고/잘자/잘 자/바이/나갈게/끝","수고하셨어요!/오늘 재밌었어요./푹 쉬세요, 다음에 봐요."},
+    {"뭐해/뭐 해/뭐 하","다음 전투 기다리고 있었어요./장비 보고 있었어요./주변 구경하고 있었죠."},
+    {"ㅋㅋ/ㅎㅎ","ㅎㅎ/저도 웃겼어요./분위기 좋네요."},
+}
+local other={question="글쎄요, 저도 잘 모르겠네요./음, 어떻게 생각하세요?/그건 가 봐야 알 것 같아요.",
+    plain="그러게요./그렇죠./네, 듣고 있어요."}
+local function choose(list)
+    local t={}
+    for x in list:gmatch("[^/]+") do t[#t+1]=x end
+    turn=turn+1
+    return t[turn%#t+1]
+end
+local function scripted(text)
+    for _,v in ipairs(small) do
+        for w in v[1]:gmatch("[^/]+") do if text:find(w,1,true) then return choose(v[2]) end end
+    end
+    return choose(text:find("?",1,true) and other.question or other.plain)
+end
+local function is(word) local b=batchim(word);return b and b>0 and "이에요" or "예요" end
+-- The model invents its class and level, so questions about the bot use the game's own numbers.
+local function fact(text,unit)
+    local function part(now,max) return max and max>0 and math.floor(now*100/max) end
+    if text:find("직업",1,true) or text:find("클래스",1,true) then
+        local name=classKO[select(2,UnitClass(unit)) or ""]
+        return name and "저 "..name..is(name).."."
+    elseif text:find("레벨",1,true) or text:find("몇 렙",1,true) then return "저 "..UnitLevel(unit).."레벨이에요."
+    elseif text:find("마나",1,true) then
+        if UnitPowerType(unit)~=0 then return "저는 마나를 안 써요." end
+        local p=part(UnitPower(unit,0),UnitPowerMax(unit,0))
+        return p and "마나 "..p.."% 남았어요."
+    elseif text:find("생명력",1,true) or text:find("피 얼마",1,true) or text:find("피 몇",1,true) then
+        local p=part(UnitHealth(unit),UnitHealthMax(unit))
+        return p and "생명력 "..p.."%예요."
+    end
+end
+local function partyLine(n,s)
+    local color=ChatTypeInfo and ChatTypeInfo.PARTY or {}
+    local line="|Hchannel:PARTY|h[파티]|h |Hplayer:"..n.."|h["..n.."]|h: "..s:gsub("|","")
+    for i=1,NUM_CHAT_WINDOWS do
+        local f=_G["ChatFrame"..i]
+        if f and f:IsEventRegistered("CHAT_MSG_PARTY") then f:AddMessage(line,color.r or .67,color.g or .67,color.b or 1) end
+    end
+end
+local function later(n,s,delay) say[#say+1]={n=n,text=s,at=now()+delay} end
+local function flush(t)
+    for i=#say,1,-1 do
+        local v=say[i]
+        if t>=v.at then
+            table.remove(say,i)
+            if not UnitAffectingCombat("player") then partyLine(v.n,v.text) end
+        end
+    end
+end
+function B.chat(text,event)
+    if DB.partyTalk==false or busy() or #say>0 then return end
+    if event~="CHAT_MSG_PARTY" and event~="CHAT_MSG_PARTY_LEADER" and not event:find("INSTANCE_CHAT",1,true) then return end
+    -- Bots obey some English whispers, so only Korean talk is passed on.
+    if text:match("^%s*[%./!]") or not (hangul(text) or text:find("[\227][\132-\134]")) then return end
+    if IsInRaid() then return end
+    local list,people,named,typed={},false,nil,nil
+    for i=1,GetNumSubgroupMembers() do
+        local unit="party"..i
+        local n,guid=short(UnitName(unit)),UnitGUID(unit)
+        if n and UnitIsPlayer(unit) then
+            if L.bot(guid,n) then
+                if UnitIsConnected(unit) then
+                    learn(n,guid)
+                    local v={n=n,unit=unit};list[#list+1]=v
+                    if text:find(n,1,true) then named=named or v end
+                    local class=classKO[select(2,UnitClass(unit)) or ""]
+                    local role=UnitGroupRolesAssigned(unit)
+                    local hit=class and text:find(class,1,true)
+                    for w,r in pairs(roleWords) do if r==role and text:find(w,1,true) then hit=true end end
+                    if hit then typed=typed or v end
+                end
+            else people=true end
+        end
+    end
+    if #list==0 then return end
+    local pick=named or typed
+    -- With real people in the party, only a bot that was called by name or role answers.
+    if not pick and people then return end
+    if not pick and lastTalk and now()-lastTalk.at<90 then
+        for _,v in ipairs(list) do if v.n==lastTalk.n then pick=v end end
+    end
+    pick=pick or list[math.random(#list)]
+    lastTalk={n=pick.n,at=now()}
+    local known=fact(text,pick.unit)
+    if known then later(pick.n,known,1);return end
+    -- An order in other words is not carried out. Saying "네" to it would be a lie.
+    if not text:find("?",1,true) and not (text:find("았",1,true) or text:find("었",1,true) or text:find("했",1,true) or text:find("워",1,true)) then
+        for _,w in ipairs({"공격","후퇴","따라","선공","멈춰","기다려"}) do
+            if text:find(w,1,true) then later(pick.n,"지시는 ‘공격’, ‘따라와’, ‘후퇴’처럼 짧게 말해 주세요.",1);return end
+        end
+    end
+    -- This server drops most answers written only in Korean. In the test an answer that
+    -- starts with OK arrived 6 of 8 times instead of 1 of 8; the OK is removed again.
+    local msg=#text<=150 and text.." (대답 맨 앞에 OK를 쓰고 짧은 존댓말 한 문장)"
+    if DB.partyAI==false or not msg or msg==text or pending[pick.n] or not confirmed(pick.n) then later(pick.n,scripted(text),1.5);return end
+    local p={at=now(),sent=msg,guid=verified[pick.n],party=true,text=text}
+    pending[pick.n]=p
+    if pcall(SendChatMessage,msg,"WHISPER",nil,pick.n) then asked=asked+1
+    else pending[pick.n]=nil;later(pick.n,scripted(text),1) end
+end
 local function incoming(m,n,guid,line)
     local p=pending[n]
     if not p or p.guid~=guid or not L.bot(guid,n) or L.response(m) then return end
     pending[n]=nil
+    if p.party then
+        if line and line~=0 then consumed[line]=now() end
+        got=got+1;took=took+now()-p.at
+        if p.done or DB.partyTalk==false then return end
+        local t=clean((m:gsub("^%s*[Oo][Kk][%s,!%.]*",""):gsub("World of Warcraft","아제로스")))
+        -- Answers in English are the model going its own way.
+        if t and not hangul(t) then t=nil end
+        t=t and tidy(noHello(t))
+        later(n,t or scripted(p.text),0)
+        return
+    end
     if p.at+15<now() then return end
     if line and line~=0 then consumed[line]=now() end
     local t=clean(m)
@@ -428,6 +559,12 @@ F:SetScript("OnEvent",function(_,e,...)
         if pending[n] and pending[n].sent~=m then pending[n]=nil end
     end
 end)
+local function talkTick(t)
+    flush(t)
+    for n,p in pairs(pending) do
+        if p.party and not p.done and t-p.at>3.5 then p.done=true;later(n,scripted(p.text),0) end
+    end
+end
 local elapsed=0
 F:SetScript("OnUpdate",function(_,dt)
     elapsed=elapsed+dt;if elapsed<.5 then return end
@@ -435,14 +572,16 @@ F:SetScript("OnUpdate",function(_,dt)
     if not whoAt or not L.supported() then return end
     local t=now()
     if whoWait and t-whoWait>6 then endWho() end
+    talkTick(t)
+    for line,at in pairs(consumed) do if t-at>2 then consumed[line]=nil end end
+    for n,p in pairs(pending) do if p.party and t-p.at>8 then pending[n]=nil end end
     if not DB.on then return end
     W.tick(t)
     if B.seen and t-B.seen>190 then B.seen=nil;bots={};queue={} end
-    for line,at in pairs(consumed) do if t-at>2 then consumed[line]=nil end end
     for n,p in pairs(pending) do
         if t-p.at>15 then
             pending[n]=nil
-            if not p.auto then B.notice("봇 응답을 확인하지 못했습니다. 자동으로 다시 보내지 않습니다.") end
+            if not p.auto and not p.party then B.notice("봇 응답을 확인하지 못했습니다. 자동으로 다시 보내지 않습니다.") end
         end
     end
     if t>=whoAt and not busy() and (DB.guild or (DB.ambient~=false and (W.ready() or IsInGuild()))) then
@@ -460,11 +599,12 @@ local function status()
         B.seen and "후보 "..#candidates(bots).."명" or "후보 미확인"))
     B.notice("파티 연동 "..flag(B.linked()).." · 대사 번역 "..flag(L.settings().replies~=false)..
         " · 길드 잡담 "..flag(DB.joke~=false).." · 길드 배정 "..flag(DB.guild))
+    B.notice("파티 채팅 대화 "..flag(DB.partyTalk~=false).." · 서버 AI 사용 "..flag(DB.partyAI~=false))
     B.notice(("봇끼리 AI %s · 내 질문 전달 %s · 답변 %d/%d회 · 평균 %.1f초"):format(flag(DB.llm),flag(DB.userAI),got,asked,got>0 and took/got or 0))
 end
 function B.slash(msg)
     local s=(msg or ""):match("^%s*(.-)%s*$")
-    if s=="버전" or s=="version" then B.notice("봇 대화 5.2.0 · 애뮬코치 8.1 · 빌드 18414");return end
+    if s=="버전" or s=="version" then B.notice("봇 대화 5.3.0 · 애뮬코치 8.1 · 빌드 18414");return end
     if not whoAt or not L.supported() then B.notice("판다리아 5.4.8 빌드 18414가 필요합니다.");return end
     if L.options(s) then B.notice("표시 설정 변경 · "..s);return end
     if s:find("^퀘스트%s+") or s:find("^퀘%s+") then B.notice(B.quest(s:match("^%S+%s+(.+)$")));return end
@@ -491,12 +631,16 @@ function B.slash(msg)
         DB.llm=not DB.llm
         if DB.llm then B.notice("준비된 봇 질문만 확인된 봇에게 보냅니다. 내 글 전달은 별도 설정입니다.")
         else for n,p in pairs(pending) do if p.auto then pending[n]=nil end end end
+    elseif m=="파티대화" or m=="파티대화켜기" or m=="파티대화끄기" then
+        DB.partyTalk=m=="파티대화켜기" or m=="파티대화" and DB.partyTalk==false
+        if DB.partyTalk then B.notice("파티 채팅의 글을 파티 봇 한 명에게 귓속말로 전달합니다. 대답은 내 화면에만 보입니다.") end
+    elseif m=="파티ai" then DB.partyAI=DB.partyAI==false
     elseif m=="질문켜기" or m=="질문끄기" then
         DB.userAI=m=="질문켜기"
         if DB.userAI then B.notice("내 공쳇과 길드 글을 확인된 봇 한 명에게 귓속말로 전달합니다. 개인 정보는 입력하지 마세요.")
-        else for n,p in pairs(pending) do if not p.auto then pending[n]=nil end end end
+        else for n,p in pairs(pending) do if not p.auto and not p.party then pending[n]=nil end end end
     else
-        B.notice("/봇대화 상태 · 복구 · 자동끄기 · 켜기 · 끄기 · 로컬끄기 · 연동 · 퀘스트 제목 · 60")
+        B.notice("/봇대화 상태 · 복구 · 자동끄기 · 켜기 · 끄기 · 로컬끄기 · 연동 · 파티대화 · 파티ai · 퀘스트 제목 · 60")
         B.notice("표시 설정  한글 · 병기 · 원문 · 대사 켜기 · 대사 끄기 / 선택 기능  농담 · 길드 · ai · 말투 · 질문 켜기 · 질문 끄기")
     end
     status()
