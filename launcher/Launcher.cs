@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.8.1.0")]
-[assembly:AssemblyFileVersion("3.8.1.0")]
+[assembly:AssemblyVersion("3.8.2.0")]
+[assembly:AssemblyFileVersion("3.8.2.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -213,6 +213,7 @@ partial class Main : LauncherWindow {
       } finally { prompting = false; }
     };
     FormClosed += (s, e) => {
+      if(coins!=null)coins.Dispose();
       if(gameIme!=null)gameIme.Dispose();
       reports.Dispose();
       pollWork.Cancel=true;if(launchWork!=null)launchWork.Cancel=true;CancelAudit();
@@ -683,16 +684,21 @@ partial class Main : LauncherWindow {
     DateTime requested=DateTime.Now;
     if (Run(client, Path.GetDirectoryName(client),game:true)) {
       launchedGame=client;gameRequested=requested;
+      if(coins!=null)coins.Dispose();
+      coins=local?new CoinWatch(Say,runtime.Root,client,requested,gamePid):null;
       if(local)reports.Game(client,requested,runtime.Auth.Port,session);
       runtime.Log("게임 실행 요청  "+Path.GetFileName(client)+"  빌드 18414");
       Say(languageNotice??"게임을 실행했습니다.");
     }
   }
+  int gamePid;
+  CoinWatch coins;
   GameIme gameIme;
   bool Run(string f, string cwd, string args = "", bool game = false) {
     try {
       using (var p = Process.Start(new ProcessStartInfo(f, args) { WorkingDirectory = cwd, UseShellExecute = true })) {
         if(game){
+          gamePid=p==null?0:p.Id;
           try{
             if(gameIme!=null)gameIme.Dispose();
             gameIme=GameIme.Attach(p,f);

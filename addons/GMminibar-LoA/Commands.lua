@@ -337,25 +337,28 @@ function A:CreateUtilities()
  end
  f:Refresh()
  local coins=N:Edit(f,226,-12,78,'')
- coins:SetNumeric(true);coins:SetMaxLetters(6)
+ coins:SetNumeric(true);coins:SetMaxLetters(7)
  N:Text(f,'배틀코인',163,-19,61,true)
- coins:SetScript('OnEnterPressed',function(e)e:ClearFocus()end)
- local request=N:Button(f,'내 계정 충전',310,-12,108,25,function()
+ local function charge()
   coins:ClearFocus()
-  if A:Locked() or GetRealmName()~='Emucoach MoP' then A:Print('Emucoach MoP에서 전투 종료 후 사용하세요.');return end
+  if A:Locked() then A:Print('전투 종료 후 사용하세요.');return end
   local amount=tonumber(coins:GetText())
   if not amount or amount<1 or amount>999999 or amount~=math.floor(amount) then A:Print('1~999999 사이의 정수를 입력하세요.');return end
+  local name,realm,guid=UnitName('player'),GetRealmName(),UnitGUID('player')
+  if not name or not realm or not guid then A:Print('접속 정보를 확인할 수 없습니다.');return end
   StaticPopupDialogs.GMMPANDA_COINS={
-   text='ADMIN 계정에 배틀코인 '..amount..'개를 요청할까요?\nUI가 다시 로드됩니다. Windows에서 최종 승인하세요.',
+   text=name..' · 배틀코인 '..amount..'개 충전\n현재 GM 계정에 바로 충전할까요?\n확인하면 UI가 다시 로드됩니다.',
    button1=ACCEPT,button2=CANCEL,timeout=0,whileDead=true,hideOnEscape=true,
    OnAccept=function()
-    if A:Locked() then return end
-    GMMPandaDB.coinRequest81=time()..'-'..math.floor(GetTime()*1000)..'-'..amount
+    if A:Locked() or guid~=UnitGUID('player') then return end
+    GMMPandaDB.coinRequest82=table.concat({time(),math.floor(GetTime()*1000),amount,guid:sub(-8),name,realm},'|')
     ReloadUI()
    end}
   StaticPopup_Show('GMMPANDA_COINS')
- end)
- N:Hint(request,'배틀코인','로컬 8.1 ADMIN 전용 · 바탕 화면의 배틀코인 도우미 실행 필요')
+ end
+ coins:SetScript('OnEnterPressed',charge)
+ local request=N:Button(f,'내 계정 충전',310,-12,108,25,charge)
+ N:Hint(request,'배틀코인','통합 런처 3.8.2 이상에서 로컬 게임 시작 · GM 7 이상 · Enter → 게임 안에서 확인')
  local d=N:Button(f,self:L('difficulty'),436,-12,86,25,function()A:Show('Difficulty')end)
 end
 function A:CreateDifficulty()
@@ -1216,7 +1219,11 @@ A:On('WORLD_MAP_UPDATE',queueMapReveal)
 A:On('PLAYER_LOGIN',function()
  if WorldMapFrame then WorldMapFrame:HookScript('OnShow',queueMapReveal)end
 end)
-A:On('PLAYER_LOGIN',function()GMMPandaDB.coinRequest81=nil end)
+A:On('PLAYER_LOGIN',function()if GMMPandaDB.coinRequest82 then
+ local stamp=tonumber(tostring(GMMPandaDB.coinRequest82):match('^(%d+)|'))
+ if stamp and math.abs(time()-stamp)<=30 then A:Print('배틀코인 충전을 요청했습니다. 상점 잔액 또는 통합 런처 상태를 확인하세요.') end
+ end
+ GMMPandaDB.coinRequest81=nil;GMMPandaDB.coinRequest82=nil end)
 
 -- Native language can be stale. Some 18414 clients deliver Latin keys in Korean mode, or report
 -- ROMAN after a language switch. Only compose single-key edits in chat.

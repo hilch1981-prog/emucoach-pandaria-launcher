@@ -11,6 +11,22 @@ partial class ReleaseTests {
   try {
    string path=Path.GetFullPath(args[0]);Directory.CreateDirectory(path);
    if(path.Contains(@"\Repack\")||Directory.Exists(Path.Combine(path,"Database")))throw new Exception("Use an empty test folder.");
+   string coinFile=Path.Combine(path,"coin.lua");
+   DateTime launch=DateTime.UtcNow.AddMinutes(-4);
+   long stamp=(long)(DateTime.UtcNow-new DateTime(1970,1,1,0,0,0,DateTimeKind.Utc)).TotalSeconds;
+   string request="\t[\"coinRequest82\"] = \""+stamp+"|123|999999|000000A1|시험|Local QA\",";
+   File.WriteAllText(coinFile,request);
+   var coin=CoinRequest.Read(coinFile,"test7",launch);
+   Test(coin!=null&&coin.Account=="TEST7"&&coin.Character=="시험"&&coin.Realm=="Local QA"&&coin.Guid==161&&coin.Amount==999999,"coin request identity and maximum");
+   Test(coin.Claim(path)&&!coin.Claim(path),"same coin request claimed once across restarts");
+   Test(CoinRequest.Read(coinFile,"../bad",launch)==null,"reject invalid account path");
+   Test(CoinRequest.Read(coinFile,"test7",DateTime.UtcNow.AddSeconds(3))==null,"reject request from previous game");
+   foreach(string invalid in new[]{request.Replace("999999","1000000"),request.Replace("999999","0"),request.Replace("999999","1.5"),
+            request.Replace("000000A1","00000000"),request.Replace("시험","'"),request.Replace(stamp.ToString(),(stamp-130).ToString()),
+            request.Replace(stamp.ToString(),(stamp+60).ToString()),request.Replace("Request82","Request81")}){
+     File.WriteAllText(coinFile,invalid);
+     Test(CoinRequest.Read(coinFile,"test7",launch)==null,"invalid coin request rejected");
+   }
    States(path);
    var w=new WorkReport();
    foreach(var c in E81Channel.All){
