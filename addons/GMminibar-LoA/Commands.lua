@@ -358,7 +358,7 @@ function A:CreateUtilities()
  end
  coins:SetScript('OnEnterPressed',charge)
  local request=N:Button(f,'내 계정 충전',310,-12,108,25,charge)
- N:Hint(request,'배틀코인','통합 런처 3.8.2 이상에서 로컬 게임 시작 · GM 7 이상 · Enter → 게임 안에서 확인')
+ N:Hint(request,'배틀코인','통합 런처 3.8.3 이상에서 로컬 게임 시작 · GM 7 이상 · Enter → 게임 안에서 확인')
  local d=N:Button(f,self:L('difficulty'),436,-12,86,25,function()A:Show('Difficulty')end)
 end
 function A:CreateDifficulty()
@@ -1219,11 +1219,28 @@ A:On('WORLD_MAP_UPDATE',queueMapReveal)
 A:On('PLAYER_LOGIN',function()
  if WorldMapFrame then WorldMapFrame:HookScript('OnShow',queueMapReveal)end
 end)
-A:On('PLAYER_LOGIN',function()if GMMPandaDB.coinRequest82 then
- local stamp=tonumber(tostring(GMMPandaDB.coinRequest82):match('^(%d+)|'))
- if stamp and math.abs(time()-stamp)<=30 then A:Print('배틀코인 충전을 요청했습니다. 상점 잔액 또는 통합 런처 상태를 확인하세요.') end
+do
+ local function grouped(n)
+  return (tostring(n):reverse():gsub('(%d%d%d)','%1,'):reverse():gsub('^,',''))
  end
- GMMPandaDB.coinRequest81=nil;GMMPandaDB.coinRequest82=nil end)
+ A:On('PLAYER_LOGIN',function()
+  local request=GMMPandaDB.coinRequest82
+  GMMPandaDB.coinRequest81=nil;GMMPandaDB.coinRequest82=nil
+  if type(request)~='string' then return end
+  local stamp,nonce,amount,guid=request:match('^(%d+)|(%d+)|(%d+)|(%x+)|')
+  if not stamp or math.abs(time()-tonumber(stamp))>60 or guid~=UnitGUID('player'):sub(-8) then return end
+  A:After(5,function()
+   local loaded=LoadAddOn('EC81CoinReceipt')
+   local key,id,qty,balance=tostring(EC81CoinResult):match('^(%d+%-%d+)|(%d+)|(%d+)|(%d+)$')
+   EC81CoinResult=nil
+   if loaded and key==stamp..'-'..nonce and tonumber(id)==tonumber(guid,16) and qty==amount then
+    A:Print('|cff55ff88배틀코인 충전 완료|r  +'..grouped(qty)..'개  ·  현재 잔액 |cffffd200'..grouped(balance)..'개|r')
+   else
+    A:Print('배틀코인 결과를 받지 못했습니다. 다시 충전하기 전에 런처에서 잔액을 확인하세요.',true)
+   end
+  end)
+ end)
+end
 
 -- Native language can be stale. Some 18414 clients deliver Latin keys in Korean mode, or report
 -- ROMAN after a language switch. Only compose single-key edits in chat.

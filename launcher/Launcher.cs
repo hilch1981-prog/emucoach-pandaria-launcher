@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.8.2.0")]
-[assembly:AssemblyFileVersion("3.8.2.0")]
+[assembly:AssemblyVersion("3.8.3.0")]
+[assembly:AssemblyFileVersion("3.8.3.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -681,6 +681,11 @@ partial class Main : LauncherWindow {
     // A modal question or an update may have outlived the original server.
     if (!CheckPlay(session)) return;
     if (Language.Running(Path.GetDirectoryName(client))) {Say("선택한 게임이 이미 실행 중입니다.");return;}
+    if(local){
+      try{CoinRequest.Prepare(client);}
+      catch(IOException){runtime.Log("배틀코인 대화창 연동 파일 확인 필요");}
+      catch(UnauthorizedAccessException){runtime.Log("배틀코인 대화창 연동 폴더 권한 확인 필요");}
+    }
     DateTime requested=DateTime.Now;
     if (Run(client, Path.GetDirectoryName(client),game:true)) {
       launchedGame=client;gameRequested=requested;

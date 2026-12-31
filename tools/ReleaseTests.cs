@@ -27,6 +27,21 @@ partial class ReleaseTests {
      File.WriteAllText(coinFile,invalid);
      Test(CoinRequest.Read(coinFile,"test7",launch)==null,"invalid coin request rejected");
    }
+   string gameDir=Path.Combine(path,"receipt-check");
+   string mainToc=Path.Combine(gameDir,@"Interface\AddOns\GMminibar-LoA\GMminibar-LoA.toc");
+   string receiptDir=Path.Combine(gameDir,@"Interface\AddOns\EC81CoinReceipt");
+   string clientExe=Path.Combine(gameDir,"Wow.exe");
+   CoinRequest.Prepare(clientExe);
+   Test(!Directory.Exists(receiptDir),"skip receipt addon without minibar");
+   Directory.CreateDirectory(Path.GetDirectoryName(mainToc));
+   File.WriteAllText(mainToc,"## Interface: 50400");
+   CoinRequest.Prepare(clientExe);
+   Test(File.ReadAllText(Path.Combine(receiptDir,"EC81CoinReceipt.toc")).Contains("## LoadOnDemand: 1"),"receipt loads only on request");
+   coin.WriteReceipt(gameDir,new CoinRequest.Quote{Balance=1000001});
+   string dataFile=Path.Combine(receiptDir,"Result.lua");
+   Test(File.ReadAllText(dataFile).Trim()=="EC81CoinResult = \""+stamp+"-123|161|999999|1000001\"","numeric receipt with confirmed balance");
+   CoinRequest.Prepare(clientExe);
+   Test(File.ReadAllText(dataFile).Trim()=="EC81CoinResult = nil","clear receipt on launch");
    States(path);
    var w=new WorkReport();
    foreach(var c in E81Channel.All){

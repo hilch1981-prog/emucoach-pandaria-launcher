@@ -66,6 +66,29 @@ sealed class CoinRequest {
       q.Balance+=Amount;return q;
     }
   }
+  // 18414 caches SavedVariables early. A load-on-demand file is read after the DB commit.
+  const string Receipt="EC81CoinReceipt";
+  internal static void Prepare(string client){
+    string dir=Path.GetDirectoryName(client);
+    string addons=Path.Combine(dir,@"Interface\AddOns");
+    if(!File.Exists(Path.Combine(addons,@"GMminibar-LoA\GMminibar-LoA.toc")))return;
+    string toc=Path.Combine(addons,Receipt,Receipt+".toc");
+    SafeFiles.NoLinks(dir,toc);
+    string result=Path.Combine(addons,Receipt,"Result.lua");
+    SafeFiles.NoLinks(dir,result);
+    string text="## Interface: 50400\r\n## Title: GM Mini Bar - Battle Coin Receipt\r\n## LoadOnDemand: 1\r\nResult.lua\r\n";
+    if(File.Exists(toc)&&File.ReadAllText(toc)!=text)return;
+    if(!File.Exists(toc))SafeFiles.Atomic(toc,Encoding.ASCII.GetBytes(text));
+    SafeFiles.Atomic(result,Encoding.ASCII.GetBytes("EC81CoinResult = nil\r\n"));
+  }
+  internal void WriteReceipt(string dir,Quote result){
+    string file=Path.Combine(dir,@"Interface\AddOns",Receipt,"Result.lua");
+    SafeFiles.NoLinks(dir,file);
+    // Only numeric fields from the validated request and the confirmed DB balance.
+    string value=string.Format(System.Globalization.CultureInfo.InvariantCulture,
+      "EC81CoinResult = \"{0}|{1}|{2}|{3}\"\r\n",Key,Guid,Amount,result.Balance);
+    SafeFiles.Atomic(file,Encoding.ASCII.GetBytes(value));
+  }
   internal bool Claim(string root){
     string dir=Path.Combine(root,@"KO_Patch\CoinRequests");
     string file=Path.Combine(dir,Account+"-"+Key+".done");
@@ -128,7 +151,10 @@ sealed class CoinWatch:IDisposable {
       processing=true;
       var result=await Task.Run(()=>{
         var quote=r.Check(root,null,pid);
-        return r.Check(root,quote,pid);
+        var paid=r.Check(root,quote,pid);
+        try{r.WriteReceipt(folder,paid);}
+        catch(IOException){}catch(UnauthorizedAccessException){}
+        return paid;
       });
       if(!disposed)report(r.Character+" 배틀코인 +"+r.Amount.ToString("N0")+" · 잔액 "+result.Balance.ToString("N0"),false);
     }catch(Exception e){

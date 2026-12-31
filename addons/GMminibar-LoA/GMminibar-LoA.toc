@@ -2,7 +2,7 @@
 ## Title: GM MINI BAR[Pandaria-EmuCoach]
 ## Title-koKR: GM MINI BAR[판다리아-애뮬코치]
 ## Author: 취미연구가
-## Version: 1.2.3
+## Version: 1.2.4
 ## X-EmuCoach: 8.1
 ## X-Build: 18414
 ## Notes: Legion layout for 5.4.8 / EmuCoach 8.1

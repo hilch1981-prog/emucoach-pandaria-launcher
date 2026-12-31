@@ -1,5 +1,5 @@
 -- 군단용 GM MINI BAR의 화면을 5.4.8 / EmuCoach 8.1용으로 옮긴 것
-GMMPanda = {version='1.2.3',frames={},listeners={},data={},jobs={},toggles={}}
+GMMPanda = {version='1.2.4',frames={},listeners={},data={},jobs={},toggles={}}
 local A=GMMPanda
 local driver=CreateFrame('Frame'); A.driver=driver
 -- 5.4.8에는 C_Timer가 없어 한 프레임으로 대기열을 돌린다
