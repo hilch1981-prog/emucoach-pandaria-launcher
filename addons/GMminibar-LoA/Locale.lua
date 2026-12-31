@@ -24,8 +24,42 @@ local KO={title='GM MINI BAR, 판다리아 / 애뮬코치',menu='GM 메뉴',util
  bagSlots='장착 가방 (가방을 끌어다 놓으세요)',free='빈칸',money='소지금',sort='가방 정렬',nativeBags='기본 가방',bank='은행',find='조건 찾기',complete='조건 완료',start='시작 위치',finish='종료 위치',party='파티원 적용',questMissing='퀘스트 목록에서 퀘스트를 선택하세요.',locationUnknown='서버 위치 정보가 없습니다. 퀘스트 지도 또는 서버 검색을 이용하세요.',openMap='퀘스트 지도',targetQuest='선택 퀘스트',serverLookup='서버 검색',questID='퀘스트 ID',
  language='언어',auto='자동',reload='UI 다시 불러오기',diagnostics='진단',clear='초기화',run='실행',arguments='명령 인수',serverReply='서버 응답',confirmKnown='이미 습득한 주문입니다.',noRecipe='전문기술을 선택하세요.',unsupported='현재 애뮬코치 서버의 명령 지원, 권한에 따라 작동합니다.',
  pendingDifficulty='난이도 변경 확인 후 이동합니다.',difficultyDenied='난이도가 변경되지 않아 이동을 취소했습니다.',landingNote='외부 포탈 좌표입니다. 실제 서버의 착지를 확인해야 합니다.',repairNote='장착 장비와 가방 속 아이템을 수리합니다.',loot='대상 전리품',moved='위치를 저장했습니다.',spellSource='판다리아 5.4.8 주문 자료',itemsSource='판다리아 5.4.8 아이템 자료'}
+EN.islandTaxi='Wait for the flight to finish before visiting GM Island.'
+KO.islandTaxi='비행 경로 이용을 마친 뒤 GM의 섬으로 이동하세요.'
 A.locales={enUS=EN,koKR=KO}
 local browserLabels={
+ reviveClick={'GM Lv.5\nClick to revive yourself, your party and the selected ally.\nShift-click for the selected ally only.','GM Lv.5\n클릭  ·  본인, 파티원 전원(봇 포함), 선택한 아군 부활\nShift + 클릭  ·  선택한 아군만 부활'},
+ reviveMini={'Middle-click or a binding with Shift also revives only the selected ally.','휠 클릭 또는 Shift가 포함된 단축키도 선택한 아군만 부활'},
+ reviveSelect={'Select a dead friendly player or bot.','사망한 아군 플레이어나 봇을 선택하세요.'},
+ reviveEmpty={'No dead allies to revive.','부활할 아군이 없습니다.'},
+ reviveBusy={'Checking resurrection.','부활을 확인하고 있습니다.'},
+ reviveDone={'Alive %d/%d','생존 확인 %d/%d명'},
+ revivePartial={'Alive %d/%d. Check GM Lv.5 and the server response.','생존 확인 %d/%d명 · GM Lv.5 권한과 서버 응답을 확인하세요.'},
+ recall={'Previous location','이전 위치 복귀'},
+ backSteps={'GM Lv.4   %d stops left\nNext stop: %s','GM Lv.4   남은 기록 %d개\n다음 복귀 위치  %s'},
+ backEmpty={'No earlier locations saved.','더 이상 복귀할 이전 위치가 없습니다.'},
+ backTaxi={'Wait for your flight to end before returning.','비행 경로 이용을 마친 뒤 이전 위치로 복귀하세요.'},
+ backBusy={'Checking arrival.','이동 중입니다. 도착하면 다음 복귀 위치가 표시됩니다.'},
+ backFailed={'Could not verify arrival. The previous location is still saved.','도착이 확인되지 않아 이전 위치 기록을 유지했습니다.'},
+ backDone={'Returned. %d stops left.','이전 위치로 복귀했습니다. 남은 기록 %d개'},
+ backLegacy={'Saved coordinates','기존 이동 로그'},
+ largestBag={'Largest bag (36 slots)','가장 큰 가방 (36칸)'},
+ largestBagHint={'GM Lv.5   .additem 1100 1\nGive yourself one 36-slot bag.','GM Lv.5   .additem 1100 1\n한 번에 본인에게 36칸 일반 가방 1개를 지급합니다.'},
+ maxRep={'Max reputation','평판 경험치 최대'},
+ maxRepHint={'GM Lv.5   .modify reputation\nChoose one or more factions to raise to 42,999 for yourself.','GM Lv.5   .modify reputation\n본인의 일반 평판 중 원하는 세력을 골라 42,999로 올립니다.'},
+ repChoose={'Reputation  ·  42,999','평판 세력 선택  ·  최대 42,999'},
+ repAll={'Select all','전체 선택'},repNone={'Clear all','선택 해제'},repApply={'Apply (%d)','선택 적용 (%d)'},
+ repNote={'Choose one or more factions. ★ marks your tracked faction. Friendships are excluded.','본인에게 적용할 세력을 선택하세요. ★는 추적 중인 평판입니다.\n개인 친밀도는 제외됩니다.'},
+ repSent={'Requested maximum reputation for %d factions.','선택한 세력 %d곳의 평판을 최대로 요청했습니다.'},
+ repEmpty={'No regular reputations discovered.','발견한 일반 평판이 없습니다.'},
+ repAtMax={'Already at maximum reputation.','이미 평판이 최대입니다.'},
+ npcInfo={'Target NPC info','대상 NPC 정보'},
+ npcInfoHint={'GM Lv.4   .npc info\nSelect an NPC to see its details in chat.','GM Lv.4   .npc info\nNPC를 선택하면 대화창에 해당 NPC의 정보를 표시합니다.'},
+ selectNpc={'Select an NPC first.','정보를 확인할 NPC를 먼저 선택하세요.'},
+ summonHint={'GM Lv.4   .summon\nSummon the selected player or enter a name.','GM Lv.4   .summon\n선택한 플레이어를 내 위치로 소환합니다. 대상이 없으면 이름을 입력하세요.'},
+ appearHint={'GM Lv.4   .appear\nGo to the selected player or enter a name.','GM Lv.4   .appear\n선택한 플레이어 위치로 이동합니다. 대상이 없으면 이름을 입력하세요.'},
+ menuInventory={'Inventory','소지품'},menuTravel={'Travel','이동'},
+ menuCharacter={'Character','캐릭터'},menuTools={'GM tools','GM 도구'},
  raid10n={'10 normal','10인 일반'},raid25n={'25 normal','25인 일반'},raid10h={'10 heroic','10인 영웅'},raid25h={'25 heroic','25인 영웅'},raidflex={'Flex','탄력'},
  gmskills={'GM spell search (all spells)','GM 주문 검색 (전체)'},crafts={'Choose professions / recipes','전문기술 / 조리법 선택'},myclass={'Choose class spells','직업 주문 선택'},talents={'Choose talent spells','특성 주문 선택'},recipePicker={'Show unlearned recipes','미습득 조리법 보기'},
  utilityPickerHint={'Left: open the learning list. Select a spell, then learn it for yourself.','왼쪽: 습득 목록 열기. 주문을 선택한 뒤 본인에게 습득합니다.'},
@@ -44,7 +78,7 @@ local browserLabels={
  respawnConfirmed={'The selected creature is alive again.','선택한 몬스터가 다시 살아난 것을 확인했습니다.'},
  equippedBags={'Equipped bags','장착 가방'},emptyBagSlot={'Empty bag slot','빈 가방칸'},bagEquipHint={'Drop a bag here to equip or replace it.','가방을 끌어 놓아 장착 / 교체'},bagClickHint={'Click: open bag, Drag: pick up bag','클릭: 개별 가방 열기, 드래그: 가방 꺼내기'},bagGrow={'Increase bag height','가방 높이 늘리기'},bagShrink={'Decrease bag height','가방 높이 줄이기'},bagResizeHint={'Add/remove one row, 8 columns, Minimum 3 rows','세로 한 줄 조절, 가로 8칸, 최소 3줄'},bagWheel={'Mouse wheel: scroll','마우스 휠: 스크롤'},
  professionHint={'Crafting list, Search / learned filters, Spell learning, Materials in bags','제작 목록, 분류/검색/습득 필터, 주문 습득/삭제, 실시간 재료 확인'},craftedItems={'Crafted items','제작 아이템'},
- menuCaption={'Menu','메뉴'},lockWindow={'Lock / unlock window movement','창 이동 잠금 / 해제'},spellQuery={'Spell name or ID','주문 이름 또는 ID'},spellInfo={'Spell information','주문 정보'},searchFilters={'Search / filters','검색 / 필터'},minLevel={'Min level','최소 레벨'},maxLevel={'Max level','최대 레벨'},learnLevel={'Learn level','습득 레벨'},baseTalent={'Base / talent','기본/특성'},castTime={'Cast','시전'},instant={'Instant','즉시'},range={'Range','사거리'},none={'None','없음'},currentRank={'Current learned rank','현재 습득 단계'},singleRank={'Single rank','단일 단계'},myClass={'My class','내 직업'},badLevels={'Enter a valid level range from 0 to 110.','레벨 범위를 0~110 사이로 입력하세요.'},
+ menuCaption={'Menu','메뉴'},lockWindow={'Lock / unlock window movement and resizing','창 이동 및 크기 조절 잠금 / 해제'},spellQuery={'Spell name or ID','주문 이름 또는 ID'},spellInfo={'Spell information','주문 정보'},searchFilters={'Search / filters','검색 / 필터'},minLevel={'Min level','최소 레벨'},maxLevel={'Max level','최대 레벨'},learnLevel={'Learn level','습득 레벨'},baseTalent={'Base / talent','기본/특성'},castTime={'Cast','시전'},instant={'Instant','즉시'},range={'Range','사거리'},none={'None','없음'},currentRank={'Current learned rank','현재 습득 단계'},singleRank={'Single rank','단일 단계'},myClass={'My class','내 직업'},badLevels={'Enter a valid level range from 0 to 110.','레벨 범위를 0~110 사이로 입력하세요.'},
  category={'Category','분류'},advanced={'Advanced filters','상세 필터'},hideAdvanced={'Hide filters','상세 필터 접기'},itemHint={'Left click: quantity / add, Right click: server lookup, Mouse wheel: pages','왼쪽 클릭: 수량 지정 / 지급, 오른쪽 클릭: 서버 조회, 마우스 휠: 페이지'},currentFilter={'Current category','현재 분류'},sets={'Item sets','세트 아이템'},weapon={'Weapons','무기'},armor={'Armor','방어구'},consumable={'Consumables','소모품'},material={'Materials','재료'},recipe={'Recipes','조리법'},container={'Bags','가방'},other={'Other','기타'},
  travelHint={'Search / continent / category / faction, Click a header to sort, Right click: favorite','필터: 검색/대륙/분류/내 진영, 머리글 클릭: 정렬, 우클릭: 즐겨찾기'},allRegions={'All regions','전체 지역'},areaCity={'Zone / city','지역, 도시'},myFaction={'My faction only','내 진영만'},mapFavorites={'Map favorites','지도 즐겨찾기'},type={'Type','유형'},recommendedLevel={'Recommended level','권장 레벨'},travelClick={'Left click a destination to teleport, Right click to toggle favorite','목적지 왼쪽 클릭: 순간이동, 오른쪽 클릭: 즐겨찾기'},
  class1={'Warrior','전사'},class2={'Paladin','성기사'},class3={'Hunter','사냥꾼'},class4={'Rogue','도적'},class5={'Priest','사제'},class6={'Death Knight','죽음의 기사'},class7={'Shaman','주술사'},class8={'Mage','마법사'},class9={'Warlock','흑마법사'},class10={'Monk','수도사'},class11={'Druid','드루이드'},class12={'Demon Hunter','악마사냥꾼'},
@@ -53,6 +87,21 @@ local browserLabels={
 }
 for k,v in pairs(browserLabels)do EN[k]=v[1];KO[k]=v[2]end
 KO.commands='GM명령어(전체)';EN.commands='GM commands (all)'
+local commandLabels={
+ noReplies={'No server replies yet.','아직 받은 서버 응답이 없습니다.'},
+ commandList={'Command list','명령어 목록'},commandHint={'Click to run. Use the wheel to scroll.','클릭으로 실행합니다. 마우스 휠로 목록을 이동하세요.'},
+ cmdGroup={'Browse subcommands','하위 명령 보기'},cmdRun={'Run now','즉시 실행'},cmdInput={'Enter arguments','추가 입력'},cmdConfirm={'Confirm before running','확인 후 실행'},
+ cmdOptional={'Right click to enter optional arguments','우클릭으로 선택 인수 입력'},cmdEmpty={'No matching commands.','일치하는 명령어가 없습니다.'},
+ cmdCheck={'Run %s?','%s 명령을 실행할까요?'},cmdSearch={'Name, command or GM level','이름, 명령어 또는 GM 레벨로 검색'},
+ cmdMissing={'Enter the required arguments.','필요한 값을 입력해 주세요.'},cmdManual={'Manual','직접 입력'},cmdPrivate={'Account information is hidden.','계정 정보는 숨김 처리됩니다.'},
+ cmdExtra={'Shortcuts','바로가기'},cmdLevel={'Required GM level','필요 GM 레벨'},cmdArgHint={'Type only the arguments, then press Enter.','추가 값만 입력한 뒤 Enter를 누르세요.'},
+ lookupQuest={'Find quest','퀘스트 검색'},lookupItem={'Find item','아이템 검색'},lookupSpell={'Find spell','주문 검색'},
+ lookupTele={'Find teleport location','순간이동 위치 검색'},lookupSkill={'Find skill','기술 검색'},
+ learnClass={'Learn all class spells','직업 주문 전체 습득'},learnTalents={'Learn all talents','특성 전체 습득'},
+ learnGM={'Learn all GM spells','GM 주문 전체 습득'},learnCrafts={'Learn all crafts','전문기술 전체 습득'},
+ setSkill={'Set skill level','숙련도 지정'},commandHelp={'Command help','명령어 도움말'},
+}
+for k,v in pairs(commandLabels)do EN[k]=v[1];KO[k]=v[2]end
 EN.cheatHelp='Supported cheat commands';KO.cheatHelp='서버 치트 명령 확인'
 EN.rightBinding='Right-click: key binding';KO.rightBinding='오른쪽 클릭: 단축키 설정'
 EN.controlBags='Ctrl-click: unified bags';KO.controlBags='Ctrl+클릭: 통합 가방'
@@ -71,6 +120,8 @@ local bagLabels={
 for key,v in pairs(bagLabels)do EN[key]=v[1];KO[key]=v[2]end
 local settingsLabels={
  settingsWindowScale={'Window size','창 크기'},settingsMiniScale={'Minibar size','미니바 크기'},
+ resizeHint={'Drag to resize all GM panels together.','드래그하면 왼쪽 메뉴와 GM 창의 크기가 함께 조절됩니다.'},
+ settingsDisplay={'Display','화면 설정'},settingsOptions={'Gameplay','게임 설정'},
  settingsQuest={'Link quest helper to quest map','퀘스트 창에 도우미 연결'},settingsQuestHint={'Automatically show the helper when the quest map opens.','퀘스트 지도를 열 때 도우미를 자동으로 표시합니다.'},
  settingsCombat={'Hide GM windows during combat','전투 중 GM 창 숨기기'},settingsCombatHint={'Off: GM panels stay usable during combat. On: hide them in combat and restore them afterwards.','끄면 전투 중에도 GM 창을 그대로 씁니다. 켜면 전투 중에 숨겼다가 끝나면 다시 표시합니다.'},
  settingsLoot={'Automatically loot items','전리품 자동 획득'},settingsLootHint={'Uses the game auto-loot setting; changes apply immediately.','게임 기본 자동 루팅 설정과 연동하며 즉시 반영됩니다.'},
@@ -82,6 +133,8 @@ local settingsLabels={
 }
 for key,v in pairs(settingsLabels)do EN[key]=v[1];KO[key]=v[2]end
 local questLabels={
+ questPanel={'Quest Helper','퀘스트 도우미'},questList={'Quest log','퀘스트 목록'},questGoals={'Objectives','완료 조건'},
+ questEmpty={'No active quests.','진행 중인 퀘스트가 없습니다.'},questDone={'Complete','완료'},questBack={'Back to quests','목록으로'},
  questTravelDead={'You are dead. Revive first.','죽은 상태에서는 이동할 수 없습니다. 먼저 부활하세요.'},
  questFinding={'Looking up destination spawns on the server...','서버에서 대상의 배치 위치를 확인하고 있습니다.'},
  questLocationHint={'Move to the quest giver. Prefer the nearest location on the current map.','퀘스트 제공자에게 이동합니다. 현재 지도에서 가까운 위치를 우선합니다.'},
@@ -102,6 +155,39 @@ local questLabels={
  questCreature={'Creature','몬스터'},questObject={'Object','오브젝트'},
 }
 for key,v in pairs(questLabels)do EN[key]=v[1];KO[key]=v[2]end
+local travelText={
+ trField={'Field','필드'},trFlight={'Flight','비행 지점'},trDungeon={'5-player','5인 던전'},
+ trMine={'My faction + neutral','내 진영 + 중립'},trUnknown={'Unverified','미확인'},
+ trAll={'All destinations','전체 검색'},trLand={'Continent','대륙·권역'},trOther={'Other','기타 지역'},
+ trExpansion={'Expansion','확장팩'},trFav={'Favorites','즐겨찾기'},trPlace={'%d places','%d곳'},
+ trArea={'Area','세부 지역'},trSearch={'Search all names and zones. Enter never teleports.','전체 목적지와 지역을 검색합니다. 엔터로는 이동하지 않습니다.'},
+ trHint={'Click a destination or difficulty to travel. Right-click to favorite.','목적지 또는 난이도 클릭으로 이동 · 우클릭으로 즐겨찾기'},
+ trEmpty={'No matching destinations.','해당하는 목적지가 없습니다.'},trNoFav={'Right-click a destination or difficulty to add it here.','목적지나 난이도를 우클릭하면 즐겨찾기에 추가됩니다.'},
+ trEntry={'Skip requirements','입장 조건 해제'},trScope={'Lv.4 · Self ×1','GM 4 · 본인 1회'},
+ trParty={'Party + bots','파티·봇 포함'},trPartyScope={'GM 4–7 · ×1','GM 4~7 · 1회'},
+ trPartyHelp={'After entry, summon current party members. Bot-only groups may temporarily transfer leadership (GM 7). Server entry checks still apply to companions.','입장 후 같은 파티의 인원만 소환합니다. 봇만 동행할 때는 파티장을 잠시 넘겨받아 복원합니다(GM 7). 동행자는 서버 입장 검사를 받습니다.'},
+ trPartyArmed={'Summon companions once. Bot leadership is restored after summoning.','동행자도 1회 소환합니다. 봇이 파티장이면 잠시 넘겨받아 소환 후 돌려줍니다.'},
+ trLeader={'Party leader required. Taking the lead from a bot requires GM 7.','파티장만 동행 소환을 할 수 있습니다. 봇 파티장 임시 위임은 GM 7이 필요합니다.'},
+ trBotLead={'Waiting for temporary party leadership.','봇에게서 임시로 파티장을 넘겨받는 중입니다.'},
+ trLeadFail={'Could not confirm restoration of bot leadership. Check the party.','봇 파티장 복원을 확인하지 못했습니다. 파티장을 확인하세요.'},
+ trPartyStop={'Party travel stopped. Check the roster, instance and combat status.','파티 동행을 중단했습니다. 파티 구성과 던전, 전투 상태를 확인하세요.'},
+ trPartyWait={'Checking party arrival in the instance.','던전 안에서 파티원과 봇의 도착을 확인하고 있습니다.'},
+ trTogether={'Party nearby %d/%d','파티·봇 합류 확인 %d/%d명'},
+ trPartial={'Nearby %d/%d. Check levels, lockouts and connection.','합류 확인 %d/%d명 · 미확인 인원의 입장 레벨, 귀속, 접속 상태를 확인하세요.'},
+ trHelp={'Temporarily enable GM mode for one entry, then restore the original mode. Your lockouts remain intact.','5인 던전 입장 중에만 GM 모드를 켜고 원래 상태로 복원합니다. 본인의 기존 귀속은 유지합니다.'},
+ trCheck={'Checking current GM mode.','서버에서 기존 GM 모드 상태를 확인하고 있습니다.'},
+ trRestoreFail={'GM mode restore unconfirmed. Check .gm and turn it off with .gm off.','GM 모드 복원을 확인하지 못했습니다. .gm 으로 상태를 확인하고 필요하면 .gm off 를 입력하세요.'},
+ trArmed={'Temporary GM mode for one entry. Choose the difficulty.','이번 입장에만 GM 모드를 사용한 뒤 복원합니다. 난이도를 선택하세요.'},
+ trWait={'Direct entry requested. Checking the instance.','직접 입장 요청 중입니다. 던전과 난이도를 확인합니다.'},
+ trEntered={'Entered the selected dungeon and difficulty.','선택한 던전과 난이도에 입장했습니다.'},
+ trFailed={'Entry not confirmed. Check the server response.','던전 입장을 확인하지 못했습니다. 서버 응답을 확인하세요.'},
+ trWrong={'The server selected a different difficulty.','서버에서 적용한 난이도가 다릅니다. 던전 정보를 확인하세요.'},
+ trMin={'Server minimum level','서버 입장 레벨'},trOnce={'Direct entry','직접 입장'},
+ trClassic={'Classic','오리지널'},trBC={'Outland','불타는 성전'},trLK={'Wrath','리치 왕의 분노'},trCata={'Cataclysm','대격변'},trMoP={'Pandaria','판다리아'},
+}
+for key,v in pairs(travelText)do EN[key]=v[1];KO[key]=v[2]end
+EN.reviveHint=EN.reviveClick..'\nRight-click for the selected ally only or enter a name without a target.'
+KO.reviveHint=KO.reviveClick..'\n우클릭  ·  선택한 아군만 부활, 대상이 없으면 이름 입력'
 function A:L(key)
  local code=GMMPandaDB and GMMPandaDB.locale or 'auto';if code=='auto' then code=GetLocale() end
  return (self.locales[code] and self.locales[code][key]) or EN[key] or key

@@ -21,7 +21,7 @@ partial class Core {
       Work.Check();
       E81Bundle b;
       bool pinned=Releases.TryGetValue(c.Id,out b);
-      bool embedded=BotPair.Has(c)&&EmbeddedChoice.Contains(c.Id);
+      bool embedded=c.IsAddon&&EmbeddedChoice.Contains(c.Id);
       if(!pinned&&!embedded)b=E81Feed.Get(Root,c,Work,CacheOnly);
       // Only a direct install or a user-selected offline fallback can use the
       // newer built-in copy. Never substitute a pinned or automatic download.

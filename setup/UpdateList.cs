@@ -134,7 +134,7 @@ sealed partial class Hub {
         if(b.State==Present.Failed&&!versionCheck&&s!=null&&s.Confirmed&&b.Badge=="최신")b.Badge="설치 확인 실패";
         b.Ink=b.Badge=="최신"&&b.State==Present.Yes?Design.Sub:versionCheck?Ui.Quiet:Ui.Gold;
         b.AccessibleDescription=InstallState.Text(b.State)+"   설치 "+b.From+"   받을 버전 "+b.To+
-          (BotPair.Has(c)?"   내장 "+b.Included:"")+"   "+b.Badge;
+          (c.IsAddon?"   내장 "+b.Included:"")+"   "+b.Badge;
         Tips.SetToolTip(b,b.AccessibleDescription+(s!=null&&s.FixCount>0?"   ·   월드 DB 수정 "+s.FixCount+"건 포함":"")+
           (BotPair.Has(c)?"\n"+BotPair.Detail(c,states):""));
         a.Invalidate();b.Invalidate();

@@ -1,5 +1,5 @@
 local A=GMMPanda
-local N={};A.UI=N
+local N={mainWidth=604,mainHeight=614,menuWidth=154};A.UI=N
 local window={bgFile='Interface\\Buttons\\WHITE8X8',edgeFile='Interface\\DialogFrame\\UI-DialogBox-Border',tile=true,tileSize=32,edgeSize=24,insets={left=7,right=7,top=7,bottom=7}}
 local inset={bgFile='Interface\\ChatFrame\\ChatFrameBackground',edgeFile='Interface\\Tooltips\\UI-Tooltip-Border',tile=true,tileSize=16,edgeSize=12,insets={left=3,right=3,top=3,bottom=3}}
 function N:Panel(f,inner)
@@ -32,10 +32,18 @@ end
 function N:Icon(parent,texture,x,y,size)
  local t=parent:CreateTexture(nil,'ARTWORK');t:SetPoint('TOPLEFT',x,y);t:SetSize(size or 24,size or 24);t:SetTexture(texture or 'Interface\Icons\INV_Misc_QuestionMark');t:SetTexCoord(.07,.93,.07,.93);return t
 end
+local totalWidth=N.mainWidth+N.menuWidth
+local function scaleLimit()
+ return math.min(A.maxWindowScale,(UIParent:GetWidth()-20)/totalWidth,(UIParent:GetHeight()-28)/N.mainHeight)
+end
 function N:FitFrame(f)
- local wanted=f.mainWindow and (GMMPandaDB.windowScale or 1)or 1
+ if f.mainWindow then
+  local scale=math.min(GMMPandaDB.windowScale or 1,scaleLimit())
+  if scale>0 and f:GetScale()~=scale then f:SetScale(scale)end
+  return
+ end
  local widthLimit,heightLimit=(UIParent:GetWidth()-175)/f.fitWidth,(UIParent:GetHeight()-28)/f.fitHeight
- f:SetScale(math.min(wanted*math.min(1,widthLimit,heightLimit),widthLimit,heightLimit))
+ f:SetScale(math.min(1,widthLimit,heightLimit))
 end
 -- 보통 틀이라 전투 중에도 창을 열고 닫을 수 있다. 숨기기는 설정에서 켰을 때만 한다.
 local combatWindows=CreateFrame('Frame','GMMPandaCombatWindows',UIParent)
@@ -48,63 +56,234 @@ A:On('PLAYER_LOGIN',function()N:ApplyCombatVisibility()end)
 A:On('PLAYER_REGEN_DISABLED',function()N:ApplyCombatVisibility(true)end)
 A:On('PLAYER_REGEN_ENABLED',function()N:ApplyCombatVisibility(false)end)
 function N:BringToFront(f)
- local level=10
- for _,other in pairs(A.frames)do if other~=f then level=math.max(level,other:GetFrameLevel()+20)end end
- f:SetFrameLevel(level);f:Raise()
+ -- 숨겨진 창의 레벨까지 누적하면 검색창 배경이 버튼과 입력칸을 덮는다.
+ -- 자식 프레임의 순서는 유지하고 클라이언트가 최상위 창만 정렬하게 한다.
+ f:Raise()
 end
 local function fitWindows()
  if A:Combat()then return end
  for _,f in pairs(A.frames)do if f.fitWidth then N:FitFrame(f)end end
 end
 A:On('DISPLAY_SIZE_CHANGED',fitWindows);A:On('UI_SCALE_CHANGED',fitWindows);A:On('PLAYER_REGEN_ENABLED',fitWindows)
+-- Map transfers close UISpecialFrames. Exclude only the current GM panel
+-- during a requested trip, without reopening anything the player closed.
+local trip
+local function endTrip(t)
+ if not t or t~=trip then return end
+ trip=nil
+ for _,name in ipairs(UISpecialFrames)do if name==t.name then return end end
+ table.insert(UISpecialFrames,math.min(t.index,#UISpecialFrames+1),t.name)
+end
+local function panelHidden(f)
+ if trip and trip.frame==f then endTrip(trip)end
+end
+A:On('GMM_COMMAND_SENT',function(_,source)
+ if source~='travel' then return end
+ endTrip(trip)
+ for key in pairs(A.mainWindows)do
+  local f=A.frames[key]
+  if f and f:IsShown()then
+   local name=f:GetName()
+   for i,v in ipairs(UISpecialFrames)do
+    if v==name then
+     table.remove(UISpecialFrames,i)
+     local t={frame=f,name=name,index=i}
+     trip=t
+     -- Same-map moves and failed requests may have no world transition.
+     A:After(2,function()
+      if trip~=t then return end
+      if t.loading then A:After(60,function()endTrip(t)end)else endTrip(t)end
+     end)
+     return
+    end
+   end
+   return
+  end
+ end
+end)
+local function loading()
+ if trip then trip.loading=true end
+end
+local function arrived()
+ local t=trip
+ if t then A:After(0,function()endTrip(t)end)end
+end
+A:On('PLAYER_LEAVING_WORLD',loading)
+A:On('LOADING_SCREEN_ENABLED',loading)
+A:On('PLAYER_ENTERING_WORLD',arrived)
+A:On('LOADING_SCREEN_DISABLED',arrived)
+A:On('ZONE_CHANGED_NEW_AREA',function()if trip and not trip.loading then arrived()end end)
+-- Keep the top left of the side menu still while scaling the whole window.
+local function resizeGrip(f)
+ local b=CreateFrame('Button',nil,f)
+ b:SetSize(17,17);b:SetPoint('BOTTOMRIGHT',-1,1)
+ local texture='Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-'
+ b:SetNormalTexture(texture..'Up');b:SetHighlightTexture(texture..'Highlight');b:SetPushedTexture(texture..'Down')
+ N:Hint(b,A:L('settingsWindowScale'),A:L('resizeHint'))
+ local startX,startY,startScale,left,top
+ local function finish()
+  if not startScale then return end
+  b:SetScript('OnUpdate',nil)
+  local changed=f:GetScale()~=startScale
+  startScale=nil
+  if changed then
+   A:SavePoint(f,'main')
+   A:SetOption('windowScale',f:GetScale())
+  end
+ end
+ local function updateScale()
+  local x,y=GetCursorPosition()
+  if x==startX and y==startY and f:GetScale()==startScale then return end
+  local delta=((x-startX)*totalWidth+(startY-y)*N.mainHeight)/(totalWidth^2+N.mainHeight^2)/UIParent:GetEffectiveScale()
+  local scale=math.min(scaleLimit(),math.max(A.minWindowScale,math.floor((startScale+delta)*100+.5)/100))
+  if scale<=0 or math.abs(scale-f:GetScale())<.00001 then return end
+  f:ClearAllPoints();f:SetScale(scale)
+  f:SetPoint('TOPLEFT',UIParent,'TOPLEFT',left/scale+N.menuWidth,top/scale)
+ end
+ local function update()
+  if GMMPandaDB.windowLocked then finish();return end
+  updateScale()
+  if not IsMouseButtonDown('LeftButton') then finish()end
+ end
+ b:SetScript('OnMouseDown',function(_,button)
+  if button~='LeftButton' or GMMPandaDB.windowLocked or A:Combat() then return end
+  GameTooltip:Hide()
+  startX,startY=GetCursorPosition()
+  -- A fast drag may already report the release position on mouse down.
+  local cx,cy=b:GetCenter()
+  local unit=b:GetEffectiveScale()
+  if math.abs(startX/unit-cx)>b:GetWidth()/2 or math.abs(startY/unit-cy)>b:GetHeight()/2 then
+   startX,startY=cx*unit,cy*unit
+  end
+  startScale=f:GetScale()
+  left=(f:GetLeft()-N.menuWidth)*startScale
+  top=f:GetTop()*startScale-UIParent:GetHeight()
+  b:SetScript('OnUpdate',update)
+ end)
+ b:SetScript('OnMouseUp',function(_,button)
+  if startScale and button=='LeftButton' then updateScale();finish()end
+ end)
+ b:SetScript('OnHide',finish)
+ return b
+end
 function N:Frame(key,title,width,height)
- local gmWindow=(width or 1080)>=1000 or key=='Settings'or key=='Quests'or key=='Difficulty'or key=='NamePrompt'
- local f=CreateFrame('Frame','GMMPanda'..key,gmWindow and combatWindows or UIParent);f:SetSize(width or 1080,height or 700);f:SetFrameStrata('HIGH');f:SetClampedToScreen(true);N:Panel(f)
+ local mainWindow=A.mainWindows[key]
+ if mainWindow then width,height=N.mainWidth,N.mainHeight end
+ local gmWindow=mainWindow or key=='Quests'or key=='Difficulty'or key=='NamePrompt'
+ local f=CreateFrame('Frame','GMMPanda'..key,gmWindow and combatWindows or UIParent);f:SetSize(width,height);f:SetFrameStrata('HIGH');f:SetClampedToScreen(true);N:Panel(f)
+ if mainWindow then f:SetClampRectInsets(-N.menuWidth,0,0,0)end
  f:SetToplevel(true)
- f.fitWidth=width or 1080;f.fitHeight=height or 700
+ f.fitWidth=width;f.fitHeight=height
  f:SetMovable(true);f:EnableMouse(true);f:RegisterForDrag('LeftButton')
- f.mainWindow=(width or 1080)>=1000
+ f.mainWindow=mainWindow
  f:SetScript('OnDragStart',function(s)if not A:Combat() and not (s.mainWindow and GMMPandaDB.windowLocked) then s:StartMoving()end end)
  f:SetScript('OnDragStop',function(s)s:StopMovingOrSizing();A:SavePoint(s,s.mainWindow and 'main' or key)end)
- f.title=N:Text(f,title,18,-16,(width or 1080)-80)
+ f.title=N:Text(f,title,18,-16,width-80)
  f.close=CreateFrame('Button',nil,f,'UIPanelCloseButton');f.close:SetPoint('TOPRIGHT',-4,-4);f.close:SetScript('OnClick',function()if not A:Combat() then f:Hide()end end)
  if f.mainWindow then
   f.lock=N:Button(f,'',-51,-8,22,23,function()GMMPandaDB.windowLocked=not GMMPandaDB.windowLocked;f:RefreshLock()end)
   f.lock:ClearAllPoints();f.lock:SetPoint('TOPRIGHT',-37,-8)
   f.lock.icon=N:Icon(f.lock,'Interface\\Buttons\\LockButton-Unlocked-Up',1,-1,20)
-  function f:RefreshLock()self.lock.icon:SetTexture(GMMPandaDB.windowLocked and 'Interface\\Buttons\\LockButton-Locked-Up' or 'Interface\\Buttons\\LockButton-Unlocked-Up')end
+  f.resize=resizeGrip(f)
+  function f:RefreshLock()
+   self.lock.icon:SetTexture(GMMPandaDB.windowLocked and 'Interface\\Buttons\\LockButton-Locked-Up' or 'Interface\\Buttons\\LockButton-Unlocked-Up')
+   if GMMPandaDB.windowLocked then self.resize:Hide()else self.resize:Show()end
+  end
   f:RefreshLock();N:Hint(f.lock,A:L('lockWindow'))
  end
- A:RestorePoint(f,f.mainWindow and 'main' or key,'CENTER',f.mainWindow and 78 or 0,0)
  N:FitFrame(f)
+ A:RestorePoint(f,f.mainWindow and 'main' or key,'CENTER',f.mainWindow and 78 or 0,0)
  A.frames[key]=f
+ A:WatchActions(f,key)
  -- The quest helper contains a secure completion button and follows the map.
  -- Blizzard's generic Escape list can call Hide in combat even while its
  -- combat parent is already hidden. Let the guarded map hook close it instead.
  if key~='Quests'then table.insert(UISpecialFrames,f:GetName())end
+ if mainWindow then f:HookScript('OnHide',panelHidden)end
  N:BringToFront(f)
  return f
 end
-local menu={{'travel','Travel'},{'items','Items'},{'spells','Spells'},{'professions','Professions'},{'utilities','Utilities'},{'commands','Commands'},{'island','Island'}}
+-- A heading, when present, belongs immediately above its first action.
+local menu={
+ {'settings','Settings'},
+ {'bags','BagPanel','menuInventory'},{'bank','Bank'},{'lookupItem','Items'},
+ {'travel','Travel','menuTravel'},{'island','Island'},{'recall','TravelBack'},
+ {'questPanel','QuestPanel','menuCharacter'},{'spells','Spells'},{'professions','Professions'},
+ {'utilities','Utilities','menuTools'},{'commands','Commands'},
+}
+local pad,gap,heading=12,6,38
+local available=N.mainHeight-2*pad+gap
+for _,v in ipairs(menu)do if v[3]then available=available-heading end end
+local pitch=available/#menu
+local function menuHeading(m,key,y)
+ local mid=y+math.floor((heading-gap)/2)
+ local label=N:Text(m,'|cffddc28b'..A:L(key)..'|r',10,-mid+6,N.menuWidth-20,true)
+ label:SetJustifyH('CENTER')
+ for _,x in ipairs({14,N.menuWidth-40})do
+  local line=m:CreateTexture(nil,'ARTWORK')
+  line:SetTexture('Interface\\Buttons\\WHITE8X8');line:SetVertexColor(.66,.52,.27,.8)
+  line:SetPoint('TOPLEFT',x,-mid);line:SetSize(26,1)
+ end
+end
+local function setIslandState(button,onIsland)
+ if onIsland then
+  button:Disable()
+  if A.cover and A.cover.owner==button then A:PrepareActionCover(button)end
+ else button:Enable()end
+end
+local function refreshIslandMenus()
+ local onIsland=A:AtGMIsland()
+ for _,frame in pairs(A.frames)do
+  local button=frame.menu and frame.menu.buttons and frame.menu.buttons.Island
+  if button then setIslandState(button,onIsland)end
+ end
+end
+for _,event in ipairs({'PLAYER_ENTERING_WORLD','ZONE_CHANGED_NEW_AREA','ZONE_CHANGED','ZONE_CHANGED_INDOORS'})do
+ A:On(event,refreshIslandMenus)
+end
 function N:Menu(owner)
- local m=CreateFrame('Frame',nil,owner);m:SetSize(154,247);N:Panel(m);m:SetPoint('TOPRIGHT',owner,'TOPLEFT',0,0)
- local label=N:Button(m,A:L('menuCaption'),7,-6,76,24);label:Disable();label:SetAlpha(.45);m.caption=label
- local gear=CreateFrame('Button',nil,m);gear:SetPoint('TOPRIGHT',-7,-6);gear:SetSize(25,25);gear:SetNormalTexture('Interface\\Icons\\INV_Misc_Gear_01');gear:SetScript('OnClick',function()A:Show('Settings')end);m.gear=gear
- N:Hint(gear,A:L('settings'));m.buttons={}
- for i,v in ipairs(menu) do
-  local key,dest=v[1],v[2]
-  local b=N:Button(m,A:L(key),7,-36-(i-1)*29,140,26,function()
+ local m=CreateFrame('Frame',nil,owner);m:SetSize(N.menuWidth,N.mainHeight);N:Panel(m);m:SetPoint('TOPRIGHT',owner,'TOPLEFT',0,0)
+ m:EnableMouse(true)
+ m.buttons={}
+ local y=pad
+ for _,v in ipairs(menu)do
+  local key,dest,group=v[1],v[2],v[3]
+  if group then menuHeading(m,group,y);y=y+heading end
+  local b=N:Button(m,A:L(key),9,-y,N.menuWidth-18,pitch-gap,function()
    if A:Combat() then return end
+   if dest=='BagPanel' then A:ToggleBags(true);return end
+   if dest=='Bank' then A:ToggleMenuBank();return end
    if dest=='Island' then A:GoIsland();return end
-   owner:Hide();A:Show(dest)
+   if dest=='TravelBack' then A:TravelBack();return end
+   if A.frames[dest]~=owner then A:Show(dest)end
   end);m.buttons[dest]=b
+  if A.frames[dest]==owner then b:LockHighlight()end
+  if dest=='Bank' then N:Hint(b,A:L('bank'),'GM Lv.3   .bank')end
+  if (dest=='Island'or dest=='TravelBack')and A.TravelButton then A:TravelButton(b)end
+  if dest=='TravelBack' then
+   b.gmmBackHint=function(s,here)
+    GameTooltip:SetOwner(s,'ANCHOR_RIGHT');GameTooltip:SetText(A:L('recall'),1,.82,0)
+    GameTooltip:AddLine(A:TravelBackHint(here),1,1,1,true);GameTooltip:Show()
+   end
+   b:SetScript('OnEnter',b.gmmBackHint)
+   b:SetScript('OnLeave',function()GameTooltip:Hide()end)
+  end
+  y=y+pitch
  end
  owner.menu=m
+ local island=m.buttons.Island
+ local function refreshIsland()
+  island:SetText(A:L('island'))
+  setIslandState(island,A:AtGMIsland())
+ end
+ island:HookScript('OnShow',refreshIsland)
+ refreshIsland()
 end
-function N:Card(parent,label,texture,x,y,width,height,secure)
+function N:Card(parent,label,texture,x,y,width,height,secure,iconSize)
  local b=CreateFrame('Button',nil,parent);b:SetPoint('TOPLEFT',x,y);b:SetSize(width,height);N:Panel(b,true)
- b.icon=N:Icon(b,texture,width-43,-(height-30)/2,30)
- b.label=N:Text(b,label,14,-(height-14)/2,width-68)
+ iconSize=iconSize or 30
+ if iconSize>0 then b.icon=N:Icon(b,texture,width-iconSize-13,-(height-iconSize)/2,iconSize)end
+ b.label=N:Text(b,label,14,-(height-14)/2,width-iconSize-38)
  b:SetHighlightTexture('Interface\\QuestFrame\\UI-QuestTitleHighlight','ADD')
  return b
 end
@@ -118,9 +297,10 @@ function N:List(parent,x,y,width,height,rowheight,columns,secure)
   b:SetHighlightTexture('Interface\\QuestFrame\\UI-QuestTitleHighlight','ADD')
   b:SetScript('OnClick',function(_,mouse)if b.entry and f.onSelect then f.onSelect(b.entry,mouse)end end);b:RegisterForClicks('LeftButtonUp','RightButtonUp');f.rows[i]=b
  end
- f.prev=N:Button(f,A:L('previous'),8,-height+30,80,22,function()f.page=math.max(1,f.page-1);f:Refresh()end)
- f.next=N:Button(f,A:L('next'),width-88,-height+30,80,22,function()f.page=math.min(math.max(1,math.ceil(#f.data/f.perPage)),f.page+1);f:Refresh()end)
- f.status=N:Text(f,'',95,-height+25,width-190,true);f.status:SetJustifyH('CENTER')
+ local nav=width<350 and 65 or 80
+ f.prev=N:Button(f,A:L('previous'),8,-height+30,nav,22,function()f.page=math.max(1,f.page-1);f:Refresh()end)
+ f.next=N:Button(f,A:L('next'),width-8-nav,-height+30,nav,22,function()f.page=math.min(math.max(1,math.ceil(#f.data/f.perPage)),f.page+1);f:Refresh()end)
+ f.status=N:Text(f,'',nav+11,-height+25,width-2*nav-22,true);f.status:SetJustifyH('CENTER')
  function f:Refresh()
   local pages=math.max(1,math.ceil(#self.data/self.perPage));self.page=math.min(self.page,pages)
   for i,b in ipairs(self.rows) do
@@ -144,7 +324,8 @@ function N:Choice(parent,text,icon,x,y,width,height,callback)
  return b
 end
 -- A selectable dropdown, never a hidden sequence of cycle-button states.
-function N:DropDown(parent,x,y,width,values,fn)
+function N:DropDown(parent,x,y,width,values,fn,maxRows)
+ maxRows=maxRows or 11
  local b=CreateFrame('Button',nil,parent);b:SetPoint('TOPLEFT',x,y);b:SetSize(width,24);N:Panel(b,true)
  b.label=N:Text(b,'',8,-5,width-29,true);N:Text(b,'▼',width-22,-5,18,true);b.values=values;b.value=false
  function b:Refresh()
@@ -157,12 +338,12 @@ function N:DropDown(parent,x,y,width,values,fn)
   if N.openDropdown then N.openDropdown:Hide()end
   if not b.popup then
    local p=CreateFrame('Frame',nil,b);b.popup=p;p:SetPoint('TOPLEFT',b,'BOTTOMLEFT',0,-2);p:SetSize(width,276);p:SetFrameStrata('TOOLTIP');p:SetClampedToScreen(true);p:EnableMouse(true);N:Panel(p,true);p.buttons={}
-   for i=1,11 do local entry=N:Button(p,'',4,-4-(i-1)*24,width-8,23,function(s)if s.option then b:SetValue(s.option.value);p:Hide()end end);p.buttons[i]=entry end
+   for i=1,maxRows do local entry=N:Button(p,'',4,-4-(i-1)*24,width-8,23,function(s)if s.option then b:SetValue(s.option.value);p:Hide()end end);p.buttons[i]=entry end
    function p:Refresh()
     for i,v in ipairs(self.buttons)do v.option=b.values[self.offset+i];if v.option then v:SetText(v.option.label);v:Show()else v:Hide()end end
-    self:SetHeight(math.min(11,#b.values)*24+8)
+    self:SetHeight(math.min(maxRows,#b.values)*24+8)
    end
-   p:EnableMouseWheel(true);p:SetScript('OnMouseWheel',function(s,d)s.offset=math.max(0,math.min(math.max(0,#b.values-11),s.offset-d*3));s:Refresh()end)
+   p:EnableMouseWheel(true);p:SetScript('OnMouseWheel',function(s,d)s.offset=math.max(0,math.min(math.max(0,#b.values-maxRows),s.offset-d*3));s:Refresh()end)
   end
   N.openDropdown=b.popup;b.popup.offset=0;b.popup:Refresh();b.popup:Show()
  end)
@@ -180,7 +361,7 @@ function A:SetOption(key,value)
  if key=='scale'and self:Locked()then self:Print(self:L('combat'),true);self:RefreshSettings();return false end
  if key=='autoLoot'then SetCVar('autoLootDefault',value and '1'or '0')
  elseif key=='windowScale'or key=='scale'then
-  local low,high=key=='scale'and .65 or .6,key=='scale'and 1.6 or 1.1
+  local low,high=key=='scale'and .65 or A.minWindowScale,key=='scale'and 1.6 or A.maxWindowScale
   GMMPandaDB[key]=math.floor(math.max(low,math.min(high,tonumber(value)or 1))*100+.5)/100
   if key=='scale'then if self.mini then self.mini:SetScale(GMMPandaDB.scale)end else fitWindows()end
  elseif key=='questCompanion'or key=='hideCombat'or key=='unifiedBags'or key=='autoSortBags'or key=='autoSellJunk'then
@@ -190,49 +371,58 @@ function A:SetOption(key,value)
   elseif key=='unifiedBags'then
    local bags=self.frames.Bags;if bags then bags:Hide()end;self:UpdateBagBindings()
   elseif key=='autoSortBags'then
-   local bags=self.frames.Bags;if bags then if value then bags:RequestSort(false)else bags:StopSort()end end
+   local bags=self:BagView();if bags then if value then bags:RequestSort(false)else bags:StopSort()end end
   elseif key=='autoSellJunk'and not value then
-   local bags=self.frames.Bags;if bags then bags.autoSellGeneration=(bags.autoSellGeneration or 0)+1;if bags.job and bags.job.automatic then bags:StopJob()end end
+   self:StopAutoSell()
   end
  else return false end
  self:RefreshSettings();return true
 end
 function A:RestoreWindowPositions()
  if self:Combat()then return end
+ self:ResetQuestLogPosition()
  GMMPandaDB.points.main=nil;GMMPandaDB.points.Bags=nil;GMMPandaDB.windowLocked=false;GMMPandaDB.bagLocked=false
  for _,f in pairs(self.frames)do if f.mainWindow then self:RestorePoint(f,'main','CENTER',78,0);f:RefreshLock()end end
  local bags=self.frames.Bags;if bags then bags:ClearAllPoints();bags:SetPoint('TOPRIGHT',UIParent,'TOPRIGHT',-8,-65);bags:RefreshLock()end
  self:RefreshSettings()
 end
 function A:CreateSettings()
- local f=N:Frame('Settings',self:L('settings'),400,535);f:SetFrameStrata('DIALOG');f.checks={};f.languageButtons={}
- N:Text(f,self:L('language'),18,-49,330,true)
+ local f=N:Frame('Settings',self:L('settings'));N:Menu(f)
+ f.checks={};f.languageButtons={}
+ local function section(key,y,h)
+  local p=CreateFrame('Frame',nil,f);p:SetPoint('TOPLEFT',16,y);p:SetSize(N.mainWidth-32,h);N:Panel(p,true)
+  N:Text(p,A:L(key),14,-14,400)
+  return p
+ end
+ local display=section('settingsDisplay',-43,157)
+ local options=section('settingsOptions',-210,262)
+ N:Text(display,self:L('language'),16,-48,156,true)
  for i,v in ipairs({{'auto','AUTO'},{'koKR','한국어'},{'enUS','English'}})do
-  local code=v[1];local b=N:Button(f,v[2],18+(i-1)*124,-70,116,25,function()
+  local code=v[1];local b=N:Button(display,v[2],190+(i-1)*124,-41,118,26,function()
    if A:Combat()then return end;GMMPandaDB.locale=code;f:Refresh();f.note:SetText(A:L('languageReload'))
   end);f.languageButtons[code]=b
  end
  local function scaleRow(key,label,y)
-  N:Text(f,A:L(label),18,y,150,true);local number=N:Text(f,'',170,y,122,true)
-  local less=N:Button(f,'−',299,y+5,34,25,function()A:SetOption(key,GMMPandaDB[key]-.05)end)
-  local more=N:Button(f,'+',342,y+5,34,25,function()A:SetOption(key,GMMPandaDB[key]+.05)end)
+  N:Text(display,A:L(label),16,y,210,true);local number=N:Text(display,'',368,y,66,true)
+  local less=N:Button(display,'−',442,y+7,54,26,function()A:SetOption(key,GMMPandaDB[key]-.05)end)
+  local more=N:Button(display,'+',502,y+7,54,26,function()A:SetOption(key,GMMPandaDB[key]+.05)end)
   return {value=number,less=less,more=more}
  end
- f.windowScale=scaleRow('windowScale','settingsWindowScale',-115);f.miniScale=scaleRow('scale','settingsMiniScale',-151)
+ f.windowScale=scaleRow('windowScale','settingsWindowScale',-86);f.miniScale=scaleRow('scale','settingsMiniScale',-124)
  local rows={{'questCompanion','settingsQuest'},{'hideCombat','settingsCombat'},{'autoLoot','settingsLoot'},{'autoSortBags','settingsSort'},{'unifiedBags','settingsBags'},{'autoSellJunk','settingsSell'}}
  for i,r in ipairs(rows)do local key=r[1]
-  local b=N:Check(f,self:L(r[2]),18,-183-(i-1)*33,function(on)A:SetOption(key,on)end);b.label:SetWidth(key=='autoSortBags'and 230 or 333);f.checks[key]=b
+  local b=N:Check(options,self:L(r[2]),13,-38-(i-1)*36,function(on)A:SetOption(key,on)end);b.label:SetWidth(key=='autoSortBags'and 370 or 506);f.checks[key]=b
   N:Hint(b,self:L(r[2]),self:L(r[2]..'Hint'))
  end
- f.sortNow=N:Button(f,self:L('settingsSortNow'),282,-284,96,24,function()
+ f.sortNow=N:Button(options,self:L('settingsSortNow'),423,-145,133,26,function()
   if A:Combat()then return end
   if GMMPandaDB.unifiedBags==false then SortBags();return end
-  A:Show('Bags');A.frames.Bags:RequestSort(true)
+  local bags=A:OpenBags();if bags then bags:RequestSort(true)end
  end)
- f.restore=N:Button(f,self:L('settingsRestore'),18,-391,360,26,function()A:RestoreWindowPositions()end)
- f.reload=N:Button(f,self:L('reload'),18,-430,174,25,function()if A:Locked()then A:Print(A:L('combat'),true)else ReloadUI()end end)
- f.diagnostics=N:Button(f,self:L('diagnostics'),204,-430,174,25,function()A:RunDiagnostics()end)
- f.note=N:Text(f,self:L('settingsImmediate'),18,-472,362,true);f.note:SetHeight(46)
+ f.restore=N:Button(f,self:L('settingsRestore'),16,-489,200,28,function()A:RestoreWindowPositions()end)
+ f.reload=N:Button(f,self:L('reload'),223,-489,190,28,function()if A:Locked()then A:Print(A:L('combat'),true)else ReloadUI()end end)
+ f.diagnostics=N:Button(f,self:L('diagnostics'),420,-489,168,28,function()A:RunDiagnostics()end)
+ f.note=N:Text(f,self:L('settingsImmediate'),30,-536,540,true);f.note:SetHeight(50)
  function f:Refresh()
   for key,b in pairs(self.checks)do b:SetChecked(key=='autoLoot'and GetCVar('autoLootDefault')=='1'or key~='autoLoot'and GMMPandaDB[key]==true)end
   for code,b in pairs(self.languageButtons)do if code==GMMPandaDB.locale then b:Disable()else b:Enable()end end

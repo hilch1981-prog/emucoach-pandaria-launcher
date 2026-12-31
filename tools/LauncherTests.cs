@@ -207,16 +207,16 @@ static class LauncherTests {
             using(var bitmap=Image.FromStream(image))Test(bitmap.Width>0&&bitmap.Height>0,"packaged UI image decodes "+id);
           }
         }
-      Test(a.GetName().Version.ToString()=="3.8.0.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.8.1.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');
       Test(entries.Any(x=>x.Contains("/BotChatKR.toc|")) && entries.Any(x=>x.Contains("/GMminibar-LoA.toc|")) && entries.Any(x=>x.Contains("/MoP_BotControl_KR.toc|")),"three addon descriptors embedded");
-      foreach(var folder in new[]{"MoP_BotControl_KR","BotChatKR"}){
+      foreach(var folder in new[]{"MoP_BotControl_KR","BotChatKR","GMminibar-LoA"}){
         var files=entries.Where(x=>x.StartsWith("A/"+folder+"/")).Select(x=>x.Substring(2).Split('|')).ToDictionary(x=>x[0],x=>Embedded(a,x[1]));
         var toc=Encoding.UTF8.GetString(files[folder+"/"+folder+".toc"]);
-        Test(toc.Contains("## Version: "+(folder=="BotChatKR"?"5.2.0":"1.3.0")),"bundled bot version "+folder);
-        var refs=toc.Split('\n').Select(x=>x.Trim()).Where(x=>x.EndsWith(".lua")).ToArray();
+        Test(toc.Contains("## Version: "+(folder=="BotChatKR"?"5.2.0":folder=="GMminibar-LoA"?"1.2.2":"1.3.0")),"bundled addon version "+folder);
+        var refs=toc.Split('\n').Select(x=>x.Trim().Replace('\\','/')).Where(x=>x.EndsWith(".lua")).ToArray();
         Test(refs.Length==files.Count-1&&refs.Distinct().Count()==refs.Length&&refs.All(x=>files.ContainsKey(folder+"/"+x)),"all referenced scripts "+folder);
         foreach(var pair in files)Test(File.ReadAllBytes(Path.Combine("addons",pair.Key)).SequenceEqual(pair.Value),"bundle matches source "+pair.Key);
       }
@@ -241,12 +241,12 @@ static class LauncherTests {
       var channelType=a.GetType("E81Channel",true);
       var statusType=a.GetType("ReleaseStatus",true);
       var infoType=a.GetType("E81Info",true);
-      foreach(var botId in new[]{"control","chat"}){
+      foreach(var botId in new[]{"control","chat","gm"}){
         var chan=channelType.GetMethod("For",flags).Invoke(null,new object[]{botId});
         var state=Activator.CreateInstance(statusType,true);
         var meta=Activator.CreateInstance(infoType,true);
-        var oldBot=new Version(botId=="control"?"1.1.1":"5.1.4");
-        var newBot=new Version(botId=="control"?"1.3.0":"5.2.0");
+        var oldBot=new Version(botId=="gm"?"1.2.1":botId=="control"?"1.1.1":"5.1.4");
+        var newBot=new Version(botId=="gm"?"1.2.2":botId=="control"?"1.3.0":"5.2.0");
         meta.GetType().GetField("Version",inst).SetValue(meta,oldBot);
         statusType.GetField("Channel",inst).SetValue(state,chan);
         statusType.GetField("Info",inst).SetValue(state,meta);

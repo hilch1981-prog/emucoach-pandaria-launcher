@@ -1,1 +1,5339 @@
-GMMPanda.data.professions={{id=129,name="First Aid",ko="응급치료",icon="INTERFACE\\ICONS\\SPELL_HOLY_SEALOFSACRIFICE",tiers={{id=3273,step=1,cap=75,level=0},{id=3274,step=2,cap=150,level=0},{id=7924,step=3,cap=225,level=0},{id=10846,step=4,cap=300,level=0},{id=27028,step=5,cap=375,level=0},{id=45542,step=6,cap=450,level=0},{id=74559,step=7,cap=525,level=0},{id=110406,step=8,cap=600,level=0}},recipes={{id=3275,name="Linen Bandage",ko="리넨 붕대",skill=40,rank="",reagents={{2589,1}}},{id=3276,name="Heavy Linen Bandage",ko="두꺼운 리넨 붕대",skill=80,rank="",reagents={{2589,2}}},{id=7934,name="Anti-Venom",ko="해독제",skill=80,rank="",reagents={{1475,1}}},{id=3277,name="Wool Bandage",ko="양모 붕대",skill=115,rank="",reagents={{2592,1}}},{id=7935,name="Strong Anti-Venom",ko="강한 해독제",skill=130,rank="",reagents={{1288,1}}},{id=3278,name="Heavy Wool Bandage",ko="두꺼운 양모 붕대",skill=150,rank="",reagents={{2592,2}}},{id=7928,name="Silk Bandage",ko="비단 붕대",skill=180,rank="",reagents={{4306,1}}},{id=7929,name="Heavy Silk Bandage",ko="두꺼운 비단 붕대",skill=210,rank="",reagents={{4306,2}}},{id=10840,name="Mageweave Bandage",ko="마법 붕대",skill=240,rank="",reagents={{4338,1}}},{id=10841,name="Heavy Mageweave Bandage",ko="두꺼운 마법 붕대",skill=260,rank="",reagents={{4338,2}}},{id=18629,name="Runecloth Bandage",ko="룬무늬 붕대",skill=290,rank="",reagents={{14047,1}}},{id=18630,name="Heavy Runecloth Bandage",ko="두꺼운 룬무늬 붕대",skill=300,rank="",reagents={{14047,2}}},{id=23787,name="Powerful Anti-Venom",ko="강력한 해독제",skill=300,rank="",reagents={{19441,1}}},{id=27032,name="Netherweave Bandage",ko="황천매듭 붕대",skill=330,rank="",reagents={{21877,1}}},{id=27033,name="Heavy Netherweave Bandage",ko="두꺼운 황천매듭 붕대",skill=350,rank="",reagents={{21877,2}}},{id=45545,name="Frostweave Bandage",ko="서리매듭 붕대",skill=390,rank="",reagents={{33470,1}}},{id=45546,name="Heavy Frostweave Bandage",ko="두꺼운 서리매듭 붕대",skill=425,rank="",reagents={{33470,2}}},{id=74556,name="Embersilk Bandage",ko="잿불비단 붕대",skill=475,rank="",reagents={{53010,1}}},{id=74557,name="Heavy Embersilk Bandage",ko="두꺼운 잿불비단 붕대",skill=500,rank="",reagents={{53010,2}}},{id=74558,name="Field Bandage: Dense Embersilk",ko="야전 붕대: 촘촘한 잿불비단",skill=525,rank="",reagents={{53050,2}}},{id=88893,name="Dense Embersilk Bandage",ko="촘촘한 잿불비단 붕대",skill=525,rank="",reagents={{53010,3}}},{id=102697,name="Windwool Bandage",ko="바람양모 붕대",skill=550,rank="",reagents={{72988,1}}},{id=102698,name="Heavy Windwool Bandage",ko="두꺼운 바람양모 붕대",skill=600,rank="",reagents={{72988,3}}},{id=102699,name="Heavy Windwool Bandage",ko="두꺼운 바람양모 붕대",skill=605,rank="",reagents={{72988,2}}}}},{id=164,name="Blacksmithing",ko="대장기술",icon="INTERFACE\\ICONS\\TRADE_BLACKSMITHING",tiers={{id=2018,step=1,cap=75,level=0},{id=3100,step=2,cap=150,level=0},{id=3538,step=3,cap=225,level=0},{id=9785,step=4,cap=300,level=0},{id=29844,step=5,cap=375,level=0},{id=51300,step=6,cap=450,level=0},{id=76666,step=7,cap=525,level=0},{id=110396,step=8,cap=600,level=0}},recipes={{id=55628,name="Socket Bracer",ko="Socket Bracer",skill=1,rank="",reagents={{3466,4}}},{id=55641,name="Socket Gloves",ko="Socket Gloves",skill=1,rank="",reagents={{3466,4}}},{id=113263,name="Socket Bracer",ko="Socket Bracer",skill=1,rank="",reagents={{3466,4}}},{id=114112,name="Socket Gloves",ko="Socket Gloves",skill=1,rank="",reagents={{3466,4}}},{id=2660,name="Rough Sharpening Stone",ko="조잡한 숫돌",skill=15,rank="",reagents={{2835,1}}},{id=3115,name="Rough Weightstone",ko="가벼운 무게추",skill=15,rank="",reagents={{2835,1},{2589,1}}},{id=12260,name="Rough Copper Vest",ko="조잡한 구리 조끼",skill=15,rank="",reagents={{2840,4}}},{id=2663,name="Copper Bracers",ko="구리 팔보호구",skill=20,rank="",reagents={{2840,2}}},{id=139745,name="Training Project: Ghost Iron Pins",ko="훈련 과제: 유령무쇠 핀",skill=21,rank="",reagents={}},{id=3320,name="Rough Grinding Stone",ko="조잡한 연마석",skill=45,rank="",reagents={{2835,2}}},{id=2662,name="Copper Chain Pants",ko="구리 사슬 바지",skill=50,rank="",reagents={{2840,4}}},{id=2737,name="Copper Mace",ko="구리 철퇴",skill=55,rank="",reagents={{2840,6},{2880,1},{2589,2}}},{id=139746,name="Training Project: Simple Eating Utensils",ko="훈련 과제: 소박한 식기구",skill=59,rank="",reagents={}},{id=2738,name="Copper Axe",ko="구리 도끼",skill=60,rank="",reagents={{2840,6},{2880,1},{2589,2}}},{id=3319,name="Copper Chain Boots",ko="구리 사슬 장화",skill=60,rank="",reagents={{2840,8}}},{id=2665,name="Coarse Sharpening Stone",ko="일반 숫돌",skill=65,rank="",reagents={{2836,1}}},{id=2739,name="Copper Shortsword",ko="구리 쇼트소드",skill=65,rank="",reagents={{2840,6},{2880,1},{2589,2}}},{id=3116,name="Coarse Weightstone",ko="일반 무게추",skill=65,rank="",reagents={{2836,1},{2592,1}}},{id=8880,name="Copper Dagger",ko="구리 단검",skill=70,rank="",reagents={{2840,6},{2880,1},{3470,1},{2318,1}}},{id=9983,name="Copper Claymore",ko="구리 클레이모어",skill=70,rank="",reagents={{2840,10},{2880,2},{3470,1},{2318,1}}},{id=139747,name="Training Project: Ghost Iron Wok",ko="훈련 과제: 유령무쇠 번철",skill=71,rank="",reagents={}},{id=2661,name="Copper Chain Belt",ko="구리 사슬 허리띠",skill=75,rank="",reagents={{2840,6}}},{id=3293,name="Copper Battle Axe",ko="구리 전투 도끼",skill=75,rank="",reagents={{2840,12},{2880,2},{774,2},{3470,2},{2318,2}}},{id=3321,name="Copper Chain Vest",ko="구리 사슬 조끼",skill=75,rank="",reagents={{2840,8},{3470,2}}},{id=3326,name="Coarse Grinding Stone",ko="일반 연마석",skill=75,rank="",reagents={{2836,2}}},{id=43549,name="Heavy Copper Longsword",ko="단단한 구리 장검",skill=75,rank="",reagents={{2840,10},{818,1},{3470,2}}},{id=3323,name="Runed Copper Gauntlets",ko="구리 룬새김 건틀릿",skill=80,rank="",reagents={{2840,8},{3470,2}}},{id=3324,name="Runed Copper Pants",ko="구리 룬새김 바지",skill=85,rank="",reagents={{2840,8},{2321,2},{3470,3}}},{id=139748,name="Training Project: Ghost Iron Ladle",ko="훈련 과제: 유령무쇠 국자",skill=86,rank="",reagents={}},{id=3325,name="Gemmed Copper Gauntlets",ko="보석 박힌 구리 건틀릿",skill=100,rank="",reagents={{2840,8},{818,1},{774,1}}},{id=19666,name="Silver Skeleton Key",ko="은 해골 열쇠",skill=100,rank="",reagents={{2842,1},{3470,1}}},{id=7408,name="Heavy Copper Maul",ko="무거운 구리 마울",skill=105,rank="",reagents={{2840,12},{2880,2},{2318,2}}},{id=2666,name="Runed Copper Belt",ko="구리 룬새김 허리띠",skill=110,rank="",reagents={{2840,10}}},{id=3294,name="Thick War Axe",ko="두꺼운 전쟁 도끼",skill=110,rank="",reagents={{2840,10},{2880,2},{2842,2},{3470,2},{2318,2}}},{id=8366,name="Ironforge Chain",ko="아이언포지 사슬 갑옷",skill=110,rank="",reagents={{2840,12},{774,2},{3470,2}}},{id=2664,name="Runed Copper Bracers",ko="구리 룬새김 팔보호구",skill=115,rank="",reagents={{2840,10},{3470,3}}},{id=2667,name="Runed Copper Breastplate",ko="구리 룬새김 가슴보호갑",skill=120,rank="",reagents={{2840,12},{1210,1},{3470,2}}},{id=139749,name="Training Project: Ghost Iron Poker",ko="훈련 과제: 유령무쇠 부지깽이",skill=121,rank="",reagents={}},{id=2674,name="Heavy Sharpening Stone",ko="단단한 숫돌",skill=125,rank="",reagents={{2838,1}}},{id=3117,name="Heavy Weightstone",ko="무거운 무게추",skill=125,rank="",reagents={{2838,1},{2592,1}}},{id=3337,name="Heavy Grinding Stone",ko="단단한 연마석",skill=125,rank="",reagents={{2838,3}}},{id=7817,name="Rough Bronze Boots",ko="조잡한 청동 장화",skill=125,rank="",reagents={{2841,6},{3470,6}}},{id=3292,name="Heavy Copper Broadsword",ko="단단한 구리 넓적검",skill=135,rank="",reagents={{2840,14},{2880,2},{818,2},{2319,2}}},{id=3491,name="Big Bronze Knife",ko="큰 청동 나이프",skill=135,rank="",reagents={{2841,6},{2880,4},{3470,2},{818,1},{2319,1}}},{id=139750,name="Training Project: Ghost Iron Hook",ko="훈련 과제: 유령무쇠 갈고리",skill=136,rank="",reagents={}},{id=2740,name="Bronze Mace",ko="청동 철퇴",skill=140,rank="",reagents={{2841,6},{2880,4},{2319,1}}},{id=3328,name="Rough Bronze Shoulders",ko="조잡한 청동 어깨보호구",skill=140,rank="",reagents={{2841,5},{3478,1}}},{id=6517,name="Pearl-handled Dagger",ko="진주장식 단검",skill=140,rank="",reagents={{2841,6},{3466,1},{5498,2},{3478,2}}},{id=8367,name="Ironforge Breastplate",ko="아이언포지 가슴보호갑",skill=140,rank="",reagents={{2840,16},{818,2},{3470,3}}},{id=2668,name="Rough Bronze Leggings",ko="조잡한 청동 다리보호구",skill=145,rank="",reagents={{2841,6}}},{id=2670,name="Rough Bronze Cuirass",ko="조잡한 청동 흉갑",skill=145,rank="",reagents={{2841,7}}},{id=2671,name="Rough Bronze Bracers",ko="조잡한 청동 팔보호구",skill=145,rank="",reagents={{2841,4}}},{id=2741,name="Bronze Axe",ko="청동 도끼",skill=145,rank="",reagents={{2841,7},{2880,4},{2319,1}}},{id=2672,name="Patterned Bronze Bracers",ko="청동 무늬 팔보호구",skill=150,rank="",reagents={{2841,5},{3478,2}}},{id=2742,name="Bronze Shortsword",ko="청동 쇼트소드",skill=150,rank="",reagents={{2841,5},{2880,4},{2319,2}}},{id=8768,name="Iron Buckle",ko="철제 죔쇠",skill=150,rank="",reagents={{3575,1}}},{id=19667,name="Golden Skeleton Key",ko="황금 해골 열쇠",skill=150,rank="",reagents={{3577,1},{3486,1}}},{id=139751,name="Training Project: Ghost Iron Spatulas",ko="훈련 과제: 유령무쇠 주걱",skill=151,rank="",reagents={}},{id=3295,name="Deadly Bronze Poniard",ko="예리한 청동 단검",skill=155,rank="",reagents={{2841,4},{3466,1},{2459,1},{1210,2},{3478,2},{2319,2}}},{id=3330,name="Silvered Bronze Shoulders",ko="은도금한 청동 어깨보호구",skill=155,rank="",reagents={{2841,8},{2842,2},{3478,2}}},{id=9985,name="Bronze Warhammer",ko="청동 전쟁망치",skill=155,rank="",reagents={{2841,8},{3466,1},{2319,1}}},{id=2673,name="Silvered Bronze Breastplate",ko="은도금한 청동 가슴보호갑",skill=160,rank="",reagents={{2841,10},{2842,2},{3478,2}}},{id=3296,name="Heavy Bronze Mace",ko="무거운 청동 철퇴",skill=160,rank="",reagents={{2841,8},{3466,1},{1206,1},{1210,1},{3478,2},{2319,2}}},{id=3331,name="Silvered Bronze Boots",ko="은도금한 청동 장화",skill=160,rank="",reagents={{2841,6},{2842,1},{3478,2}}},{id=9986,name="Bronze Greatsword",ko="청동 대검",skill=160,rank="",reagents={{2841,12},{3466,2},{2319,2}}},{id=3333,name="Silvered Bronze Gauntlets",ko="은도금한 청동 건틀릿",skill=165,rank="",reagents={{2841,8},{2842,1},{3478,2}}},{id=9987,name="Bronze Battle Axe",ko="청동 전투도끼",skill=165,rank="",reagents={{2841,14},{3466,1},{2319,2}}},{id=6518,name="Iridescent Hammer",ko="오색 망치",skill=170,rank="",reagents={{2841,10},{3466,1},{5500,1},{3478,2},{2319,2}}},{id=8368,name="Ironforge Gauntlets",ko="아이언포지 건틀릿",skill=170,rank="",reagents={{2841,8},{1210,3},{3478,4}}},{id=2675,name="Shining Silver Breastplate",ko="빛나는 은미늘 가슴보호갑",skill=175,rank="",reagents={{2841,20},{1206,2},{1705,2},{5500,2},{2842,4}}},{id=3297,name="Mighty Iron Hammer",ko="거대한 철제 해머",skill=175,rank="",reagents={{3575,6},{3466,2},{3391,1},{1705,2},{3478,2},{2319,2}}},{id=3334,name="Green Iron Boots",ko="녹색 철제 장화",skill=175,rank="",reagents={{3575,6},{3478,2},{2605,1}}},{id=3336,name="Green Iron Gauntlets",ko="녹색 철제 건틀릿",skill=180,rank="",reagents={{3575,4},{5498,2},{3478,2},{2605,1}}},{id=3494,name="Solid Iron Maul",ko="튼튼한 철제 마울",skill=180,rank="",reagents={{3575,8},{3466,2},{3486,1},{2842,4},{4234,2}}},{id=3506,name="Green Iron Leggings",ko="녹색 철제 다리보호구",skill=180,rank="",reagents={{3575,8},{3486,1},{2605,1}}},{id=7221,name="Iron Shield Spike",ko="철제 방패 쐐기",skill=180,rank="",reagents={{3575,6},{3478,4}}},{id=12259,name="Silvered Bronze Leggings",ko="은도금한 청동 다리보호구",skill=180,rank="",reagents={{2841,12},{2842,4},{3478,2}}},{id=3492,name="Hardened Iron Shortsword",ko="단단한 철제 쇼트소드",skill=185,rank="",reagents={{3575,6},{3466,2},{3486,1},{1705,2},{4234,3}}},{id=3504,name="Green Iron Shoulders",ko="녹색 철제 어깨보호구",skill=185,rank="",reagents={{3575,7},{3486,1},{2605,1}}},{id=9811,name="Barbaric Iron Shoulders",ko="야만전사의 철제 어깨보호구",skill=185,rank="",reagents={{3575,8},{5635,4},{3486,2}}},{id=9813,name="Barbaric Iron Breastplate",ko="야만전사의 철제 가슴보호갑",skill=185,rank="",reagents={{3575,20},{3486,4}}},{id=139753,name="Training Project: Decorative Spoons",ko="훈련 과제: 장식용 숟가락",skill=186,rank="",reagents={}},{id=3501,name="Green Iron Bracers",ko="녹색 철제 팔보호구",skill=190,rank="",reagents={{3575,6},{2605,1}}},{id=7222,name="Iron Counterweight",ko="철제 평형추",skill=190,rank="",reagents={{3575,4},{3478,2},{1705,1}}},{id=3495,name="Golden Iron Destroyer",ko="황금 철제 해머",skill=195,rank="",reagents={{3575,10},{3577,4},{1705,2},{3466,2},{4234,2},{3486,2}}},{id=3502,name="Green Iron Helm",ko="녹색 철제 투구",skill=195,rank="",reagents={{3575,12},{3864,1},{2605,1}}},{id=3507,name="Golden Scale Leggings",ko="황금 미늘 다리보호구",skill=195,rank="",reagents={{3575,10},{3577,2},{3486,1}}},{id=139754,name="Training Project: Ghost Iron Spade",ko="훈련 과제: 유령무쇠 삽",skill=199,rank="",reagents={}},{id=3493,name="Jade Serpentblade",ko="비취 비늘검",skill=200,rank="",reagents={{3575,8},{3466,2},{3486,2},{1529,2},{4234,3}}},{id=3505,name="Golden Scale Shoulders",ko="황금 미늘 어깨보호구",skill=200,rank="",reagents={{3859,6},{3577,2},{3486,1}}},{id=9814,name="Barbaric Iron Helm",ko="야만전사의 철제 투구",skill=200,rank="",reagents={{3575,10},{5637,2},{5635,2}}},{id=9918,name="Solid Sharpening Stone",ko="견고한 숫돌",skill=200,rank="",reagents={{7912,1}}},{id=9920,name="Solid Grinding Stone",ko="견고한 연마석",skill=200,rank="",reagents={{7912,4}}},{id=9921,name="Solid Weightstone",ko="견고한 무게추",skill=200,rank="",reagents={{7912,1},{4306,1}}},{id=19668,name="Truesilver Skeleton Key",ko="진은 해골 열쇠",skill=200,rank="",reagents={{6037,1},{7966,1}}},{id=3496,name="Moonsteel Broadsword",ko="달빛강철 넓적검",skill=205,rank="",reagents={{3859,8},{3466,2},{3486,2},{1705,3},{4234,3}}},{id=3508,name="Green Iron Hauberk",ko="녹색 철제 갑옷",skill=205,rank="",reagents={{3575,20},{3486,4},{1529,2},{1206,2},{4255,1}}},{id=9818,name="Barbaric Iron Boots",ko="야만전사의 철제 장화",skill=205,rank="",reagents={{3575,12},{5637,4},{3486,2}}},{id=15972,name="Glinting Steel Dagger",ko="반짝이는 강철 단검",skill=205,rank="",reagents={{3859,10},{3466,2},{1206,1},{7067,1},{4234,1}}},{id=139755,name="Training Project: Ghost Iron Needles",ko="훈련 과제: 유령무쇠 바늘",skill=206,rank="",reagents={}},{id=3498,name="Massive Iron Axe",ko="큰 철제 도끼",skill=210,rank="",reagents={{3575,14},{3466,2},{3486,2},{3577,4},{4234,2}}},{id=3513,name="Polished Steel Boots",ko="빛나는 강철 장화",skill=210,rank="",reagents={{3859,8},{3864,1},{1705,1},{3486,2}}},{id=7223,name="Golden Scale Bracers",ko="황금 미늘 팔보호구",skill=210,rank="",reagents={{3859,5},{3486,2}}},{id=9820,name="Barbaric Iron Gloves",ko="야만전사의 철제 장갑",skill=210,rank="",reagents={{3575,14},{3486,3},{5637,2}}},{id=3503,name="Golden Scale Coif",ko="황금 미늘 코이프",skill=215,rank="",reagents={{3859,8},{3577,2},{3486,2}}},{id=7224,name="Steel Weapon Chain",ko="강철 무기 사슬",skill=215,rank="",reagents={{3859,8},{3486,2},{4234,4}}},{id=15973,name="Searing Golden Blade",ko="이글거리는 황금 단도",skill=215,rank="",reagents={{3859,10},{3577,4},{7068,2},{4234,2}}},{id=21913,name="Edge of Winter",ko="겨울의 서슬도끼",skill=215,rank="",reagents={{3859,10},{3829,1},{7070,2},{7069,2},{4234,2}}},{id=3511,name="Golden Scale Cuirass",ko="황금 미늘 흉갑",skill=220,rank="",reagents={{3859,12},{3577,2},{3486,4}}},{id=3497,name="Frost Tiger Blade",ko="빙호검",skill=225,rank="",reagents={{3859,12},{1529,2},{3829,2}}},{id=3500,name="Shadow Crescent Axe",ko="암흑 초승달 도끼",skill=225,rank="",reagents={{3859,10},{3864,2},{3824,2}}},{id=3515,name="Golden Scale Boots",ko="황금 미늘 장화",skill=225,rank="",reagents={{3859,10},{3577,4},{3486,4}}},{id=9916,name="Steel Breastplate",ko="강철 가슴보호갑",skill=225,rank="",reagents={{3859,16},{3486,3}}},{id=9926,name="Heavy Mithril Shoulder",ko="견고한 미스릴 어깨보호구",skill=225,rank="",reagents={{3860,8},{4234,6}}},{id=9928,name="Heavy Mithril Gauntlet",ko="견고한 미스릴 건틀릿",skill=225,rank="",reagents={{3860,6},{4338,4}}},{id=11454,name="Inlaid Mithril Cylinder",ko="세공된 미스릴 실린더",skill=225,rank="",reagents={{3860,5},{3577,1},{6037,1}}},{id=11643,name="Golden Scale Gauntlets",ko="황금 미늘 건틀릿",skill=225,rank="",reagents={{3859,10},{3577,4},{3486,4}}},{id=9931,name="Mithril Scale Pants",ko="미스릴 미늘 바지",skill=230,rank="",reagents={{3860,12}}},{id=9933,name="Heavy Mithril Pants",ko="견고한 미스릴 바지",skill=230,rank="",reagents={{3860,10}}},{id=139756,name="Training Project: Ghost Iron Barrel",ko="훈련 과제: 유령무쇠 통",skill=231,rank="",reagents={}},{id=9935,name="Steel Plate Helm",ko="강철 판금 투구",skill=235,rank="",reagents={{3859,14},{3864,1},{7966,1}}},{id=9937,name="Mithril Scale Bracers",ko="미스릴 미늘 팔보호구",skill=235,rank="",reagents={{3860,8}}},{id=9939,name="Mithril Shield Spike",ko="미스릴 방패 쐐기",skill=235,rank="",reagents={{3860,4},{6037,2},{7966,4}}},{id=9993,name="Heavy Mithril Axe",ko="견고한 미스릴 도끼",skill=235,rank="",reagents={{3860,12},{3864,2},{7966,1},{4234,4}}},{id=9942,name="Mithril Scale Gloves",ko="미스릴 미늘 장갑",skill=240,rank="",reagents={{3860,8},{4234,6},{4338,4}}},{id=9945,name="Ornate Mithril Pants",ko="화려한 미스릴 바지",skill=240,rank="",reagents={{3860,12},{6037,1},{7966,1}}},{id=9950,name="Ornate Mithril Gloves",ko="화려한 미스릴 장갑",skill=240,rank="",reagents={{3860,10},{4338,6},{6037,1},{7966,1}}},{id=9952,name="Ornate Mithril Shoulder",ko="화려한 미스릴 어깨보호구",skill=245,rank="",reagents={{3860,12},{6037,1},{4304,6}}},{id=9954,name="Truesilver Gauntlets",ko="진은 건틀릿",skill=245,rank="",reagents={{3860,10},{6037,8},{7909,3},{3864,3},{5966,1},{7966,2}}},{id=9995,name="Blue Glittering Axe",ko="화려한 푸른 도끼",skill=245,rank="",reagents={{3860,16},{7909,2},{7966,1},{4304,4}}},{id=139757,name="Training Project: Ghost Iron Saw",ko="훈련 과제: 유령무쇠 톱",skill=248,rank="",reagents={}},{id=9957,name="Orcish War Leggings",ko="오크족 전투 다리보호구",skill=250,rank="",reagents={{3860,12},{7067,1}}},{id=9959,name="Heavy Mithril Breastplate",ko="견고한 미스릴 가슴보호갑",skill=250,rank="",reagents={{3860,16}}},{id=9961,name="Mithril Coif",ko="미스릴 코이프",skill=250,rank="",reagents={{3860,10},{4338,6}}},{id=9997,name="Wicked Mithril Blade",ko="날카로운 미스릴 검",skill=250,rank="",reagents={{3860,14},{6037,4},{7966,1},{4304,2}}},{id=9964,name="Mithril Spurs",ko="미스릴 박차",skill=255,rank="",reagents={{3860,4},{7966,3}}},{id=9966,name="Mithril Scale Shoulders",ko="미스릴 미늘 어깨보호구",skill=255,rank="",reagents={{3860,14},{4304,4}}},{id=9968,name="Heavy Mithril Boots",ko="견고한 미스릴 장화",skill=255,rank="",reagents={{3860,14},{4304,4}}},{id=9970,name="Heavy Mithril Helm",ko="견고한 미스릴 투구",skill=255,rank="",reagents={{3860,14},{7909,1}}},{id=10001,name="Big Black Mace",ko="검은 대형 철퇴",skill=255,rank="",reagents={{3860,16},{7971,1},{1210,4},{7966,1},{4304,2}}},{id=16639,name="Dense Grinding Stone",ko="강도 높은 연마석",skill=255,rank="",reagents={{12365,4}}},{id=16640,name="Dense Weightstone",ko="강도 높은 무게추",skill=255,rank="",reagents={{12365,1},{14047,1}}},{id=16641,name="Dense Sharpening Stone",ko="강도 높은 숫돌",skill=255,rank="",reagents={{12365,1}}},{id=139759,name="Training Project: Ghost Iron Wire",ko="훈련 과제: 유령무쇠 철사",skill=256,rank="",reagents={}},{id=9972,name="Ornate Mithril Breastplate",ko="화려한 미스릴 가슴보호갑",skill=260,rank="",reagents={{3860,16},{6037,6},{7077,1},{7966,1}}},{id=10003,name="The Shatterer",ko="산산조각 망치",skill=260,rank="",reagents={{3860,24},{7075,4},{6037,6},{3864,5},{1529,5},{7966,4},{4304,4}}},{id=9974,name="Truesilver Breastplate",ko="진은 가슴보호갑",skill=265,rank="",reagents={{3860,12},{6037,12},{7910,2},{7971,2},{7966,2}}},{id=9979,name="Ornate Mithril Boots",ko="화려한 미스릴 장화",skill=265,rank="",reagents={{3860,14},{6037,2},{4304,4},{7966,1},{7909,1}}},{id=9980,name="Ornate Mithril Helm",ko="화려한 미스릴 투구",skill=265,rank="",reagents={{3860,16},{6037,2},{7966,1}}},{id=10005,name="Dazzling Mithril Rapier",ko="눈부신 미스릴 레이피어",skill=265,rank="",reagents={{3860,14},{7909,1},{1705,2},{1206,2},{7966,1},{4338,2}}},{id=10007,name="Phantom Blade",ko="환영검",skill=270,rank="",reagents={{3860,28},{7081,6},{6037,8},{3823,2},{7909,6},{7966,4},{4304,2}}},{id=10009,name="Runed Mithril Hammer",ko="룬새김 미스릴 해머",skill=270,rank="",reagents={{3860,18},{7075,2},{7966,1},{4304,4}}},{id=16642,name="Thorium Armor",ko="토륨 갑옷",skill=270,rank="",reagents={{12359,16},{12361,1}}},{id=16643,name="Thorium Belt",ko="토륨 허리띠",skill=270,rank="",reagents={{12359,8}}},{id=10011,name="Blight",ko="황폐의 그림자",skill=275,rank="",reagents={{3860,28},{7972,10},{6037,10},{7966,6},{4304,6}}},{id=16644,name="Thorium Bracers",ko="토륨 팔보호구",skill=275,rank="",reagents={{12359,8}}},{id=19669,name="Arcanite Skeleton Key",ko="아케이나이트 해골 열쇠",skill=275,rank="",reagents={{12360,1},{12644,1}}},{id=10013,name="Ebon Shiv",ko="흑단 비수",skill=280,rank="",reagents={{3860,12},{6037,6},{7910,2},{7966,1},{4304,2}}},{id=16645,name="Radiant Belt",ko="찬란하게 빛나는 허리띠",skill=280,rank="",reagents={{12359,10},{7077,2}}},{id=36122,name="Earthforged Leggings",ko="대지로 벼려낸 다리보호구",skill=280,rank="",reagents={{3860,16},{7075,2}}},{id=36124,name="Windforged Leggings",ko="바람으로 벼려낸 다리보호구",skill=280,rank="",reagents={{3860,16},{7081,2}}},{id=36125,name="Light Earthforged Blade",ko="대지로 벼려낸 가벼운 검",skill=280,rank="",reagents={{3860,12},{7075,4}}},{id=36126,name="Light Skyforged Axe",ko="하늘로 벼려낸 도끼",skill=280,rank="",reagents={{3860,12},{7081,4}}},{id=36128,name="Light Emberforged Hammer",ko="작은 잿불로 벼려낸 망치",skill=280,rank="",reagents={{3860,12},{7077,4}}},{id=10015,name="Truesilver Champion",ko="용사의 진은검",skill=285,rank="",reagents={{3860,30},{6037,16},{7910,6},{7081,4},{7966,8},{4304,6}}},{id=15292,name="Dark Iron Pulverizer",ko="검은무쇠 분쇄기",skill=285,rank="",reagents={{11371,18},{7077,4}}},{id=16646,name="Imperial Plate Shoulders",ko="황제의 판금 어깨보호구",skill=285,rank="",reagents={{12359,12},{8170,6}}},{id=16647,name="Imperial Plate Belt",ko="황제의 판금 허리띠",skill=285,rank="",reagents={{12359,10},{8170,6}}},{id=16960,name="Thorium Greatsword",ko="토륨 대검",skill=285,rank="",reagents={{12359,10},{12644,2},{8170,4}}},{id=139760,name="Training Project: Ghost Iron Pot",ko="훈련 과제: 유령무쇠 솥",skill=289,rank="",reagents={}},{id=15293,name="Dark Iron Mail",ko="검은무쇠 사슬 갑옷",skill=290,rank="",reagents={{11371,10},{7077,2}}},{id=16648,name="Radiant Breastplate",ko="찬란하게 빛나는 가슴보호갑",skill=290,rank="",reagents={{12359,18},{7077,2},{7910,1}}},{id=16649,name="Imperial Plate Bracers",ko="황제의 판금 팔보호구",skill=290,rank="",reagents={{12359,12}}},{id=16650,name="Wildthorn Mail",ko="찔레가시 사슬갑옷",skill=290,rank="",reagents={{12359,40},{12655,2},{12803,4},{8153,4},{12364,1}}},{id=15294,name="Dark Iron Sunderer",ko="검은무쇠 분리자",skill=295,rank="",reagents={{11371,26},{7077,4}}},{id=16651,name="Thorium Shield Spike",ko="토륨 방패 쐐기",skill=295,rank="",reagents={{12359,4},{12644,4},{7076,2}}},{id=16965,name="Bleakwood Hew",ko="귀신나무 도끼",skill=295,rank="",reagents={{12359,30},{12803,6},{8153,6},{12799,6},{12644,2},{8170,8}}},{id=16967,name="Inlaid Thorium Hammer",ko="세공된 토륨 망치",skill=295,rank="",reagents={{12359,30},{3577,4},{6037,2},{12361,2},{8170,4}}},{id=139761,name="Training Project: Ghost Iron Cups",ko="훈련 과제: 유령무쇠 잔",skill=299,rank="",reagents={}},{id=15295,name="Dark Iron Shoulders",ko="검은무쇠 어깨보호구",skill=300,rank="",reagents={{11371,6},{7077,1}}},{id=16652,name="Thorium Boots",ko="토륨 장화",skill=300,rank="",reagents={{12359,12},{8170,8}}},{id=16653,name="Thorium Helm",ko="토륨 투구",skill=300,rank="",reagents={{12359,12},{7910,1}}},{id=16969,name="Ornate Thorium Handaxe",ko="화려한 토륨 손도끼",skill=300,rank="",reagents={{12359,10},{12799,2},{12644,2},{8170,4}}},{id=16970,name="Dawn's Edge",ko="여명의 서슬도끼",skill=300,rank="",reagents={{12359,30},{12655,4},{7910,4},{12361,4},{12644,2},{8170,4}}},{id=22757,name="Elemental Sharpening Stone",ko="원소 숫돌",skill=300,rank="",reagents={{7067,2},{12365,3}}},{id=29654,name="Fel Sharpening Stone",ko="지옥의 숫돌",skill=300,rank="",reagents={{23445,1},{22573,1}}},{id=34607,name="Fel Weightstone",ko="지옥 무게추",skill=300,rank="",reagents={{23445,1},{21877,1}}},{id=15296,name="Dark Iron Plate",ko="검은무쇠 판금 갑옷",skill=305,rank="",reagents={{11371,20},{7077,8}}},{id=16654,name="Radiant Gloves",ko="찬란하게 빛나는 장갑",skill=305,rank="",reagents={{12359,18},{7077,4}}},{id=16667,name="Demon Forged Breastplate",ko="악마가 벼려낸 가슴보호갑",skill=305,rank="",reagents={{12359,40},{12662,10},{12361,4},{7910,4}}},{id=16971,name="Huge Thorium Battleaxe",ko="거대한 토륨 전투도끼",skill=305,rank="",reagents={{12359,12},{12644,6},{8170,6}}},{id=16973,name="Enchanted Battlehammer",ko="마력 깃든 전투망치",skill=305,rank="",reagents={{12359,20},{12655,6},{12364,2},{12804,4},{8170,4}}},{id=16978,name="Blazing Rapier",ko="불타는 레이피어",skill=305,rank="",reagents={{12655,10},{7078,4},{7077,4},{12800,2},{12644,2}}},{id=16655,name="Fiery Plate Gauntlets",ko="불꽃의 판금 건틀릿",skill=310,rank="",reagents={{12359,20},{12655,6},{7078,2},{7910,4}}},{id=16656,name="Radiant Boots",ko="찬란하게 빛나는 장화",skill=310,rank="",reagents={{12359,14},{7077,4}}},{id=16660,name="Dawnbringer Shoulders",ko="새벽지기의 어깨보호구",skill=310,rank="",reagents={{12359,20},{12360,4},{12364,2},{7080,2}}},{id=16980,name="Rune Edge",ko="룬 서슬도끼",skill=310,rank="",reagents={{12359,30},{12799,2},{12644,2},{8170,4}}},{id=16983,name="Serenity",ko="평온의 곤봉",skill=310,rank="",reagents={{12655,6},{12360,2},{12804,4},{12799,2},{12361,2},{12364,1}}},{id=23628,name="Heavy Timbermaw Belt",ko="튼튼한 나무구렁 허리띠",skill=310,rank="",reagents={{12359,12},{7076,3},{12803,3}}},{id=23632,name="Girdle of the Dawn",ko="여명의 요대",skill=310,rank="",reagents={{12359,8},{6037,6},{12811,1}}},{id=29545,name="Fel Iron Plate Gloves",ko="지옥무쇠 장갑",skill=310,rank="",reagents={{23445,4}}},{id=29551,name="Fel Iron Chain Coif",ko="지옥무쇠 사슬 코이프",skill=310,rank="",reagents={{23445,4}}},{id=16657,name="Imperial Plate Boots",ko="황제의 판금 장화",skill=315,rank="",reagents={{12359,18}}},{id=16658,name="Imperial Plate Helm",ko="황제의 판금 투구",skill=315,rank="",reagents={{12359,18},{7910,1}}},{id=16659,name="Radiant Circlet",ko="찬란하게 빛나는 머리장식",skill=315,rank="",reagents={{12359,18},{7077,4}}},{id=16661,name="Storm Gauntlets",ko="폭풍 건틀릿",skill=315,rank="",reagents={{12359,20},{12655,4},{7080,4},{12361,4}}},{id=16984,name="Volcanic Hammer",ko="화산 망치",skill=315,rank="",reagents={{12359,30},{7077,4},{7910,4},{8170,4}}},{id=16985,name="Corruption",ko="부패의 검",skill=315,rank="",reagents={{12359,40},{12360,2},{12662,16},{12808,8},{12361,2},{12644,2},{8170,4}}},{id=20872,name="Fiery Chain Girdle",ko="불타는 사슬 요대",skill=315,rank="",reagents={{11371,6},{17010,3},{17011,3}}},{id=20874,name="Dark Iron Bracers",ko="검은무쇠 팔보호구",skill=315,rank="",reagents={{11371,4},{17010,2},{17011,2}}},{id=29547,name="Fel Iron Plate Belt",ko="지옥무쇠 허리띠",skill=315,rank="",reagents={{23445,4}}},{id=16662,name="Thorium Leggings",ko="토륨 다리보호구",skill=320,rank="",reagents={{12359,12}}},{id=16663,name="Imperial Plate Chest",ko="황제의 판금 흉갑",skill=320,rank="",reagents={{12359,20}}},{id=16664,name="Runic Plate Shoulders",ko="룬문자 판금 어깨보호구",skill=320,rank="",reagents={{12359,20},{12360,2},{3577,6}}},{id=16665,name="Runic Plate Boots",ko="룬문자 판금 장화",skill=320,rank="",reagents={{12359,20},{12360,2},{2842,10}}},{id=16724,name="Whitesoul Helm",ko="순백의 투구",skill=320,rank="",reagents={{12359,20},{12655,4},{6037,6},{3577,6},{12800,2}}},{id=16725,name="Radiant Leggings",ko="찬란하게 빛나는 다리보호구",skill=320,rank="",reagents={{12359,20},{7077,4}}},{id=16726,name="Runic Plate Helm",ko="룬문자 판금 투구",skill=320,rank="",reagents={{12359,30},{12360,2},{6037,2},{12364,1}}},{id=16728,name="Helm of the Great Chief",ko="대족장의 투구",skill=320,rank="",reagents={{12359,40},{12655,4},{12799,6},{12364,2}}},{id=16729,name="Lionheart Helm",ko="사자심장 투구",skill=320,rank="",reagents={{12359,80},{12360,12},{12361,10},{12800,4}}},{id=16730,name="Imperial Plate Leggings",ko="황제의 판금 다리보호구",skill=320,rank="",reagents={{12359,24}}},{id=16731,name="Runic Breastplate",ko="룬문자 가슴보호갑",skill=320,rank="",reagents={{12359,40},{12360,2},{7910,1}}},{id=16732,name="Runic Plate Leggings",ko="룬문자 판금 다리보호구",skill=320,rank="",reagents={{12359,40},{12360,2},{7910,1}}},{id=16741,name="Stronghold Gauntlets",ko="아성의 건틀릿",skill=320,rank="",reagents={{12360,15},{12655,20},{7076,10},{12361,4},{12799,4}}},{id=16742,name="Enchanted Thorium Helm",ko="마력 깃든 토륨 투구",skill=320,rank="",reagents={{12360,6},{12655,16},{7076,6},{12799,2},{12800,1}}},{id=16744,name="Enchanted Thorium Leggings",ko="마력 깃든 토륨 다리보호구",skill=320,rank="",reagents={{12360,10},{12655,20},{7080,6},{12361,2},{12364,1}}},{id=16745,name="Enchanted Thorium Breastplate",ko="마력 깃든 토륨 가슴보호갑",skill=320,rank="",reagents={{12360,8},{12655,24},{7076,4},{7080,4},{12364,2},{12800,2}}},{id=16746,name="Invulnerable Mail",ko="무적의 사슬갑옷",skill=320,rank="",reagents={{12360,30},{12655,30},{12364,6},{12800,6}}},{id=16988,name="Hammer of the Titans",ko="티탄의 망치",skill=320,rank="",reagents={{12359,50},{12360,15},{12809,4},{12810,6},{7076,10}}},{id=16990,name="Arcanite Champion",ko="용사의 아케이나이트검",skill=320,rank="",reagents={{12360,15},{12800,8},{12811,1},{12799,4},{12810,8},{12644,2}}},{id=16991,name="Annihilator",ko="파괴의 도끼",skill=320,rank="",reagents={{12359,40},{12360,12},{12808,10},{12364,8},{12644,2},{12810,4}}},{id=16992,name="Frostguard",ko="서리수호검",skill=320,rank="",reagents={{12360,18},{12361,8},{12800,8},{7080,4},{12644,2},{12810,4}}},{id=16993,name="Masterwork Stormhammer",ko="명인의 폭풍망치",skill=320,rank="",reagents={{12655,20},{12364,8},{12799,8},{7076,6},{12810,4}}},{id=16994,name="Arcanite Reaper",ko="아케이나이트 도끼",skill=320,rank="",reagents={{12360,20},{12810,6},{12644,2}}},{id=16995,name="Heartseeker",ko="심장추적자",skill=320,rank="",reagents={{12360,10},{12655,10},{12810,2},{7910,6},{12800,6},{12799,6},{12644,4}}},{id=20873,name="Fiery Chain Shoulders",ko="불타는 사슬 어깨보호구",skill=320,rank="",reagents={{11371,16},{17010,4},{17011,5}}},{id=20876,name="Dark Iron Leggings",ko="검은무쇠 다리보호구",skill=320,rank="",reagents={{11371,16},{17010,4},{17011,6}}},{id=20890,name="Dark Iron Reaver",ko="검은무쇠 학살자",skill=320,rank="",reagents={{11371,16},{17010,12},{11382,2},{12810,2}}},{id=20897,name="Dark Iron Destroyer",ko="검은무쇠 파괴자",skill=320,rank="",reagents={{11371,18},{17011,12},{11382,2},{12810,2}}},{id=23629,name="Heavy Timbermaw Boots",ko="튼튼한 나무구렁 장화",skill=320,rank="",reagents={{12360,4},{7076,6},{12803,6}}},{id=23633,name="Gloves of the Dawn",ko="여명의 장갑",skill=320,rank="",reagents={{12360,2},{6037,10},{12811,1}}},{id=23636,name="Dark Iron Helm",ko="검은무쇠 투구",skill=320,rank="",reagents={{17011,4},{17010,2},{11371,4}}},{id=23637,name="Dark Iron Gauntlets",ko="검은무쇠 건틀릿",skill=320,rank="",reagents={{17011,3},{17010,5},{17012,4},{11371,4},{11382,2}}},{id=23638,name="Black Amnesty",ko="어둠의 사절",skill=320,rank="",reagents={{17011,3},{17010,6},{12360,12},{11382,1},{11371,4}}},{id=23639,name="Blackfury",ko="검은분노",skill=320,rank="",reagents={{17011,5},{17010,2},{12360,16},{11371,6}}},{id=23650,name="Ebon Hand",ko="칠흑의 손",skill=320,rank="",reagents={{17011,4},{17010,7},{12360,12},{11371,8},{12800,4}}},{id=23652,name="Blackguard",ko="검은 수호자",skill=320,rank="",reagents={{17011,6},{17010,6},{12360,10},{11371,6},{12809,12}}},{id=23653,name="Nightfall",ko="일몰",skill=320,rank="",reagents={{17011,8},{17010,5},{12360,10},{11371,12},{12364,4}}},{id=24136,name="Bloodsoul Breastplate",ko="붉은영혼의 가슴보호갑",skill=320,rank="",reagents={{12359,20},{7910,2}}},{id=24137,name="Bloodsoul Shoulders",ko="붉은영혼의 어깨보호구",skill=320,rank="",reagents={{12359,16},{7910,1}}},{id=24138,name="Bloodsoul Gauntlets",ko="붉은영혼의 건틀릿",skill=320,rank="",reagents={{12359,12},{12810,4}}},{id=24139,name="Darksoul Breastplate",ko="검은영혼의 가슴보호갑",skill=320,rank="",reagents={{12359,20},{12799,2}}},{id=24140,name="Darksoul Leggings",ko="검은영혼의 다리보호구",skill=320,rank="",reagents={{12359,18},{12799,2}}},{id=24141,name="Darksoul Shoulders",ko="검은영혼의 어깨보호구",skill=320,rank="",reagents={{12359,16},{12799,2}}},{id=24399,name="Dark Iron Boots",ko="검은무쇠 장화",skill=320,rank="",reagents={{17011,3},{17010,3},{17012,4},{11371,6}}},{id=24912,name="Darkrune Gauntlets",ko="암흑룬 건틀릿",skill=320,rank="",reagents={{12359,12},{20520,6},{6037,6},{12810,2}}},{id=24913,name="Darkrune Helm",ko="암흑룬 투구",skill=320,rank="",reagents={{12359,16},{20520,8},{6037,8},{11754,1}}},{id=24914,name="Darkrune Breastplate",ko="암흑룬 가슴보호갑",skill=320,rank="",reagents={{12359,20},{20520,10},{6037,10}}},{id=27585,name="Heavy Obsidian Belt",ko="견고한 흑요석 허리띠",skill=320,rank="",reagents={{22202,14},{12655,4},{7076,2}}},{id=27586,name="Jagged Obsidian Shield",ko="뾰족한 흑요석 방패",skill=320,rank="",reagents={{22203,8},{22202,24},{12655,8},{7076,4}}},{id=27587,name="Thick Obsidian Breastplate",ko="견고한 흑요석 가슴보호갑",skill=320,rank="",reagents={{22203,18},{22202,40},{12655,12},{7076,10},{12364,4}}},{id=27588,name="Light Obsidian Belt",ko="가벼운 흑요석 허리띠",skill=320,rank="",reagents={{22202,14},{12810,4}}},{id=27589,name="Black Grasp of the Destroyer",ko="파괴자의 검은 손아귀",skill=320,rank="",reagents={{22203,8},{22202,24},{12810,8},{13512,1}}},{id=27590,name="Obsidian Mail Tunic",ko="흑요석 사슬 튜닉",skill=320,rank="",reagents={{22203,15},{22202,36},{12810,12},{12809,10},{12800,4}}},{id=27829,name="Titanic Leggings",ko="티탄의 다리보호구",skill=320,rank="",reagents={{12360,12},{12655,20},{7076,10},{13510,2}}},{id=27830,name="Persuader",ko="강권의 망치",skill=320,rank="",reagents={{12360,15},{11371,10},{12808,20},{20520,20},{15417,10}}},{id=27832,name="Sageblade",ko="현자의 검",skill=320,rank="",reagents={{12360,12},{20725,2},{13512,2},{12810,4}}},{id=28242,name="Icebane Breastplate",ko="얼음파멸 가슴보호갑",skill=320,rank="",reagents={{22682,7},{12359,16},{12360,2},{7080,4}}},{id=28243,name="Icebane Gauntlets",ko="얼음파멸 건틀릿",skill=320,rank="",reagents={{22682,5},{12359,12},{12360,2},{7080,2}}},{id=28244,name="Icebane Bracers",ko="얼음파멸 팔보호구",skill=320,rank="",reagents={{22682,4},{12359,12},{12360,2},{7080,2}}},{id=28461,name="Ironvine Breastplate",ko="무쇠덩굴 가슴보호갑",skill=320,rank="",reagents={{12655,6},{12360,2},{12803,2}}},{id=28462,name="Ironvine Gloves",ko="무쇠덩굴 장갑",skill=320,rank="",reagents={{12655,8},{12803,2}}},{id=28463,name="Ironvine Belt",ko="무쇠덩굴 허리띠",skill=320,rank="",reagents={{12655,6},{12803,2}}},{id=29552,name="Fel Iron Chain Gloves",ko="지옥무쇠 사슬 장갑",skill=320,rank="",reagents={{23445,5}}},{id=29557,name="Fel Iron Hatchet",ko="지옥무쇠 손도끼",skill=320,rank="",reagents={{23445,9}}},{id=16986,name="Blood Talon",ko="피의 갈퀴발톱",skill=325,rank="",reagents={{12655,10},{12360,10},{12662,8},{7910,10},{12644,2}}},{id=16987,name="Darkspear",ko="검은창",skill=325,rank="",reagents={{12655,20},{12804,20},{12364,2},{12800,2},{12644,2}}},{id=21161,name="Sulfuron Hammer",ko="설퍼론 망치",skill=325,rank="",reagents={{17203,8},{11371,20},{12360,50},{7078,25},{11382,10},{17011,10},{17010,10}}},{id=29548,name="Fel Iron Plate Boots",ko="지옥무쇠 장화",skill=325,rank="",reagents={{23445,6}}},{id=29549,name="Fel Iron Plate Pants",ko="지옥무쇠 바지",skill=325,rank="",reagents={{23445,8}}},{id=29553,name="Fel Iron Chain Bracers",ko="지옥무쇠 사슬 팔보호구",skill=325,rank="",reagents={{23445,6}}},{id=29558,name="Fel Iron Hammer",ko="지옥무쇠 망치",skill=325,rank="",reagents={{23445,10}}},{id=32284,name="Lesser Rune of Warding",ko="하급 수호의 룬",skill=325,rank="",reagents={{23446,1}}},{id=139762,name="Training Project: Ghost Iron Bowls",ko="훈련 과제: 유령무쇠 사발",skill=326,rank="",reagents={}},{id=29556,name="Fel Iron Chain Tunic",ko="지옥무쇠 사슬 조끼",skill=330,rank="",reagents={{23445,9}}},{id=29565,name="Fel Iron Greatsword",ko="지옥무쇠 대검",skill=330,rank="",reagents={{23445,12}}},{id=29550,name="Fel Iron Breastplate",ko="지옥무쇠 가슴보호갑",skill=335,rank="",reagents={{23445,10}}},{id=29566,name="Adamantite Maul",ko="아다만타이트 마울",skill=335,rank="",reagents={{23446,8}}},{id=29568,name="Adamantite Cleaver",ko="아다만타이트 가로날도끼",skill=340,rank="",reagents={{23446,8}}},{id=29569,name="Adamantite Dagger",ko="아다만타이트 단검",skill=340,rank="",reagents={{23446,7},{21887,2}}},{id=29728,name="Lesser Ward of Shielding",ko="하급 수호의 보호막",skill=340,rank="",reagents={{23446,1}}},{id=36129,name="Heavy Earthforged Breastplate",ko="대지로 벼려낸 강화 가슴보호갑",skill=340,rank="",reagents={{23446,8},{22452,4}}},{id=36130,name="Stormforged Hauberk",ko="폭풍으로 벼려낸 흉갑",skill=340,rank="",reagents={{23446,8},{21885,2},{22451,2}}},{id=36131,name="Windforged Rapier",ko="바람으로 벼려낸 레이피어",skill=340,rank="",reagents={{23446,6},{22451,6}}},{id=36133,name="Stoneforged Claymore",ko="돌로 벼려낸 클레이모어",skill=340,rank="",reagents={{23446,10},{22452,6}}},{id=36134,name="Stormforged Axe",ko="폭풍으로 벼려낸 도끼",skill=340,rank="",reagents={{23446,8},{21885,3},{22451,3}}},{id=36135,name="Skyforged Great Axe",ko="하늘로 벼려낸 거대 도끼",skill=340,rank="",reagents={{23446,10},{22451,6}}},{id=36136,name="Lavaforged Warhammer",ko="용암으로 벼려낸 전쟁망치",skill=340,rank="",reagents={{23446,8},{21884,6}}},{id=36137,name="Great Earthforged Hammer",ko="대지로 벼려낸 거대한 망치",skill=340,rank="",reagents={{23446,12},{22452,6}}},{id=29571,name="Adamantite Rapier",ko="아다만타이트 레이피어",skill=345,rank="",reagents={{23446,12}}},{id=29603,name="Adamantite Plate Bracers",ko="아다만타이트 판금 팔보호구",skill=345,rank="",reagents={{23446,6},{22452,2},{21884,2}}},{id=29605,name="Adamantite Plate Gloves",ko="아다만타이트 판금 장갑",skill=345,rank="",reagents={{23446,8},{21887,2},{22452,3},{21884,2}}},{id=42688,name="Adamantite Weapon Chain",ko="아다만타이트 무기 사슬",skill=345,rank="",reagents={{23573,2},{23449,1}}},{id=139763,name="Training Project: Ghost Iron Bells",ko="훈련 과제: 유령무쇠 종",skill=347,rank="",reagents={}},{id=29606,name="Adamantite Breastplate",ko="아다만타이트 가슴보호갑",skill=350,rank="",reagents={{23446,12},{22452,4},{21884,2}}},{id=29656,name="Adamantite Sharpening Stone",ko="아다만타이트 숫돌",skill=350,rank="",reagents={{23446,1},{22573,2}}},{id=32285,name="Greater Rune of Warding",ko="상급 수호의 룬",skill=350,rank="",reagents={{23449,1}}},{id=34608,name="Adamantite Weightstone",ko="아다만타이트 무게추",skill=350,rank="",reagents={{23446,1},{21877,2}}},{id=29614,name="Flamebane Bracers",ko="화염파멸 팔보호구",skill=360,rank="",reagents={{23445,6},{21885,3},{21884,2}}},{id=34529,name="Nether Chain Shirt",ko="황천의 사슬 조끼",skill=360,rank="",reagents={{22456,20},{22451,20},{23573,6},{23448,4},{23449,8}}},{id=34533,name="Breastplate of Kings",ko="왕의 가슴보호갑",skill=360,rank="",reagents={{23571,8},{23573,6},{23447,6},{23449,8}}},{id=34535,name="Fireguard",ko="불꽃의 수호검",skill=360,rank="",reagents={{22456,20},{22457,20},{23448,14}}},{id=34538,name="Lionheart Blade",ko="사자심장 검",skill=360,rank="",reagents={{23571,10},{23449,14},{23573,6}}},{id=34541,name="The Planar Edge",ko="차원의 서슬도끼",skill=360,rank="",reagents={{23571,5},{22456,20},{23573,2},{23448,12}}},{id=34543,name="Lunar Crescent",ko="초승달 도끼",skill=360,rank="",reagents={{22451,12},{22452,12},{23571,4},{23447,22}}},{id=34545,name="Drakefist Hammer",ko="비룡갈퀴 망치",skill=360,rank="",reagents={{21884,20},{22452,20},{23447,12},{23449,8}}},{id=34547,name="Thunder",ko="천둥 망치",skill=360,rank="",reagents={{22451,20},{21885,20},{23573,6},{23449,12}}},{id=52568,name="Cobalt Belt",ko="코발트 허리띠",skill=360,rank="",reagents={{36916,4}}},{id=52569,name="Cobalt Boots",ko="코발트 장화",skill=360,rank="",reagents={{36916,4}}},{id=59405,name="Cobalt Skeleton Key",ko="코발트 해골 열쇠",skill=360,rank="",reagents={{36916,4}}},{id=29608,name="Enchanted Adamantite Belt",ko="마력 깃든 아다만타이트 허리띠",skill=365,rank="",reagents={{23573,2},{22445,8},{22449,2}}},{id=29611,name="Enchanted Adamantite Boots",ko="마력 깃든 아다만타이트 장화",skill=365,rank="",reagents={{23573,3},{22445,12},{22449,2}}},{id=29615,name="Flamebane Helm",ko="화염파멸 투구",skill=365,rank="",reagents={{23445,12},{21885,5},{21884,3}}},{id=29610,name="Enchanted Adamantite Breastplate",ko="마력 깃든 아다만타이트 가슴보호갑",skill=370,rank="",reagents={{23573,4},{22445,20},{22449,4}}},{id=29616,name="Flamebane Gloves",ko="화염파멸 장갑",skill=370,rank="",reagents={{23445,8},{21885,4},{21884,4}}},{id=29619,name="Felsteel Gloves",ko="지옥강철 장갑",skill=370,rank="",reagents={{23448,6}}},{id=29620,name="Felsteel Leggings",ko="지옥강철 다리보호구",skill=370,rank="",reagents={{23448,8}}},{id=29628,name="Khorium Belt",ko="코륨 허리띠",skill=370,rank="",reagents={{23449,3},{21885,2},{22457,2}}},{id=29629,name="Khorium Pants",ko="코륨 바지",skill=370,rank="",reagents={{23449,6},{21885,4},{22457,4}}},{id=29657,name="Felsteel Shield Spike",ko="지옥강철 방패 쐐기",skill=370,rank="",reagents={{23448,4},{21884,4},{22452,4}}},{id=52572,name="Cobalt Shoulders",ko="코발트 어깨보호구",skill=370,rank="",reagents={{36916,4}}},{id=54550,name="Cobalt Triangle Shield",ko="삼각 코발트 방패",skill=370,rank="",reagents={{36916,4}}},{id=55834,name="Cobalt Bracers",ko="코발트 팔보호구",skill=370,rank="",reagents={{36916,4}}},{id=29613,name="Enchanted Adamantite Leggings",ko="마력 깃든 아다만타이트 다리보호구",skill=375,rank="",reagents={{23573,4},{22445,24},{22449,4}}},{id=29617,name="Flamebane Breastplate",ko="화염파멸 가슴보호갑",skill=375,rank="",reagents={{23445,16},{21885,6},{21884,4}}},{id=29621,name="Felsteel Helm",ko="지옥강철 투구",skill=375,rank="",reagents={{23448,8}}},{id=29622,name="Gauntlets of the Iron Tower",ko="철탑의 건틀릿",skill=375,rank="",reagents={{23573,10},{23571,2},{22452,15},{23572,1}}},{id=29630,name="Khorium Boots",ko="코륨 장화",skill=375,rank="",reagents={{23449,4},{21885,3},{22457,3}}},{id=29642,name="Ragesteel Gloves",ko="분노의 강철 장갑",skill=375,rank="",reagents={{23445,8},{21884,6},{23449,3},{22824,2}}},{id=29643,name="Ragesteel Helm",ko="분노의 강철 투구",skill=375,rank="",reagents={{23445,10},{21884,10},{23449,4},{22824,4}}},{id=29658,name="Felfury Gauntlets",ko="격노의 지옥 건틀릿",skill=375,rank="",reagents={{23448,10},{23571,3},{23572,1}}},{id=29662,name="Steelgrip Gauntlets",ko="강철죔쇠 건틀릿",skill=375,rank="",reagents={{23448,10},{23571,5},{23572,1}}},{id=29663,name="Storm Helm",ko="폭풍 투구",skill=375,rank="",reagents={{23573,8},{22451,16},{21885,16},{23572,1}}},{id=29664,name="Helm of the Stalwart Defender",ko="강인한 수호자의 투구",skill=375,rank="",reagents={{23573,8},{22452,22},{22457,12},{23572,1}}},{id=29668,name="Oathkeeper's Helm",ko="굳은 신념의 투구",skill=375,rank="",reagents={{23573,8},{23571,3},{21886,18},{23572,1}}},{id=29669,name="Black Felsteel Bracers",ko="검은 지옥강철 팔보호구",skill=375,rank="",reagents={{23448,6},{22456,15},{23572,1}}},{id=29671,name="Bracers of the Green Fortress",ko="푸른 요새의 팔보호구",skill=375,rank="",reagents={{23573,6},{21886,20},{23572,1}}},{id=29672,name="Blessed Bracers",ko="축복받은 팔보호구",skill=375,rank="",reagents={{23573,6},{23571,2},{21885,15},{23572,1}}},{id=29692,name="Felsteel Longblade",ko="지옥강철 장검",skill=375,rank="",reagents={{23449,10},{23448,10},{23571,6},{23572,2}}},{id=29693,name="Khorium Champion",ko="용사의 코륨검",skill=375,rank="",reagents={{23449,20},{23573,2},{23571,6},{23572,2}}},{id=29694,name="Fel Edged Battleaxe",ko="지옥날 전투도끼",skill=375,rank="",reagents={{23449,10},{23448,10},{23571,8},{23572,2}}},{id=29695,name="Felsteel Reaper",ko="지옥강철 도끼",skill=375,rank="",reagents={{23449,10},{23448,10},{23571,8},{23572,2}}},{id=29696,name="Runic Hammer",ko="룬문자 망치",skill=375,rank="",reagents={{23449,10},{23448,10},{23571,8},{23572,2}}},{id=29697,name="Fel Hardened Maul",ko="지옥 경화 마울",skill=375,rank="",reagents={{23449,10},{23448,10},{23571,8},{23572,2}}},{id=29698,name="Eternium Runed Blade",ko="이터늄 룬새김 검",skill=375,rank="",reagents={{23449,10},{23573,4},{23447,10},{23571,8},{23572,2}}},{id=29699,name="Dirge",ko="진혼곡",skill=375,rank="",reagents={{23449,10},{23448,10},{23571,8},{23572,2}}},{id=29700,name="Hand of Eternity",ko="영원의 손길",skill=375,rank="",reagents={{23449,10},{23573,4},{23447,10},{23571,8},{23572,4}}},{id=29729,name="Greater Ward of Shielding",ko="상급 수호의 보호막",skill=375,rank="",reagents={{23447,1}}},{id=42662,name="Ragesteel Shoulders",ko="분노의 강철 어깨보호구",skill=375,rank="",reagents={{23445,12},{21884,2},{23449,8},{27503,2}}},{id=43846,name="Hammer of Righteous Might",ko="정의로운 힘의 망치",skill=375,rank="",reagents={{23449,16},{23448,12},{23571,6},{23572,2}}},{id=46140,name="Sunblessed Gauntlets",ko="태양의 축복 건틀릿",skill=375,rank="",reagents={{35128,8},{21886,20},{23571,6},{34664,6}}},{id=46141,name="Hard Khorium Battlefists",ko="단단한 코륨 전투판금 건틀릿",skill=375,rank="",reagents={{35128,10},{21884,12},{22456,12},{22451,12},{34664,6}}},{id=46142,name="Sunblessed Breastplate",ko="태양의 축복 가슴보호갑",skill=375,rank="",reagents={{23449,20},{23573,4},{21886,15},{21885,15},{23572,6}}},{id=46144,name="Hard Khorium Battleplate",ko="단단한 코륨 전투판금 흉갑",skill=375,rank="",reagents={{23449,20},{23573,4},{21884,10},{22456,10},{23572,6}}},{id=52567,name="Cobalt Legplates",ko="코발트 다리갑옷",skill=375,rank="",reagents={{36916,5}}},{id=52571,name="Cobalt Helm",ko="코발트 투구",skill=375,rank="",reagents={{36916,5}}},{id=139764,name="Training Project: Ghost Iron Crate",ko="훈련 과제: 유령무쇠 상자",skill=376,rank="",reagents={}},{id=29645,name="Ragesteel Breastplate",ko="분노의 강철 가슴보호갑",skill=380,rank="",reagents={{23445,12},{21884,10},{23449,6},{22824,4}}},{id=29648,name="Swiftsteel Gloves",ko="신속의 강철 장갑",skill=380,rank="",reagents={{23448,6},{22449,2},{22831,4},{22451,4}}},{id=29649,name="Earthpeace Breastplate",ko="평온한 대지의 가슴보호갑",skill=380,rank="",reagents={{23573,4},{21886,6},{22452,4}}},{id=52570,name="Cobalt Chestpiece",ko="코발트 가슴보호구",skill=380,rank="",reagents={{36916,6}}},{id=54917,name="Spiked Cobalt Helm",ko="가시 박힌 코발트 투구",skill=380,rank="",reagents={{36916,7}}},{id=55835,name="Cobalt Gauntlets",ko="코발트 건틀릿",skill=380,rank="",reagents={{36916,5}}},{id=34530,name="Twisting Nether Chain Shirt",ko="뒤틀린 황천의 사슬 조끼",skill=385,rank="",reagents={{23563,1},{23572,10},{22457,10}}},{id=34534,name="Bulwark of Kings",ko="왕의 보루흉갑",skill=385,rank="",reagents={{28483,1},{23572,10},{22457,10}}},{id=34537,name="Blazeguard",ko="타오르는 수호검",skill=385,rank="",reagents={{28425,1},{23572,8},{22451,10}}},{id=34540,name="Lionheart Champion",ko="용사의 사자심장 검",skill=385,rank="",reagents={{28428,1},{23572,8},{23571,2}}},{id=34542,name="Black Planar Edge",ko="검은 차원의 서슬도끼",skill=385,rank="",reagents={{28431,1},{23572,8},{23448,6}}},{id=34544,name="Mooncleaver",ko="달빛가로날도끼",skill=385,rank="",reagents={{28434,1},{23572,8},{22457,10}}},{id=34546,name="Dragonmaw",ko="용아귀",skill=385,rank="",reagents={{28437,1},{23572,8},{23571,2}}},{id=34548,name="Deep Thunder",ko="천둥번개 망치",skill=385,rank="",reagents={{28440,1},{23572,8},{22457,10}}},{id=36256,name="Embrace of the Twisting Nether",ko="뒤틀린 황천의 선물",skill=385,rank="",reagents={{23564,1},{30183,2}}},{id=36257,name="Bulwark of the Ancient Kings",ko="고대 왕의 보루흉갑",skill=385,rank="",reagents={{28484,1},{30183,2}}},{id=36258,name="Blazefury",ko="성난불꽃",skill=385,rank="",reagents={{28426,1},{30183,5}}},{id=36259,name="Lionheart Executioner",ko="집행의 사자심장 검",skill=385,rank="",reagents={{28429,1},{30183,5}}},{id=36260,name="Wicked Edge of the Planes",ko="사악한 차원의 서슬도끼",skill=385,rank="",reagents={{28432,1},{30183,5}}},{id=36261,name="Bloodmoon",ko="피의 달",skill=385,rank="",reagents={{28435,1},{30183,5}}},{id=36262,name="Dragonstrike",ko="용의 일격",skill=385,rank="",reagents={{28438,1},{30183,5}}},{id=36263,name="Stormherald",ko="폭풍의 전령",skill=385,rank="",reagents={{28441,1},{30183,5}}},{id=36389,name="Belt of the Guardian",ko="수호병의 허리띠",skill=385,rank="",reagents={{30183,2},{23573,5},{21885,10},{22452,5}}},{id=36390,name="Red Belt of Battle",ko="전투의 붉은 허리띠",skill=385,rank="",reagents={{30183,2},{23573,5},{21884,10}}},{id=36391,name="Boots of the Protector",ko="파수병의 장화",skill=385,rank="",reagents={{23572,2},{23573,4},{21885,12}}},{id=36392,name="Red Havoc Boots",ko="붉은 파괴의 장화",skill=385,rank="",reagents={{23572,2},{23573,4},{21884,12}}},{id=38473,name="Wildguard Breastplate",ko="야생수호 가슴보호갑",skill=385,rank="",reagents={{23448,8},{21886,12},{22456,12},{23572,1}}},{id=38475,name="Wildguard Leggings",ko="야생수호 다리보호구",skill=385,rank="",reagents={{23448,8},{21886,12},{22456,12},{23572,1}}},{id=38476,name="Wildguard Helm",ko="야생수호 투구",skill=385,rank="",reagents={{23448,8},{21886,12},{22456,12},{23572,1}}},{id=38477,name="Iceguard Breastplate",ko="얼음수호 가슴보호갑",skill=385,rank="",reagents={{23449,8},{21885,12},{21884,12},{23572,1}}},{id=38478,name="Iceguard Leggings",ko="얼음수호 다리보호구",skill=385,rank="",reagents={{23449,8},{21885,12},{21884,12},{23572,1}}},{id=38479,name="Iceguard Helm",ko="얼음수호 투구",skill=385,rank="",reagents={{23449,8},{21885,12},{21884,12},{23572,1}}},{id=40033,name="Shadesteel Sabots",ko="어둠강철 장화",skill=385,rank="",reagents={{32428,2},{22450,1},{21886,2},{22456,4},{23446,4}}},{id=40034,name="Shadesteel Bracers",ko="어둠강철 팔보호구",skill=385,rank="",reagents={{32428,1},{22450,1},{21886,2},{22456,2},{23446,4}}},{id=40035,name="Shadesteel Greaves",ko="어둠강철 경갑",skill=385,rank="",reagents={{32428,3},{22450,1},{21886,4},{22456,6},{23446,12}}},{id=40036,name="Shadesteel Girdle",ko="어둠강철 요대",skill=385,rank="",reagents={{32428,2},{22450,1},{21886,3},{22456,4},{23446,8}}},{id=41132,name="Swiftsteel Bracers",ko="신속의 강철 팔보호구",skill=385,rank="",reagents={{23448,14},{23573,2},{22451,6},{32428,4}}},{id=41133,name="Swiftsteel Shoulders",ko="신속의 강철 어깨보호구",skill=385,rank="",reagents={{23448,18},{23573,2},{22451,8},{32428,2}}},{id=41134,name="Dawnsteel Bracers",ko="여명의 강철 팔보호구",skill=385,rank="",reagents={{23449,14},{23573,2},{21884,6},{32428,4}}},{id=41135,name="Dawnsteel Shoulders",ko="여명의 강철 어깨보호구",skill=385,rank="",reagents={{23449,18},{23573,2},{21884,8},{32428,2}}},{id=54918,name="Spiked Cobalt Boots",ko="가시 박힌 코발트 장화",skill=385,rank="",reagents={{36916,7}}},{id=55200,name="Sturdy Cobalt Quickblade",ko="튼튼한 코발트 쾌검",skill=385,rank="",reagents={{36916,8}}},{id=55201,name="Cobalt Tenderizer",ko="코발트 방망이",skill=385,rank="",reagents={{36916,8}}},{id=54941,name="Spiked Cobalt Shoulders",ko="가시 박힌 코발트 어깨보호구",skill=390,rank="",reagents={{36916,7}}},{id=54944,name="Spiked Cobalt Chestpiece",ko="가시 박힌 코발트 가슴보호구",skill=390,rank="",reagents={{36916,8}}},{id=55203,name="Forged Cobalt Claymore",ko="벼려낸 코발트 클레이모어",skill=390,rank="",reagents={{36916,10}}},{id=54557,name="Saronite Defender",ko="사로나이트 파수 방패",skill=395,rank="",reagents={{36916,6},{36913,4}}},{id=54945,name="Spiked Cobalt Gauntlets",ko="가시 박힌 코발트 건틀릿",skill=395,rank="",reagents={{36916,12}}},{id=54978,name="Reinforced Cobalt Shoulders",ko="강화된 코발트 어깨보호구",skill=395,rank="",reagents={{36916,8},{37705,2}}},{id=55013,name="Saronite Protector",ko="사로나이트 수호 방패",skill=395,rank="",reagents={{36916,6},{36913,4}}},{id=55174,name="Honed Cobalt Cleaver",ko="날카로운 코발트 가로날도끼",skill=395,rank="",reagents={{36916,12},{36913,4},{37702,2}}},{id=55204,name="Notched Cobalt War Axe",ko="톱니모양 코발트 전쟁 도끼",skill=395,rank="",reagents={{36916,10}}},{id=54551,name="Tempered Saronite Belt",ko="달궈진 사로나이트 허리띠",skill=400,rank="",reagents={{36916,6},{36913,5}}},{id=54554,name="Tempered Saronite Legplates",ko="달궈진 사로나이트 다리갑옷",skill=400,rank="",reagents={{36916,5},{36913,5},{37701,1}}},{id=54946,name="Spiked Cobalt Belt",ko="가시 박힌 코발트 허리띠",skill=400,rank="",reagents={{36916,12}}},{id=54947,name="Spiked Cobalt Legplates",ko="가시 박힌 코발트 다리갑옷",skill=400,rank="",reagents={{36916,12}}},{id=55055,name="Brilliant Saronite Legplates",ko="번쩍이는 사로나이트 다리갑옷",skill=400,rank="",reagents={{36916,5},{36913,5},{37705,1}}},{id=55177,name="Savage Cobalt Slicer",ko="야만의 코발트 절단검",skill=400,rank="",reagents={{36916,8},{36913,6},{37702,2}}},{id=59436,name="Brilliant Saronite Belt",ko="번쩍이는 사로나이트 허리띠",skill=400,rank="",reagents={{36916,6},{36913,5}}},{id=54552,name="Tempered Saronite Boots",ko="달궈진 사로나이트 장화",skill=405,rank="",reagents={{36916,3},{36913,8}}},{id=54553,name="Tempered Saronite Breastplate",ko="달궈진 사로나이트 가슴보호갑",skill=405,rank="",reagents={{36916,6},{36913,5},{37701,1}}},{id=54948,name="Spiked Cobalt Bracers",ko="가시 박힌 코발트 팔보호구",skill=405,rank="",reagents={{36916,12}}},{id=54949,name="Horned Cobalt Helm",ko="코발트 뿔투구",skill=405,rank="",reagents={{36916,8}}},{id=54979,name="Reinforced Cobalt Helm",ko="강화된 코발트 투구",skill=405,rank="",reagents={{36916,8},{37705,2}}},{id=55056,name="Brilliant Saronite Gauntlets",ko="번쩍이는 사로나이트 건틀릿",skill=405,rank="",reagents={{36916,3},{36913,8}}},{id=55179,name="Saronite Ambusher",ko="사로나이트 잠복단검",skill=405,rank="",reagents={{36916,12},{36913,4},{37703,1}}},{id=59438,name="Brilliant Saronite Bracers",ko="번쩍이는 사로나이트 팔보호구",skill=405,rank="",reagents={{36916,3},{36913,8}}},{id=54555,name="Tempered Saronite Helm",ko="달궈진 사로나이트 투구",skill=410,rank="",reagents={{36913,12},{37701,1}}},{id=54556,name="Tempered Saronite Shoulders",ko="달궈진 사로나이트 어깨보호구",skill=410,rank="",reagents={{36913,12}}},{id=54980,name="Reinforced Cobalt Legplates",ko="강화된 코발트 다리갑옷",skill=410,rank="",reagents={{36916,8},{37705,2}}},{id=55057,name="Brilliant Saronite Boots",ko="번쩍이는 사로나이트 장화",skill=410,rank="",reagents={{36913,12}}},{id=55181,name="Saronite Shiv",ko="사로나이트 비수",skill=410,rank="",reagents={{36913,12},{37703,2}}},{id=59440,name="Brilliant Saronite Pauldrons",ko="번쩍이는 사로나이트 견갑",skill=410,rank="",reagents={{36913,12}}},{id=54981,name="Reinforced Cobalt Chestpiece",ko="강화된 코발트 가슴보호구",skill=415,rank="",reagents={{36916,8},{37705,2}}},{id=55014,name="Saronite Bulwark",ko="사로나이트 보루 방패",skill=415,rank="",reagents={{36913,14}}},{id=55017,name="Tempered Saronite Bracers",ko="달궈진 사로나이트 팔보호구",skill=415,rank="",reagents={{36913,13}}},{id=55182,name="Furious Saronite Beatstick",ko="섬뜩한 사로나이트 타구봉",skill=415,rank="",reagents={{36913,15},{37701,2}}},{id=55206,name="Deadly Saronite Dirk",ko="날카로운 사로나이트 더크",skill=415,rank="",reagents={{36913,7},{37700,2}}},{id=56280,name="Cudgel of Saronite Justice",ko="정의의 사로나이트 곤봉",skill=415,rank="",reagents={{36913,15},{37705,2}}},{id=59442,name="Saronite Spellblade",ko="사로나이트 마법검",skill=415,rank="",reagents={{36913,15},{37702,2}}},{id=55015,name="Tempered Saronite Gauntlets",ko="달궈진 사로나이트 건틀릿",skill=420,rank="",reagents={{36913,14}}},{id=55058,name="Brilliant Saronite Breastplate",ko="번쩍이는 사로나이트 가슴보호갑",skill=420,rank="",reagents={{36913,14},{37705,1}}},{id=55183,name="Corroded Saronite Edge",ko="부식된 사로나이트 검",skill=420,rank="",reagents={{36913,16},{37702,1}}},{id=55184,name="Corroded Saronite Woundbringer",ko="부식된 사로나이트 상처전도검",skill=420,rank="",reagents={{36913,14},{37702,1}}},{id=55185,name="Saronite Mindcrusher",ko="사로나이트 정신분쇄기",skill=420,rank="",reagents={{36913,20},{37702,2}}},{id=55186,name="Chestplate of Conquest",ko="정복의 가슴갑옷",skill=420,rank="",reagents={{36913,14},{37701,2}}},{id=55187,name="Legplates of Conquest",ko="정복의 다리갑옷",skill=420,rank="",reagents={{36913,13},{37701,2}}},{id=55656,name="Eternal Belt Buckle",ko="영원의 허리 죔쇠",skill=420,rank="",reagents={{36913,4},{35624,1},{35622,1},{35627,1}}},{id=59441,name="Brilliant Saronite Helm",ko="번쩍이는 사로나이트 투구",skill=420,rank="",reagents={{36913,14},{37705,1}}},{id=140165,name="Training Project: Ghost Iron Picks",ko="훈련 과제: 유령무쇠 곡괭이",skill=421,rank="",reagents={}},{id=55298,name="Vengeance Bindings",ko="복수의 손목띠",skill=425,rank="",reagents={{36913,12},{36860,1}}},{id=55305,name="Savage Saronite Bracers",ko="야만의 사로나이트 팔보호구",skill=425,rank="",reagents={{36913,12},{35623,1}}},{id=55839,name="Titanium Weapon Chain",ko="티타늄 무기 사슬",skill=425,rank="",reagents={{36913,2},{41163,1}}},{id=56357,name="Titanium Shield Spike",ko="티타늄 방패 쐐기",skill=425,rank="",reagents={{36913,2},{41163,1}}},{id=56549,name="Ornate Saronite Bracers",ko="화려한 사로나이트 팔보호구",skill=425,rank="",reagents={{36913,12},{35623,1}}},{id=55300,name="Righteous Gauntlets",ko="정의의 판금 건틀릿",skill=430,rank="",reagents={{36913,12},{35622,1}}},{id=55301,name="Daunting Handguards",ko="위압의 손보호대",skill=430,rank="",reagents={{36913,12},{35624,1}}},{id=55306,name="Savage Saronite Pauldrons",ko="야만의 사로나이트 견갑",skill=430,rank="",reagents={{36913,12},{35622,1}}},{id=55307,name="Savage Saronite Waistguard",ko="야만의 사로나이트 허리보호대",skill=430,rank="",reagents={{36913,12},{35622,1}}},{id=55308,name="Savage Saronite Walkers",ko="야만의 사로나이트 장화",skill=430,rank="",reagents={{36913,12},{35627,1}}},{id=55309,name="Savage Saronite Gauntlets",ko="야만의 사로나이트 건틀릿",skill=430,rank="",reagents={{36913,12},{36860,1}}},{id=56550,name="Ornate Saronite Pauldrons",ko="화려한 사로나이트 견갑",skill=430,rank="",reagents={{36913,12},{35622,1}}},{id=56551,name="Ornate Saronite Waistguard",ko="화려한 사로나이트 허리보호대",skill=430,rank="",reagents={{36913,12},{35622,1}}},{id=56552,name="Ornate Saronite Walkers",ko="화려한 사로나이트 장화",skill=430,rank="",reagents={{36913,12},{35627,1}}},{id=56553,name="Ornate Saronite Gauntlets",ko="화려한 사로나이트 건틀릿",skill=430,rank="",reagents={{36913,12},{36860,1}}},{id=61009,name="Icebane Girdle",ko="얼음파멸 요대",skill=430,rank="",reagents={{36913,12},{36860,2},{35622,2},{43102,1}}},{id=61010,name="Icebane Treads",ko="얼음파멸 발보호대",skill=430,rank="",reagents={{36913,12},{36860,2},{35622,2},{43102,1}}},{id=55302,name="Helm of Command",ko="지휘의 투구",skill=435,rank="",reagents={{36913,14},{36860,1}}},{id=55303,name="Daunting Legplates",ko="위압의 다리보호구",skill=435,rank="",reagents={{36913,14},{35624,1}}},{id=55304,name="Righteous Greaves",ko="정의의 경갑",skill=435,rank="",reagents={{36913,14},{35622,1}}},{id=55310,name="Savage Saronite Legplates",ko="야만의 사로나이트 다리갑옷",skill=435,rank="",reagents={{36913,14},{35623,1}}},{id=55311,name="Savage Saronite Hauberk",ko="야만의 사로나이트 갑옷",skill=435,rank="",reagents={{36913,14},{35624,1}}},{id=55312,name="Savage Saronite Skullshield",ko="야만의 사로나이트 해골투구",skill=435,rank="",reagents={{36913,14},{35627,1}}},{id=56554,name="Ornate Saronite Legplates",ko="화려한 사로나이트 다리갑옷",skill=435,rank="",reagents={{36913,14},{35623,1}}},{id=56555,name="Ornate Saronite Hauberk",ko="화려한 사로나이트 갑옷",skill=435,rank="",reagents={{36913,14},{35624,1}}},{id=56556,name="Ornate Saronite Skullshield",ko="화려한 사로나이트 해골투구",skill=435,rank="",reagents={{36913,14},{35627,1}}},{id=59406,name="Titanium Skeleton Key",ko="티타늄 해골 열쇠",skill=435,rank="",reagents={{36913,4},{41163,1}}},{id=61008,name="Icebane Chestguard",ko="얼음파멸 가슴보호대",skill=435,rank="",reagents={{36913,16},{36860,3},{35622,3},{43102,1}}},{id=55369,name="Titansteel Destroyer",ko="티탄강철 파괴자",skill=450,rank="",reagents={{36913,8},{37663,8},{43102,2}}},{id=55370,name="Titansteel Bonecrusher",ko="티탄강철 뼈분쇄기",skill=450,rank="",reagents={{36913,6},{37663,6},{43102,2}}},{id=55371,name="Titansteel Guardian",ko="티탄강철 수호자",skill=450,rank="",reagents={{36913,6},{37663,6},{43102,2}}},{id=55372,name="Spiked Titansteel Helm",ko="가시 박힌 티탄강철 투구",skill=450,rank="",reagents={{36913,4},{37663,4},{43102,1}}},{id=55373,name="Tempered Titansteel Helm",ko="달궈진 티탄강철 투구",skill=450,rank="",reagents={{36913,4},{37663,4},{43102,1}}},{id=55374,name="Brilliant Titansteel Helm",ko="번쩍이는 티탄강철 투구",skill=450,rank="",reagents={{36913,4},{37663,4},{43102,1}}},{id=55375,name="Spiked Titansteel Treads",ko="가시 박힌 티탄강철 발보호대",skill=450,rank="",reagents={{36913,4},{37663,3},{43102,1}}},{id=55376,name="Tempered Titansteel Treads",ko="달궈진 티탄강철 발보호대",skill=450,rank="",reagents={{36913,4},{37663,3},{43102,1}}},{id=55377,name="Brilliant Titansteel Treads",ko="번쩍이는 티탄강철 발보호대",skill=450,rank="",reagents={{36913,4},{37663,3},{43102,1}}},{id=56234,name="Titansteel Shanker",ko="티탄강철 단도",skill=450,rank="",reagents={{36913,6},{37663,6},{43102,2}}},{id=56400,name="Titansteel Shield Wall",ko="티탄강철 철벽 방패",skill=450,rank="",reagents={{36913,4},{37663,3},{43102,1}}},{id=63182,name="Titansteel Spellblade",ko="티탄강철 마법단검",skill=450,rank="",reagents={{37663,6},{34054,6},{43102,2}}},{id=76178,name="Folded Obsidium",ko="구부러진 흑요암",skill=450,rank="",reagents={{54849,2}}},{id=62202,name="Titanium Plating",ko="티타늄 도금",skill=455,rank="",reagents={{41163,4},{35627,4}}},{id=63187,name="Belt of the Titans",ko="티탄의 허리띠",skill=455,rank="",reagents={{37663,5},{45087,6}}},{id=63188,name="Battlelord's Plate Boots",ko="전투군주의 판금 장화",skill=455,rank="",reagents={{37663,5},{45087,6}}},{id=63189,name="Plate Girdle of Righteousness",ko="정의의 판금 요대",skill=455,rank="",reagents={{37663,5},{45087,6}}},{id=63190,name="Treads of Destiny",ko="운명의 발보호대",skill=455,rank="",reagents={{37663,5},{45087,6}}},{id=63191,name="Indestructible Plate Girdle",ko="파괴 불가능의 판금 요대",skill=455,rank="",reagents={{37663,5},{45087,6}}},{id=63192,name="Spiked Deathdealers",ko="가시 박힌 죽음의 선고자",skill=455,rank="",reagents={{37663,5},{45087,6}}},{id=140166,name="Training Project: Ghost Iron Frames",ko="훈련 과제: 유령무쇠 형틀",skill=456,rank="",reagents={}},{id=67091,name="Breastplate of the White Knight",ko="백기사의 가슴보호갑",skill=460,rank="",reagents={{37663,12},{35625,8},{36925,2},{47556,8}}},{id=67092,name="Saronite Swordbreakers",ko="사로나이트 파쇄손목대",skill=460,rank="",reagents={{37663,8},{36913,20},{47556,4}}},{id=67093,name="Titanium Razorplate",ko="티타늄 칼날흉갑",skill=460,rank="",reagents={{37663,10},{41245,4},{47556,8}}},{id=67094,name="Titanium Spikeguards",ko="티타늄 가시손목띠",skill=460,rank="",reagents={{37663,8},{41355,1},{47556,4}}},{id=67095,name="Sunforged Breastplate",ko="태양으로 벼려낸 가슴보호갑",skill=460,rank="",reagents={{37663,10},{35625,20},{47556,8}}},{id=67096,name="Sunforged Bracers",ko="태양으로 벼려낸 팔보호구",skill=460,rank="",reagents={{37663,8},{35625,12},{47556,4}}},{id=67130,name="Breastplate of the White Knight",ko="백기사의 가슴보호갑",skill=460,rank="",reagents={{37663,12},{35625,8},{36925,2},{47556,8}}},{id=67131,name="Saronite Swordbreakers",ko="사로나이트 파쇄손목대",skill=460,rank="",reagents={{37663,8},{36913,20},{47556,4}}},{id=67132,name="Titanium Razorplate",ko="티타늄 칼날흉갑",skill=460,rank="",reagents={{37663,10},{41245,4},{47556,8}}},{id=67133,name="Titanium Spikeguards",ko="티타늄 가시손목띠",skill=460,rank="",reagents={{37663,8},{41355,1},{47556,4}}},{id=67134,name="Sunforged Breastplate",ko="태양으로 벼려낸 가슴보호갑",skill=460,rank="",reagents={{37663,10},{35625,20},{47556,8}}},{id=67135,name="Sunforged Bracers",ko="태양으로 벼려낸 팔보호구",skill=460,rank="",reagents={{37663,8},{35625,12},{47556,4}}},{id=76179,name="Hardened Obsidium Bracers",ko="강화 흑요암 팔보호구",skill=460,rank="",reagents={{65365,3},{18567,1}}},{id=76180,name="Hardened Obsidium Gauntlets",ko="강화 흑요암 건틀릿",skill=460,rank="",reagents={{65365,3}}},{id=76262,name="Redsteel Bracers",ko="붉은강철 팔보호구",skill=460,rank="",reagents={{65365,3}}},{id=76263,name="Redsteel Gauntlets",ko="붉은강철 건틀릿",skill=460,rank="",reagents={{65365,3}}},{id=76280,name="Stormforged Bracers",ko="폭풍으로 벼려낸 팔보호구",skill=460,rank="",reagents={{65365,3}}},{id=76281,name="Stormforged Gauntlets",ko="폭풍으로 벼려낸 건틀릿",skill=460,rank="",reagents={{65365,6},{52327,8}}},{id=76291,name="Hardened Obsidium Shield",ko="강화 흑요암 방패",skill=460,rank="",reagents={{65365,3}}},{id=76181,name="Hardened Obsidium Belt",ko="강화 흑요암 허리띠",skill=470,rank="",reagents={{65365,4},{52327,1}}},{id=76264,name="Redsteel Belt",ko="붉은강철 허리띠",skill=470,rank="",reagents={{65365,4},{52327,1}}},{id=76283,name="Stormforged Belt",ko="폭풍으로 벼려낸 허리띠",skill=470,rank="",reagents={{65365,4},{52327,1}}},{id=70562,name="Puresteel Legplates",ko="완전강철 다리갑옷",skill=475,rank="",reagents={{37663,12},{35623,20},{49908,8}}},{id=70563,name="Protectors of Life",ko="생명의 보호자 장화",skill=475,rank="",reagents={{37663,8},{35624,12},{49908,5}}},{id=70565,name="Legplates of Painful Death",ko="고통스러운 죽음의 다리갑옷",skill=475,rank="",reagents={{37663,12},{35627,20},{49908,8}}},{id=70566,name="Hellfrozen Bonegrinders",ko="지옥빙결 해골분쇄장화",skill=475,rank="",reagents={{37663,8},{35622,6},{36860,6},{49908,5}}},{id=70567,name="Pillars of Might",ko="힘의 기둥바지",skill=475,rank="",reagents={{37663,12},{35624,20},{49908,8}}},{id=70568,name="Boots of Kingly Upheaval",ko="위엄있는 격변의 장화",skill=475,rank="",reagents={{37663,8},{35624,12},{49908,5}}},{id=76433,name="Decapitator's Razor",ko="참수자의 서슬도끼",skill=475,rank="",reagents={{65365,20},{52327,8}}},{id=76182,name="Hardened Obsidium Boots",ko="강화 흑요암 장화",skill=480,rank="",reagents={{65365,5}}},{id=76265,name="Redsteel Boots",ko="붉은강철 장화",skill=480,rank="",reagents={{65365,5}}},{id=76285,name="Stormforged Boots",ko="폭풍으로 벼려낸 장화",skill=480,rank="",reagents={{65365,5}}},{id=76293,name="Stormforged Shield",ko="폭풍으로 벼려낸 방패",skill=480,rank="",reagents={{65365,10},{52327,4}}},{id=76434,name="Cold-Forged Shank",ko="냉기로 벼려낸 단도",skill=480,rank="",reagents={{65365,15},{52327,6},{52326,4}}},{id=76438,name="Obsidium Skeleton Key",ko="흑요암 해골 열쇠",skill=480,rank="",reagents={{65365,2}}},{id=76474,name="Obsidium Bladespear",ko="흑요암 긴날창",skill=480,rank="",reagents={{65365,12},{52327,10},{52325,4}}},{id=140167,name="Training Project: Ghost Iron Pans",ko="훈련 과제: 유령무쇠 팬",skill=486,rank="",reagents={}},{id=76258,name="Hardened Obsidium Shoulders",ko="강화 흑요암 어깨보호구",skill=490,rank="",reagents={{65365,5},{52186,15},{52327,10}}},{id=76266,name="Redsteel Shoulders",ko="붉은강철 어깨보호구",skill=490,rank="",reagents={{65365,3},{52186,6}}},{id=76286,name="Stormforged Shoulders",ko="폭풍으로 벼려낸 어깨보호구",skill=490,rank="",reagents={{65365,2},{52186,8}}},{id=76287,name="Stormforged Legguards",ko="폭풍으로 벼려낸 다리보호대",skill=490,rank="",reagents={{65365,2},{52186,8}}},{id=76435,name="Fire-Etched Dagger",ko="불로 새긴 단검",skill=490,rank="",reagents={{52186,20},{52327,12},{52325,4}}},{id=76436,name="Lifeforce Hammer",ko="생명력 망치",skill=490,rank="",reagents={{65365,4},{52186,12},{52327,10},{52326,6}}},{id=76437,name="Obsidium Executioner",ko="흑요암 집행검",skill=490,rank="",reagents={{65365,10},{52186,10},{52327,6}}},{id=76259,name="Hardened Obsidium Legguards",ko="강화 흑요암 다리보호대",skill=500,rank="",reagents={{65365,2},{52186,10}}},{id=76260,name="Hardened Obsidium Helm",ko="강화 흑요암 투구",skill=500,rank="",reagents={{65365,4},{52186,15},{52327,6}}},{id=76267,name="Redsteel Legguards",ko="붉은강철 다리보호대",skill=500,rank="",reagents={{65365,4},{52186,7}}},{id=76288,name="Stormforged Helm",ko="폭풍으로 벼려낸 투구",skill=500,rank="",reagents={{52186,20},{52327,8}}},{id=76441,name="Elementium Shield Spike",ko="엘레멘티움 방패 쐐기",skill=500,rank="",reagents={{52186,15}}},{id=140168,name="Training Project: Ghost Iron Statue",ko="훈련 과제: 유령무쇠 조각상",skill=500,rank="",reagents={}},{id=76442,name="Pyrium Weapon Chain",ko="황철 무기 사슬",skill=505,rank="",reagents={{51950,1}}},{id=76261,name="Hardened Obsidium Breastplate",ko="강화 흑요암 가슴보호갑",skill=510,rank="",reagents={{65365,4},{52186,6}}},{id=76269,name="Redsteel Helm",ko="붉은강철 투구",skill=510,rank="",reagents={{52186,15}}},{id=76270,name="Redsteel Breastplate",ko="붉은강철 가슴보호갑",skill=510,rank="",reagents={{52186,15},{52327,15}}},{id=76289,name="Stormforged Breastplate",ko="폭풍으로 벼려낸 가슴보호갑",skill=510,rank="",reagents={{52186,15}}},{id=76456,name="Vicious Pyrium Bracers",ko="흉포한 황철 팔보호구",skill=510,rank="",reagents={{52186,8},{52325,10}}},{id=76465,name="Vicious Ornate Pyrium Bracers",ko="흉포한 화려한 황철 팔보호구",skill=510,rank="",reagents={{52186,8},{52326,10}}},{id=76457,name="Vicious Pyrium Gauntlets",ko="흉포한 황철 건틀릿",skill=515,rank="",reagents={{52186,10},{52325,10}}},{id=76466,name="Vicious Ornate Pyrium Gauntlets",ko="흉포한 화려한 황철 건틀릿",skill=515,rank="",reagents={{52186,10},{52326,10}}},{id=122633,name="Ghostly Skeleton Key",ko="유령 들린 해골 열쇠",skill=515,rank="",reagents={{72096,1}}},{id=76444,name="Hardened Elementium Girdle",ko="강화 엘레멘티움 요대",skill=520,rank="",reagents={{53039,4},{58480,3},{52078,2}}},{id=76446,name="Elementium Girdle of Pain",ko="고통의 엘레멘티움 요대",skill=520,rank="",reagents={{53039,4},{58480,3},{52078,2}}},{id=76448,name="Light Elementium Belt",ko="가벼운 엘레멘티움 허리띠",skill=520,rank="",reagents={{53039,4},{58480,3},{52078,2}}},{id=76458,name="Vicious Pyrium Belt",ko="흉포한 황철 허리띠",skill=520,rank="",reagents={{52186,10},{52325,10}}},{id=76467,name="Vicious Ornate Pyrium Belt",ko="흉포한 화려한 황철 허리띠",skill=520,rank="",reagents={{52186,10},{52326,10}}},{id=76439,name="Ebonsteel Belt Buckle",ko="흑단강철 허리 죔쇠",skill=525,rank="",reagents={{52327,4},{52186,4},{51950,4}}},{id=76443,name="Hardened Elementium Hauberk",ko="강화 엘레멘티움 갑옷",skill=525,rank="",reagents={{53039,5},{58480,6},{52078,3}}},{id=76445,name="Elementium Deathplate",ko="엘레멘티움 죽음판금 갑옷",skill=525,rank="",reagents={{53039,5},{58480,6},{52078,3}}},{id=76447,name="Light Elementium Chestguard",ko="가벼운 엘레멘티움 가슴보호대",skill=525,rank="",reagents={{53039,5},{58480,6},{52078,3}}},{id=76449,name="Elementium Spellblade",ko="엘레멘티움 마법단검",skill=525,rank="",reagents={{53039,4},{58480,6},{52078,3}}},{id=76450,name="Elementium Hammer",ko="엘레멘티움 망치",skill=525,rank="",reagents={{53039,4},{58480,6},{52078,3}}},{id=76451,name="Elementium Poleaxe",ko="엘레멘티움 도끼장창",skill=525,rank="",reagents={{53039,5},{58480,6},{52078,3}}},{id=76452,name="Elementium Bonesplitter",ko="엘레멘티움 뼈분리기",skill=525,rank="",reagents={{53039,4},{58480,6},{52078,3}}},{id=76453,name="Elementium Shank",ko="엘레멘티움 단도",skill=525,rank="",reagents={{53039,4},{58480,6},{52078,3}}},{id=76454,name="Elementium Earthguard",ko="엘레멘티움 대지수호 방패",skill=525,rank="",reagents={{53039,3},{58480,3},{52078,1}}},{id=76455,name="Elementium Stormshield",ko="엘레멘티움 폭풍 방패",skill=525,rank="",reagents={{53039,3},{58480,3},{52078,1}}},{id=76459,name="Vicious Pyrium Boots",ko="흉포한 황철 장화",skill=525,rank="",reagents={{52186,12},{52325,10}}},{id=76468,name="Vicious Ornate Pyrium Boots",ko="흉포한 화려한 황철 장화",skill=525,rank="",reagents={{52186,12},{52326,10}}},{id=94718,name="Elementium Gutslicer",ko="엘레멘티움 내장절단기",skill=525,rank="",reagents={{53039,4},{58480,5},{52078,3}}},{id=94732,name="Forged Elementium Mindcrusher",ko="벼려낸 엘레멘티움 정신분쇄기",skill=525,rank="",reagents={{53039,5},{58480,6},{52078,3}}},{id=99439,name="Fists of Fury",ko="격노의 철권",skill=525,rank="",reagents={{53039,10},{52325,40},{69237,4},{52078,3}}},{id=99440,name="Eternal Elementium Handguards",ko="영원한 엘레멘티움 손보호대",skill=525,rank="",reagents={{53039,10},{52325,40},{69237,4},{52078,3}}},{id=99441,name="Holy Flame Gauntlets",ko="신성한 불길 건틀릿",skill=525,rank="",reagents={{53039,10},{52325,40},{69237,4},{52078,3}}},{id=99452,name="Warboots of Mighty Lords",ko="강력한 군주의 전쟁장화",skill=525,rank="",reagents={{53039,10},{52325,40},{69237,4},{52078,3}}},{id=99453,name="Mirrored Boots",ko="거울 같은 장화",skill=525,rank="",reagents={{53039,10},{52325,40},{69237,4},{52078,3}}},{id=99454,name="Emberforged Elementium Boots",ko="잿불로 벼려낸 엘레멘티움 장화",skill=525,rank="",reagents={{53039,10},{52325,40},{69237,4},{52078,3}}},{id=99652,name="Brainsplinter",ko="두뇌분열기",skill=525,rank="",reagents={{58480,8},{52190,2},{53039,3},{52078,5}}},{id=99653,name="Masterwork Elementium Spellblade",ko="명인 엘레멘티움 마법단검",skill=525,rank="",reagents={{58480,8},{52191,1},{52182,2},{53039,1},{52078,5}}},{id=99654,name="Lightforged Elementium Hammer",ko="빛으로 벼려낸 엘레멘티움 망치",skill=525,rank="",reagents={{58480,8},{52326,30},{52078,5}}},{id=99655,name="Elementium-Edged Scalper",ko="엘레멘티움 날의 무두도끼",skill=525,rank="",reagents={{58480,8},{52325,8},{53039,4},{52078,5}}},{id=99656,name="Pyrium Spellward",ko="황철 주문수호검",skill=525,rank="",reagents={{58480,8},{52193,1},{53039,3},{52078,5}}},{id=99657,name="Unbreakable Guardian",ko="깨지지 않는 수호자",skill=525,rank="",reagents={{58480,8},{52178,8},{56516,2},{52078,5}}},{id=99658,name="Masterwork Elementium Deathblade",ko="명인 엘레멘티움 죽음칼날",skill=525,rank="",reagents={{58480,8},{52191,2},{53039,4},{52078,5}}},{id=99660,name="Witch-Hunter's Harvester",ko="마녀 사냥꾼의 수확기",skill=525,rank="",reagents={{58480,8},{56516,6},{53039,4},{52078,5}}},{id=101924,name="Pyrium Legplates of Purified Evil",ko="정화된 악의 황철 다리갑옷",skill=525,rank="",reagents={{58480,8},{52329,40},{52078,4},{71998,8}}},{id=101925,name="Unstoppable Destroyer's Legplates",ko="막을 수 없는 파괴자의 다리갑옷",skill=525,rank="",reagents={{58480,8},{52325,40},{52078,4},{71998,8}}},{id=101928,name="Foundations of Courage",ko="용기의 초석",skill=525,rank="",reagents={{58480,8},{53039,10},{52078,4},{71998,8}}},{id=101929,name="Soul Redeemer Bracers",ko="영혼 복원자 팔보호구",skill=525,rank="",reagents={{58480,4},{52329,30},{52078,2},{71998,4}}},{id=101931,name="Bracers of Destructive Strength",ko="파괴적인 힘의 팔보호구",skill=525,rank="",reagents={{58480,4},{52325,30},{52078,2},{71998,4}}},{id=101932,name="Titanguard Wristplates",ko="티탄의 수호 판금손목",skill=525,rank="",reagents={{58480,4},{53039,10},{52078,2},{71998,4}}},{id=122573,name="Spiritguard Bracers",ko="영혼수호 팔보호구",skill=525,rank="",reagents={{72096,5}}},{id=122581,name="Ghost-Forged Bracers",ko="유령이 벼려낸 팔보호구",skill=525,rank="",reagents={{72096,5}}},{id=122589,name="Lightsteel Bracers",ko="빛강철 팔보호구",skill=525,rank="",reagents={{72096,5}}},{id=126869,name="Folded Ghost Iron",ko="유령무쇠 접쇠",skill=525,rank="",reagents={{72096,1}}},{id=76440,name="Pyrium Shield Spike",ko="황철 방패 쐐기",skill=530,rank="",reagents={{51950,5}}},{id=76461,name="Vicious Pyrium Shoulders",ko="흉포한 황철 어깨보호구",skill=530,rank="",reagents={{52186,12},{52325,10}}},{id=76469,name="Vicious Ornate Pyrium Shoulders",ko="흉포한 화려한 황철 어깨보호구",skill=530,rank="",reagents={{52186,12},{52326,10}}},{id=76462,name="Vicious Pyrium Legguards",ko="흉포한 황철 다리보호대",skill=535,rank="",reagents={{52186,15},{52325,10}}},{id=76463,name="Vicious Pyrium Helm",ko="흉포한 황철 투구",skill=535,rank="",reagents={{52186,15},{52325,10}}},{id=76464,name="Vicious Pyrium Breastplate",ko="흉포한 황철 가슴보호갑",skill=535,rank="",reagents={{52186,15},{52325,10}}},{id=76470,name="Vicious Ornate Pyrium Legguards",ko="흉포한 화려한 황철 다리보호대",skill=535,rank="",reagents={{52186,15},{52326,10}}},{id=76471,name="Vicious Ornate Pyrium Helm",ko="흉포한 화려한 황철 투구",skill=535,rank="",reagents={{52186,15},{52326,10}}},{id=76472,name="Vicious Ornate Pyrium Breastplate",ko="흉포한 화려한 황철 가슴보호갑",skill=535,rank="",reagents={{52186,15},{52326,10}}},{id=122571,name="Spiritguard Gauntlets",ko="영혼수호 건틀릿",skill=540,rank="",reagents={{72096,7}}},{id=122575,name="Spiritguard Belt",ko="영혼수호 허리띠",skill=540,rank="",reagents={{72096,7}}},{id=122579,name="Ghost-Forged Gauntlets",ko="유령이 벼려낸 건틀릿",skill=540,rank="",reagents={{72096,7}}},{id=122583,name="Ghost-Forged Belt",ko="유령이 벼려낸 허리띠",skill=540,rank="",reagents={{72096,7}}},{id=122587,name="Lightsteel Gauntlets",ko="빛강철 건틀릿",skill=540,rank="",reagents={{72096,7}}},{id=122591,name="Lightsteel Belt",ko="빛강철 허리띠",skill=540,rank="",reagents={{72096,7}}},{id=122572,name="Spiritguard Legplates",ko="영혼수호 다리갑옷",skill=545,rank="",reagents={{72096,12}}},{id=122574,name="Spiritguard Boots",ko="영혼수호 장화",skill=545,rank="",reagents={{72096,7}}},{id=122580,name="Ghost-Forged Legplates",ko="유령이 벼려낸 다리갑옷",skill=545,rank="",reagents={{72096,12}}},{id=122582,name="Ghost-Forged Boots",ko="유령이 벼려낸 장화",skill=545,rank="",reagents={{72096,7}}},{id=122588,name="Lightsteel Legplates",ko="빛강철 다리갑옷",skill=545,rank="",reagents={{72096,12}}},{id=122590,name="Lightsteel Boots",ko="빛강철 장화",skill=545,rank="",reagents={{72096,7}}},{id=122569,name="Spiritguard Shoulders",ko="영혼수호 어깨보호구",skill=550,rank="",reagents={{72096,7}}},{id=122577,name="Ghost-Forged Shoulders",ko="유령이 벼려낸 어깨보호구",skill=550,rank="",reagents={{72096,7}}},{id=122585,name="Lightsteel Shoulders",ko="빛강철 어깨보호구",skill=550,rank="",reagents={{72096,7}}},{id=122635,name="Lightsteel Shield",ko="빛강철 방패",skill=550,rank="",reagents={{72096,9}}},{id=131928,name="Ghost Iron Shield Spike",ko="유령무쇠 방패 쐐기",skill=550,rank="",reagents={{72096,12}}},{id=122605,name="Masterwork Ghost-Forged Bracers",ko="명인 유령이 벼려낸 팔보호구",skill=555,rank="",reagents={{72096,5}}},{id=122613,name="Masterwork Lightsteel Bracers",ko="명인 빛강철 팔보호구",skill=555,rank="",reagents={{72096,5}}},{id=122636,name="Spiritguard Shield",ko="영혼수호 방패",skill=555,rank="",reagents={{72096,9}}},{id=122637,name="Forgewire Axe",ko="단조철선 도끼",skill=560,rank="",reagents={{72096,4},{77467,2},{77468,2},{76061,2}}},{id=122568,name="Spiritguard Helm",ko="영혼수호 투구",skill=565,rank="",reagents={{72096,12}}},{id=122570,name="Spiritguard Breastplate",ko="영혼수호 가슴보호갑",skill=565,rank="",reagents={{72096,12}}},{id=122576,name="Ghost-Forged Helm",ko="유령이 벼려낸 투구",skill=565,rank="",reagents={{72096,12}}},{id=122578,name="Ghost-Forged Breastplate",ko="유령이 벼려낸 가슴보호갑",skill=565,rank="",reagents={{72096,12}}},{id=122584,name="Lightsteel Helm",ko="빛강철 투구",skill=565,rank="",reagents={{72096,12}}},{id=122586,name="Lightsteel Breastplate",ko="빛강철 가슴보호갑",skill=565,rank="",reagents={{72096,12}}},{id=122603,name="Masterwork Ghost-Forged Gauntlets",ko="명인 유령이 벼려낸 건틀릿",skill=565,rank="",reagents={{72096,7}}},{id=122604,name="Masterwork Ghost-Forged Legplates",ko="명인 유령이 벼려낸 다리갑옷",skill=565,rank="",reagents={{72096,12}}},{id=122606,name="Masterwork Ghost-Forged Boots",ko="명인 유령이 벼려낸 장화",skill=565,rank="",reagents={{72096,7}}},{id=122607,name="Masterwork Ghost-Forged Belt",ko="명인 유령이 벼려낸 허리띠",skill=565,rank="",reagents={{72096,7}}},{id=122611,name="Masterwork Lightsteel Gauntlets",ko="명인 빛강철 건틀릿",skill=565,rank="",reagents={{72096,7}}},{id=122612,name="Masterwork Lightsteel Legplates",ko="명인 빛강철 다리갑옷",skill=565,rank="",reagents={{72096,12}}},{id=122614,name="Masterwork Lightsteel Boots",ko="명인 빛강철 장화",skill=565,rank="",reagents={{72096,7}}},{id=122615,name="Masterwork Lightsteel Belt",ko="명인 빛강철 허리띠",skill=565,rank="",reagents={{72096,7}}},{id=122638,name="Ghost-Forged Blade",ko="유령이 벼려낸 검",skill=565,rank="",reagents={{72096,8},{76061,2}}},{id=122639,name="Phantasmal Hammer",ko="환영의 망치",skill=570,rank="",reagents={{72096,8},{76061,2}}},{id=122601,name="Masterwork Ghost-Forged Shoulders",ko="명인 유령이 벼려낸 어깨보호구",skill=575,rank="",reagents={{72096,7}}},{id=122609,name="Masterwork Lightsteel Shoulders",ko="명인 빛강철 어깨보호구",skill=575,rank="",reagents={{72096,7}}},{id=122640,name="Spiritblade Decimator",ko="영혼검 척살자",skill=575,rank="",reagents={{72096,10},{76061,2}}},{id=122641,name="Ghost Shard",ko="유령 수정",skill=575,rank="",reagents={{72096,7},{76061,2}}},{id=122600,name="Masterwork Ghost-Forged Helm",ko="명인 유령이 벼려낸 투구",skill=590,rank="",reagents={{72096,12}}},{id=122602,name="Masterwork Ghost-Forged Breastplate",ko="명인 유령이 벼려낸 가슴보호갑",skill=590,rank="",reagents={{72096,12}}},{id=122608,name="Masterwork Lightsteel Helm",ko="명인 빛강철 투구",skill=590,rank="",reagents={{72096,12}}},{id=122610,name="Masterwork Lightsteel Breastplate",ko="명인 빛강철 가슴보호갑",skill=590,rank="",reagents={{72096,12}}},{id=122592,name="Masterwork Spiritguard Helm",ko="명인 영혼수호 투구",skill=600,rank="",reagents={{72096,12},{72095,1}}},{id=122593,name="Masterwork Spiritguard Shoulders",ko="명인 영혼수호 어깨보호구",skill=600,rank="",reagents={{72096,7},{72095,1}}},{id=122594,name="Masterwork Spiritguard Breastplate",ko="명인 영혼수호 가슴보호갑",skill=600,rank="",reagents={{72096,12},{72095,1}}},{id=122595,name="Masterwork Spiritguard Gauntlets",ko="명인 영혼수호 건틀릿",skill=600,rank="",reagents={{72096,7},{72095,1}}},{id=122596,name="Masterwork Spiritguard Legplates",ko="명인 영혼수호 다리갑옷",skill=600,rank="",reagents={{72096,12},{72095,1}}},{id=122597,name="Masterwork Spiritguard Bracers",ko="명인 영혼수호 팔보호구",skill=600,rank="",reagents={{72096,5},{72095,1}}},{id=122598,name="Masterwork Spiritguard Boots",ko="명인 영혼수호 장화",skill=600,rank="",reagents={{72096,7},{72095,1}}},{id=122599,name="Masterwork Spiritguard Belt",ko="명인 영혼수호 허리띠",skill=600,rank="",reagents={{72096,7},{72095,1}}},{id=122616,name="Contender's Revenant Helm",ko="경쟁자의 망령 투구",skill=600,rank="",reagents={{72096,12}}},{id=122617,name="Contender's Revenant Shoulders",ko="경쟁자의 망령 어깨보호구",skill=600,rank="",reagents={{72096,7}}},{id=122618,name="Contender's Revenant Breastplate",ko="경쟁자의 망령 가슴보호갑",skill=600,rank="",reagents={{72096,12}}},{id=122619,name="Contender's Revenant Gauntlets",ko="경쟁자의 망령 건틀릿",skill=600,rank="",reagents={{72096,7}}},{id=122620,name="Contender's Revenant Legplates",ko="경쟁자의 망령 다리갑옷",skill=600,rank="",reagents={{72096,12}}},{id=122621,name="Contender's Revenant Bracers",ko="경쟁자의 망령 팔보호구",skill=600,rank="",reagents={{72096,5}}},{id=122622,name="Contender's Revenant Boots",ko="경쟁자의 망령 장화",skill=600,rank="",reagents={{72096,7}}},{id=122623,name="Contender's Revenant Belt",ko="경쟁자의 망령 허리띠",skill=600,rank="",reagents={{72096,7}}},{id=122624,name="Contender's Spirit Helm",ko="경쟁자의 영혼 투구",skill=600,rank="",reagents={{72096,12}}},{id=122625,name="Contender's Spirit Shoulders",ko="경쟁자의 영혼 어깨보호구",skill=600,rank="",reagents={{72096,7}}},{id=122626,name="Contender's Spirit Breastplate",ko="경쟁자의 영혼 가슴보호갑",skill=600,rank="",reagents={{72096,12}}},{id=122627,name="Contender's Spirit Gauntlets",ko="경쟁자의 영혼 건틀릿",skill=600,rank="",reagents={{72096,7}}},{id=122628,name="Contender's Spirit Legplates",ko="경쟁자의 영혼 다리갑옷",skill=600,rank="",reagents={{72096,12}}},{id=122629,name="Contender's Spirit Bracers",ko="경쟁자의 영혼 팔보호구",skill=600,rank="",reagents={{72096,5}}},{id=122630,name="Contender's Spirit Boots",ko="경쟁자의 영혼 장화",skill=600,rank="",reagents={{72096,7}}},{id=122631,name="Contender's Spirit Belt",ko="경쟁자의 영혼 허리띠",skill=600,rank="",reagents={{72096,7}}},{id=122632,name="Living Steel Belt Buckle",ko="살아있는 강철 허리 죔쇠",skill=600,rank="",reagents={{72104,1}}},{id=122642,name="Masterwork Lightsteel Shield",ko="명인 빛강철 방패",skill=600,rank="",reagents={{72096,12},{72095,2}}},{id=122643,name="Masterwork Spiritguard Shield",ko="명인 영혼수호 방패",skill=600,rank="",reagents={{72096,12},{72095,2}}},{id=122644,name="Masterwork Forgewire Axe",ko="명인 단조철선 도끼",skill=600,rank="",reagents={{72096,12},{76061,5},{72093,30}}},{id=122645,name="Masterwork Ghost-Forged Blade",ko="명인 유령이 벼려낸 검",skill=600,rank="",reagents={{72096,12},{76061,5},{72093,30}}},{id=122646,name="Masterwork Phantasmal Hammer",ko="명인 환영의 망치",skill=600,rank="",reagents={{72096,12},{76061,5},{72093,30}}},{id=122647,name="Masterwork Spiritblade Decimator",ko="명인 영혼검 척살자",skill=600,rank="",reagents={{72096,15},{76061,5},{72093,40}}},{id=122648,name="Masterwork Ghost Shard",ko="명인 유령 수정",skill=600,rank="",reagents={{72096,15},{76061,5},{72093,40}}},{id=122649,name="Ghost Reaver's Breastplate",ko="유령약탈자의 가슴보호갑",skill=600,rank="",reagents={{72104,8},{76061,8}}},{id=122650,name="Ghost Reaver's Gauntlets",ko="유령약탈자의 건틀릿",skill=600,rank="",reagents={{72104,5},{76061,8}}},{id=122651,name="Living Steel Breastplate",ko="살아있는 강철 가슴보호갑",skill=600,rank="",reagents={{72104,8},{76061,8}}},{id=122652,name="Living Steel Gauntlets",ko="살아있는 강철 건틀릿",skill=600,rank="",reagents={{72104,5},{76061,8}}},{id=122653,name="Breastplate of Ancient Steel",ko="고대 강철의 가슴보호갑",skill=600,rank="",reagents={{72104,8},{76061,8}}},{id=122654,name="Gauntlets of Ancient Steel",ko="고대 강철의 건틀릿",skill=600,rank="",reagents={{72104,5},{76061,8}}},{id=131929,name="Living Steel Weapon Chain",ko="살아있는 강철 무기 사슬",skill=600,rank="",reagents={{72104,1}}},{id=137772,name="Crafted Dreadful Gladiator's Scaled Gauntlets",ko="제작된 가혹한 검투사의 미늘 건틀릿",skill=600,rank="",reagents={}},{id=137773,name="Crafted Dreadful Gladiator's Scaled Helm",ko="제작된 가혹한 검투사의 미늘 투구",skill=600,rank="",reagents={}},{id=137774,name="Crafted Dreadful Gladiator's Scaled Legguards",ko="제작된 가혹한 검투사의 미늘 다리보호대",skill=600,rank="",reagents={}},{id=137775,name="Crafted Dreadful Gladiator's Scaled Shoulders",ko="제작된 가혹한 검투사의 미늘 어깨보호구",skill=600,rank="",reagents={}},{id=137776,name="Crafted Dreadful Gladiator's Clasp of Cruelty",ko="제작된 가혹한 검투사의 잔혹 죔쇠띠",skill=600,rank="",reagents={}},{id=137777,name="Crafted Dreadful Gladiator's Clasp of Meditation",ko="제작된 가혹한 검투사의 명상 죔쇠띠",skill=600,rank="",reagents={}},{id=137778,name="Crafted Dreadful Gladiator's Greaves of Alacrity",ko="제작된 가혹한 검투사의 날렵함 경갑",skill=600,rank="",reagents={}},{id=137779,name="Crafted Dreadful Gladiator's Greaves of Meditation",ko="제작된 가혹한 검투사의 명상 경갑",skill=600,rank="",reagents={}},{id=137780,name="Crafted Dreadful Gladiator's Bracers of Prowess",ko="제작된 가혹한 검투사의 용감 팔보호구",skill=600,rank="",reagents={}},{id=137781,name="Crafted Dreadful Gladiator's Bracers of Meditation",ko="제작된 가혹한 검투사의 명상 팔보호구",skill=600,rank="",reagents={}},{id=137782,name="Crafted Dreadful Gladiator's Ornamented Chestguard",ko="제작된 가혹한 검투사의 문장 가슴보호대",skill=600,rank="",reagents={}},{id=137783,name="Crafted Dreadful Gladiator's Ornamented Gloves",ko="제작된 가혹한 검투사의 문장 장갑",skill=600,rank="",reagents={}},{id=137784,name="Crafted Dreadful Gladiator's Ornamented Headcover",ko="제작된 가혹한 검투사의 문장 면갑",skill=600,rank="",reagents={}},{id=137785,name="Crafted Dreadful Gladiator's Ornamented Legplates",ko="제작된 가혹한 검투사의 문장 다리갑옷",skill=600,rank="",reagents={}},{id=137786,name="Crafted Dreadful Gladiator's Ornamented Spaulders",ko="제작된 가혹한 검투사의 문장 어깨덮개",skill=600,rank="",reagents={}},{id=137787,name="Crafted Dreadful Gladiator's Girdle of Accuracy",ko="제작된 가혹한 검투사의 적중 요대",skill=600,rank="",reagents={}},{id=137788,name="Crafted Dreadful Gladiator's Girdle of Prowess",ko="제작된 가혹한 검투사의 용감 요대",skill=600,rank="",reagents={}},{id=137789,name="Crafted Dreadful Gladiator's Warboots of Cruelty",ko="제작된 가혹한 검투사의 잔혹 전쟁장화",skill=600,rank="",reagents={}},{id=137790,name="Crafted Dreadful Gladiator's Warboots of Alacrity",ko="제작된 가혹한 검투사의 날렵함 전쟁장화",skill=600,rank="",reagents={}},{id=137791,name="Crafted Dreadful Gladiator's Armplates of Proficiency",ko="제작된 가혹한 검투사의 숙달 판금소매",skill=600,rank="",reagents={}},{id=137792,name="Crafted Dreadful Gladiator's Armplates of Alacrity",ko="제작된 가혹한 검투사의 날렵함 판금소매",skill=600,rank="",reagents={}},{id=137793,name="Crafted Dreadful Gladiator's Plate Chestpiece",ko="제작된 가혹한 검투사의 판금 가슴보호구",skill=600,rank="",reagents={}},{id=137794,name="Crafted Dreadful Gladiator's Plate Gauntlets",ko="제작된 가혹한 검투사의 판금 건틀릿",skill=600,rank="",reagents={}},{id=137795,name="Crafted Dreadful Gladiator's Plate Helm",ko="제작된 가혹한 검투사의 판금 투구",skill=600,rank="",reagents={}},{id=137796,name="Crafted Dreadful Gladiator's Plate Legguards",ko="제작된 가혹한 검투사의 판금 다리보호대",skill=600,rank="",reagents={}},{id=137797,name="Crafted Dreadful Gladiator's Plate Shoulders",ko="제작된 가혹한 검투사의 판금 어깨보호구",skill=600,rank="",reagents={}},{id=140841,name="Crafted Dreadful Gladiator's Scaled Chestpiece",ko="제작된 가혹한 검투사의 미늘 가슴보호구",skill=600,rank="",reagents={}},{id=140842,name="Crafted Dreadful Gladiator's Dreadplate Shoulders",ko="제작된 가혹한 검투사의 공포판금 어깨보호구",skill=600,rank="",reagents={}},{id=140843,name="Crafted Dreadful Gladiator's Dreadplate Legguards",ko="제작된 가혹한 검투사의 공포판금 다리보호대",skill=600,rank="",reagents={}},{id=140844,name="Crafted Dreadful Gladiator's Dreadplate Helm",ko="제작된 가혹한 검투사의 공포판금 투구",skill=600,rank="",reagents={}},{id=140845,name="Crafted Dreadful Gladiator's Dreadplate Gauntlets",ko="제작된 가혹한 검투사의 공포판금 건틀릿",skill=600,rank="",reagents={}},{id=140846,name="Crafted Dreadful Gladiator's Dreadplate Chestpiece",ko="제작된 가혹한 검투사의 공포판금 가슴보호구",skill=600,rank="",reagents={}},{id=143163,name="Crafted Malevolent Gladiator's Dreadplate Chestpiece",ko="제작된 극악무도한 검투사의 공포판금 가슴보호구",skill=600,rank="",reagents={}},{id=143164,name="Crafted Malevolent Gladiator's Dreadplate Gauntlets",ko="제작된 극악무도한 검투사의 공포판금 건틀릿",skill=600,rank="",reagents={}},{id=143165,name="Crafted Malevolent Gladiator's Dreadplate Helm",ko="제작된 극악무도한 검투사의 공포판금 투구",skill=600,rank="",reagents={}},{id=143166,name="Crafted Malevolent Gladiator's Dreadplate Legguards",ko="제작된 극악무도한 검투사의 공포판금 다리보호대",skill=600,rank="",reagents={}},{id=143167,name="Crafted Malevolent Gladiator's Dreadplate Shoulders",ko="제작된 극악무도한 검투사의 공포판금 어깨보호구",skill=600,rank="",reagents={}},{id=143168,name="Crafted Malevolent Gladiator's Scaled Chestpiece",ko="제작된 극악무도한 검투사의 미늘 가슴보호구",skill=600,rank="",reagents={}},{id=143169,name="Crafted Malevolent Gladiator's Scaled Gauntlets",ko="제작된 극악무도한 검투사의 미늘 건틀릿",skill=600,rank="",reagents={}},{id=143170,name="Crafted Malevolent Gladiator's Scaled Helm",ko="제작된 극악무도한 검투사의 미늘 투구",skill=600,rank="",reagents={}},{id=143171,name="Crafted Malevolent Gladiator's Scaled Legguards",ko="제작된 극악무도한 검투사의 미늘 다리보호대",skill=600,rank="",reagents={}},{id=143172,name="Crafted Malevolent Gladiator's Scaled Shoulders",ko="제작된 극악무도한 검투사의 미늘 어깨보호구",skill=600,rank="",reagents={}},{id=143173,name="Crafted Malevolent Gladiator's Clasp of Cruelty",ko="제작된 극악무도한 검투사의 잔혹 죔쇠띠",skill=600,rank="",reagents={}},{id=143174,name="Crafted Malevolent Gladiator's Clasp of Meditation",ko="제작된 극악무도한 검투사의 명상 죔쇠띠",skill=600,rank="",reagents={}},{id=143175,name="Crafted Malevolent Gladiator's Greaves of Alacrity",ko="제작된 극악무도한 검투사의 날렵함 경갑",skill=600,rank="",reagents={}},{id=143176,name="Crafted Malevolent Gladiator's Greaves of Meditation",ko="제작된 극악무도한 검투사의 명상 경갑",skill=600,rank="",reagents={}},{id=143177,name="Crafted Malevolent Gladiator's Bracers of Prowess",ko="제작된 극악무도한 검투사의 용감 팔보호구",skill=600,rank="",reagents={}},{id=143178,name="Crafted Malevolent Gladiator's Bracers of Meditation",ko="제작된 극악무도한 검투사의 명상 팔보호구",skill=600,rank="",reagents={}},{id=143179,name="Crafted Malevolent Gladiator's Ornamented Chestguard",ko="제작된 극악무도한 검투사의 문장 가슴보호대",skill=600,rank="",reagents={}},{id=143180,name="Crafted Malevolent Gladiator's Ornamented Gloves",ko="제작된 극악무도한 검투사의 문장 장갑",skill=600,rank="",reagents={}},{id=143181,name="Crafted Malevolent Gladiator's Ornamented Headcover",ko="제작된 극악무도한 검투사의 문장 면갑",skill=600,rank="",reagents={}},{id=143182,name="Crafted Malevolent Gladiator's Ornamented Legplates",ko="제작된 극악무도한 검투사의 문장 다리갑옷",skill=600,rank="",reagents={}},{id=143183,name="Crafted Malevolent Gladiator's Ornamented Spaulders",ko="제작된 극악무도한 검투사의 문장 어깨덮개",skill=600,rank="",reagents={}},{id=143184,name="Crafted Malevolent Gladiator's Girdle of Accuracy",ko="제작된 극악무도한 검투사의 적중 요대",skill=600,rank="",reagents={}},{id=143185,name="Crafted Malevolent Gladiator's Girdle of Prowess",ko="제작된 극악무도한 검투사의 용감 요대",skill=600,rank="",reagents={}},{id=143186,name="Crafted Malevolent Gladiator's Warboots of Cruelty",ko="제작된 극악무도한 검투사의 잔혹 전쟁장화",skill=600,rank="",reagents={}},{id=143187,name="Crafted Malevolent Gladiator's Warboots of Alacrity",ko="제작된 극악무도한 검투사의 날렵함 전쟁장화",skill=600,rank="",reagents={}},{id=143188,name="Crafted Malevolent Gladiator's Armplates of Proficiency",ko="제작된 극악무도한 검투사의 숙달 판금소매",skill=600,rank="",reagents={}},{id=143189,name="Crafted Malevolent Gladiator's Armplates of Alacrity",ko="제작된 극악무도한 검투사의 날렵함 판금소매",skill=600,rank="",reagents={}},{id=143190,name="Crafted Malevolent Gladiator's Plate Chestpiece",ko="제작된 극악무도한 검투사의 판금 가슴보호구",skill=600,rank="",reagents={}},{id=143191,name="Crafted Malevolent Gladiator's Plate Gauntlets",ko="제작된 극악무도한 검투사의 판금 건틀릿",skill=600,rank="",reagents={}},{id=143192,name="Crafted Malevolent Gladiator's Plate Helm",ko="제작된 극악무도한 검투사의 판금 투구",skill=600,rank="",reagents={}},{id=143193,name="Crafted Malevolent Gladiator's Plate Legguards",ko="제작된 극악무도한 검투사의 판금 다리보호대",skill=600,rank="",reagents={}},{id=143194,name="Crafted Malevolent Gladiator's Plate Shoulders",ko="제작된 극악무도한 검투사의 판금 어깨보호구",skill=600,rank="",reagents={}},{id=143195,name="Crafted Malevolent Gladiator's Barrier",ko="제작된 극악무도한 검투사의 방벽 방패",skill=600,rank="",reagents={}},{id=143196,name="Crafted Malevolent Gladiator's Redoubt",ko="제작된 극악무도한 검투사의 보루 방패",skill=600,rank="",reagents={}},{id=143197,name="Crafted Malevolent Gladiator's Shield Wall",ko="제작된 극악무도한 검투사의 철벽 방패",skill=600,rank="",reagents={}},{id=126850,name="Unyielding Bloodplate",ko="불굴의 혈판금 흉갑",skill=605,rank="",reagents={{72104,8},{80433,8},{76061,3}}},{id=126851,name="Gauntlets of Battle Command",ko="전투 지휘의 건틀릿",skill=605,rank="",reagents={{72104,6},{80433,6},{76061,2}}},{id=126852,name="Ornate Battleplate of the Master",ko="사부의 화려한 전투판금 흉갑",skill=605,rank="",reagents={{72104,8},{80433,8},{76061,3}}},{id=126853,name="Bloodforged Warfists",ko="피로 벼려낸 전쟁철권",skill=605,rank="",reagents={{72104,6},{80433,6},{76061,2}}},{id=126854,name="Chestplate of Limitless Faith",ko="무한한 신념의 가슴갑옷",skill=605,rank="",reagents={{72104,8},{80433,8},{76061,3}}},{id=126855,name="Gauntlets of Unbound Devotion",ko="한없는 헌신의 건틀릿",skill=605,rank="",reagents={{72104,6},{80433,6},{76061,2}}},{id=137766,name="Haunted Steel Greaves",ko="귀신 들린 강철 경갑",skill=605,rank="",reagents={}},{id=137767,name="Haunted Steel Headcover",ko="귀신 들린 강철 면갑",skill=605,rank="",reagents={}},{id=137768,name="Haunted Steel Treads",ko="귀신 들린 강철 발보호대",skill=605,rank="",reagents={}},{id=137769,name="Haunted Steel Greathelm",ko="귀신 들린 강철 철갑투구",skill=605,rank="",reagents={}},{id=137770,name="Haunted Steel Warboots",ko="귀신 들린 강철 전쟁장화",skill=605,rank="",reagents={}},{id=137771,name="Haunted Steel Headguard",ko="귀신 들린 강철 머리보호대",skill=605,rank="",reagents={}},{id=138646,name="Lightning Steel Ingot",ko="번개 강철 주괴",skill=605,rank="",reagents={}},{id=138876,name="The Planar Edge, Reborn",ko="다시 태어난 차원의 서슬도끼",skill=605,rank="",reagents={}},{id=138877,name="Lunar Crescent, Reborn",ko="다시 태어난 초승달 도끼",skill=605,rank="",reagents={}},{id=138878,name="Black Planar Edge, Reborn",ko="다시 태어난 검은 차원의 서슬도끼",skill=605,rank="",reagents={}},{id=138879,name="Mooncleaver, Reborn",ko="다시 태어난 달빛가로날도끼",skill=605,rank="",reagents={}},{id=138880,name="Wicked Edge of the Planes, Reborn",ko="다시 태어난 사악한 차원의 서슬도끼",skill=605,rank="",reagents={}},{id=138881,name="Bloodmoon, Reborn",ko="다시 태어난 피의 달",skill=605,rank="",reagents={}},{id=138882,name="Drakefist Hammer, Reborn",ko="다시 태어난 비룡갈퀴 망치",skill=605,rank="",reagents={}},{id=138883,name="Thunder, Reborn",ko="다시 태어난 천둥 망치",skill=605,rank="",reagents={}},{id=138884,name="Deep Thunder, Reborn",ko="다시 태어난 천둥번개 망치",skill=605,rank="",reagents={}},{id=138885,name="Dragonmaw, Reborn",ko="다시 태어난 용아귀",skill=605,rank="",reagents={}},{id=138886,name="Dragonstrike, Reborn",ko="다시 태어난 용의 일격",skill=605,rank="",reagents={}},{id=138887,name="Stormherald, Reborn",ko="다시 태어난 폭풍의 전령",skill=605,rank="",reagents={}},{id=138888,name="Fireguard, Reborn",ko="다시 태어난 불꽃의 수호검",skill=605,rank="",reagents={}},{id=138889,name="Lionheart Blade, Reborn",ko="다시 태어난 사자심장 검",skill=605,rank="",reagents={}},{id=138890,name="Blazeguard, Reborn",ko="다시 태어난 타오르는 수호검",skill=605,rank="",reagents={}},{id=138891,name="Lionheart Champion, Reborn",ko="다시 태어난 용사의 사자심장 검",skill=605,rank="",reagents={}},{id=138892,name="Blazefury, Reborn",ko="다시 태어난 성난불꽃",skill=605,rank="",reagents={}},{id=138893,name="Lionheart Executioner, Reborn",ko="다시 태어난 집행의 사자심장 검",skill=605,rank="",reagents={}},{id=142954,name="Blessed Trillium Greaves",ko="축복받은 트릴리움 경갑",skill=605,rank="",reagents={}},{id=142958,name="Protector's Trillium Legguards",ko="수호자의 트릴리움 다리보호대",skill=605,rank="",reagents={}},{id=142959,name="Avenger's Trillium Legplates",ko="복수자의 트릴리움 다리보호구",skill=605,rank="",reagents={}},{id=142963,name="Blessed Trillium Belt",ko="축복받은 트릴리움 허리띠",skill=605,rank="",reagents={}},{id=142967,name="Protector's Trillium Waistguard",ko="수호자의 트릴리움 허리보호대",skill=605,rank="",reagents={}},{id=142968,name="Avenger's Trillium Waistplate",ko="복수자의 트릴리움 판금허리띠",skill=605,rank="",reagents={}},{id=143255,name="Balanced Trillium Ingot",ko="균형 잡힌 트릴리움 주괴",skill=605,rank="",reagents={}},{id=146921,name="Accelerated Balanced Trillium Ingot",ko="균형 잡힌 트릴리움 주괴 단축 생산",skill=605,rank="",reagents={}}}},{id=165,name="Leatherworking",ko="가죽세공",icon="INTERFACE\\ICONS\\TRADE_LEATHERWORKING",tiers={{id=2108,step=1,cap=75,level=0},{id=3104,step=2,cap=150,level=0},{id=3811,step=3,cap=225,level=0},{id=10662,step=4,cap=300,level=0},{id=32549,step=5,cap=375,level=0},{id=51302,step=6,cap=450,level=0},{id=81199,step=7,cap=525,level=0},{id=110423,step=8,cap=600,level=0}},recipes={{id=124551,name="Fur Lining - Agility",ko="Fur Lining - Agility",skill=1,rank="",reagents={{38426,1}}},{id=124552,name="Fur Lining - Intellect",ko="Fur Lining - Intellect",skill=1,rank="",reagents={{38426,1}}},{id=124553,name="Fur Lining - Stamina",ko="Fur Lining - Stamina",skill=1,rank="",reagents={{38426,1}}},{id=124554,name="Fur Lining - Strength",ko="Fur Lining - Strength",skill=1,rank="",reagents={{38426,1}}},{id=124559,name="Primal Leg Reinforcements",ko="태고의 다리방어구 강화가죽",skill=1,rank="",reagents={{38426,1}}},{id=124561,name="Draconic Leg Reinforcements",ko="용력의 다리방어구 강화가죽",skill=1,rank="",reagents={{38426,1}}},{id=124563,name="Heavy Leg Reinforcements",ko="묵직한 다리방어구 강화가죽",skill=1,rank="",reagents={{38426,1}}},{id=124564,name="Primal Leg Reinforcements",ko="태고의 다리방어구 강화가죽",skill=1,rank="",reagents={{38426,1}}},{id=124565,name="Heavy Leg Reinforcements",ko="묵직한 다리방어구 강화가죽",skill=1,rank="",reagents={{38426,1}}},{id=124566,name="Draconic Leg Reinforcements",ko="용력의 다리방어구 강화가죽",skill=1,rank="",reagents={{38426,1}}},{id=124567,name="Primal Leg Reinforcements",ko="태고의 다리방어구 강화가죽",skill=1,rank="",reagents={{38426,1}}},{id=124568,name="Heavy Leg Reinforcements",ko="묵직한 다리방어구 강화가죽",skill=1,rank="",reagents={{38426,1}}},{id=124569,name="Draconic Leg Reinforcements",ko="용력의 다리방어구 강화가죽",skill=1,rank="",reagents={{38426,1}}},{id=2881,name="Light Leather",ko="얇은 가죽",skill=20,rank="",reagents={{2934,3}}},{id=2152,name="Light Armor Kit",ko="작은 방어구 강화도구",skill=30,rank="",reagents={{2318,1}}},{id=2149,name="Handstitched Leather Boots",ko="손바느질한 가죽 장화",skill=40,rank="",reagents={{2318,2},{2320,1}}},{id=7126,name="Handstitched Leather Vest",ko="손바느질한 가죽 조끼",skill=40,rank="",reagents={{2318,3},{2320,1}}},{id=9058,name="Handstitched Leather Cloak",ko="손바느질한 가죽 망토",skill=40,rank="",reagents={{2318,2},{2320,1}}},{id=9059,name="Handstitched Leather Bracers",ko="손바느질한 가죽 팔보호구",skill=40,rank="",reagents={{2318,2},{2320,3}}},{id=2153,name="Handstitched Leather Pants",ko="손바느질한 가죽 바지",skill=45,rank="",reagents={{2318,4},{2320,1}}},{id=3753,name="Handstitched Leather Belt",ko="손바느질한 가죽 허리띠",skill=55,rank="",reagents={{2318,6},{2320,1}}},{id=3816,name="Cured Light Hide",ko="얇은 경화 가죽",skill=55,rank="",reagents={{783,1},{4289,1}}},{id=9064,name="Rugged Leather Pants",ko="튼튼한 가죽 바지",skill=65,rank="",reagents={{2318,5},{2320,5}}},{id=2160,name="Embossed Leather Vest",ko="새김무늬 가죽 조끼",skill=70,rank="",reagents={{2318,8},{2320,4}}},{id=5244,name="Kodo Hide Bag",ko="코도 가죽 가방",skill=70,rank="",reagents={{5082,3},{2318,4},{2320,1}}},{id=2161,name="Embossed Leather Boots",ko="새김무늬 가죽 장화",skill=85,rank="",reagents={{2318,8},{2320,5}}},{id=3756,name="Embossed Leather Gloves",ko="새김무늬 가죽 장갑",skill=85,rank="",reagents={{2318,3},{2320,2}}},{id=2162,name="Embossed Leather Cloak",ko="새김무늬 가죽 망토",skill=90,rank="",reagents={{2318,5},{2320,2}}},{id=2163,name="White Leather Jerkin",ko="흰색 가죽 웃옷",skill=90,rank="",reagents={{2318,8},{2320,2},{2324,1}}},{id=9065,name="Light Leather Bracers",ko="얇은 가죽 팔보호구",skill=100,rank="",reagents={{2318,6},{2320,4}}},{id=20648,name="Medium Leather",ko="일반 가죽",skill=100,rank="",reagents={{2318,4}}},{id=2159,name="Fine Leather Cloak",ko="고급 가죽 망토",skill=105,rank="",reagents={{2318,10},{2321,2}}},{id=2164,name="Fine Leather Gloves",ko="고급 가죽 장갑",skill=105,rank="",reagents={{4231,1},{2318,4},{2320,2}}},{id=3759,name="Embossed Leather Pants",ko="새김무늬 가죽 바지",skill=105,rank="",reagents={{4231,1},{2318,6},{2320,2}}},{id=3763,name="Fine Leather Belt",ko="고급 가죽 허리띠",skill=110,rank="",reagents={{2318,6},{2320,2}}},{id=2165,name="Medium Armor Kit",ko="일반 방어구 강화도구",skill=115,rank="",reagents={{2319,4},{2320,1}}},{id=3761,name="Fine Leather Tunic",ko="고급 가죽 튜닉",skill=115,rank="",reagents={{4231,3},{2318,6},{2320,4}}},{id=3817,name="Cured Medium Hide",ko="일반 경화 가죽",skill=115,rank="",reagents={{4232,1},{4289,1}}},{id=8322,name="Moonglow Vest",ko="달빛 조끼",skill=115,rank="",reagents={{2318,6},{4231,1},{2320,4},{5498,1}}},{id=2158,name="Fine Leather Boots",ko="고급 가죽 장화",skill=120,rank="",reagents={{2318,7},{2320,2}}},{id=6702,name="Murloc Scale Belt",ko="멀록 비늘 허리띠",skill=120,rank="",reagents={{5784,8},{2318,6},{2321,1}}},{id=7953,name="Deviate Scale Cloak",ko="돌연변이 비늘 망토",skill=120,rank="",reagents={{6470,4},{4231,1},{2321,1}}},{id=2167,name="Dark Leather Boots",ko="암색 가죽 장화",skill=125,rank="",reagents={{2319,4},{2321,2},{4340,1}}},{id=2169,name="Dark Leather Tunic",ko="암색 가죽 튜닉",skill=125,rank="",reagents={{2319,6},{2321,1},{4340,1}}},{id=3762,name="Hillman's Leather Vest",ko="산악인의 가죽 조끼",skill=125,rank="",reagents={{4243,1},{4231,2},{2320,2}}},{id=6703,name="Murloc Scale Breastplate",ko="멀록 비늘 가슴보호갑",skill=125,rank="",reagents={{5784,12},{4231,1},{2318,8},{2321,1}}},{id=9068,name="Light Leather Pants",ko="얇은 가죽 바지",skill=125,rank="",reagents={{2318,10},{4231,1},{2321,1}}},{id=9070,name="Black Whelp Cloak",ko="새끼 검은용 망토",skill=125,rank="",reagents={{7286,12},{2319,4},{2321,1}}},{id=24940,name="Black Whelp Tunic",ko="새끼 검은용 튜닉",skill=125,rank="",reagents={{2319,8},{7286,8},{4231,1},{2321,2}}},{id=7133,name="Fine Leather Pants",ko="고급 가죽 바지",skill=130,rank="",reagents={{2319,8},{2997,1},{2321,1}}},{id=7954,name="Deviate Scale Gloves",ko="돌연변이 비늘 장갑",skill=130,rank="",reagents={{6470,5},{2321,2}}},{id=2168,name="Dark Leather Cloak",ko="암색 가죽 망토",skill=135,rank="",reagents={{2319,8},{2321,1},{4340,1}}},{id=7135,name="Dark Leather Pants",ko="암색 가죽 바지",skill=140,rank="",reagents={{2319,12},{4340,1},{2321,1}}},{id=7955,name="Deviate Scale Belt",ko="돌연변이 비늘 허리띠",skill=140,rank="",reagents={{6471,6},{6470,4},{2321,2}}},{id=2166,name="Toughened Leather Armor",ko="강화 가죽 갑옷",skill=145,rank="",reagents={{2319,10},{4231,6},{2321,2}}},{id=3767,name="Hillman's Belt",ko="산악인의 허리띠",skill=145,rank="",reagents={{2319,8},{3383,1},{2321,2}}},{id=9072,name="Red Whelp Gloves",ko="새끼 붉은용 장갑",skill=145,rank="",reagents={{2604,6},{2319,10},{2321,1}}},{id=9074,name="Nimble Leather Gloves",ko="민첩의 가죽 장갑",skill=145,rank="",reagents={{2457,1},{2319,6},{2321,1}}},{id=3766,name="Dark Leather Belt",ko="암색 가죽 허리띠",skill=150,rank="",reagents={{4246,1},{4233,1},{2321,2},{4340,1}}},{id=9145,name="Fletcher's Gloves",ko="활장이 장갑",skill=150,rank="",reagents={{2319,8},{4233,4},{2321,2}}},{id=20649,name="Heavy Leather",ko="질긴 가죽",skill=150,rank="",reagents={{2319,5}}},{id=23190,name="Heavy Leather Ball",ko="무거운 가죽 공",skill=150,rank="",reagents={{4234,2},{2321,1}}},{id=3765,name="Dark Leather Gloves",ko="암색 가죽 장갑",skill=155,rank="",reagents={{2319,8},{5373,2},{2321,1},{4340,1}}},{id=3768,name="Hillman's Shoulders",ko="산악인의 어깨보호구",skill=155,rank="",reagents={{4233,1},{2319,4},{2321,1}}},{id=3770,name="Toughened Leather Gloves",ko="강화 가죽 장갑",skill=160,rank="",reagents={{2319,4},{4233,2},{3389,2},{3182,2},{2321,2}}},{id=3818,name="Cured Heavy Hide",ko="질긴 경화 가죽",skill=160,rank="",reagents={{4235,1},{4289,3}}},{id=9146,name="Herbalist's Gloves",ko="약초채집가 장갑",skill=160,rank="",reagents={{2319,8},{3356,4},{2321,2}}},{id=9147,name="Earthen Leather Shoulders",ko="대지의 가죽 어깨보호구",skill=160,rank="",reagents={{2319,6},{7067,1},{2321,2}}},{id=3769,name="Dark Leather Shoulders",ko="암색 가죽 어깨보호구",skill=165,rank="",reagents={{2319,12},{3390,1},{4340,1},{2321,2}}},{id=9148,name="Pilferer's Gloves",ko="좀도둑 장갑",skill=165,rank="",reagents={{2319,10},{5373,2},{2321,2}}},{id=3760,name="Hillman's Cloak",ko="산악인의 망토",skill=170,rank="",reagents={{4234,5},{2321,2}}},{id=3764,name="Hillman's Leather Gloves",ko="산악인의 가죽 장갑",skill=170,rank="",reagents={{2319,14},{2321,4}}},{id=3771,name="Barbaric Gloves",ko="야만전사의 장갑",skill=170,rank="",reagents={{4234,6},{5637,2},{2321,1}}},{id=3780,name="Heavy Armor Kit",ko="고급 방어구 강화도구",skill=170,rank="",reagents={{4234,5},{2321,1}}},{id=9149,name="Heavy Earthen Gloves",ko="두꺼운 대지의 장갑",skill=170,rank="",reagents={{2319,12},{7067,2},{2997,2},{2321,2}}},{id=3772,name="Green Leather Armor",ko="녹색 가죽 갑옷",skill=175,rank="",reagents={{4234,9},{2605,2},{2321,4}}},{id=23399,name="Barbaric Bracers",ko="야만전사의 팔보호구",skill=175,rank="",reagents={{4234,8},{4236,2},{5498,4},{4461,1},{5637,4}}},{id=3774,name="Green Leather Belt",ko="녹색 가죽 허리띠",skill=180,rank="",reagents={{4236,1},{4234,5},{2321,1},{2605,1},{7071,1}}},{id=7147,name="Guardian Pants",ko="수호 바지",skill=180,rank="",reagents={{4234,12},{4305,2},{2321,2}}},{id=4096,name="Raptor Hide Harness",ko="랩터 가죽 멜빵",skill=185,rank="",reagents={{4461,6},{4234,4},{2321,2}}},{id=4097,name="Raptor Hide Belt",ko="랩터 가죽 허리띠",skill=185,rank="",reagents={{4461,4},{4234,4},{2321,2}}},{id=9195,name="Dusky Leather Leggings",ko="거무스름한 가죽 다리보호구",skill=185,rank="",reagents={{4234,10},{2325,1},{2321,2}}},{id=3775,name="Guardian Belt",ko="수호 허리띠",skill=190,rank="",reagents={{4236,2},{4234,4},{2321,1},{7071,1}}},{id=6704,name="Thick Murloc Armor",ko="두꺼운 멀록비늘 갑옷",skill=190,rank="",reagents={{5785,12},{4236,1},{4234,10},{2321,3}}},{id=7149,name="Barbaric Leggings",ko="야만전사의 다리보호구",skill=190,rank="",reagents={{4234,10},{2321,2},{1206,1}}},{id=3773,name="Guardian Armor",ko="수호 갑옷",skill=195,rank="",reagents={{4236,2},{4234,12},{3824,1},{2321,2}}},{id=7151,name="Barbaric Shoulders",ko="야만전사의 어깨보호구",skill=195,rank="",reagents={{4234,8},{4236,1},{2321,2}}},{id=9196,name="Dusky Leather Armor",ko="거무스름한 가죽 갑옷",skill=195,rank="",reagents={{4234,10},{3824,1},{2321,2}}},{id=9197,name="Green Whelp Armor",ko="새끼 녹색용 갑옷",skill=195,rank="",reagents={{7392,4},{4234,10},{2321,2}}},{id=3776,name="Green Leather Bracers",ko="녹색 가죽 팔보호구",skill=200,rank="",reagents={{4236,2},{4234,6},{2605,1},{2321,1}}},{id=9198,name="Frost Leather Cloak",ko="서리 가죽 망토",skill=200,rank="",reagents={{4234,6},{7067,2},{7070,2},{2321,2}}},{id=10482,name="Cured Thick Hide",ko="두꺼운 경화 가죽",skill=200,rank="",reagents={{8169,1},{8150,1}}},{id=20650,name="Thick Leather",ko="두꺼운 가죽",skill=200,rank="",reagents={{4234,6}}},{id=3778,name="Gem-studded Leather Belt",ko="보석 박힌 가죽 허리띠",skill=205,rank="",reagents={{4236,4},{5500,1},{1529,1},{3864,1},{2321,1}}},{id=7153,name="Guardian Cloak",ko="수호 망토",skill=205,rank="",reagents={{4234,14},{4305,2},{4291,2}}},{id=9201,name="Dusky Bracers",ko="거무스름한 팔보호구",skill=205,rank="",reagents={{4234,16},{2325,1},{4291,2}}},{id=6661,name="Barbaric Harness",ko="야만전사의 멜빵",skill=210,rank="",reagents={{4234,14},{2321,2},{7071,1}}},{id=6705,name="Murloc Scale Bracers",ko="멀록 비늘 팔보호구",skill=210,rank="",reagents={{5785,16},{4236,1},{4234,14},{4291,1}}},{id=7156,name="Guardian Gloves",ko="수호 장갑",skill=210,rank="",reagents={{4234,4},{4236,1},{4291,1}}},{id=9202,name="Green Whelp Bracers",ko="새끼 녹색용 팔보호구",skill=210,rank="",reagents={{7392,6},{4234,8},{4291,2}}},{id=21943,name="Gloves of the Greatfather",ko="겨울 할아버지 장갑",skill=210,rank="",reagents={{4234,8},{7067,4},{4291,1}}},{id=22711,name="Shadowskin Gloves",ko="암흑가죽 장갑",skill=210,rank="",reagents={{4304,6},{10285,8},{4236,4},{8343,1}}},{id=3777,name="Guardian Leather Bracers",ko="수호 가죽 팔보호구",skill=215,rank="",reagents={{4234,6},{4236,2},{4291,1}}},{id=9206,name="Dusky Belt",ko="거무스름한 허리띠",skill=215,rank="",reagents={{4234,10},{4305,2},{2325,2},{7071,1}}},{id=3779,name="Barbaric Belt",ko="야만전사의 허리띠",skill=220,rank="",reagents={{4234,6},{4236,2},{5633,1},{4291,1},{7071,1}}},{id=9207,name="Dusky Boots",ko="거무스름한 장화",skill=220,rank="",reagents={{4234,8},{10285,2},{4291,2}}},{id=9208,name="Swift Boots",ko="신속의 장화",skill=220,rank="",reagents={{4234,10},{2459,2},{4337,2},{4291,1}}},{id=10487,name="Thick Armor Kit",ko="두꺼운 방어구 강화도구",skill=220,rank="",reagents={{4304,5},{4291,1}}},{id=10490,name="Comfortable Leather Hat",ko="편한 가죽 모자",skill=220,rank="",reagents={{4234,12},{4236,2},{4291,2}}},{id=10499,name="Nightscape Tunic",ko="밤하늘 튜닉",skill=225,rank="",reagents={{4304,7},{4291,2}}},{id=10507,name="Nightscape Headband",ko="밤하늘 머리띠",skill=225,rank="",reagents={{4304,5},{4291,2}}},{id=10509,name="Turtle Scale Gloves",ko="거북 껍질 장갑",skill=225,rank="",reagents={{4304,6},{8167,8},{8343,1}}},{id=10511,name="Turtle Scale Breastplate",ko="거북 껍질 가슴보호갑",skill=230,rank="",reagents={{4304,6},{8167,12},{8343,1}}},{id=10516,name="Nightscape Shoulders",ko="밤하늘 어깨보호구",skill=230,rank="",reagents={{4304,8},{4338,6},{4291,3}}},{id=10518,name="Turtle Scale Bracers",ko="거북 껍질 팔보호구",skill=230,rank="",reagents={{4304,8},{8167,12},{8343,1}}},{id=10520,name="Big Voodoo Robe",ko="부두교 로브",skill=235,rank="",reagents={{4304,10},{8343,1}}},{id=10525,name="Tough Scorpid Breastplate",ko="단단한 전갈 가슴보호갑",skill=240,rank="",reagents={{4304,12},{8154,12},{4291,4}}},{id=10529,name="Wild Leather Shoulders",ko="야생 가죽 어깨보호구",skill=240,rank="",reagents={{4304,10},{8153,1},{8172,1}}},{id=10531,name="Big Voodoo Mask",ko="부두교 가면",skill=240,rank="",reagents={{4304,8},{8343,1}}},{id=10533,name="Tough Scorpid Bracers",ko="단단한 전갈 팔보호구",skill=240,rank="",reagents={{4304,10},{8154,4},{4291,2}}},{id=10542,name="Tough Scorpid Gloves",ko="단단한 전갈 장갑",skill=245,rank="",reagents={{4304,6},{8154,8},{4291,2}}},{id=10544,name="Wild Leather Vest",ko="야생 가죽 조끼",skill=245,rank="",reagents={{4304,12},{8153,2},{8172,1}}},{id=10546,name="Wild Leather Helmet",ko="야생 가죽 보호모",skill=245,rank="",reagents={{4304,10},{8153,2},{8172,1}}},{id=10619,name="Dragonscale Gauntlets",ko="용비늘 건틀릿",skill=245,rank="",reagents={{4304,24},{8165,12},{8343,4},{8172,2}}},{id=10621,name="Wolfshead Helm",ko="늑대머리 투구",skill=245,rank="",reagents={{4304,18},{8153,12},{8172,4},{8343,1}}},{id=10548,name="Nightscape Pants",ko="밤하늘 바지",skill=250,rank="",reagents={{4304,14},{4291,4}}},{id=10550,name="Nightscape Cloak",ko="밤하늘 망토",skill=250,rank="",reagents={{4304,12},{4291,4}}},{id=10552,name="Turtle Scale Helm",ko="거북 껍질 투구",skill=250,rank="",reagents={{4304,14},{8167,24},{8343,1}}},{id=10630,name="Gauntlets of the Sea",ko="바다의 건틀릿",skill=250,rank="",reagents={{4304,20},{7079,4},{8172,1},{8343,4}}},{id=19047,name="Cured Rugged Hide",ko="거친 경화 가죽",skill=250,rank="",reagents={{8171,1},{15409,1}}},{id=22331,name="Rugged Leather",ko="튼튼한 가죽",skill=250,rank="",reagents={{4304,6}}},{id=10554,name="Tough Scorpid Boots",ko="단단한 전갈 장화",skill=255,rank="",reagents={{4304,12},{8154,12},{4291,6}}},{id=10556,name="Turtle Scale Leggings",ko="거북 껍질 다리보호구",skill=255,rank="",reagents={{4304,14},{8167,28},{8343,1}}},{id=10558,name="Nightscape Boots",ko="밤하늘 장화",skill=255,rank="",reagents={{4304,16},{8343,2}}},{id=19058,name="Rugged Armor Kit",ko="튼튼한 방어구 강화도구",skill=255,rank="",reagents={{8170,5}}},{id=10560,name="Big Voodoo Pants",ko="부두교 바지",skill=260,rank="",reagents={{4304,14},{8343,2}}},{id=10562,name="Big Voodoo Cloak",ko="부두교 망토",skill=260,rank="",reagents={{4304,14},{8343,2}}},{id=10564,name="Tough Scorpid Shoulders",ko="단단한 전갈 어깨보호구",skill=260,rank="",reagents={{4304,12},{8154,16},{8343,2}}},{id=10566,name="Wild Leather Boots",ko="야생 가죽 장화",skill=265,rank="",reagents={{4304,14},{8153,4},{8172,2}}},{id=10568,name="Tough Scorpid Leggings",ko="단단한 전갈 다리보호구",skill=265,rank="",reagents={{4304,14},{8154,8},{8343,2}}},{id=10570,name="Tough Scorpid Helm",ko="단단한 전갈 투구",skill=270,rank="",reagents={{4304,10},{8154,20},{8343,2}}},{id=10572,name="Wild Leather Leggings",ko="야생 가죽 다리보호구",skill=270,rank="",reagents={{4304,16},{8153,6},{8172,2}}},{id=10574,name="Wild Leather Cloak",ko="야생 가죽 망토",skill=270,rank="",reagents={{4304,16},{8153,6},{8172,2}}},{id=10632,name="Helm of Fire",ko="불꽃의 투구",skill=270,rank="",reagents={{4304,30},{7077,8},{8172,2},{8343,4}}},{id=10647,name="Feathered Breastplate",ko="깃털장식 가슴보호갑",skill=270,rank="",reagents={{4304,25},{17056,20},{7971,2},{8172,4},{8343,4}}},{id=10650,name="Dragonscale Breastplate",ko="용비늘 가슴보호갑",skill=275,rank="",reagents={{4304,40},{8165,30},{8343,4},{8172,4}}},{id=19048,name="Heavy Scorpid Bracers",ko="두꺼운 전갈 팔보호구",skill=275,rank="",reagents={{8170,4},{15408,4},{14341,1}}},{id=19049,name="Wicked Leather Gauntlets",ko="악의의 가죽 건틀릿",skill=280,rank="",reagents={{8170,8},{2325,1},{14341,1}}},{id=19050,name="Green Dragonscale Breastplate",ko="녹색용비늘 가슴보호갑",skill=280,rank="",reagents={{8170,20},{15412,25},{14341,2}}},{id=36074,name="Blackstorm Leggings",ko="검은폭풍 다리보호구",skill=280,rank="",reagents={{8170,10},{7081,8},{8172,2},{14341,1}}},{id=36075,name="Wildfeather Leggings",ko="바람깃털 다리보호구",skill=280,rank="",reagents={{8170,10},{17056,5},{8153,4},{8172,2},{14341,1}}},{id=36076,name="Dragonstrike Leggings",ko="용쐐기 다리보호구",skill=280,rank="",reagents={{8170,10},{8165,10},{8172,2},{14341,1}}},{id=19051,name="Heavy Scorpid Vest",ko="두꺼운 전갈 조끼",skill=285,rank="",reagents={{8170,6},{15408,6},{14341,1}}},{id=19052,name="Wicked Leather Bracers",ko="악의의 가죽 팔보호구",skill=285,rank="",reagents={{8170,8},{2325,1},{14341,1}}},{id=19053,name="Chimeric Gloves",ko="키메라 장갑",skill=285,rank="",reagents={{8170,6},{12803,1},{14341,1}}},{id=22815,name="Gordok Ogre Suit",ko="고르독 오우거 위장복",skill=285,rank="",reagents={{8170,4},{14048,2},{18240,1},{14341,1}}},{id=44953,name="Winter Boots",ko="겨울 장화",skill=285,rank="",reagents={{2840,1},{2997,1},{8170,4},{14341,1}}},{id=19055,name="Runic Leather Gauntlets",ko="룬문자 가죽 건틀릿",skill=290,rank="",reagents={{8170,10},{14047,6},{14341,1}}},{id=19059,name="Volcanic Leggings",ko="화산 다리보호구",skill=290,rank="",reagents={{8170,6},{7078,1},{7075,1},{14341,1}}},{id=19060,name="Green Dragonscale Leggings",ko="녹색용비늘 다리보호구",skill=290,rank="",reagents={{8170,20},{15412,25},{14341,1}}},{id=19061,name="Living Shoulders",ko="살아있는 어깨보호구",skill=290,rank="",reagents={{8170,12},{12803,4},{14341,1}}},{id=19062,name="Ironfeather Shoulders",ko="무쇠깃털 어깨보호구",skill=290,rank="",reagents={{8170,24},{17056,40},{1529,2},{14341,1}}},{id=19063,name="Chimeric Boots",ko="키메라 장화",skill=295,rank="",reagents={{8170,4},{12803,1},{14341,1}}},{id=19064,name="Heavy Scorpid Gauntlets",ko="두꺼운 전갈 건틀릿",skill=295,rank="",reagents={{8170,6},{15408,8},{14341,1}}},{id=19065,name="Runic Leather Bracers",ko="룬문자 가죽 팔보호구",skill=295,rank="",reagents={{8170,6},{7971,1},{14341,1}}},{id=19066,name="Frostsaber Boots",ko="눈호랑이 장화",skill=295,rank="",reagents={{8170,4},{7080,1},{14341,1}}},{id=19067,name="Stormshroud Pants",ko="폭풍안개 바지",skill=295,rank="",reagents={{8170,16},{7082,2},{14341,1}}},{id=19068,name="Warbear Harness",ko="전투곰 멜빵",skill=295,rank="",reagents={{8170,28},{15419,12},{14341,1}}},{id=19070,name="Heavy Scorpid Belt",ko="두꺼운 전갈 허리띠",skill=300,rank="",reagents={{8170,6},{15408,8},{14341,1}}},{id=19071,name="Wicked Leather Headband",ko="악의의 가죽 머리띠",skill=300,rank="",reagents={{8170,12},{2325,1},{14341,1}}},{id=19072,name="Runic Leather Belt",ko="룬문자 가죽 허리띠",skill=300,rank="",reagents={{8170,10},{14047,10},{14341,1}}},{id=19073,name="Chimeric Leggings",ko="키메라 다리보호구",skill=300,rank="",reagents={{8170,8},{12803,1},{14341,1}}},{id=24655,name="Green Dragonscale Gauntlets",ko="녹색용비늘 건틀릿",skill=300,rank="",reagents={{8170,20},{15412,30},{15407,1},{14341,2}}},{id=32454,name="Knothide Leather",ko="톱니매듭 가죽",skill=300,rank="",reagents={{25649,5}}},{id=32482,name="Comfortable Insoles",ko="편안한 깔창",skill=300,rank="",reagents={{21887,2}}},{id=19074,name="Frostsaber Leggings",ko="눈호랑이 다리보호구",skill=305,rank="",reagents={{8170,6},{7080,1},{14341,1}}},{id=19075,name="Heavy Scorpid Leggings",ko="두꺼운 전갈 다리보호구",skill=305,rank="",reagents={{8170,8},{15408,12},{14341,1}}},{id=19076,name="Volcanic Breastplate",ko="화산 가슴보호갑",skill=305,rank="",reagents={{8170,8},{7078,1},{7076,1},{14341,1}}},{id=19077,name="Blue Dragonscale Breastplate",ko="푸른용비늘 가슴보호갑",skill=305,rank="",reagents={{8170,28},{15415,30},{15407,1},{14341,1}}},{id=19078,name="Living Leggings",ko="살아있는 다리보호구",skill=305,rank="",reagents={{8170,16},{12803,6},{15407,1},{14341,1}}},{id=19079,name="Stormshroud Armor",ko="폭풍안개 갑옷",skill=305,rank="",reagents={{8170,16},{7082,3},{15407,1},{14341,1}}},{id=19080,name="Warbear Woolies",ko="전투곰 다리보호구",skill=305,rank="",reagents={{8170,24},{15419,14},{14341,1}}},{id=19081,name="Chimeric Vest",ko="키메라 조끼",skill=310,rank="",reagents={{8170,10},{12803,1},{14341,1}}},{id=19082,name="Runic Leather Headband",ko="룬문자 가죽 머리띠",skill=310,rank="",reagents={{8170,14},{14047,10},{14341,1}}},{id=19083,name="Wicked Leather Pants",ko="악의의 가죽 바지",skill=310,rank="",reagents={{8170,12},{15407,1},{2325,3},{14341,1}}},{id=19084,name="Devilsaur Gauntlets",ko="데빌사우루스 건틀릿",skill=310,rank="",reagents={{15417,8},{14341,1}}},{id=19085,name="Black Dragonscale Breastplate",ko="검은용비늘 가슴보호갑",skill=310,rank="",reagents={{8170,25},{15416,25},{15407,1},{14341,2}}},{id=19086,name="Ironfeather Breastplate",ko="무쇠깃털 가슴보호갑",skill=310,rank="",reagents={{8170,35},{17056,40},{1529,1},{15407,1},{14341,1}}},{id=23703,name="Might of the Timbermaw",ko="나무구렁의 힘",skill=310,rank="",reagents={{8170,30},{12803,4},{15407,2},{14341,2}}},{id=23705,name="Dawn Treaders",ko="여명의 발보호대",skill=310,rank="",reagents={{8170,30},{12809,2},{7080,4},{15407,2},{14341,2}}},{id=32456,name="Knothide Armor Kit",ko="톱니매듭 방어구 강화도구",skill=310,rank="",reagents={{21887,4}}},{id=32462,name="Felscale Gloves",ko="지옥껍질 장갑",skill=310,rank="",reagents={{21887,5},{25700,1},{14341,2}}},{id=32466,name="Scaled Draenic Pants",ko="드레나이 미늘 바지",skill=310,rank="",reagents={{21887,6},{25700,3},{14341,2}}},{id=32470,name="Thick Draenic Gloves",ko="두꺼운 드레나이 장갑",skill=310,rank="",reagents={{21887,6},{14341,2}}},{id=32478,name="Wild Draenish Boots",ko="야생의 드레나이 장화",skill=310,rank="",reagents={{21887,6},{14341,3}}},{id=45100,name="Leatherworker's Satchel",ko="가죽세공인의 가방",skill=310,rank="",reagents={{21887,20},{25700,4},{25707,4},{14341,3}}},{id=19087,name="Frostsaber Gloves",ko="눈호랑이 장갑",skill=315,rank="",reagents={{8170,6},{7080,1},{14341,1}}},{id=19088,name="Heavy Scorpid Helm",ko="두꺼운 전갈 투구",skill=315,rank="",reagents={{8170,8},{15408,12},{15407,1},{14341,1}}},{id=19089,name="Blue Dragonscale Shoulders",ko="푸른용비늘 어깨보호구",skill=315,rank="",reagents={{8170,28},{15415,30},{12810,2},{15407,1},{14341,1}}},{id=19090,name="Stormshroud Shoulders",ko="폭풍안개 어깨보호구",skill=315,rank="",reagents={{8170,12},{7082,3},{14227,2}}},{id=20853,name="Corehound Boots",ko="화산사냥개 장화",skill=315,rank="",reagents={{17012,20},{17010,6},{17011,2},{14341,2}}},{id=19054,name="Red Dragonscale Breastplate",ko="붉은용비늘 가슴보호갑",skill=320,rank="",reagents={{8170,40},{15414,30},{14341,1}}},{id=19091,name="Runic Leather Pants",ko="룬문자 가죽 바지",skill=320,rank="",reagents={{8170,18},{14047,12},{12810,2},{14341,1}}},{id=19092,name="Wicked Leather Belt",ko="악의의 가죽 허리띠",skill=320,rank="",reagents={{8170,14},{2325,2},{14341,2}}},{id=19093,name="Onyxia Scale Cloak",ko="오닉시아 비늘 망토",skill=320,rank="",reagents={{15410,1},{14044,1},{14341,1}}},{id=19094,name="Black Dragonscale Shoulders",ko="검은용비늘 어깨보호구",skill=320,rank="",reagents={{8170,20},{15416,15},{15407,1},{14341,1}}},{id=19095,name="Living Breastplate",ko="살아있는 가슴보호갑",skill=320,rank="",reagents={{8170,16},{12803,8},{14342,2},{15407,1},{14341,2}}},{id=19097,name="Devilsaur Leggings",ko="데빌사우루스 다리보호구",skill=320,rank="",reagents={{15417,12},{15407,1},{14341,1}}},{id=19098,name="Wicked Leather Armor",ko="악의의 가죽 갑옷",skill=320,rank="",reagents={{8170,20},{15407,2},{14256,2},{2325,4},{14341,2}}},{id=19100,name="Heavy Scorpid Shoulders",ko="두꺼운 전갈 어깨보호구",skill=320,rank="",reagents={{8170,14},{15408,14},{15407,1},{14341,2}}},{id=19101,name="Volcanic Shoulders",ko="화산 어깨보호구",skill=320,rank="",reagents={{8170,10},{7078,1},{7076,1},{14341,2}}},{id=19102,name="Runic Leather Armor",ko="룬문자 가죽 갑옷",skill=320,rank="",reagents={{8170,22},{12810,4},{14047,16},{15407,1},{14341,2}}},{id=19103,name="Runic Leather Shoulders",ko="룬문자 가죽 어깨보호구",skill=320,rank="",reagents={{8170,16},{12810,4},{14047,18},{15407,1},{14341,2}}},{id=19104,name="Frostsaber Tunic",ko="눈호랑이 튜닉",skill=320,rank="",reagents={{8170,12},{7080,1},{15407,1},{14341,2}}},{id=19106,name="Onyxia Scale Breastplate",ko="오닉시아 비늘 가슴보호갑",skill=320,rank="",reagents={{8170,40},{15410,12},{15416,60},{14341,2}}},{id=19107,name="Black Dragonscale Leggings",ko="검은용비늘 다리보호구",skill=320,rank="",reagents={{8170,25},{15416,25},{15407,1},{14341,2}}},{id=20854,name="Molten Helm",ko="화산 투구",skill=320,rank="",reagents={{17012,12},{17010,3},{17011,3},{14341,2}}},{id=20855,name="Black Dragonscale Boots",ko="검은용비늘 장화",skill=320,rank="",reagents={{15416,18},{17010,3},{17011,3},{14341,2}}},{id=22727,name="Core Armor Kit",ko="화산 방어구 강화도구",skill=320,rank="",reagents={{17012,3},{14341,2}}},{id=22921,name="Girdle of Insight",ko="통찰의 요대",skill=320,rank="",reagents={{8170,12},{12804,12},{15407,2},{14341,4}}},{id=22922,name="Mongoose Boots",ko="살쾡이 장화",skill=320,rank="",reagents={{8170,12},{7082,6},{11754,4},{15407,2},{14341,4}}},{id=22923,name="Swift Flight Bracers",ko="날쌘비행 팔보호구",skill=320,rank="",reagents={{8170,24},{15407,6},{14341,4}}},{id=22926,name="Chromatic Cloak",ko="오색 망토",skill=320,rank="",reagents={{8170,25},{12607,4},{15416,12},{15414,12},{14341,2}}},{id=22927,name="Hide of the Wild",ko="야생의 장막",skill=320,rank="",reagents={{8170,30},{8153,8},{15407,2},{14341,2}}},{id=22928,name="Shifting Cloak",ko="변화의 망토",skill=320,rank="",reagents={{12810,10},{14341,1}}},{id=23704,name="Timbermaw Brawlers",ko="나무구렁 장갑",skill=320,rank="",reagents={{12810,8},{12804,6},{12803,6},{15407,2},{14227,2}}},{id=23706,name="Golden Mantle of the Dawn",ko="여명의 황금 어깨덧옷",skill=320,rank="",reagents={{12810,8},{12803,4},{12809,4},{15407,2},{14341,2}}},{id=23707,name="Lava Belt",ko="용암 허리띠",skill=320,rank="",reagents={{17011,2},{17012,2},{14227,4}}},{id=23708,name="Chromatic Gauntlets",ko="오색 건틀릿",skill=320,rank="",reagents={{17010,3},{17011,2},{17012,8},{14227,4}}},{id=23709,name="Corehound Belt",ko="화산사냥개 허리띠",skill=320,rank="",reagents={{17010,4},{17012,12},{8170,12},{14227,4}}},{id=23710,name="Molten Belt",ko="작열의 허리띠",skill=320,rank="",reagents={{17010,2},{17011,2},{17012,2},{14227,4}}},{id=24121,name="Primal Batskin Jerkin",ko="원시 박쥐가죽 웃옷",skill=320,rank="",reagents={{19767,14},{15407,5},{12803,4},{14341,4}}},{id=24122,name="Primal Batskin Gloves",ko="원시 박쥐가죽 장갑",skill=320,rank="",reagents={{19767,10},{15407,4},{12803,4},{14341,3}}},{id=24123,name="Primal Batskin Bracers",ko="원시 박쥐가죽 팔보호구",skill=320,rank="",reagents={{19767,8},{15407,3},{12803,4},{14341,3}}},{id=24124,name="Blood Tiger Breastplate",ko="붉은호랑이 가슴보호갑",skill=320,rank="",reagents={{19768,25},{15407,3},{14341,3}}},{id=24125,name="Blood Tiger Shoulders",ko="붉은호랑이 어깨보호구",skill=320,rank="",reagents={{19768,25},{15407,3},{14341,3}}},{id=24654,name="Blue Dragonscale Leggings",ko="푸른용비늘 다리보호구",skill=320,rank="",reagents={{8170,28},{15415,36},{15407,2},{14341,2}}},{id=24703,name="Dreamscale Breastplate",ko="꿈비늘 가슴보호갑",skill=320,rank="",reagents={{8170,20},{20381,3},{12803,3},{14341,2}}},{id=24846,name="Spitfire Bracers",ko="화염분사 팔보호구",skill=320,rank="",reagents={{15407,1},{8170,20},{7078,2}}},{id=24847,name="Spitfire Gauntlets",ko="화염분사 건틀릿",skill=320,rank="",reagents={{8170,30},{7078,2},{15407,1}}},{id=24848,name="Spitfire Breastplate",ko="화염분사 가슴보호갑",skill=320,rank="",reagents={{8170,40},{7078,2},{15407,3}}},{id=24849,name="Sandstalker Bracers",ko="모래추적자 팔보호구",skill=320,rank="",reagents={{8170,20},{15407,4}}},{id=24850,name="Sandstalker Gauntlets",ko="모래추적자 건틀릿",skill=320,rank="",reagents={{8170,35},{15407,4}}},{id=24851,name="Sandstalker Breastplate",ko="모래추적자 가슴보호갑",skill=320,rank="",reagents={{8170,40},{15407,4}}},{id=26279,name="Stormshroud Gloves",ko="폭풍안개 장갑",skill=320,rank="",reagents={{12810,6},{7082,4},{14227,2}}},{id=28219,name="Polar Tunic",ko="북극의 튜닉",skill=320,rank="",reagents={{22682,7},{12810,16},{7080,2},{15407,4},{14227,4}}},{id=28220,name="Polar Gloves",ko="북극의 장갑",skill=320,rank="",reagents={{22682,5},{12810,12},{7080,2},{15407,3},{14227,4}}},{id=28221,name="Polar Bracers",ko="북극의 팔보호구",skill=320,rank="",reagents={{22682,4},{12810,12},{7080,2},{15407,2},{14227,4}}},{id=28222,name="Icy Scale Breastplate",ko="얼어붙은 미늘 가슴보호갑",skill=320,rank="",reagents={{22682,7},{15408,24},{7080,2},{15407,4},{14227,4}}},{id=28223,name="Icy Scale Gauntlets",ko="얼어붙은 미늘 건틀릿",skill=320,rank="",reagents={{22682,5},{15408,16},{7080,2},{15407,3},{14227,4}}},{id=28224,name="Icy Scale Bracers",ko="얼어붙은 미늘 팔보호구",skill=320,rank="",reagents={{22682,4},{15408,16},{7080,2},{15407,2},{14227,4}}},{id=28472,name="Bramblewood Helm",ko="가시나무 투구",skill=320,rank="",reagents={{8170,12},{12803,2},{15407,2}}},{id=28473,name="Bramblewood Boots",ko="가시나무 장화",skill=320,rank="",reagents={{12810,6},{12803,3},{15407,2}}},{id=28474,name="Bramblewood Belt",ko="가시나무 허리띠",skill=320,rank="",reagents={{12810,4},{12803,2},{15407,1}}},{id=32463,name="Felscale Boots",ko="지옥껍질 장화",skill=320,rank="",reagents={{21887,8},{25700,1},{14341,2}}},{id=32467,name="Scaled Draenic Gloves",ko="드레나이 미늘 장갑",skill=320,rank="",reagents={{21887,8},{25700,1},{14341,2}}},{id=32479,name="Wild Draenish Gloves",ko="야생의 드레나이 장갑",skill=320,rank="",reagents={{21887,9},{14341,3}}},{id=32455,name="Heavy Knothide Leather",ko="질긴 톱니매듭 가죽",skill=325,rank="",reagents={{21887,5}}},{id=32471,name="Thick Draenic Pants",ko="두꺼운 드레나이 바지",skill=325,rank="",reagents={{21887,10},{14341,2}}},{id=32464,name="Felscale Pants",ko="지옥껍질 바지",skill=330,rank="",reagents={{21887,10},{25700,3},{14341,3}}},{id=32472,name="Thick Draenic Boots",ko="두꺼운 드레나이 장화",skill=330,rank="",reagents={{21887,10},{14341,3}}},{id=32480,name="Wild Draenish Leggings",ko="야생의 드레나이 다리보호구",skill=330,rank="",reagents={{21887,13},{14341,3}}},{id=32457,name="Vindicator's Armor Kit",ko="구원자의 방어구 강화도구",skill=335,rank="",reagents={{23793,3},{22452,1}}},{id=32458,name="Magister's Armor Kit",ko="마법학자의 방어구 강화도구",skill=335,rank="",reagents={{23793,3},{22457,1}}},{id=32468,name="Scaled Draenic Vest",ko="드레나이 미늘 조끼",skill=335,rank="",reagents={{23793,2},{25700,3},{14341,3}}},{id=35530,name="Reinforced Mining Bag",ko="강화 채광 자루",skill=335,rank="",reagents={{23793,6},{22452,4}}},{id=35549,name="Cobrahide Leg Armor",ko="코브라가죽 다리방어구 강화가죽",skill=335,rank="",reagents={{23793,4},{29539,2},{22451,4}}},{id=35555,name="Clefthide Leg Armor",ko="갈래가죽 다리방어구 강화가죽",skill=335,rank="",reagents={{23793,4},{25708,8},{22452,4}}},{id=32473,name="Thick Draenic Vest",ko="두꺼운 드레나이 조끼",skill=340,rank="",reagents={{23793,3},{14341,3}}},{id=32481,name="Wild Draenish Vest",ko="야생의 드레나이 조끼",skill=340,rank="",reagents={{23793,3},{14341,3}}},{id=35540,name="Drums of War",ko="전쟁의 북",skill=340,rank="",reagents={{23793,3},{25700,3}}},{id=32465,name="Felscale Breastplate",ko="지옥껍질 가슴보호갑",skill=345,rank="",reagents={{23793,2},{25700,3},{14341,3}}},{id=32469,name="Scaled Draenic Boots",ko="드레나이 미늘 장화",skill=345,rank="",reagents={{23793,2},{25700,2},{14341,3}}},{id=35544,name="Drums of Speed",ko="신속의 북",skill=345,rank="",reagents={{23793,6},{29547,4}}},{id=32490,name="Fel Leather Gloves",ko="지옥 가죽 장갑",skill=350,rank="",reagents={{23793,6},{25707,6},{22456,6},{14341,3}}},{id=32501,name="Netherfury Belt",ko="황천의 격노 허리띠",skill=350,rank="",reagents={{23793,4},{25699,8},{21885,3},{22457,3},{14341,2}}},{id=32502,name="Netherfury Leggings",ko="황천의 격노 다리보호구",skill=350,rank="",reagents={{23793,8},{25699,12},{21885,5},{22457,5},{14341,2}}},{id=35539,name="Drums of Restoration",ko="회복의 북",skill=350,rank="",reagents={{23793,6},{29548,4}}},{id=36077,name="Primalstorm Breastplate",ko="원소폭풍 가슴보호갑",skill=350,rank="",reagents={{23793,4},{22451,2},{22452,2},{14341,2}}},{id=36078,name="Living Crystal Breastplate",ko="생명의 수정 가슴보호갑",skill=350,rank="",reagents={{23793,4},{25699,12},{21886,3},{14341,2}}},{id=36079,name="Golden Dragonstrike Breastplate",ko="황금 용쐐기 가슴보호갑",skill=350,rank="",reagents={{23793,4},{15416,8},{21884,3},{14341,2}}},{id=64661,name="Borean Leather",ko="북풍 가죽",skill=350,rank="",reagents={{33567,5}}},{id=44770,name="Glove Reinforcements",ko="장갑 강화도구",skill=355,rank="",reagents={{23793,4},{22452,3}}},{id=44970,name="Heavy Knothide Armor Kit",ko="질긴 톱니매듭 가죽 방어구 강화도구",skill=355,rank="",reagents={{23793,3}}},{id=32461,name="Riding Crop",ko="말채찍",skill=360,rank="",reagents={{23793,4},{23571,1},{22445,6},{22448,1}}},{id=32485,name="Stylin' Purple Hat",ko="근사한 보라색 모자",skill=360,rank="",reagents={{23793,6},{29539,2},{22456,8},{4342,4},{14341,3}}},{id=32487,name="Stylin' Adventure Hat",ko="근사한 모험가 모자",skill=360,rank="",reagents={{23793,6},{29539,2},{21886,8},{2325,4},{14341,3}}},{id=32488,name="Stylin' Crimson Hat",ko="근사한 진홍색 모자",skill=360,rank="",reagents={{23793,6},{29539,2},{21884,8},{2604,4},{14341,3}}},{id=32489,name="Stylin' Jungle Hat",ko="근사한 밀림 모자",skill=360,rank="",reagents={{23793,6},{29539,2},{22452,8},{14341,3}}},{id=32493,name="Fel Leather Boots",ko="지옥 가죽 장화",skill=360,rank="",reagents={{23793,10},{25707,8},{22456,8},{14341,3}}},{id=32494,name="Fel Leather Leggings",ko="지옥 가죽 다리보호구",skill=360,rank="",reagents={{23793,10},{25707,10},{22456,10},{14341,3}}},{id=32498,name="Felstalker Belt",ko="지옥추적자 허리띠",skill=360,rank="",reagents={{23793,6},{25707,4},{25699,8},{22451,6},{14341,2}}},{id=32503,name="Netherfury Boots",ko="황천의 격노 장화",skill=360,rank="",reagents={{23793,6},{25699,10},{21885,4},{22457,4},{14341,2}}},{id=35525,name="Enchanted Felscale Leggings",ko="마력 깃든 지옥껍질 다리보호구",skill=360,rank="",reagents={{23793,6},{25700,12},{22457,8}}},{id=35526,name="Enchanted Felscale Gloves",ko="마력 깃든 지옥껍질 장갑",skill=360,rank="",reagents={{23793,4},{25700,10},{22457,6}}},{id=35527,name="Enchanted Felscale Boots",ko="마력 깃든 지옥껍질 장화",skill=360,rank="",reagents={{23793,4},{25700,10},{22457,6}}},{id=35528,name="Flamescale Boots",ko="화염비늘 장화",skill=360,rank="",reagents={{23793,4},{25699,8},{21884,3},{21885,3}}},{id=35529,name="Flamescale Leggings",ko="화염비늘 다리보호구",skill=360,rank="",reagents={{23793,6},{25699,12},{21884,4},{21885,4}}},{id=35531,name="Flamescale Belt",ko="화염비늘 허리띠",skill=360,rank="",reagents={{23793,4},{25699,8},{21884,3},{21885,3}}},{id=35532,name="Enchanted Clefthoof Leggings",ko="마력 깃든 갈래발굽 다리보호구",skill=360,rank="",reagents={{23793,6},{25708,24},{22457,8}}},{id=35533,name="Enchanted Clefthoof Gloves",ko="마력 깃든 갈래발굽 장갑",skill=360,rank="",reagents={{23793,4},{25708,16},{22457,6}}},{id=35534,name="Enchanted Clefthoof Boots",ko="마력 깃든 갈래발굽 장화",skill=360,rank="",reagents={{23793,4},{25708,16},{22457,6}}},{id=35535,name="Blastguard Pants",ko="폭풍막이 바지",skill=360,rank="",reagents={{23793,6},{25707,10},{21884,4},{21885,4}}},{id=35536,name="Blastguard Boots",ko="폭풍막이 장화",skill=360,rank="",reagents={{23793,4},{25707,8},{21884,3},{21885,3}}},{id=35537,name="Blastguard Belt",ko="폭풍막이 허리띠",skill=360,rank="",reagents={{23793,4},{25707,6},{21884,3},{21885,3}}},{id=44359,name="Quiver of a Thousand Feathers",ko="천 개의 깃털 화살통",skill=360,rank="",reagents={{23793,8},{17056,99},{22451,2},{23572,1}}},{id=32496,name="Heavy Clefthoof Leggings",ko="질긴 갈래발굽 다리보호구",skill=365,rank="",reagents={{23793,6},{25708,34},{22452,4},{14341,2}}},{id=32497,name="Heavy Clefthoof Boots",ko="질긴 갈래발굽 장화",skill=365,rank="",reagents={{23793,4},{25708,20},{22452,4},{14341,2}}},{id=35543,name="Drums of Battle",ko="전투의 북",skill=365,rank="",reagents={{23793,6},{25708,4}}},{id=35554,name="Nethercobra Leg Armor",ko="황천의 코브라 다리방어구 강화가죽",skill=365,rank="",reagents={{23793,4},{29539,4},{22451,8},{23572,1}}},{id=35557,name="Nethercleft Leg Armor",ko="황천의 갈래 다리방어구 강화가죽",skill=365,rank="",reagents={{23793,4},{25708,16},{22452,8},{23572,1}}},{id=32495,name="Heavy Clefthoof Vest",ko="질긴 갈래발굽 조끼",skill=370,rank="",reagents={{23793,6},{25708,40},{22452,4},{14341,2}}},{id=32499,name="Felstalker Bracers",ko="지옥추적자 팔보호구",skill=370,rank="",reagents={{23793,6},{25707,6},{25699,6},{22451,4},{14341,2}}},{id=32500,name="Felstalker Breastplate",ko="지옥추적자 가슴보호갑",skill=370,rank="",reagents={{23793,10},{25707,4},{25699,8},{22451,8},{14341,2}}},{id=35538,name="Drums of Panic",ko="공황의 북",skill=370,rank="",reagents={{23793,6},{25707,4}}},{id=42546,name="Cloak of Darkness",ko="암흑의 망토",skill=370,rank="",reagents={{23793,8},{21844,12},{22456,12},{23572,4}}},{id=45117,name="Bag of Many Hides",ko="가죽 덧댄 가방",skill=370,rank="",reagents={{23793,15},{29547,5},{25707,5},{29548,5},{25708,5},{14341,3}}},{id=35558,name="Cobrascale Hood",ko="코브라 비늘 두건",skill=375,rank="",reagents={{23793,6},{29539,10},{22451,15},{22456,15},{23572,1}}},{id=35559,name="Cobrascale Gloves",ko="코브라 비늘 장갑",skill=375,rank="",reagents={{23793,4},{29539,8},{22451,12},{22456,12},{23572,1}}},{id=35560,name="Windscale Hood",ko="바람비늘 두건",skill=375,rank="",reagents={{23793,6},{29547,20},{22451,18},{22457,10},{23572,1}}},{id=35561,name="Hood of Primal Life",ko="근원 생명의 두건",skill=375,rank="",reagents={{23793,6},{21886,20},{21885,8},{23572,1}}},{id=35562,name="Gloves of the Living Touch",ko="생명이 넘치는 손길의 장갑",skill=375,rank="",reagents={{23793,4},{21886,16},{22452,12},{23572,1}}},{id=35563,name="Windslayer Wraps",ko="바람의 학살자 장갑",skill=375,rank="",reagents={{23793,4},{29547,12},{22452,18},{22451,8},{23572,1}}},{id=35564,name="Living Dragonscale Helm",ko="생명의 용비늘 투구",skill=375,rank="",reagents={{23793,6},{29548,28},{21886,12},{22457,12},{23572,1}}},{id=35567,name="Earthen Netherscale Boots",ko="대지의 황천비늘 장화",skill=375,rank="",reagents={{23793,4},{29548,24},{22452,22},{22457,4},{23572,1}}},{id=35568,name="Windstrike Gloves",ko="바람쐐기 장갑",skill=375,rank="",reagents={{23793,4},{29547,14},{22451,14},{21884,10},{23572,1}}},{id=35572,name="Netherdrake Helm",ko="황천의 비룡 투구",skill=375,rank="",reagents={{23793,6},{29548,28},{21884,18},{22457,12},{23572,1}}},{id=35573,name="Netherdrake Gloves",ko="황천의 비룡 장갑",skill=375,rank="",reagents={{23793,4},{29548,24},{21884,14},{22457,10},{23572,1}}},{id=35574,name="Thick Netherscale Breastplate",ko="두꺼운 황천비늘 가슴보호갑",skill=375,rank="",reagents={{23793,8},{29548,32},{22452,20},{22451,8},{23572,1}}},{id=42731,name="Shadowprowler's Chestguard",ko="그림자늑대의 가슴보호대",skill=375,rank="",reagents={{23793,10},{21844,16},{22452,12},{22456,12},{23572,2}}},{id=46132,name="Leather Gauntlets of the Sun",ko="태양의 가죽 건틀릿",skill=375,rank="",reagents={{23793,30},{25708,16},{21886,18},{23571,8},{34664,6}}},{id=46133,name="Fletcher's Gloves of the Phoenix",ko="불사조의 활장이 장갑",skill=375,rank="",reagents={{23793,30},{29547,16},{22451,18},{23571,8},{34664,6}}},{id=46134,name="Gloves of Immortal Dusk",ko="불멸의 황혼 장갑",skill=375,rank="",reagents={{23793,30},{25707,16},{22456,18},{23571,8},{34664,6}}},{id=46135,name="Sun-Drenched Scale Gloves",ko="태양빛에 물든 미늘 장갑",skill=375,rank="",reagents={{23793,30},{29548,16},{21886,18},{23571,8},{34664,6}}},{id=46136,name="Leather Chestguard of the Sun",ko="태양의 가죽 가슴보호대",skill=375,rank="",reagents={{23793,40},{25708,24},{23571,6},{23572,6}}},{id=46137,name="Embrace of the Phoenix",ko="불사조의 은총",skill=375,rank="",reagents={{23793,40},{29547,24},{23571,6},{23572,6}}},{id=46138,name="Carapace of Sun and Shadow",ko="해그림자 갑옷",skill=375,rank="",reagents={{23793,40},{25707,24},{23571,6},{23572,6}}},{id=46139,name="Sun-Drenched Scale Chestguard",ko="태양빛에 물든 가슴보호대",skill=375,rank="",reagents={{23793,40},{29548,24},{23571,6},{23572,6}}},{id=50962,name="Borean Armor Kit",ko="북풍 방어구 강화도구",skill=375,rank="",reagents={{33568,4}}},{id=50943,name="Iceborne Belt",ko="얼음결 허리띠",skill=380,rank="",reagents={{33568,10}}},{id=35575,name="Ebon Netherscale Breastplate",ko="칠흑의 황천비늘 가슴보호갑",skill=385,rank="",reagents={{23793,8},{29548,30},{21884,16},{22456,16},{23572,2}}},{id=35576,name="Ebon Netherscale Belt",ko="칠흑의 황천비늘 허리띠",skill=385,rank="",reagents={{23793,6},{29548,24},{21884,12},{22456,12},{23572,1}}},{id=35577,name="Ebon Netherscale Bracers",ko="칠흑의 황천비늘 팔보호구",skill=385,rank="",reagents={{23793,4},{29548,18},{21884,8},{22456,8}}},{id=35580,name="Netherstrike Breastplate",ko="황천쐐기 가슴보호갑",skill=385,rank="",reagents={{23793,8},{29548,30},{22457,16},{22451,16},{23572,2}}},{id=35582,name="Netherstrike Belt",ko="황천쐐기 허리띠",skill=385,rank="",reagents={{23793,6},{29548,24},{22457,12},{22451,12},{23572,1}}},{id=35584,name="Netherstrike Bracers",ko="황천쐐기 팔보호구",skill=385,rank="",reagents={{23793,4},{29548,18},{22457,8},{22451,8}}},{id=35585,name="Windhawk Hauberk",ko="바람매 갑옷",skill=385,rank="",reagents={{23793,8},{29547,20},{22451,16},{23571,3},{23572,2}}},{id=35587,name="Windhawk Belt",ko="바람매 허리띠",skill=385,rank="",reagents={{23793,6},{29547,16},{22451,12},{23571,2},{23572,1}}},{id=35588,name="Windhawk Bracers",ko="바람매 팔보호구",skill=385,rank="",reagents={{23793,4},{29547,12},{22451,8},{23571,1}}},{id=35589,name="Primalstrike Vest",ko="원소쐐기 조끼",skill=385,rank="",reagents={{23793,8},{23571,6},{23572,2}}},{id=35590,name="Primalstrike Belt",ko="원소쐐기 허리띠",skill=385,rank="",reagents={{23793,6},{23571,5},{23572,1}}},{id=35591,name="Primalstrike Bracers",ko="원소쐐기 팔보호구",skill=385,rank="",reagents={{23793,4},{23571,3}}},{id=36349,name="Belt of Natural Power",ko="자연이 품은 힘의 허리띠",skill=385,rank="",reagents={{30183,2},{23793,4},{21886,10},{14341,2},{22451,10}}},{id=36351,name="Belt of Deep Shadow",ko="깊은 어둠의 허리띠",skill=385,rank="",reagents={{30183,2},{23793,4},{22456,10},{14341,2},{22451,10}}},{id=36352,name="Belt of the Black Eagle",ko="검은 독수리 허리띠",skill=385,rank="",reagents={{30183,2},{23793,4},{22451,10},{29547,10},{14341,2}}},{id=36353,name="Monsoon Belt",ko="계절풍 허리띠",skill=385,rank="",reagents={{30183,2},{23793,4},{21885,10},{29547,6},{14341,2}}},{id=36355,name="Boots of Natural Grace",ko="자연이 내린 은총의 장화",skill=385,rank="",reagents={{23572,2},{23793,4},{21886,12},{14341,2}}},{id=36357,name="Boots of Utter Darkness",ko="철저한 암흑의 장화",skill=385,rank="",reagents={{23572,2},{23793,4},{22456,12},{14341,2}}},{id=36358,name="Boots of the Crimson Hawk",ko="붉은매 장화",skill=385,rank="",reagents={{23572,2},{23793,4},{22451,10},{29547,6},{14341,2}}},{id=36359,name="Hurricane Boots",ko="싹쓸바람 장화",skill=385,rank="",reagents={{23572,2},{23793,4},{21885,10},{29547,6},{14341,2}}},{id=39997,name="Boots of Shackled Souls",ko="구속된 영혼의 장화",skill=385,rank="",reagents={{32428,2},{22450,1},{21886,2},{22456,4},{25700,4}}},{id=40001,name="Greaves of Shackled Souls",ko="구속된 영혼의 경갑",skill=385,rank="",reagents={{32428,3},{22450,1},{21886,4},{22456,6},{25700,3}}},{id=40002,name="Waistguard of Shackled Souls",ko="구속된 영혼의 허리보호대",skill=385,rank="",reagents={{32428,2},{22450,1},{21886,3},{22456,4},{25700,2}}},{id=40003,name="Redeemed Soul Moccasins",ko="구원된 영혼의 전통신",skill=385,rank="",reagents={{32428,2},{22450,1},{21886,2},{22456,4},{25707,4}}},{id=40004,name="Redeemed Soul Wristguards",ko="구원된 영혼의 손목보호구",skill=385,rank="",reagents={{32428,1},{22450,1},{21886,2},{22456,2},{25707,2}}},{id=40005,name="Redeemed Soul Legguards",ko="구원된 영혼의 다리보호대",skill=385,rank="",reagents={{32428,3},{22450,1},{21886,4},{22456,6},{25707,3}}},{id=40006,name="Redeemed Soul Cinch",ko="구원된 영혼의 허리띠",skill=385,rank="",reagents={{32428,2},{22450,1},{21886,3},{22456,4},{25707,2}}},{id=41156,name="Bracers of Renewed Life",ko="새로운 삶의 팔보호구",skill=385,rank="",reagents={{23793,4},{22451,6},{21886,6},{32428,4}}},{id=41157,name="Shoulderpads of Renewed Life",ko="새로운 삶의 어깨덧대",skill=385,rank="",reagents={{23793,6},{22451,8},{21886,8},{32428,2}}},{id=41158,name="Swiftstrike Bracers",ko="재빠른 일격의 팔보호구",skill=385,rank="",reagents={{23793,4},{22451,10},{32428,4}}},{id=41160,name="Swiftstrike Shoulders",ko="재빠른 일격의 어깨보호구",skill=385,rank="",reagents={{23793,6},{22451,12},{32428,2}}},{id=41161,name="Bindings of Lightning Reflexes",ko="번개같은 반사 신경의 손목띠",skill=385,rank="",reagents={{23793,4},{22451,4},{21885,4},{29547,12},{32428,4}}},{id=41162,name="Shoulders of Lightning Reflexes",ko="번개같은 반사 신경의 어깨보호구",skill=385,rank="",reagents={{23793,6},{22451,6},{21885,6},{29547,16},{32428,2}}},{id=41163,name="Living Earth Bindings",ko="살아있는 대지의 손목띠",skill=385,rank="",reagents={{23793,4},{22451,4},{22452,4},{29547,12},{32428,4}}},{id=41164,name="Living Earth Shoulders",ko="살아있는 대지의 어깨보호구",skill=385,rank="",reagents={{23793,6},{22451,6},{22452,6},{29547,16},{32428,2}}},{id=50936,name="Heavy Borean Leather",ko="두꺼운 북풍 가죽",skill=385,rank="",reagents={{33568,6}}},{id=50939,name="Iceborne Leggings",ko="얼음결 다리보호구",skill=385,rank="",reagents={{33568,12}}},{id=50941,name="Iceborne Gloves",ko="얼음결 장갑",skill=385,rank="",reagents={{33568,8}}},{id=50944,name="Arctic Chestpiece",ko="북극 가슴보호구",skill=385,rank="",reagents={{33568,12}}},{id=50948,name="Arctic Boots",ko="북극 장화",skill=385,rank="",reagents={{33568,8}}},{id=50951,name="Frostscale Leggings",ko="서리미늘 다리보호대",skill=385,rank="",reagents={{33568,12}}},{id=50955,name="Frostscale Belt",ko="서리미늘 허리띠",skill=385,rank="",reagents={{33568,8}}},{id=50957,name="Nerubian Legguards",ko="네루비안 다리보호대",skill=385,rank="",reagents={{33568,8}}},{id=50959,name="Nerubian Gloves",ko="네루비안 장갑",skill=385,rank="",reagents={{33568,12}}},{id=52733,name="Bracers of Shackled Souls",ko="구속된 영혼의 팔보호구",skill=385,rank="",reagents={{32428,1},{22450,1},{21886,2},{22456,2},{25700,2}}},{id=50938,name="Iceborne Chestguard",ko="얼음결 가슴보호대",skill=390,rank="",reagents={{33568,12}}},{id=50942,name="Iceborne Boots",ko="얼음결 장화",skill=390,rank="",reagents={{33568,10}}},{id=50945,name="Arctic Leggings",ko="북극 다리보호대",skill=390,rank="",reagents={{33568,12}}},{id=50947,name="Arctic Gloves",ko="북극 장갑",skill=390,rank="",reagents={{33568,10}}},{id=50950,name="Frostscale Chestguard",ko="서리미늘 가슴보호대",skill=390,rank="",reagents={{33568,12}}},{id=50952,name="Frostscale Shoulders",ko="서리미늘 어깨보호구",skill=390,rank="",reagents={{33568,10}}},{id=50956,name="Nerubian Chestguard",ko="네루비안 가슴보호대",skill=390,rank="",reagents={{33568,12}}},{id=50961,name="Nerubian Belt",ko="네루비안 허리띠",skill=390,rank="",reagents={{33568,10}}},{id=60631,name="Cloak of Harsh Winds",ko="거친 바람의 망토",skill=390,rank="",reagents={{33568,16},{37700,4}}},{id=50940,name="Iceborne Shoulderpads",ko="얼음결 어깨덧대",skill=395,rank="",reagents={{33568,10}}},{id=50946,name="Arctic Shoulderpads",ko="북극 어깨덧대",skill=395,rank="",reagents={{33568,10}}},{id=50949,name="Arctic Belt",ko="북극 허리띠",skill=395,rank="",reagents={{33568,10}}},{id=50953,name="Frostscale Gloves",ko="서리미늘 장갑",skill=395,rank="",reagents={{33568,10}}},{id=50954,name="Frostscale Boots",ko="서리미늘 장화",skill=395,rank="",reagents={{33568,10}}},{id=50958,name="Nerubian Shoulders",ko="네루비안 어깨보호구",skill=395,rank="",reagents={{33568,10}}},{id=50960,name="Nerubian Boots",ko="네루비안 장화",skill=395,rank="",reagents={{33568,10}}},{id=50963,name="Heavy Borean Armor Kit",ko="고급 북풍 방어구 강화도구",skill=400,rank="",reagents={{38425,4}}},{id=51571,name="Arctic Wristguards",ko="북극 손목보호구",skill=400,rank="",reagents={{33568,12}}},{id=51572,name="Arctic Helm",ko="북극 투구",skill=400,rank="",reagents={{33568,14}}},{id=60599,name="Frostscale Bracers",ko="서리미늘 팔보호구",skill=400,rank="",reagents={{33568,12}}},{id=60600,name="Frostscale Helm",ko="서리미늘 투구",skill=400,rank="",reagents={{33568,14}}},{id=60607,name="Iceborne Wristguards",ko="얼음결 손목보호구",skill=400,rank="",reagents={{33568,12}}},{id=60608,name="Iceborne Helm",ko="얼음결 투구",skill=400,rank="",reagents={{33568,14}}},{id=60622,name="Nerubian Bracers",ko="네루비안 팔보호구",skill=400,rank="",reagents={{33568,12}}},{id=60624,name="Nerubian Helm",ko="네루비안 투구",skill=400,rank="",reagents={{33568,14}}},{id=50966,name="Nerubian Leg Armor",ko="네루비안 다리방어구 강화가죽",skill=405,rank="",reagents={{38425,4},{38558,1}}},{id=55199,name="Cloak of Tormented Skies",ko="고통받는 하늘의 망토",skill=405,rank="",reagents={{38425,6},{37700,5},{37705,5}}},{id=50964,name="Jormungar Leg Armor",ko="요르문가르 다리방어구 강화가죽",skill=410,rank="",reagents={{38425,3},{38561,12}}},{id=51569,name="Dark Arctic Leggings",ko="검은 북극 다리보호대",skill=410,rank="",reagents={{38425,6},{37703,4}}},{id=51570,name="Dark Arctic Chestpiece",ko="검은 북극 가슴보호구",skill=410,rank="",reagents={{38425,5},{37703,5}}},{id=60601,name="Dark Frostscale Leggings",ko="어두운 서리미늘 다리보호대",skill=410,rank="",reagents={{38425,4},{37705,5}}},{id=60604,name="Dark Frostscale Breastplate",ko="어두운 서리미늘 가슴보호갑",skill=410,rank="",reagents={{38425,6},{37705,4}}},{id=60611,name="Dark Iceborne Leggings",ko="어두운 얼음결 다리보호구",skill=410,rank="",reagents={{38425,4},{37703,5}}},{id=60613,name="Dark Iceborne Chestguard",ko="어두운 얼음결 가슴보호대",skill=410,rank="",reagents={{38425,6},{37703,4}}},{id=60627,name="Dark Nerubian Leggings",ko="어두운 네루비안 다리보호구",skill=410,rank="",reagents={{38425,4},{37705,5}}},{id=60629,name="Dark Nerubian Chestpiece",ko="어두운 네루비안 가슴보호구",skill=410,rank="",reagents={{38425,6},{37705,4}}},{id=51568,name="Black Chitinguard Boots",ko="검은 키틴 껍질 장화",skill=415,rank="",reagents={{38558,25},{37705,6}}},{id=60605,name="Dragonstompers",ko="용디딤장화",skill=415,rank="",reagents={{38557,35}}},{id=60620,name="Bugsquashers",ko="벌레채집꾼 장화",skill=415,rank="",reagents={{38558,35}}},{id=60630,name="Scaled Icewalkers",ko="미늘 얼음장화",skill=415,rank="",reagents={{38557,30},{37703,2}}},{id=50970,name="Trapper's Traveling Pack",ko="덫사냥꾼의 여행 가방",skill=420,rank="",reagents={{38425,8}}},{id=50971,name="Mammoth Mining Bag",ko="매머드 채광 자루",skill=420,rank="",reagents={{38425,8}}},{id=60643,name="Pack of Endless Pockets",ko="무한 주머니 가방",skill=420,rank="",reagents={{38425,8}}},{id=57683,name="Fur Lining - Agility",ko="Fur Lining - Agility",skill=425,rank="",reagents={{38426,1}}},{id=57690,name="Fur Lining - Stamina",ko="Fur Lining - Stamina",skill=425,rank="",reagents={{38426,1}}},{id=57691,name="Fur Lining - Intellect",ko="Fur Lining - Intellect",skill=425,rank="",reagents={{38426,1}}},{id=60651,name="Virulent Spaulders",ko="증오심에 찬 어깨덮개",skill=425,rank="",reagents={{38425,12},{36860,2}}},{id=60652,name="Eaglebane Bracers",ko="독수리맹독 팔보호구",skill=425,rank="",reagents={{38557,40}}},{id=60658,name="Nightshock Girdle",ko="밤안개 요대",skill=425,rank="",reagents={{38425,10},{35627,2}}},{id=60665,name="Seafoam Gauntlets",ko="파도거품 건틀릿",skill=425,rank="",reagents={{38425,10},{35622,2}}},{id=60666,name="Jormscale Footpads",ko="요르문가르 비늘 발보호구",skill=425,rank="",reagents={{38561,40}}},{id=60671,name="Purehorn Spaulders",ko="외뿔 어깨덮개",skill=425,rank="",reagents={{38558,30}}},{id=60697,name="Eviscerator's Facemask",ko="적출자의 면갑",skill=425,rank="",reagents={{38425,12},{35623,1}}},{id=60702,name="Eviscerator's Shoulderpads",ko="적출자의 어깨덧대",skill=425,rank="",reagents={{38425,10},{35623,1}}},{id=60703,name="Eviscerator's Chestguard",ko="적출자의 가슴보호대",skill=425,rank="",reagents={{38425,12},{35623,1}}},{id=60704,name="Eviscerator's Bindings",ko="적출자의 손목띠",skill=425,rank="",reagents={{38425,8},{35623,1}}},{id=60715,name="Overcast Headguard",ko="구름 덮인 머리보호구",skill=425,rank="",reagents={{38425,12},{35622,1}}},{id=60716,name="Overcast Spaulders",ko="구름 덮인 어깨덮개",skill=425,rank="",reagents={{38425,10},{35622,1}}},{id=60718,name="Overcast Chestguard",ko="구름 덮인 가슴보호대",skill=425,rank="",reagents={{38425,12},{35622,1}}},{id=60720,name="Overcast Bracers",ko="구름 덮인 팔보호구",skill=425,rank="",reagents={{38425,8},{35622,1}}},{id=60728,name="Swiftarrow Helm",ko="바람화살 투구",skill=425,rank="",reagents={{38425,12},{35623,1}}},{id=60729,name="Swiftarrow Shoulderguards",ko="바람화살 어깨보호대",skill=425,rank="",reagents={{38425,10},{35623,1}}},{id=60730,name="Swiftarrow Hauberk",ko="바람화살 갑옷",skill=425,rank="",reagents={{38425,12},{35623,1}}},{id=60731,name="Swiftarrow Bracers",ko="바람화살 팔보호구",skill=425,rank="",reagents={{38425,8},{35623,1}}},{id=60743,name="Stormhide Crown",ko="폭풍도마뱀 관",skill=425,rank="",reagents={{38425,12},{35622,1}}},{id=60746,name="Stormhide Shoulders",ko="폭풍도마뱀 어깨보호구",skill=425,rank="",reagents={{38425,10},{35622,1}}},{id=60747,name="Stormhide Hauberk",ko="폭풍도마뱀 갑옷",skill=425,rank="",reagents={{38425,12},{35622,1}}},{id=60748,name="Stormhide Wristguards",ko="폭풍도마뱀 손목보호구",skill=425,rank="",reagents={{38425,8},{35622,1}}},{id=124549,name="Fur Lining - Strength",ko="Fur Lining - Strength",skill=425,rank="",reagents={{38426,1}}},{id=60649,name="Razorstrike Breastplate",ko="서슬칼날 가슴보호갑",skill=430,rank="",reagents={{38425,15},{35623,1}}},{id=60655,name="Nightshock Hood",ko="밤안개 두건",skill=430,rank="",reagents={{38425,14},{35627,2}}},{id=60660,name="Leggings of Visceral Strikes",ko="본능적 공격의 다리보호구",skill=430,rank="",reagents={{38425,12},{35623,2}}},{id=60669,name="Wildscale Breastplate",ko="야생비늘 가슴보호갑",skill=430,rank="",reagents={{38425,25}}},{id=60705,name="Eviscerator's Gauntlets",ko="적출자의 건틀릿",skill=430,rank="",reagents={{38425,10},{35623,1}}},{id=60706,name="Eviscerator's Waistguard",ko="적출자의 허리보호대",skill=430,rank="",reagents={{38425,10},{35623,1}}},{id=60711,name="Eviscerator's Legguards",ko="적출자의 다리보호대",skill=430,rank="",reagents={{38425,12},{35623,1}}},{id=60712,name="Eviscerator's Treads",ko="적출자의 발보호대",skill=430,rank="",reagents={{38425,10},{35623,1}}},{id=60721,name="Overcast Handwraps",ko="구름 덮인 손등싸개",skill=430,rank="",reagents={{38425,10},{35622,1}}},{id=60723,name="Overcast Belt",ko="구름 덮인 허리띠",skill=430,rank="",reagents={{38425,10},{35622,1}}},{id=60725,name="Overcast Leggings",ko="구름 덮인 다리보호구",skill=430,rank="",reagents={{38425,12},{35622,1}}},{id=60727,name="Overcast Boots",ko="구름 덮인 장화",skill=430,rank="",reagents={{38425,10},{35622,1}}},{id=60732,name="Swiftarrow Gauntlets",ko="바람화살 건틀릿",skill=430,rank="",reagents={{38425,10},{35623,1}}},{id=60734,name="Swiftarrow Belt",ko="바람화살 허리띠",skill=430,rank="",reagents={{38425,10},{35623,1}}},{id=60735,name="Swiftarrow Leggings",ko="바람화살 다리보호구",skill=430,rank="",reagents={{38425,12},{35623,1}}},{id=60737,name="Swiftarrow Boots",ko="바람화살 장화",skill=430,rank="",reagents={{38425,10},{35623,1}}},{id=60749,name="Stormhide Grips",ko="폭풍도마뱀 장갑",skill=430,rank="",reagents={{38425,10},{35622,1}}},{id=60750,name="Stormhide Belt",ko="폭풍도마뱀 허리띠",skill=430,rank="",reagents={{38425,10},{35622,1}}},{id=60751,name="Stormhide Legguards",ko="폭풍도마뱀 다리보호대",skill=430,rank="",reagents={{38425,12},{35622,1}}},{id=60752,name="Stormhide Stompers",ko="폭풍도마뱀 디딤장화",skill=430,rank="",reagents={{38425,10},{35622,1}}},{id=60997,name="Polar Cord",ko="북극의 장식끈",skill=430,rank="",reagents={{38425,8},{36860,2},{35622,2},{38558,4},{43102,1}}},{id=60998,name="Polar Boots",ko="극지 장화",skill=430,rank="",reagents={{38425,8},{36860,2},{35622,2},{38558,4},{43102,1}}},{id=61000,name="Icy Scale Belt",ko="얼어붙은 미늘 벨트",skill=430,rank="",reagents={{38425,8},{36860,2},{35622,2},{38557,4},{43102,1}}},{id=61002,name="Icy Scale Boots",ko="얼어붙은 미늘 장화",skill=430,rank="",reagents={{38425,8},{36860,2},{35622,2},{38557,4},{43102,1}}},{id=50965,name="Frosthide Leg Armor",ko="서리가죽 다리방어구 강화가죽",skill=435,rank="",reagents={{44128,2},{38558,2},{43102,1}}},{id=50967,name="Icescale Leg Armor",ko="얼음비늘 다리방어구 강화가죽",skill=435,rank="",reagents={{44128,2},{38557,2},{43102,1}}},{id=60996,name="Polar Vest",ko="북극의 조끼",skill=435,rank="",reagents={{38425,10},{36860,3},{35622,3},{38558,8},{43102,1}}},{id=60999,name="Icy Scale Chestguard",ko="얼어붙은 미늘 가슴보호대",skill=435,rank="",reagents={{38425,10},{36860,3},{35622,3},{38557,8},{43102,1}}},{id=62448,name="Earthen Leg Armor",ko="대지의 다리방어구 강화가죽",skill=435,rank="",reagents={{44128,2},{35624,4},{43102,1}}},{id=74493,name="Savage Leather",ko="야만 가죽",skill=435,rank="",reagents={{52977,4}}},{id=84950,name="Savage Leather",ko="야만 가죽",skill=435,rank="",reagents={{52977,5}}},{id=69386,name="Drums of Forgotten Kings",ko="잊혀진 왕의 북",skill=440,rank="",reagents={{38425,8},{38557,8}}},{id=69388,name="Drums of the Wild",ko="야생의 북",skill=440,rank="",reagents={{38425,8},{38561,8}}},{id=60637,name="Ice Striker's Cloak",ko="얼음 습격자의 망토",skill=450,rank="",reagents={{44128,2},{36860,6},{35627,4},{43102,1}}},{id=60640,name="Durable Nerubhide Cape",ko="튼튼한 네루비안가죽 망토",skill=450,rank="",reagents={{44128,2},{38558,40},{43102,1}}},{id=60754,name="Giantmaim Legguards",ko="거인무력화 다리보호대",skill=450,rank="",reagents={{38425,12},{35622,6},{35623,6},{43102,1}}},{id=60755,name="Giantmaim Bracers",ko="거인무력화 팔보호구",skill=450,rank="",reagents={{38425,10},{35622,5},{35623,5},{43102,1}}},{id=60756,name="Revenant's Breastplate",ko="망령의 가슴보호갑",skill=450,rank="",reagents={{38425,12},{35622,12},{43102,1}}},{id=60757,name="Revenant's Treads",ko="망령의 발보호대",skill=450,rank="",reagents={{38425,10},{35622,10},{43102,1}}},{id=60758,name="Trollwoven Spaulders",ko="트롤매듭 어깨덮개",skill=450,rank="",reagents={{38425,10},{36860,6},{35627,6},{43102,1}}},{id=60759,name="Trollwoven Girdle",ko="트롤매듭 요대",skill=450,rank="",reagents={{38425,10},{36860,5},{35627,5},{43102,1}}},{id=60760,name="Earthgiving Legguards",ko="대지의 선물 다리보호대",skill=450,rank="",reagents={{38425,12},{35625,6},{35622,6},{43102,1}}},{id=60761,name="Earthgiving Boots",ko="대지의 선물 장화",skill=450,rank="",reagents={{38425,10},{35625,5},{35622,5},{43102,1}}},{id=62176,name="Windripper Boots",ko="바람갈퀴 장화",skill=450,rank="",reagents={{38425,10},{35623,5},{35622,5},{43102,1}}},{id=62177,name="Windripper Leggings",ko="바람갈퀴 다리보호구",skill=450,rank="",reagents={{38425,12},{35623,6},{35622,6},{43102,1}}},{id=78379,name="Savage Armor Kit",ko="야만 방어구 강화도구",skill=450,rank="",reagents={{52976,5}}},{id=63194,name="Belt of Dragons",ko="용의 허리띠",skill=455,rank="",reagents={{44128,3},{38557,20},{45087,6}}},{id=63195,name="Boots of Living Scale",ko="살아있는 비늘 장화",skill=455,rank="",reagents={{44128,3},{38561,20},{45087,6}}},{id=63196,name="Blue Belt of Chaos",ko="혼돈의 파란색 허리띠",skill=455,rank="",reagents={{44128,3},{38558,20},{45087,6}}},{id=63197,name="Lightning Grounded Boots",ko="번개 맞은 장화",skill=455,rank="",reagents={{44128,3},{38557,20},{45087,6}}},{id=63198,name="Death-warmed Belt",ko="죽음의 온기 허리띠",skill=455,rank="",reagents={{44128,3},{35627,4},{45087,6}}},{id=63199,name="Footpads of Silence",ko="침묵의 발보호구",skill=455,rank="",reagents={{44128,3},{35627,2},{45087,6}}},{id=63200,name="Belt of Arctic Life",ko="북극 생명의 허리띠",skill=455,rank="",reagents={{38425,4},{44128,3},{45087,6}}},{id=63201,name="Boots of Wintry Endurance",ko="차가운 인내의 장화",skill=455,rank="",reagents={{44128,3},{38557,20},{45087,6}}},{id=67080,name="Ensorcelled Nerubian Breastplate",ko="마법의 네루비안 가슴보호갑",skill=460,rank="",reagents={{38558,40},{35623,8},{34055,8},{44128,8},{47556,8}}},{id=67081,name="Black Chitin Bracers",ko="검은 껍질 팔보호구",skill=460,rank="",reagents={{38558,40},{34057,4},{44128,6},{47556,4}}},{id=67082,name="Crusader's Dragonscale Breastplate",ko="성전사의 용비늘 가슴보호갑",skill=460,rank="",reagents={{38557,40},{35622,8},{35625,8},{44128,8},{47556,8}}},{id=67083,name="Crusader's Dragonscale Bracers",ko="성전사의 용비늘 팔보호구",skill=460,rank="",reagents={{38557,40},{35622,8},{44128,6},{47556,4}}},{id=67084,name="Lunar Eclipse Robes",ko="월식 로브",skill=460,rank="",reagents={{38425,24},{35625,20},{44128,8},{47556,8}}},{id=67085,name="Moonshadow Armguards",ko="달그림자 손목보호대",skill=460,rank="",reagents={{38425,20},{35625,12},{44128,6},{47556,4}}},{id=67086,name="Knightbane Carapace",ko="기사파멸 껍질갑옷",skill=460,rank="",reagents={{38425,24},{35627,20},{44128,8},{47556,8}}},{id=67087,name="Bracers of Swift Death",ko="고통 없는 죽음의 팔보호구",skill=460,rank="",reagents={{38425,20},{35627,12},{44128,6},{47556,4}}},{id=67136,name="Ensorcelled Nerubian Breastplate",ko="마법의 네루비안 가슴보호갑",skill=460,rank="",reagents={{38558,40},{35623,8},{34055,8},{44128,8},{47556,8}}},{id=67137,name="Black Chitin Bracers",ko="검은 껍질 팔보호구",skill=460,rank="",reagents={{38558,40},{34057,4},{44128,6},{47556,4}}},{id=67138,name="Crusader's Dragonscale Breastplate",ko="성전사의 용비늘 가슴보호갑",skill=460,rank="",reagents={{38557,40},{35622,8},{35625,8},{44128,8},{47556,8}}},{id=67139,name="Bracers of Swift Death",ko="고통 없는 죽음의 팔보호구",skill=460,rank="",reagents={{38425,20},{35627,12},{44128,6},{47556,4}}},{id=67140,name="Lunar Eclipse Robes",ko="월식 로브",skill=460,rank="",reagents={{38425,24},{35625,20},{44128,8},{47556,8}}},{id=67141,name="Moonshadow Armguards",ko="달그림자 손목보호대",skill=460,rank="",reagents={{38425,20},{35625,12},{44128,6},{47556,4}}},{id=67142,name="Knightbane Carapace",ko="기사파멸 껍질갑옷",skill=460,rank="",reagents={{38425,24},{35627,20},{44128,8},{47556,8}}},{id=67143,name="Crusader's Dragonscale Bracers",ko="성전사의 용비늘 팔보호구",skill=460,rank="",reagents={{38557,40},{35622,8},{44128,6},{47556,4}}},{id=78398,name="Darkbrand Bracers",ko="어둠낙인 팔보호구",skill=460,rank="",reagents={{52976,7},{38426,1}}},{id=78410,name="Tsunami Boots",ko="지진해일 장화",skill=460,rank="",reagents={{52976,7},{38426,1}}},{id=78415,name="Tsunami Shoulders",ko="지진해일 어깨보호구",skill=465,rank="",reagents={{52982,20}}},{id=78416,name="Darkbrand Belt",ko="어둠낙인 허리띠",skill=465,rank="",reagents={{52976,7},{38426,1}}},{id=78380,name="Savage Cloak",ko="야만 망토",skill=470,rank="",reagents={{52976,7},{38426,1}}},{id=78388,name="Tsunami Bracers",ko="지진해일 팔보호구",skill=470,rank="",reagents={{52976,10},{38426,1}}},{id=70554,name="Legwraps of Unleashed Nature",ko="해방된 자연의 바지",skill=475,rank="",reagents={{38561,20},{44128,8},{35625,16},{49908,8}}},{id=70555,name="Blessed Cenarion Boots",ko="축복받은 세나리온 장화",skill=475,rank="",reagents={{38561,12},{44128,5},{35625,10},{49908,5}}},{id=70556,name="Bladeborn Leggings",ko="검심의 다리보호구",skill=475,rank="",reagents={{38558,20},{44128,8},{35627,16},{49908,8}}},{id=70557,name="Footpads of Impending Death",ko="임박한 죽음의 발보호구",skill=475,rank="",reagents={{38558,12},{44128,8},{35627,10},{49908,5}}},{id=70558,name="Lightning-Infused Leggings",ko="번개 맞은 다리보호구",skill=475,rank="",reagents={{38557,20},{44128,8},{35623,16},{49908,8}}},{id=70559,name="Earthsoul Boots",ko="대지영혼 장화",skill=475,rank="",reagents={{38557,12},{44128,5},{35623,10},{49908,5}}},{id=70560,name="Draconic Bonesplinter Legguards",ko="용의 뼈조각 다리보호대",skill=475,rank="",reagents={{38557,20},{44128,8},{35624,16},{49908,8}}},{id=70561,name="Rock-Steady Treads",ko="태산같이 굳건한 발보호대",skill=475,rank="",reagents={{38557,12},{44128,8},{35624,10},{49908,5}}},{id=78399,name="Darkbrand Gloves",ko="어둠낙인 장갑",skill=475,rank="",reagents={{52976,20},{52325,8}}},{id=78405,name="Hardened Scale Cloak",ko="딱딱한 비늘 망토",skill=475,rank="",reagents={{52976,2},{52982,8}}},{id=78407,name="Darkbrand Boots",ko="어둠낙인 장화",skill=475,rank="",reagents={{52976,10},{38426,1}}},{id=78396,name="Tsunami Belt",ko="지진해일 허리띠",skill=480,rank="",reagents={{52976,12},{38426,1}}},{id=78406,name="Tsunami Gloves",ko="지진해일 장갑",skill=485,rank="",reagents={{52976,12},{38426,1}}},{id=78411,name="Darkbrand Shoulders",ko="어둠낙인 어깨보호구",skill=485,rank="",reagents={{52976,12},{38426,1}}},{id=78419,name="Scorched Leg Armor",ko="그을린 다리방어구 강화가죽",skill=485,rank="",reagents={{52976,6},{52325,4}}},{id=78436,name="Heavy Savage Leather",ko="질긴 야만 가죽",skill=485,rank="",reagents={{52976,5}}},{id=78420,name="Twilight Leg Armor",ko="황혼의 다리방어구 강화가죽",skill=490,rank="",reagents={{52976,6},{52326,4}}},{id=78427,name="Tsunami Leggings",ko="지진해일 다리보호구",skill=490,rank="",reagents={{52976,12},{38426,1}}},{id=78428,name="Darkbrand Chestguard",ko="어둠낙인 가슴보호대",skill=490,rank="",reagents={{52976,12},{38426,1}}},{id=78437,name="Heavy Savage Armor Kit",ko="질긴 야만 방어구 강화도구",skill=490,rank="",reagents={{56516,4}}},{id=85007,name="Fur Lining - Stamina",ko="Fur Lining - Stamina",skill=490,rank="",reagents={{38426,1}}},{id=85008,name="Fur Lining - Agility",ko="Fur Lining - Agility",skill=490,rank="",reagents={{38426,1}}},{id=85009,name="Fur Lining - Strength",ko="Fur Lining - Strength",skill=490,rank="",reagents={{38426,1}}},{id=85010,name="Fur Lining - Intellect",ko="Fur Lining - Intellect",skill=490,rank="",reagents={{38426,1}}},{id=78432,name="Tsunami Helm",ko="지진해일 투구",skill=495,rank="",reagents={{56516,5}}},{id=78433,name="Darkbrand Leggings",ko="어둠낙인 다리보호구",skill=495,rank="",reagents={{56516,4},{52327,12}}},{id=78424,name="Darkbrand Helm",ko="어둠낙인 투구",skill=505,rank="",reagents={{56516,5}}},{id=78423,name="Tsunami Chestguard",ko="지진해일 가슴보호대",skill=510,rank="",reagents={{52982,60}}},{id=78438,name="Cloak of Beasts",ko="야수 망토",skill=510,rank="",reagents={{56516,8},{52328,2},{52327,2},{52325,2},{52326,2}}},{id=78439,name="Cloak of War",ko="전쟁 망토",skill=510,rank="",reagents={{52979,60}}},{id=99535,name="Vicious Hide Cloak",ko="흉포한 통가죽 망토",skill=510,rank="",reagents={{52980,1},{52325,4}}},{id=99536,name="Vicious Fur Cloak",ko="흉포한 모피 망토",skill=510,rank="",reagents={{52980,1},{52327,4}}},{id=78444,name="Vicious Wyrmhide Bracers",ko="흉포한 고룡가죽 팔보호구",skill=515,rank="",reagents={{56516,10},{52325,10}}},{id=78445,name="Vicious Wyrmhide Belt",ko="흉포한 고룡가죽 허리띠",skill=515,rank="",reagents={{56516,10},{52325,10}}},{id=78446,name="Vicious Leather Bracers",ko="흉포한 가죽 팔보호구",skill=515,rank="",reagents={{56516,10},{52325,10}}},{id=78447,name="Vicious Leather Gloves",ko="흉포한 가죽 장갑",skill=515,rank="",reagents={{56516,10},{52325,10}}},{id=78448,name="Vicious Charscale Bracers",ko="흉포한 그을음비늘 팔보호구",skill=515,rank="",reagents={{56516,8},{52979,10},{52325,10}}},{id=78449,name="Vicious Charscale Gloves",ko="흉포한 그을음비늘 장갑",skill=515,rank="",reagents={{56516,8},{52979,10},{52325,10}}},{id=78450,name="Vicious Dragonscale Bracers",ko="흉포한 용비늘 팔보호구",skill=515,rank="",reagents={{56516,8},{52979,10},{52325,10}}},{id=78451,name="Vicious Dragonscale Shoulders",ko="흉포한 용비늘 어깨보호구",skill=515,rank="",reagents={{56516,8},{52979,10},{52325,10}}},{id=78452,name="Vicious Wyrmhide Gloves",ko="흉포한 고룡가죽 장갑",skill=520,rank="",reagents={{56516,10},{52325,10}}},{id=78453,name="Vicious Wyrmhide Boots",ko="흉포한 고룡가죽 장화",skill=520,rank="",reagents={{56516,10},{52325,10}}},{id=78454,name="Vicious Leather Boots",ko="흉포한 가죽 장화",skill=520,rank="",reagents={{56516,10},{52325,10}}},{id=78455,name="Vicious Leather Shoulders",ko="흉포한 가죽 어깨보호구",skill=520,rank="",reagents={{56516,10},{52325,10}}},{id=78456,name="Vicious Charscale Boots",ko="흉포한 그을음비늘 장화",skill=520,rank="",reagents={{56516,8},{52979,10},{52325,10}}},{id=78457,name="Vicious Charscale Belt",ko="흉포한 그을음비늘 허리띠",skill=520,rank="",reagents={{56516,8},{52979,10},{52325,10}}},{id=78458,name="Vicious Dragonscale Boots",ko="흉포한 용비늘 장화",skill=520,rank="",reagents={{56516,8},{52979,10},{52325,10}}},{id=78459,name="Vicious Dragonscale Gloves",ko="흉포한 용비늘 장갑",skill=520,rank="",reagents={{56516,8},{52979,10},{52325,10}}},{id=78460,name="Lightning Lash",ko="번개 채찍",skill=520,rank="",reagents={{52980,3},{52326,25},{52328,25},{52078,2}}},{id=78461,name="Belt of Nefarious Whispers",ko="사악한 속삭임의 허리띠",skill=520,rank="",reagents={{52980,3},{52328,30},{52078,2}}},{id=78462,name="Stormleather Sash",ko="폭풍가죽 장식띠",skill=520,rank="",reagents={{52979,10},{52980,3},{52328,25},{52326,25},{52078,2}}},{id=78463,name="Corded Viper Belt",ko="똬리 튼 독사 장식끈",skill=520,rank="",reagents={{52979,10},{52327,25},{52329,25},{52980,3},{52078,2}}},{id=100583,name="Royal Scribe's Satchel",ko="왕실 각인사의 가방",skill=520,rank="",reagents={{52980,3},{61981,3}}},{id=100586,name="Triple-Reinforced Mining Bag",ko="삼중강화 채광 자루",skill=520,rank="",reagents={{52980,3},{52327,15}}},{id=78464,name="Vicious Wyrmhide Shoulders",ko="흉포한 고룡가죽 어깨보호구",skill=525,rank="",reagents={{56516,10},{52326,10}}},{id=78467,name="Vicious Wyrmhide Chest",ko="흉포한 고룡가죽 가슴보호구",skill=525,rank="",reagents={{56516,10},{52326,10}}},{id=78468,name="Vicious Leather Belt",ko="흉포한 가죽 허리띠",skill=525,rank="",reagents={{56516,10},{52326,10}}},{id=78469,name="Vicious Leather Helm",ko="흉포한 가죽 투구",skill=525,rank="",reagents={{56516,10},{52326,10}}},{id=78470,name="Vicious Charscale Shoulders",ko="흉포한 그을음비늘 어깨보호구",skill=525,rank="",reagents={{56516,8},{52979,10},{52326,10}}},{id=78471,name="Vicious Charscale Legs",ko="흉포한 그을음비늘 다리보호구",skill=525,rank="",reagents={{56516,8},{52979,10},{52326,10}}},{id=78473,name="Vicious Dragonscale Belt",ko="흉포한 용비늘 허리띠",skill=525,rank="",reagents={{56516,8},{52979,10},{52326,10}}},{id=78474,name="Vicious Dragonscale Helm",ko="흉포한 용비늘 투구",skill=525,rank="",reagents={{56516,8},{52979,10},{52326,10}}},{id=99443,name="Dragonfire Gloves",ko="용숨결 장갑",skill=525,rank="",reagents={{52980,8},{52325,40},{52326,40},{69237,4},{52078,3}}},{id=99445,name="Gloves of Unforgiving Flame",ko="용서 없는 불꽃의 장갑",skill=525,rank="",reagents={{52980,8},{52325,40},{52326,40},{69237,4},{52078,3}}},{id=99446,name="Clutches of Evil",ko="악의 손아귀",skill=525,rank="",reagents={{52980,8},{52325,40},{52326,40},{69237,4},{52078,3}}},{id=99447,name="Heavenly Gloves of the Moon",ko="달의 천상 장갑",skill=525,rank="",reagents={{52980,8},{52325,40},{52326,40},{69237,4},{52078,3}}},{id=99455,name="Earthen Scale Sabatons",ko="대지의 미늘 발덮개",skill=525,rank="",reagents={{52980,8},{52325,40},{52326,40},{69237,4},{52078,3}}},{id=99456,name="Footwraps of Quenched Fire",ko="사그라든 불의 발등싸개",skill=525,rank="",reagents={{52980,8},{52325,40},{52326,40},{69237,4},{52078,3}}},{id=99457,name="Treads of the Craft",ko="술책의 발보호대",skill=525,rank="",reagents={{52980,8},{52325,40},{52326,40},{69237,4},{52078,3}}},{id=99458,name="Ethereal Footfalls",ko="에테리얼 발소리",skill=525,rank="",reagents={{52980,8},{52325,40},{52326,40},{69237,4},{52078,3}}},{id=101933,name="Leggings of Nature's Champion",ko="자연의 용사 다리보호구",skill=525,rank="",reagents={{52980,8},{52329,40},{52078,4},{71998,8}}},{id=101934,name="Deathscale Leggings",ko="죽음비늘 다리보호구",skill=525,rank="",reagents={{52980,8},{52979,40},{52078,4},{71998,8}}},{id=101935,name="Bladeshadow Leggings",ko="칼날그림자 다리보호구",skill=525,rank="",reagents={{52980,8},{52325,20},{52328,20},{52078,4},{71998,8}}},{id=101936,name="Rended Earth Leggings",ko="동강난 대지의 다리보호구",skill=525,rank="",reagents={{52980,8},{52979,25},{52325,10},{52327,10},{52078,4},{71998,8}}},{id=101937,name="Bracers of Flowing Serenity",ko="샘솟는 평온의 팔보호구",skill=525,rank="",reagents={{52980,4},{52329,10},{52326,10},{52328,10},{52078,2},{71998,4}}},{id=101939,name="Thundering Deathscale Wristguards",ko="천둥치는 죽음비늘 손목보호구",skill=525,rank="",reagents={{52980,4},{52979,20},{52328,30},{52078,2},{71998,4}}},{id=101940,name="Bladeshadow Wristguards",ko="칼날그림자 손목보호구",skill=525,rank="",reagents={{52980,4},{52325,20},{52328,20},{52078,2},{71998,4}}},{id=101941,name="Bracers of the Hunter-Killer",ko="사냥꾼 암살자의 팔보호구",skill=525,rank="",reagents={{52980,4},{52979,20},{52329,20},{52078,2},{71998,4}}},{id=102366,name="Exotic Leather",ko="이국 가죽",skill=525,rank="",reagents={{72162,4}}},{id=124627,name="Exotic Leather",ko="이국 가죽",skill=525,rank="",reagents={{72162,5}}},{id=78475,name="Razor-Edged Cloak",ko="서슬 둘레 망토",skill=530,rank="",reagents={{52325,12},{52326,12},{52979,12},{52078,1}}},{id=78476,name="Twilight Dragonscale Cloak",ko="황혼의 용비늘 망토",skill=530,rank="",reagents={{52979,50},{52078,1}}},{id=78477,name="Dragonscale Leg Armor",ko="용비늘 다리방어구 강화가죽",skill=530,rank="",reagents={{52979,20},{52980,1}}},{id=78478,name="Charscale Leg Armor",ko="그을음비늘 다리방어구 강화가죽",skill=530,rank="",reagents={{52980,1},{52325,20}}},{id=78479,name="Vicious Wyrmhide Legs",ko="흉포한 고룡가죽 다리방어구",skill=530,rank="",reagents={{56516,10},{52329,10}}},{id=78480,name="Vicious Wyrmhide Helm",ko="흉포한 고룡가죽 투구",skill=530,rank="",reagents={{56516,10},{52329,10}}},{id=78481,name="Vicious Leather Chest",ko="흉포한 가죽 가슴보호구",skill=530,rank="",reagents={{56516,10},{52329,10}}},{id=78482,name="Vicious Leather Legs",ko="흉포한 가죽 다리보호구",skill=530,rank="",reagents={{56516,10},{52329,10}}},{id=78483,name="Vicious Charscale Chest",ko="흉포한 그을음비늘 가슴보호구",skill=530,rank="",reagents={{56516,8},{52979,10},{52329,10}}},{id=78484,name="Vicious Charscale Helm",ko="흉포한 그을음비늘 투구",skill=530,rank="",reagents={{56516,8},{52979,10},{52329,10}}},{id=78485,name="Vicious Dragonscale Legs",ko="흉포한 용비늘 다리보호구",skill=530,rank="",reagents={{56516,8},{52979,10},{52329,10}}},{id=78486,name="Vicious Dragonscale Chest",ko="흉포한 용비늘 가슴보호구",skill=530,rank="",reagents={{56516,8},{52979,10},{52329,10}}},{id=78487,name="Chestguard of Nature's Fury",ko="자연 분노의 가슴보호대",skill=530,rank="",reagents={{52980,3},{52329,50},{52078,3}}},{id=78488,name="Assassin's Chestplate",ko="암살자의 가슴갑옷",skill=530,rank="",reagents={{52980,3},{52328,30},{52325,20},{52078,3}}},{id=78489,name="Twilight Scale Chestguard",ko="황혼의 비늘 가슴보호대",skill=530,rank="",reagents={{52979,15},{52980,3},{52325,25},{52328,25},{52078,3}}},{id=78490,name="Dragonkiller Tunic",ko="용 학살자 튜닉",skill=530,rank="",reagents={{52979,10},{52980,3},{52327,50},{52078,3}}},{id=101599,name="Drakehide Leg Armor",ko="비룡가죽 다리방어구 강화가죽",skill=530,rank="",reagents={{52980,1},{52327,20}}},{id=124628,name="Sha Armor Kit",ko="샤 방어구 강화도구",skill=535,rank="",reagents={{72120,4}}},{id=124577,name="Misthide Boots",ko="안개가죽 장화",skill=540,rank="",reagents={{72120,8}}},{id=124584,name="Stormscale Bracers",ko="폭풍비늘 팔보호구",skill=540,rank="",reagents={{79101,5}}},{id=124576,name="Misthide Bracers",ko="안개가죽 팔보호구",skill=545,rank="",reagents={{72120,5}}},{id=124586,name="Stormscale Belt",ko="폭풍비늘 허리띠",skill=545,rank="",reagents={{79101,8}}},{id=124126,name="Brutal Leg Armor",ko="야만적인 다리방어구 강화가죽",skill=550,rank="",reagents={{72120,12}}},{id=124578,name="Misthide Belt",ko="안개가죽 허리띠",skill=550,rank="",reagents={{72120,8}}},{id=124585,name="Stormscale Boots",ko="폭풍비늘 장화",skill=550,rank="",reagents={{79101,8}}},{id=131865,name="Magnificent Hide",ko="고결 가죽",skill=550,rank="",reagents={{72120,50}}},{id=124572,name="Misthide Shoulders",ko="안개가죽 어깨보호구",skill=555,rank="",reagents={{72120,8}}},{id=124582,name="Stormscale Gloves",ko="폭풍비늘 장갑",skill=555,rank="",reagents={{79101,8}}},{id=124124,name="Sha-Touched Leg Armor",ko="샤에 물든 다리방어구 강화가죽",skill=560,rank="",reagents={{72120,12}}},{id=124574,name="Misthide Gloves",ko="안개가죽 장갑",skill=560,rank="",reagents={{72120,8}}},{id=124580,name="Stormscale Shoulders",ko="폭풍비늘 어깨보호구",skill=560,rank="",reagents={{79101,8}}},{id=124575,name="Misthide Leggings",ko="안개가죽 다리보호구",skill=565,rank="",reagents={{72120,10}}},{id=124579,name="Stormscale Helm",ko="폭풍비늘 투구",skill=565,rank="",reagents={{79101,10}}},{id=124125,name="Toughened Leg Armor",ko="단단해진 다리방어구 강화가죽",skill=570,rank="",reagents={{79101,12}}},{id=124571,name="Misthide Helm",ko="안개가죽 투구",skill=570,rank="",reagents={{72120,10}}},{id=124581,name="Stormscale Chestguard",ko="폭풍비늘 가슴보호대",skill=570,rank="",reagents={{79101,10}}},{id=124635,name="Misthide Drape",ko="안개가죽 망토",skill=570,rank="",reagents={{72120,5},{79101,5}}},{id=124573,name="Misthide Chestguard",ko="안개가죽 가슴보호대",skill=575,rank="",reagents={{72120,10}}},{id=124583,name="Stormscale Leggings",ko="폭풍비늘 다리보호구",skill=575,rank="",reagents={{79101,10}}},{id=124636,name="Stormscale Drape",ko="폭풍비늘 외투",skill=575,rank="",reagents={{79101,20},{76061,1}}},{id=124637,name="Quick Strike Cloak",ko="속전속결의 망토",skill=575,rank="",reagents={{72120,20},{76061,1}}},{id=140185,name="Magnificent Hide Pack",ko="고결 가죽 꾸러미",skill=595,rank="",reagents={}},{id=146613,name="Drums of Rage",ko="분노의 북",skill=595,rank="",reagents={}},{id=124127,name="Angerhide Leg Armor",ko="분노피혁 다리방어구 강화가죽",skill=600,rank="",reagents={{72163,1},{76061,1}}},{id=124128,name="Ironscale Leg Armor",ko="무쇠비늘 다리방어구 강화가죽",skill=600,rank="",reagents={{72163,1},{76061,1}}},{id=124129,name="Shadowleather Leg Armor",ko="그림자가죽 다리방어구 강화가죽",skill=600,rank="",reagents={{72163,1},{76061,1}}},{id=124587,name="Contender's Wyrmhide Helm",ko="경쟁자의 고룡가죽 투구",skill=600,rank="",reagents={{72120,20}}},{id=124588,name="Contender's Wyrmhide Shoulders",ko="경쟁자의 고룡가죽 어깨보호구",skill=600,rank="",reagents={{72120,15}}},{id=124589,name="Contender's Wyrmhide Chestguard",ko="경쟁자의 고룡가죽 가슴보호대",skill=600,rank="",reagents={{72120,20}}},{id=124590,name="Contender's Wyrmhide Gloves",ko="경쟁자의 고룡가죽 장갑",skill=600,rank="",reagents={{72120,15}}},{id=124591,name="Contender's Wyrmhide Leggings",ko="경쟁자의 고룡가죽 다리보호구",skill=600,rank="",reagents={{72120,20}}},{id=124592,name="Contender's Wyrmhide Bracers",ko="경쟁자의 고룡가죽 팔보호구",skill=600,rank="",reagents={{72120,12}}},{id=124593,name="Contender's Wyrmhide Boots",ko="경쟁자의 고룡가죽 장화",skill=600,rank="",reagents={{72120,15}}},{id=124594,name="Contender's Wyrmhide Belt",ko="경쟁자의 고룡가죽 허리띠",skill=600,rank="",reagents={{72120,15}}},{id=124595,name="Contender's Scale Helm",ko="경쟁자의 비늘 투구",skill=600,rank="",reagents={{79101,20}}},{id=124596,name="Contender's Scale Shoulders",ko="경쟁자의 비늘 어깨보호구",skill=600,rank="",reagents={{79101,15}}},{id=124597,name="Contender's Scale Chestguard",ko="경쟁자의 비늘 가슴보호대",skill=600,rank="",reagents={{79101,20}}},{id=124598,name="Contender's Scale Gloves",ko="경쟁자의 비늘 장갑",skill=600,rank="",reagents={{79101,15}}},{id=124599,name="Contender's Scale Leggings",ko="경쟁자의 비늘 다리보호구",skill=600,rank="",reagents={{79101,20}}},{id=124600,name="Contender's Scale Bracers",ko="경쟁자의 비늘 팔보호구",skill=600,rank="",reagents={{79101,12}}},{id=124601,name="Contender's Scale Boots",ko="경쟁자의 비늘 장화",skill=600,rank="",reagents={{79101,15}}},{id=124602,name="Contender's Scale Belt",ko="경쟁자의 비늘 허리띠",skill=600,rank="",reagents={{79101,15}}},{id=124603,name="Contender's Leather Helm",ko="경쟁자의 가죽 투구",skill=600,rank="",reagents={{72120,20}}},{id=124604,name="Contender's Leather Shoulders",ko="경쟁자의 가죽 어깨보호구",skill=600,rank="",reagents={{72120,15}}},{id=124605,name="Contender's Leather Chestguard",ko="경쟁자의 가죽 가슴보호대",skill=600,rank="",reagents={{72120,20}}},{id=124606,name="Contender's Leather Gloves",ko="경쟁자의 가죽 장갑",skill=600,rank="",reagents={{72120,15}}},{id=124607,name="Contender's Leather Leggings",ko="경쟁자의 가죽 다리보호구",skill=600,rank="",reagents={{72120,20}}},{id=124608,name="Contender's Leather Bracers",ko="경쟁자의 가죽 팔보호구",skill=600,rank="",reagents={{72120,12}}},{id=124609,name="Contender's Leather Boots",ko="경쟁자의 가죽 장화",skill=600,rank="",reagents={{72120,15}}},{id=124610,name="Contender's Leather Belt",ko="경쟁자의 가죽 허리띠",skill=600,rank="",reagents={{72120,15}}},{id=124611,name="Contender's Dragonscale Helm",ko="경쟁자의 용비늘 투구",skill=600,rank="",reagents={{79101,20}}},{id=124612,name="Contender's Dragonscale Shoulders",ko="경쟁자의 용비늘 어깨보호구",skill=600,rank="",reagents={{79101,15}}},{id=124613,name="Contender's Dragonscale Chestguard",ko="경쟁자의 용비늘 가슴보호대",skill=600,rank="",reagents={{79101,20}}},{id=124614,name="Contender's Dragonscale Gloves",ko="경쟁자의 용비늘 장갑",skill=600,rank="",reagents={{79101,15}}},{id=124615,name="Contender's Dragonscale Leggings",ko="경쟁자의 용비늘 다리보호구",skill=600,rank="",reagents={{79101,20}}},{id=124616,name="Contender's Dragonscale Bracers",ko="경쟁자의 용비늘 팔보호구",skill=600,rank="",reagents={{79101,12}}},{id=124617,name="Contender's Dragonscale Boots",ko="경쟁자의 용비늘 장화",skill=600,rank="",reagents={{79101,15}}},{id=124618,name="Contender's Dragonscale Belt",ko="경쟁자의 용비늘 허리띠",skill=600,rank="",reagents={{79101,15}}},{id=124619,name="Greyshadow Chestguard",ko="회색그림자 가슴보호대",skill=605,rank="",reagents={{72163,3},{76061,8}}},{id=124620,name="Greyshadow Gloves",ko="회색그림자 장갑",skill=605,rank="",reagents={{72163,2},{76061,6}}},{id=124621,name="Wildblood Vest",ko="야생피 조끼",skill=605,rank="",reagents={{72163,3},{76061,8}}},{id=124622,name="Wildblood Gloves",ko="야생피 장갑",skill=605,rank="",reagents={{72163,2},{76061,6}}},{id=124623,name="Lifekeeper's Robe",ko="생명지기의 로브",skill=605,rank="",reagents={{72163,3},{76061,8}}},{id=124624,name="Lifekeeper's Gloves",ko="생명지기의 장갑",skill=605,rank="",reagents={{72163,2},{76061,6}}},{id=124625,name="Chestguard of Earthen Harmony",ko="대지 조화의 가슴보호대",skill=605,rank="",reagents={{72163,3},{76061,8}}},{id=124626,name="Gloves of Earthen Harmony",ko="대지 조화의 장갑",skill=605,rank="",reagents={{72163,2},{76061,6}}},{id=124638,name="Chestguard of Nemeses",ko="천벌의 가슴보호대",skill=605,rank="",reagents={{72163,3},{76061,4},{80433,8}}},{id=124639,name="Murderer's Gloves",ko="살인자의 장갑",skill=605,rank="",reagents={{72163,2},{76061,3},{80433,6}}},{id=124640,name="Nightfire Robe",ko="야화 로브",skill=605,rank="",reagents={{72163,3},{76061,4},{80433,8}}},{id=124641,name="Liferuned Leather Gloves",ko="생명룬새김 가죽 장갑",skill=605,rank="",reagents={{72163,2},{76061,3},{80433,6}}},{id=124642,name="Stormbreaker Chestguard",ko="폭풍파괴자 가슴보호대",skill=605,rank="",reagents={{72163,3},{76061,4},{80433,8}}},{id=124643,name="Fists of Lightning",ko="번개의 철권",skill=605,rank="",reagents={{72163,2},{76061,3},{80433,6}}},{id=124644,name="Raiment of Blood and Bone",ko="피와 뼈의 의복",skill=605,rank="",reagents={{72163,3},{76061,4},{80433,8}}},{id=124645,name="Raven Lord's Gloves",ko="까마귀 군주의 장갑",skill=605,rank="",reagents={{72163,2},{76061,3},{80433,6}}},{id=137809,name="Crafted Dreadful Gladiator's Dragonhide Gloves",ko="제작된 가혹한 검투사의 용가죽 장갑",skill=605,rank="",reagents={}},{id=137810,name="Crafted Dreadful Gladiator's Dragonhide Helm",ko="제작된 가혹한 검투사의 용가죽 투구",skill=605,rank="",reagents={}},{id=137811,name="Crafted Dreadful Gladiator's Dragonhide Legguards",ko="제작된 가혹한 검투사의 용가죽 다리보호대",skill=605,rank="",reagents={}},{id=137812,name="Crafted Dreadful Gladiator's Dragonhide Robes",ko="제작된 가혹한 검투사의 용가죽 로브",skill=605,rank="",reagents={}},{id=137813,name="Crafted Dreadful Gladiator's Dragonhide Spaulders",ko="제작된 가혹한 검투사의 용가죽 어깨덮개",skill=605,rank="",reagents={}},{id=137814,name="Crafted Dreadful Gladiator's Belt of Meditation",ko="제작된 가혹한 검투사의 명상 허리띠",skill=605,rank="",reagents={}},{id=137815,name="Crafted Dreadful Gladiator's Leather Footguards of Meditation",ko="제작된 가혹한 검투사의 명상 가죽 발등덮개",skill=605,rank="",reagents={}},{id=137816,name="Crafted Dreadful Gladiator's Bindings of Meditation",ko="제작된 가혹한 검투사의 명상 손목띠",skill=605,rank="",reagents={}},{id=137817,name="Crafted Dreadful Gladiator's Kodohide Gloves",ko="제작된 가혹한 검투사의 코도가죽 장갑",skill=605,rank="",reagents={}},{id=137818,name="Crafted Dreadful Gladiator's Kodohide Helm",ko="제작된 가혹한 검투사의 코도가죽 투구",skill=605,rank="",reagents={}},{id=137819,name="Crafted Dreadful Gladiator's Kodohide Legguards",ko="제작된 가혹한 검투사의 코도가죽 다리보호대",skill=605,rank="",reagents={}},{id=137820,name="Crafted Dreadful Gladiator's Kodohide Robes",ko="제작된 가혹한 검투사의 코도가죽 로브",skill=605,rank="",reagents={}},{id=137821,name="Crafted Dreadful Gladiator's Kodohide Spaulders",ko="제작된 가혹한 검투사의 코도가죽 어깨덮개",skill=605,rank="",reagents={}},{id=137822,name="Crafted Dreadful Gladiator's Belt of Cruelty",ko="제작된 가혹한 검투사의 잔혹 허리띠",skill=605,rank="",reagents={}},{id=137823,name="Crafted Dreadful Gladiator's Leather Footguards of Alacrity",ko="제작된 가혹한 검투사의 날렵함 가죽 발등덮개",skill=605,rank="",reagents={}},{id=137824,name="Crafted Dreadful Gladiator's Bindings of Prowess",ko="제작된 가혹한 검투사의 용감 손목띠",skill=605,rank="",reagents={}},{id=137825,name="Crafted Dreadful Gladiator's Wyrmhide Gloves",ko="제작된 가혹한 검투사의 고룡가죽 장갑",skill=605,rank="",reagents={}},{id=137826,name="Crafted Dreadful Gladiator's Wyrmhide Helm",ko="제작된 가혹한 검투사의 고룡가죽 투구",skill=605,rank="",reagents={}},{id=137827,name="Crafted Dreadful Gladiator's Wyrmhide Legguards",ko="제작된 가혹한 검투사의 고룡가죽 다리보호대",skill=605,rank="",reagents={}},{id=137828,name="Crafted Dreadful Gladiator's Wyrmhide Robes",ko="제작된 가혹한 검투사의 고룡가죽 로브",skill=605,rank="",reagents={}},{id=137829,name="Crafted Dreadful Gladiator's Wyrmhide Spaulders",ko="제작된 가혹한 검투사의 고룡가죽 어깨덮개",skill=605,rank="",reagents={}},{id=137830,name="Crafted Dreadful Gladiator's Waistband of Cruelty",ko="제작된 가혹한 검투사의 잔혹 허리보호띠",skill=605,rank="",reagents={}},{id=137831,name="Crafted Dreadful Gladiator's Boots of Alacrity",ko="제작된 가혹한 검투사의 날렵함 장화",skill=605,rank="",reagents={}},{id=137832,name="Crafted Dreadful Gladiator's Armwraps of Accuracy",ko="제작된 가혹한 검투사의 적중 팔보호대",skill=605,rank="",reagents={}},{id=137833,name="Crafted Dreadful Gladiator's Ironskin Gloves",ko="제작된 가혹한 검투사의 무쇠가죽 장갑",skill=605,rank="",reagents={}},{id=137834,name="Crafted Dreadful Gladiator's Ironskin Helm",ko="제작된 가혹한 검투사의 무쇠가죽 투구",skill=605,rank="",reagents={}},{id=137835,name="Crafted Dreadful Gladiator's Ironskin Legguards",ko="제작된 가혹한 검투사의 무쇠가죽 다리보호대",skill=605,rank="",reagents={}},{id=137836,name="Crafted Dreadful Gladiator's Ironskin Spaulders",ko="제작된 가혹한 검투사의 무쇠가죽 어깨덮개",skill=605,rank="",reagents={}},{id=137837,name="Crafted Dreadful Gladiator's Ironskin Tunic",ko="제작된 가혹한 검투사의 무쇠가죽 튜닉",skill=605,rank="",reagents={}},{id=137838,name="Crafted Dreadful Gladiator's Copperskin Gloves",ko="제작된 가혹한 검투사의 구리가죽 장갑",skill=605,rank="",reagents={}},{id=137839,name="Crafted Dreadful Gladiator's Copperskin Helm",ko="제작된 가혹한 검투사의 구리가죽 투구",skill=605,rank="",reagents={}},{id=137840,name="Crafted Dreadful Gladiator's Copperskin Legguards",ko="제작된 가혹한 검투사의 구리가죽 다리보호대",skill=605,rank="",reagents={}},{id=137841,name="Crafted Dreadful Gladiator's Copperskin Spaulders",ko="제작된 가혹한 검투사의 구리가죽 어깨덮개",skill=605,rank="",reagents={}},{id=137842,name="Crafted Dreadful Gladiator's Copperskin Tunic",ko="제작된 가혹한 검투사의 구리가죽 튜닉",skill=605,rank="",reagents={}},{id=137843,name="Crafted Dreadful Gladiator's Waistband of Accuracy",ko="제작된 가혹한 검투사의 적중 허리보호띠",skill=605,rank="",reagents={}},{id=137844,name="Crafted Dreadful Gladiator's Boots of Cruelty",ko="제작된 가혹한 검투사의 잔혹 장화",skill=605,rank="",reagents={}},{id=137845,name="Crafted Dreadful Gladiator's Armwraps of Alacrity",ko="제작된 가혹한 검투사의 날렵함 팔보호대",skill=605,rank="",reagents={}},{id=137846,name="Crafted Dreadful Gladiator's Leather Tunic",ko="제작된 가혹한 검투사의 가죽 튜닉",skill=605,rank="",reagents={}},{id=137847,name="Crafted Dreadful Gladiator's Leather Gloves",ko="제작된 가혹한 검투사의 가죽 장갑",skill=605,rank="",reagents={}},{id=137848,name="Crafted Dreadful Gladiator's Leather Helm",ko="제작된 가혹한 검투사의 가죽 투구",skill=605,rank="",reagents={}},{id=137849,name="Crafted Dreadful Gladiator's Leather Legguards",ko="제작된 가혹한 검투사의 가죽 다리보호대",skill=605,rank="",reagents={}},{id=137850,name="Crafted Dreadful Gladiator's Leather Spaulders",ko="제작된 가혹한 검투사의 가죽 어깨덮개",skill=605,rank="",reagents={}},{id=137851,name="Crafted Dreadful Gladiator's Links of Cruelty",ko="제작된 가혹한 검투사의 잔혹 고리띠",skill=605,rank="",reagents={}},{id=137852,name="Crafted Dreadful Gladiator's Links of Accuracy",ko="제작된 가혹한 검투사의 적중 고리띠",skill=605,rank="",reagents={}},{id=137853,name="Crafted Dreadful Gladiator's Sabatons of Cruelty",ko="제작된 가혹한 검투사의 잔혹 발덮개",skill=605,rank="",reagents={}},{id=137854,name="Crafted Dreadful Gladiator's Sabatons of Alacrity",ko="제작된 가혹한 검투사의 날렵함 발덮개",skill=605,rank="",reagents={}},{id=137855,name="Crafted Dreadful Gladiator's Wristguards of Alacrity",ko="제작된 가혹한 검투사의 날렵함 손목보호구",skill=605,rank="",reagents={}},{id=137856,name="Crafted Dreadful Gladiator's Wristguards of Accuracy",ko="제작된 가혹한 검투사의 적중 손목보호구",skill=605,rank="",reagents={}},{id=137857,name="Crafted Dreadful Gladiator's Chain Armor",ko="제작된 가혹한 검투사의 사슬 갑옷",skill=605,rank="",reagents={}},{id=137858,name="Crafted Dreadful Gladiator's Chain Gauntlets",ko="제작된 가혹한 검투사의 사슬 건틀릿",skill=605,rank="",reagents={}},{id=137859,name="Crafted Dreadful Gladiator's Chain Helm",ko="제작된 가혹한 검투사의 사슬 투구",skill=605,rank="",reagents={}},{id=137860,name="Crafted Dreadful Gladiator's Chain Leggings",ko="제작된 가혹한 검투사의 사슬 다리보호구",skill=605,rank="",reagents={}},{id=137861,name="Crafted Dreadful Gladiator's Chain Spaulders",ko="제작된 가혹한 검투사의 사슬 어깨덮개",skill=605,rank="",reagents={}},{id=137862,name="Crafted Dreadful Gladiator's Waistguard of Meditation",ko="제작된 가혹한 검투사의 명상 허리보호대",skill=605,rank="",reagents={}},{id=137863,name="Crafted Dreadful Gladiator's Mail Footguards of Alacrity",ko="제작된 가혹한 검투사의 날렵함 사슬 발등덮개",skill=605,rank="",reagents={}},{id=137864,name="Crafted Dreadful Gladiator's Mail Footguards of Meditation",ko="제작된 가혹한 검투사의 명상 사슬 발등덮개",skill=605,rank="",reagents={}},{id=137865,name="Crafted Dreadful Gladiator's Armbands of Prowess",ko="제작된 가혹한 검투사의 용감 완장",skill=605,rank="",reagents={}},{id=137866,name="Crafted Dreadful Gladiator's Armbands of Meditation",ko="제작된 가혹한 검투사의 명상 완장",skill=605,rank="",reagents={}},{id=137867,name="Crafted Dreadful Gladiator's Ringmail Armor",ko="제작된 가혹한 검투사의 고리사슬 갑옷",skill=605,rank="",reagents={}},{id=137868,name="Crafted Dreadful Gladiator's Ringmail Gauntlets",ko="제작된 가혹한 검투사의 고리사슬 건틀릿",skill=605,rank="",reagents={}},{id=137869,name="Crafted Dreadful Gladiator's Ringmail Helm",ko="제작된 가혹한 검투사의 고리사슬 투구",skill=605,rank="",reagents={}},{id=137870,name="Crafted Dreadful Gladiator's Ringmail Leggings",ko="제작된 가혹한 검투사의 고리사슬 다리보호구",skill=605,rank="",reagents={}},{id=137871,name="Crafted Dreadful Gladiator's Ringmail Spaulders",ko="제작된 가혹한 검투사의 고리사슬 어깨덮개",skill=605,rank="",reagents={}},{id=137872,name="Crafted Dreadful Gladiator's Linked Armor",ko="제작된 가혹한 검투사의 사슬매듭 갑옷",skill=605,rank="",reagents={}},{id=137873,name="Crafted Dreadful Gladiator's Linked Gauntlets",ko="제작된 가혹한 검투사의 사슬매듭 건틀릿",skill=605,rank="",reagents={}},{id=137874,name="Crafted Dreadful Gladiator's Linked Helm",ko="제작된 가혹한 검투사의 사슬매듭 투구",skill=605,rank="",reagents={}},{id=137875,name="Crafted Dreadful Gladiator's Linked Leggings",ko="제작된 가혹한 검투사의 사슬매듭 다리보호구",skill=605,rank="",reagents={}},{id=137876,name="Crafted Dreadful Gladiator's Linked Spaulders",ko="제작된 가혹한 검투사의 사슬매듭 어깨덮개",skill=605,rank="",reagents={}},{id=137877,name="Crafted Dreadful Gladiator's Waistguard of Cruelty",ko="제작된 가혹한 검투사의 잔혹 허리보호대",skill=605,rank="",reagents={}},{id=137878,name="Crafted Dreadful Gladiator's Mail Armor",ko="제작된 가혹한 검투사의 쇠사슬 갑옷",skill=605,rank="",reagents={}},{id=137879,name="Crafted Dreadful Gladiator's Mail Gauntlets",ko="제작된 가혹한 검투사의 쇠사슬 건틀릿",skill=605,rank="",reagents={}},{id=137880,name="Crafted Dreadful Gladiator's Mail Helm",ko="제작된 가혹한 검투사의 쇠사슬 투구",skill=605,rank="",reagents={}},{id=137881,name="Crafted Dreadful Gladiator's Mail Leggings",ko="제작된 가혹한 검투사의 쇠사슬 다리보호구",skill=605,rank="",reagents={}},{id=137882,name="Crafted Dreadful Gladiator's Mail Spaulders",ko="제작된 가혹한 검투사의 쇠사슬 어깨덮개",skill=605,rank="",reagents={}},{id=138589,name="Quilen Hide Boots",ko="기렌 가죽 장화",skill=605,rank="",reagents={}},{id=138590,name="Quilen Hide Helm",ko="기렌 가죽 투구",skill=605,rank="",reagents={}},{id=138591,name="Dreadrunner Sabatons",ko="공포질주 발덮개",skill=605,rank="",reagents={}},{id=138592,name="Dreadrunner Helm",ko="공포질주 투구",skill=605,rank="",reagents={}},{id=138593,name="Spirit Keeper Footguards",ko="영혼지기 발등덮개",skill=605,rank="",reagents={}},{id=138594,name="Spirit Keeper Helm",ko="영혼지기 투구",skill=605,rank="",reagents={}},{id=138595,name="Cloud Serpent Sabatons",ko="운룡 발덮개",skill=605,rank="",reagents={}},{id=138596,name="Cloud Serpent Helm",ko="운룡 투구",skill=605,rank="",reagents={}},{id=140040,name="Magnificence of Leather",ko="가죽의 고결성",skill=605,rank="",reagents={}},{id=140041,name="Magnificence of Scales",ko="비늘의 고결성",skill=605,rank="",reagents={}},{id=142952,name="Pennyroyal Leggings",ko="박하풀 다리보호구",skill=605,rank="",reagents={}},{id=142953,name="Krasari Prowler Britches",ko="크라사리 호랑이 무릎바지",skill=605,rank="",reagents={}},{id=142956,name="Snow Lily Britches",ko="눈 백합 무릎바지",skill=605,rank="",reagents={}},{id=142957,name="Gorge Stalker Legplates",ko="포식 호랑이 다리갑옷",skill=605,rank="",reagents={}},{id=142961,name="Pennyroyal Belt",ko="박하풀 허리띠",skill=605,rank="",reagents={}},{id=142962,name="Krasari Prowler Belt",ko="크라사리 호랑이 허리띠",skill=605,rank="",reagents={}},{id=142965,name="Snow Lily Belt",ko="눈 백합 허리띠",skill=605,rank="",reagents={}},{id=142966,name="Gorge Stalker Belt",ko="포식 호랑이 허리띠",skill=605,rank="",reagents={}},{id=142976,name="Hardened Magnificent Hide",ko="경화 고결 가죽",skill=605,rank="",reagents={}},{id=143089,name="Crafted Malevolent Gladiator's Dragonhide Gloves",ko="제작된 극악무도한 검투사의 용가죽 장갑",skill=605,rank="",reagents={}},{id=143090,name="Crafted Malevolent Gladiator's Dragonhide Helm",ko="제작된 극악무도한 검투사의 용가죽 투구",skill=605,rank="",reagents={}},{id=143091,name="Crafted Malevolent Gladiator's Dragonhide Legguards",ko="제작된 극악무도한 검투사의 용가죽 다리보호대",skill=605,rank="",reagents={}},{id=143092,name="Crafted Malevolent Gladiator's Dragonhide Robes",ko="제작된 극악무도한 검투사의 용가죽 로브",skill=605,rank="",reagents={}},{id=143093,name="Crafted Malevolent Gladiator's Dragonhide Spaulders",ko="제작된 극악무도한 검투사의 용가죽 어깨덮개",skill=605,rank="",reagents={}},{id=143094,name="Crafted Malevolent Gladiator's Belt of Meditation",ko="제작된 극악무도한 검투사의 명상 허리띠",skill=605,rank="",reagents={}},{id=143095,name="Crafted Malevolent Gladiator's Footguards of Meditation",ko="제작된 극악무도한 검투사의 명상 발등덮개",skill=605,rank="",reagents={}},{id=143096,name="Crafted Malevolent Gladiator's Bindings of Meditation",ko="제작된 극악무도한 검투사의 명상 손목띠",skill=605,rank="",reagents={}},{id=143097,name="Crafted Malevolent Gladiator's Kodohide Gloves",ko="제작된 극악무도한 검투사의 코도가죽 장갑",skill=605,rank="",reagents={}},{id=143098,name="Crafted Malevolent Gladiator's Kodohide Helm",ko="제작된 극악무도한 검투사의 코도가죽 투구",skill=605,rank="",reagents={}},{id=143099,name="Crafted Malevolent Gladiator's Kodohide Legguards",ko="제작된 극악무도한 검투사의 코도가죽 다리보호대",skill=605,rank="",reagents={}},{id=143100,name="Crafted Malevolent Gladiator's Kodohide Robes",ko="제작된 극악무도한 검투사의 코도가죽 로브",skill=605,rank="",reagents={}},{id=143101,name="Crafted Malevolent Gladiator's Kodohide Spaulders",ko="제작된 극악무도한 검투사의 코도가죽 어깨덮개",skill=605,rank="",reagents={}},{id=143102,name="Crafted Malevolent Gladiator's Belt of Cruelty",ko="제작된 극악무도한 검투사의 잔혹 허리띠",skill=605,rank="",reagents={}},{id=143103,name="Crafted Malevolent Gladiator's Footguards of Alacrity",ko="제작된 극악무도한 검투사의 날렵함 발등덮개",skill=605,rank="",reagents={}},{id=143104,name="Crafted Malevolent Gladiator's Bindings of Prowess",ko="제작된 극악무도한 검투사의 용감 손목띠",skill=605,rank="",reagents={}},{id=143105,name="Crafted Malevolent Gladiator's Wyrmhide Gloves",ko="제작된 극악무도한 검투사의 고룡가죽 장갑",skill=605,rank="",reagents={}},{id=143106,name="Crafted Malevolent Gladiator's Wyrmhide Helm",ko="제작된 극악무도한 검투사의 고룡가죽 투구",skill=605,rank="",reagents={}},{id=143107,name="Crafted Malevolent Gladiator's Wyrmhide Legguards",ko="제작된 극악무도한 검투사의 고룡가죽 다리보호대",skill=605,rank="",reagents={}},{id=143108,name="Crafted Malevolent Gladiator's Wyrmhide Robes",ko="제작된 극악무도한 검투사의 고룡가죽 로브",skill=605,rank="",reagents={}},{id=143109,name="Crafted Malevolent Gladiator's Wyrmhide Spaulders",ko="제작된 극악무도한 검투사의 고룡가죽 어깨덮개",skill=605,rank="",reagents={}},{id=143110,name="Crafted Malevolent Gladiator's Waistband of Cruelty",ko="제작된 극악무도한 검투사의 잔혹 허리보호띠",skill=605,rank="",reagents={}},{id=143111,name="Crafted Malevolent Gladiator's Boots of Alacrity",ko="제작된 극악무도한 검투사의 날렵함 장화",skill=605,rank="",reagents={}},{id=143112,name="Crafted Malevolent Gladiator's Armwraps of Accuracy",ko="제작된 극악무도한 검투사의 적중 팔보호대",skill=605,rank="",reagents={}},{id=143113,name="Crafted Malevolent Gladiator's Ironskin Gloves",ko="제작된 극악무도한 검투사의 무쇠가죽 장갑",skill=605,rank="",reagents={}},{id=143114,name="Crafted Malevolent Gladiator's Ironskin Helm",ko="제작된 극악무도한 검투사의 무쇠가죽 투구",skill=605,rank="",reagents={}},{id=143115,name="Crafted Malevolent Gladiator's Ironskin Legguards",ko="제작된 극악무도한 검투사의 무쇠가죽 다리보호대",skill=605,rank="",reagents={}},{id=143116,name="Crafted Malevolent Gladiator's Ironskin Spaulders",ko="제작된 극악무도한 검투사의 무쇠가죽 어깨덮개",skill=605,rank="",reagents={}},{id=143117,name="Crafted Malevolent Gladiator's Ironskin Tunic",ko="제작된 극악무도한 검투사의 무쇠가죽 튜닉",skill=605,rank="",reagents={}},{id=143118,name="Crafted Malevolent Gladiator's Copperskin Gloves",ko="제작된 극악무도한 검투사의 구리가죽 장갑",skill=605,rank="",reagents={}},{id=143119,name="Crafted Malevolent Gladiator's Copperskin Helm",ko="제작된 극악무도한 검투사의 구리가죽 투구",skill=605,rank="",reagents={}},{id=143120,name="Crafted Malevolent Gladiator's Copperskin Legguards",ko="제작된 극악무도한 검투사의 구리가죽 다리보호대",skill=605,rank="",reagents={}},{id=143121,name="Crafted Malevolent Gladiator's Copperskin Spaulders",ko="제작된 극악무도한 검투사의 구리가죽 어깨덮개",skill=605,rank="",reagents={}},{id=143122,name="Crafted Malevolent Gladiator's Copperskin Tunic",ko="제작된 극악무도한 검투사의 구리가죽 튜닉",skill=605,rank="",reagents={}},{id=143123,name="Crafted Malevolent Gladiator's Waistband of Accuracy",ko="제작된 극악무도한 검투사의 적중 허리보호띠",skill=605,rank="",reagents={}},{id=143124,name="Crafted Malevolent Gladiator's Boots of Cruelty",ko="제작된 극악무도한 검투사의 잔혹 장화",skill=605,rank="",reagents={}},{id=143125,name="Crafted Malevolent Gladiator's Armwraps of Alacrity",ko="제작된 극악무도한 검투사의 날렵함 팔보호대",skill=605,rank="",reagents={}},{id=143126,name="Crafted Malevolent Gladiator's Leather Tunic",ko="제작된 극악무도한 검투사의 가죽 튜닉",skill=605,rank="",reagents={}},{id=143127,name="Crafted Malevolent Gladiator's Leather Gloves",ko="제작된 극악무도한 검투사의 가죽 장갑",skill=605,rank="",reagents={}},{id=143128,name="Crafted Malevolent Gladiator's Leather Helm",ko="제작된 극악무도한 검투사의 가죽 투구",skill=605,rank="",reagents={}},{id=143129,name="Crafted Malevolent Gladiator's Leather Legguards",ko="제작된 극악무도한 검투사의 가죽 다리보호대",skill=605,rank="",reagents={}},{id=143130,name="Crafted Malevolent Gladiator's Leather Spaulders",ko="제작된 극악무도한 검투사의 가죽 어깨덮개",skill=605,rank="",reagents={}},{id=143131,name="Crafted Malevolent Gladiator's Links of Cruelty",ko="제작된 극악무도한 검투사의 잔혹 고리띠",skill=605,rank="",reagents={}},{id=143132,name="Crafted Malevolent Gladiator's Links of Accuracy",ko="제작된 극악무도한 검투사의 적중 고리띠",skill=605,rank="",reagents={}},{id=143133,name="Crafted Malevolent Gladiator's Sabatons of Cruelty",ko="제작된 극악무도한 검투사의 잔혹 발덮개",skill=605,rank="",reagents={}},{id=143134,name="Crafted Malevolent Gladiator's Sabatons of Alacrity",ko="제작된 극악무도한 검투사의 날렵함 발덮개",skill=605,rank="",reagents={}},{id=143135,name="Crafted Malevolent Gladiator's Wristguards of Alacrity",ko="제작된 극악무도한 검투사의 날렵함 손목보호구",skill=605,rank="",reagents={}},{id=143136,name="Crafted Malevolent Gladiator's Wristguards of Accuracy",ko="제작된 극악무도한 검투사의 적중 손목보호구",skill=605,rank="",reagents={}},{id=143137,name="Crafted Malevolent Gladiator's Chain Armor",ko="제작된 극악무도한 검투사의 사슬 갑옷",skill=605,rank="",reagents={}},{id=143138,name="Crafted Malevolent Gladiator's Chain Gauntlets",ko="제작된 극악무도한 검투사의 사슬 건틀릿",skill=605,rank="",reagents={}},{id=143139,name="Crafted Malevolent Gladiator's Chain Helm",ko="제작된 극악무도한 검투사의 사슬 투구",skill=605,rank="",reagents={}},{id=143140,name="Crafted Malevolent Gladiator's Chain Leggings",ko="제작된 극악무도한 검투사의 사슬 다리보호구",skill=605,rank="",reagents={}},{id=143141,name="Crafted Malevolent Gladiator's Chain Spaulders",ko="제작된 극악무도한 검투사의 사슬 어깨덮개",skill=605,rank="",reagents={}},{id=143142,name="Crafted Malevolent Gladiator's Waistguard of Meditation",ko="제작된 극악무도한 검투사의 명상 허리보호대",skill=605,rank="",reagents={}},{id=143143,name="Crafted Malevolent Gladiator's Footguards of Alacrity",ko="제작된 극악무도한 검투사의 날렵함 발등덮개",skill=605,rank="",reagents={}},{id=143144,name="Crafted Malevolent Gladiator's Footguards of Meditation",ko="제작된 극악무도한 검투사의 명상 발등덮개",skill=605,rank="",reagents={}},{id=143145,name="Crafted Malevolent Gladiator's Armbands of Prowess",ko="제작된 극악무도한 검투사의 용감 완장",skill=605,rank="",reagents={}},{id=143146,name="Crafted Malevolent Gladiator's Armbands of Meditation",ko="제작된 극악무도한 검투사의 명상 완장",skill=605,rank="",reagents={}},{id=143147,name="Crafted Malevolent Gladiator's Ringmail Armor",ko="제작된 극악무도한 검투사의 고리사슬 갑옷",skill=605,rank="",reagents={}},{id=143148,name="Crafted Malevolent Gladiator's Ringmail Gauntlets",ko="제작된 극악무도한 검투사의 고리사슬 건틀릿",skill=605,rank="",reagents={}},{id=143149,name="Crafted Malevolent Gladiator's Ringmail Helm",ko="제작된 극악무도한 검투사의 고리사슬 투구",skill=605,rank="",reagents={}},{id=143150,name="Crafted Malevolent Gladiator's Ringmail Leggings",ko="제작된 극악무도한 검투사의 고리사슬 다리보호구",skill=605,rank="",reagents={}},{id=143151,name="Crafted Malevolent Gladiator's Ringmail Spaulders",ko="제작된 극악무도한 검투사의 고리사슬 어깨덮개",skill=605,rank="",reagents={}},{id=143152,name="Crafted Malevolent Gladiator's Linked Armor",ko="제작된 극악무도한 검투사의 사슬매듭 갑옷",skill=605,rank="",reagents={}},{id=143153,name="Crafted Malevolent Gladiator's Linked Gauntlets",ko="제작된 극악무도한 검투사의 사슬매듭 건틀릿",skill=605,rank="",reagents={}},{id=143154,name="Crafted Malevolent Gladiator's Linked Helm",ko="제작된 극악무도한 검투사의 사슬매듭 투구",skill=605,rank="",reagents={}},{id=143155,name="Crafted Malevolent Gladiator's Linked Leggings",ko="제작된 극악무도한 검투사의 사슬매듭 다리보호구",skill=605,rank="",reagents={}},{id=143156,name="Crafted Malevolent Gladiator's Linked Spaulders",ko="제작된 극악무도한 검투사의 사슬매듭 어깨덮개",skill=605,rank="",reagents={}},{id=143157,name="Crafted Malevolent Gladiator's Waistguard of Cruelty",ko="제작된 극악무도한 검투사의 잔혹 허리보호대",skill=605,rank="",reagents={}},{id=143158,name="Crafted Malevolent Gladiator's Mail Armor",ko="제작된 극악무도한 검투사의 쇠사슬 갑옷",skill=605,rank="",reagents={}},{id=143159,name="Crafted Malevolent Gladiator's Mail Gauntlets",ko="제작된 극악무도한 검투사의 쇠사슬 건틀릿",skill=605,rank="",reagents={}},{id=143160,name="Crafted Malevolent Gladiator's Mail Helm",ko="제작된 극악무도한 검투사의 쇠사슬 투구",skill=605,rank="",reagents={}},{id=143161,name="Crafted Malevolent Gladiator's Mail Leggings",ko="제작된 극악무도한 검투사의 쇠사슬 다리보호구",skill=605,rank="",reagents={}},{id=143162,name="Crafted Malevolent Gladiator's Mail Spaulders",ko="제작된 극악무도한 검투사의 쇠사슬 어깨덮개",skill=605,rank="",reagents={}},{id=146923,name="Accelerated Hardened Magnificent Hide",ko="경화 고결 가죽 단축 생산",skill=605,rank="",reagents={}}}},{id=171,name="Alchemy",ko="연금술",icon="INTERFACE\\ICONS\\TRADE_ALCHEMY",tiers={{id=2259,step=1,cap=75,level=0},{id=3101,step=2,cap=150,level=0},{id=3464,step=3,cap=225,level=0},{id=11611,step=4,cap=300,level=0},{id=28596,step=5,cap=375,level=0},{id=51304,step=6,cap=450,level=0},{id=80731,step=7,cap=525,level=0},{id=105206,step=8,cap=600,level=0}},recipes={{id=28672,name="Transmutation Master",ko="변환의 대가",skill=1,rank="",reagents={}},{id=28675,name="Potion Master",ko="물약의 대가",skill=1,rank="",reagents={}},{id=28677,name="Elixir Master",ko="비약의 대가",skill=1,rank="",reagents={}},{id=2329,name="Elixir of Lion's Strength",ko="사자의 힘 비약",skill=55,rank="",reagents={{2449,1},{765,1},{3371,1}}},{id=2330,name="Minor Healing Potion",ko="최하급 치유 물약",skill=55,rank="",reagents={{2447,1},{765,1},{3371,1}}},{id=7183,name="Elixir of Minor Defense",ko="최하급 방어의 비약",skill=55,rank="",reagents={{765,2},{3371,1}}},{id=3170,name="Weak Troll's Blood Elixir",ko="약한 트롤의 피 비약",skill=60,rank="",reagents={{2447,1},{2449,2},{3371,1}}},{id=2331,name="Minor Mana Potion",ko="최하급 마나 물약",skill=65,rank="",reagents={{785,1},{765,1},{3371,1}}},{id=2332,name="Minor Rejuvenation Potion",ko="최하급 회복 물약",skill=70,rank="",reagents={{785,2},{2447,1},{3371,1}}},{id=2334,name="Elixir of Minor Fortitude",ko="최하급 인내의 비약",skill=80,rank="",reagents={{2449,2},{2447,1},{3371,1}}},{id=3230,name="Elixir of Minor Agility",ko="최하급 민첩의 비약",skill=80,rank="",reagents={{2452,1},{765,1},{3371,1}}},{id=4508,name="Discolored Healing Potion",ko="변색된 치유 물약",skill=80,rank="",reagents={{3164,1},{2447,1},{3371,1}}},{id=7836,name="Blackmouth Oil",ko="아귀 기름",skill=80,rank="",reagents={{6358,2}}},{id=2337,name="Lesser Healing Potion",ko="하급 치유 물약",skill=85,rank="",reagents={{118,1},{2450,1}}},{id=2335,name="Swiftness Potion",ko="신속의 물약",skill=90,rank="",reagents={{2452,1},{2450,1},{3371,1}}},{id=6617,name="Rage Potion",ko="분노의 물약",skill=90,rank="",reagents={{5635,2},{3371,1}}},{id=3171,name="Elixir of Wisdom",ko="지혜의 비약",skill=120,rank="",reagents={{785,1},{2450,2},{3371,1}}},{id=7179,name="Elixir of Water Breathing",ko="수중 호흡의 비약",skill=120,rank="",reagents={{3820,1},{6370,2},{3371,1}}},{id=8240,name="Elixir of Giant Growth",ko="성장의 비약",skill=120,rank="",reagents={{6522,1},{2449,1},{3371,1}}},{id=7255,name="Holy Protection Potion",ko="신성 보호 물약",skill=130,rank="",reagents={{2453,1},{2452,1},{3371,1}}},{id=7841,name="Swim Speed Potion",ko="신속한 수영 물약",skill=130,rank="",reagents={{2452,1},{6370,1},{3371,1}}},{id=3447,name="Healing Potion",ko="치유 물약",skill=135,rank="",reagents={{2453,1},{2450,1},{3371,1}}},{id=3173,name="Lesser Mana Potion",ko="하급 마나 물약",skill=145,rank="",reagents={{785,1},{3820,1},{3371,1}}},{id=3174,name="Potion of Curing",ko="독 치료의 물약",skill=145,rank="",reagents={{1288,1},{2453,1},{3371,1}}},{id=3176,name="Strong Troll's Blood Elixir",ko="강렬한 트롤의 피 비약",skill=150,rank="",reagents={{2453,2},{2450,2},{3371,1}}},{id=7837,name="Fire Oil",ko="화염 기름",skill=150,rank="",reagents={{6359,2}}},{id=3177,name="Elixir of Defense",ko="방어의 비약",skill=155,rank="",reagents={{3355,1},{3820,1},{3371,1}}},{id=7256,name="Shadow Protection Potion",ko="암흑 보호 물약",skill=160,rank="",reagents={{3369,1},{3356,1},{3371,1}}},{id=63732,name="Elixir of Minor Accuracy",ko="최하급 적중의 비약",skill=160,rank="",reagents={{6371,1},{2453,1},{3371,1}}},{id=2333,name="Elixir of Lesser Agility",ko="하급 민첩의 비약",skill=165,rank="",reagents={{3355,1},{2452,1},{3371,1}}},{id=7845,name="Elixir of Firepower",ko="화염 강화의 비약",skill=165,rank="",reagents={{6371,2},{3356,1},{3371,1}}},{id=3188,name="Elixir of Ogre's Strength",ko="오우거 힘의 비약",skill=175,rank="",reagents={{2449,1},{3356,1},{3371,1}}},{id=6624,name="Free Action Potion",ko="자유 의지의 물약",skill=175,rank="",reagents={{6370,2},{3820,1},{3371,1}}},{id=7181,name="Greater Healing Potion",ko="상급 치유 물약",skill=175,rank="",reagents={{3357,1},{3356,1},{3371,1}}},{id=3452,name="Mana Potion",ko="마나 물약",skill=180,rank="",reagents={{3820,1},{3356,1},{3371,1}}},{id=3448,name="Lesser Invisibility Potion",ko="하급 투명 물약",skill=185,rank="",reagents={{3818,1},{3355,1},{3371,1}}},{id=3449,name="Shadow Oil",ko="암흑 기름",skill=190,rank="",reagents={{3369,2},{3371,1}}},{id=3450,name="Elixir of Fortitude",ko="인내의 비약",skill=195,rank="",reagents={{3355,1},{3821,1},{3371,1}}},{id=6618,name="Great Rage Potion",ko="상급 분노의 물약",skill=195,rank="",reagents={{5637,1},{3356,1},{3371,1}}},{id=3451,name="Major Troll's Blood Elixir",ko="일급 트롤의 피 비약",skill=200,rank="",reagents={{3357,1},{2453,1},{3371,1}}},{id=7258,name="Frost Protection Potion",ko="냉기 보호 물약",skill=205,rank="",reagents={{3819,1},{3821,1},{3371,1}}},{id=11449,name="Elixir of Agility",ko="민첩의 비약",skill=205,rank="",reagents={{3820,1},{3821,1},{3371,1}}},{id=7257,name="Fire Protection Potion",ko="화염 보호 물약",skill=210,rank="",reagents={{4402,1},{6371,1},{3371,1}}},{id=7259,name="Nature Protection Potion",ko="자연 보호 물약",skill=210,rank="",reagents={{3357,1},{3820,1},{3371,1}}},{id=21923,name="Elixir of Frost Power",ko="냉기 강화의 비약",skill=210,rank="",reagents={{3819,2},{3358,1},{3371,1}}},{id=3453,name="Elixir of Detect Lesser Invisibility",ko="하급 투명체 감지의 비약",skill=215,rank="",reagents={{3358,1},{3818,1},{3371,1}}},{id=11450,name="Elixir of Greater Defense",ko="상급 방어의 비약",skill=215,rank="",reagents={{3355,1},{3821,1},{3371,1}}},{id=3454,name="Frost Oil",ko="냉기 기름",skill=220,rank="",reagents={{3358,4},{3819,2},{3371,1}}},{id=11448,name="Greater Mana Potion",ko="상급 마나 물약",skill=220,rank="",reagents={{3358,1},{3821,1},{3371,1}}},{id=11451,name="Oil of Immolation",ko="제물의 기름",skill=220,rank="",reagents={{4625,1},{3821,1},{3371,1}}},{id=12609,name="Catseye Elixir",ko="고양이눈 비약",skill=220,rank="",reagents={{3821,1},{3818,1},{3371,1}}},{id=11452,name="Restorative Potion",ko="복원의 물약",skill=225,rank="",reagents={{7067,1},{3821,1},{3371,1}}},{id=11456,name="Goblin Rocket Fuel",ko="고블린 로켓 연료",skill=225,rank="",reagents={{4625,1},{9260,1},{3371,1}}},{id=4942,name="Lesser Stoneshield Potion",ko="하급 돌방패 물약",skill=230,rank="",reagents={{3858,1},{3821,1},{3371,1}}},{id=11457,name="Superior Healing Potion",ko="최상급 치유 물약",skill=230,rank="",reagents={{8838,1},{3358,1},{3371,1}}},{id=22808,name="Elixir of Greater Water Breathing",ko="상급 수중 호흡의 비약",skill=230,rank="",reagents={{7972,1},{8831,2},{3371,1}}},{id=11458,name="Wildvine Potion",ko="야생덩굴 물약",skill=240,rank="",reagents={{8153,1},{8831,1},{3371,1}}},{id=11459,name="Philosopher's Stone",ko="현자의 돌",skill=240,rank="",reagents={{3575,4},{9262,1},{8831,4},{4625,4}}},{id=11479,name="Transmute: Iron to Gold",ko="변환식: 철을 금으로",skill=240,rank="",reagents={{3575,1}}},{id=11480,name="Transmute: Mithril to Truesilver",ko="변환식: 미스릴을 진은으로",skill=240,rank="",reagents={{3860,1}}},{id=11460,name="Elixir of Detect Undead",ko="언데드 감지의 비약",skill=245,rank="",reagents={{8831,1},{3371,1}}},{id=15833,name="Dreamless Sleep Potion",ko="숙면의 물약",skill=245,rank="",reagents={{8831,3},{3371,1}}},{id=11461,name="Arcane Elixir",ko="신비의 비약",skill=250,rank="",reagents={{8839,1},{3821,1},{3371,1}}},{id=11464,name="Invisibility Potion",ko="투명 물약",skill=250,rank="",reagents={{8845,1},{8838,1},{3371,1}}},{id=11465,name="Elixir of Greater Intellect",ko="상급 지능의 비약",skill=250,rank="",reagents={{8839,1},{3358,1},{3371,1}}},{id=17551,name="Stonescale Oil",ko="돌비늘 기름",skill=250,rank="",reagents={{13422,1}}},{id=11466,name="Gift of Arthas",ko="아서스의 선물",skill=255,rank="",reagents={{8839,3},{3371,1}}},{id=11467,name="Elixir of Greater Agility",ko="상급 민첩의 비약",skill=255,rank="",reagents={{8838,1},{3821,1},{3371,1}}},{id=11468,name="Elixir of Dream Vision",ko="몽상의 비약",skill=255,rank="",reagents={{8831,3},{3371,1}}},{id=11472,name="Elixir of Giants",ko="거인의 비약",skill=260,rank="",reagents={{8838,1},{8846,1},{3371,1}}},{id=11473,name="Ghost Dye",ko="유령 염료",skill=260,rank="",reagents={{8845,2},{4342,1},{3371,1}}},{id=11476,name="Elixir of Shadow Power",ko="암흑 강화의 비약",skill=265,rank="",reagents={{8845,3},{3371,1}}},{id=11477,name="Elixir of Demonslaying",ko="악마 사냥 전문화의 비약",skill=265,rank="",reagents={{8846,1},{8845,1},{3371,1}}},{id=11478,name="Elixir of Detect Demon",ko="악마 감지의 비약",skill=265,rank="",reagents={{8846,2},{3371,1}}},{id=26277,name="Elixir of Greater Firepower",ko="상급 화염 강화의 비약",skill=265,rank="",reagents={{6371,3},{4625,3},{3371,1}}},{id=17552,name="Mighty Rage Potion",ko="강한 분노의 물약",skill=270,rank="",reagents={{8846,3},{3371,1}}},{id=3175,name="Limited Invulnerability Potion",ko="제한된 무적 물약",skill=275,rank="",reagents={{8839,2},{8845,1},{3371,1}}},{id=17187,name="Transmute: Arcanite",ko="변환식: 아케이나이트",skill=275,rank="",reagents={{12359,1},{12363,1}}},{id=17553,name="Superior Mana Potion",ko="최상급 마나 물약",skill=275,rank="",reagents={{8838,2},{8839,2},{3371,1}}},{id=17559,name="Transmute: Air to Fire",ko="변환식: 바람을 불로",skill=275,rank="",reagents={{7082,1}}},{id=17560,name="Transmute: Fire to Earth",ko="변환식: 불을 대지로",skill=275,rank="",reagents={{7078,1}}},{id=17561,name="Transmute: Earth to Water",ko="변환식: 대지를 물로",skill=275,rank="",reagents={{7076,1}}},{id=17562,name="Transmute: Water to Air",ko="변환식: 물을 바람으로",skill=275,rank="",reagents={{7080,1}}},{id=17563,name="Transmute: Undeath to Water",ko="변환식: 불사를 물로",skill=275,rank="",reagents={{12808,1}}},{id=17564,name="Transmute: Water to Undeath",ko="변환식: 물을 불사로",skill=275,rank="",reagents={{7080,1}}},{id=17565,name="Transmute: Life to Earth",ko="변환식: 생명을 대지로",skill=275,rank="",reagents={{12803,1}}},{id=17566,name="Transmute: Earth to Life",ko="변환식: 대지를 생명으로",skill=275,rank="",reagents={{7076,1}}},{id=17554,name="Elixir of Superior Defense",ko="최상급 방어의 비약",skill=280,rank="",reagents={{13423,2},{8838,1},{3371,1}}},{id=17555,name="Elixir of the Sages",ko="현인의 비약",skill=285,rank="",reagents={{13463,1},{13466,2},{3371,1}}},{id=17556,name="Major Healing Potion",ko="일급 치유 물약",skill=290,rank="",reagents={{13464,2},{13465,1},{3371,1}}},{id=17557,name="Elixir of Brute Force",ko="야수 힘의 비약",skill=290,rank="",reagents={{8846,2},{13466,2},{3371,1}}},{id=24365,name="Mageblood Elixir",ko="마법사의 피 비약",skill=290,rank="",reagents={{13463,1},{13466,2},{3371,1}}},{id=24366,name="Greater Dreamless Sleep Potion",ko="상급 숙면의 물약",skill=290,rank="",reagents={{13463,2},{13464,1},{3371,1}}},{id=17570,name="Greater Stoneshield Potion",ko="상급 돌방패 물약",skill=295,rank="",reagents={{13423,2},{10620,1},{3371,1}}},{id=17571,name="Elixir of the Mongoose",ko="살쾡이의 비약",skill=295,rank="",reagents={{13465,2},{13466,2},{3371,1}}},{id=17572,name="Purification Potion",ko="정화 물약",skill=300,rank="",reagents={{13467,2},{13466,2},{3371,1}}},{id=17573,name="Greater Arcane Elixir",ko="상급 신비의 비약",skill=300,rank="",reagents={{13463,3},{13465,1},{3371,1}}},{id=24367,name="Living Action Potion",ko="자유 행동의 물약",skill=300,rank="",reagents={{13467,2},{13465,1},{3371,1}}},{id=25146,name="Transmute: Elemental Fire",ko="변환식: 불의 원소",skill=301,rank="",reagents={{7077,1}}},{id=17574,name="Greater Fire Protection Potion",ko="상급 화염 보호 물약",skill=305,rank="",reagents={{7068,1},{13463,1},{3371,1}}},{id=17575,name="Greater Frost Protection Potion",ko="상급 냉기 보호 물약",skill=305,rank="",reagents={{7070,1},{13463,1},{3371,1}}},{id=17576,name="Greater Nature Protection Potion",ko="상급 자연 보호 물약",skill=305,rank="",reagents={{7067,1},{13463,1},{3371,1}}},{id=17577,name="Greater Arcane Protection Potion",ko="상급 비전 보호 물약",skill=305,rank="",reagents={{11176,1},{13463,1},{3371,1}}},{id=17578,name="Greater Shadow Protection Potion",ko="상급 암흑 보호 물약",skill=305,rank="",reagents={{3824,1},{13463,1},{3371,1}}},{id=17579,name="Greater Holy Protection Potion",ko="상급 신성 보호 물약",skill=305,rank="",reagents={{7069,1},{13463,1},{3371,1}}},{id=24368,name="Mighty Troll's Blood Elixir",ko="강한 트롤의 피 비약",skill=305,rank="",reagents={{8846,1},{13466,2},{3371,1}}},{id=17580,name="Major Mana Potion",ko="일급 마나 물약",skill=310,rank="",reagents={{13463,3},{13467,2},{3371,1}}},{id=22732,name="Major Rejuvenation Potion",ko="일급 회복 물약",skill=310,rank="",reagents={{10286,1},{13464,4},{13463,4},{3371,1}}},{id=17634,name="Potion of Petrification",ko="석화의 물약",skill=315,rank="",reagents={{13423,7},{3371,1}}},{id=17635,name="Flask of the Titans",ko="티탄의 영약",skill=315,rank="",reagents={{8846,7},{13423,3},{13468,1},{3371,1}}},{id=17636,name="Flask of Distilled Wisdom",ko="순수한 지혜의 영약",skill=315,rank="",reagents={{13463,7},{13467,3},{13468,1},{3371,1}}},{id=17637,name="Flask of Supreme Power",ko="강력한 마력의 영약",skill=315,rank="",reagents={{13463,7},{13465,3},{13468,1},{3371,1}}},{id=24266,name="Gurubashi Mojo Madness",ko="광기의 구루바시 모조",skill=315,rank="",reagents={{12938,1},{19943,1},{12804,6},{13468,1}}},{id=33732,name="Volatile Healing Potion",ko="신속 치유 물약",skill=315,rank="",reagents={{13464,1},{22785,1},{3371,1}}},{id=33738,name="Onslaught Elixir",ko="맹공의 비약",skill=315,rank="",reagents={{13465,1},{22785,1},{3371,1}}},{id=33740,name="Adept's Elixir",ko="숙련의 비약",skill=315,rank="",reagents={{13463,1},{22785,1},{3371,1}}},{id=114786,name="Alchemist's Flask",ko="연금술사의 영약",skill=315,rank="",reagents={{3371,1},{13467,7},{13465,7},{8845,7}}},{id=28543,name="Elixir of Camouflage",ko="위장의 비약",skill=320,rank="",reagents={{22787,1},{22785,1},{3371,1}}},{id=28544,name="Elixir of Major Strength",ko="일급 힘의 비약",skill=320,rank="",reagents={{13465,1},{22785,1},{3371,1}}},{id=28545,name="Elixir of Healing Power",ko="치유력 강화의 비약",skill=325,rank="",reagents={{13464,1},{22786,1},{3371,1}}},{id=33733,name="Unstable Mana Potion",ko="불안정한 마나 물약",skill=325,rank="",reagents={{22787,2},{22785,1},{3371,1}}},{id=39636,name="Elixir of Major Fortitude",ko="일급 인내의 비약",skill=325,rank="",reagents={{22787,2},{22785,1},{3371,1}}},{id=28546,name="Sneaking Potion",ko="은신의 물약",skill=330,rank="",reagents={{22787,2},{22785,1},{3371,1}}},{id=33741,name="Elixir of Mastery",ko="정통의 비약",skill=330,rank="",reagents={{22789,1},{22785,1},{3371,1}}},{id=28549,name="Elixir of Major Frost Power",ko="일급 냉기 강화의 비약",skill=335,rank="",reagents={{22578,2},{22790,1},{3371,1}}},{id=28550,name="Insane Strength Potion",ko="광기 어린 힘의 물약",skill=335,rank="",reagents={{22789,3},{3371,1}}},{id=39637,name="Earthen Elixir",ko="대지의 비약",skill=335,rank="",reagents={{22786,1},{22787,2},{3371,1}}},{id=39638,name="Elixir of Draenic Wisdom",ko="드레나이 지혜의 비약",skill=335,rank="",reagents={{22785,1},{22789,1},{3371,1}}},{id=45061,name="Mad Alchemist's Potion",ko="미치광이 연금술사의 물약",skill=335,rank="",reagents={{3371,1},{22787,2}}},{id=28551,name="Super Healing Potion",ko="특급 치유 물약",skill=340,rank="",reagents={{22791,2},{22785,1},{3371,1}}},{id=28552,name="Elixir of the Searching Eye",ko="탐색의 비약",skill=340,rank="",reagents={{22787,2},{22789,1},{3371,1}}},{id=38070,name="Mercurial Stone",ko="수은석",skill=340,rank="",reagents={{22452,1},{21886,1},{22457,1}}},{id=28553,name="Elixir of Major Agility",ko="일급 민첩의 비약",skill=345,rank="",reagents={{22789,1},{22785,2},{3371,1}}},{id=39639,name="Elixir of Ironskin",ko="무쇠가죽 비약",skill=345,rank="",reagents={{22790,1},{22787,1},{3371,1}}},{id=28554,name="Shrouding Potion",ko="장막의 물약",skill=350,rank="",reagents={{22787,3},{22791,1},{3371,1}}},{id=38960,name="Fel Strength Elixir",ko="타락한 힘의 비약",skill=350,rank="",reagents={{22789,1},{22792,2},{3371,1}}},{id=28555,name="Super Mana Potion",ko="특급 마나 물약",skill=355,rank="",reagents={{22786,2},{22785,1},{3371,1}}},{id=28556,name="Elixir of Major Firepower",ko="일급 화염 강화의 비약",skill=360,rank="",reagents={{22574,2},{22790,1},{3371,1}}},{id=28557,name="Elixir of Major Defense",ko="일급 방어의 비약",skill=360,rank="",reagents={{22790,3},{22789,1},{3371,1}}},{id=38962,name="Fel Regeneration Potion",ko="타락의 회복 물약",skill=360,rank="",reagents={{22785,2},{22792,3},{3371,1}}},{id=41458,name="Cauldron of Major Arcane Protection",ko="일급 비전 보호의 가마솥",skill=360,rank="",reagents={{22457,2},{22793,7},{23782,1}}},{id=41500,name="Cauldron of Major Fire Protection",ko="일급 화염 보호의 가마솥",skill=360,rank="",reagents={{21884,2},{22793,7},{23782,1}}},{id=41501,name="Cauldron of Major Frost Protection",ko="일급 냉기 보호의 가마솥",skill=360,rank="",reagents={{21885,2},{22793,7},{23782,1}}},{id=41502,name="Cauldron of Major Nature Protection",ko="일급 자연 보호의 가마솥",skill=360,rank="",reagents={{21886,2},{22793,7},{23782,1}}},{id=41503,name="Cauldron of Major Shadow Protection",ko="일급 암흑 보호의 가마솥",skill=360,rank="",reagents={{22456,2},{22793,7},{23782,1}}},{id=53838,name="Resurgent Healing Potion",ko="회생 치유 물약",skill=360,rank="",reagents={{36901,2},{3371,1}}},{id=17632,name="Alchemist Stone",ko="연금술사 돌",skill=365,rank="",reagents={{9149,1},{25867,1},{25868,1},{22794,2},{23571,5}}},{id=28558,name="Elixir of Major Shadow Power",ko="일급 암흑 강화의 비약",skill=365,rank="",reagents={{22790,1},{22792,1},{3371,1}}},{id=28562,name="Major Dreamless Sleep Potion",ko="일급 숙면의 물약",skill=365,rank="",reagents={{22786,1},{22792,1},{3371,1}}},{id=28563,name="Heroic Potion",ko="영웅의 물약",skill=365,rank="",reagents={{22789,2},{22790,1},{3371,1}}},{id=28564,name="Haste Potion",ko="가속의 물약",skill=365,rank="",reagents={{22789,2},{22791,1},{3371,1}}},{id=28565,name="Destruction Potion",ko="파괴의 물약",skill=365,rank="",reagents={{22792,2},{22791,1},{3371,1}}},{id=28566,name="Transmute: Primal Air to Fire",ko="변환식: 바람의 근원을 불로",skill=365,rank="",reagents={{22451,1}}},{id=28567,name="Transmute: Primal Earth to Water",ko="변환식: 대지의 근원을 물로",skill=365,rank="",reagents={{22452,1}}},{id=28568,name="Transmute: Primal Fire to Earth",ko="변환식: 불의 근원을 대지로",skill=365,rank="",reagents={{21884,1}}},{id=28569,name="Transmute: Primal Water to Air",ko="변환식: 물의 근원을 바람으로",skill=365,rank="",reagents={{21885,1}}},{id=29688,name="Transmute: Primal Might",ko="변환식: 힘의 근원",skill=365,rank="",reagents={{22452,1},{21885,1},{22451,1},{21884,1},{22457,1}}},{id=32765,name="Transmute: Earthstorm Diamond",ko="변환식: 대지폭풍 다이아몬드",skill=365,rank="",reagents={{23079,3},{23107,3},{23112,3},{22452,2},{21885,2}}},{id=32766,name="Transmute: Skyfire Diamond",ko="변환식: 하늘불꽃 다이아몬드",skill=365,rank="",reagents={{23077,3},{21929,3},{23117,3},{21884,2},{22451,2}}},{id=53839,name="Icy Mana Potion",ko="얼음 마나 물약",skill=365,rank="",reagents={{36907,2},{3371,1}}},{id=53841,name="Wrath Elixir",ko="격노의 비약",skill=365,rank="",reagents={{36901,1},{37921,2},{3371,1}}},{id=28570,name="Elixir of Major Mageblood",ko="일급 마법사의 피 비약",skill=370,rank="",reagents={{22790,1},{22791,1},{3371,1}}},{id=28571,name="Major Fire Protection Potion",ko="일급 화염 보호 물약",skill=375,rank="",reagents={{21884,1},{22793,3},{3371,5}}},{id=28572,name="Major Frost Protection Potion",ko="일급 냉기 보호 물약",skill=375,rank="",reagents={{21885,1},{22793,3},{3371,5}}},{id=28573,name="Major Nature Protection Potion",ko="일급 자연 보호 물약",skill=375,rank="",reagents={{21886,1},{22793,3},{3371,5}}},{id=28575,name="Major Arcane Protection Potion",ko="일급 비전 보호 물약",skill=375,rank="",reagents={{22457,1},{22793,3},{3371,5}}},{id=28576,name="Major Shadow Protection Potion",ko="일급 암흑 보호 물약",skill=375,rank="",reagents={{22456,1},{22793,3},{3371,5}}},{id=28577,name="Major Holy Protection Potion",ko="일급 신성 보호 물약",skill=375,rank="",reagents={{21886,1},{22793,3},{3371,5}}},{id=28578,name="Elixir of Empowerment",ko="권능의 비약",skill=375,rank="",reagents={{22791,1},{22793,1},{3371,1}}},{id=28579,name="Ironshield Potion",ko="무쇠방패 물약",skill=375,rank="",reagents={{22790,2},{22573,3},{3371,1}}},{id=28580,name="Transmute: Primal Shadow to Water",ko="변환식: 어둠의 근원을 물로",skill=375,rank="",reagents={{22456,1}}},{id=28581,name="Transmute: Primal Water to Shadow",ko="변환식: 물의 근원을 어둠으로",skill=375,rank="",reagents={{21885,1}}},{id=28582,name="Transmute: Primal Mana to Fire",ko="변환식: 마나의 근원을 불로",skill=375,rank="",reagents={{22457,1}}},{id=28583,name="Transmute: Primal Fire to Mana",ko="변환식: 불의 근원을 마나로",skill=375,rank="",reagents={{21884,1}}},{id=28584,name="Transmute: Primal Life to Earth",ko="변환식: 생명의 근원을 대지로",skill=375,rank="",reagents={{21886,1}}},{id=28585,name="Transmute: Primal Earth to Life",ko="변환식: 대지의 근원을 생명으로",skill=375,rank="",reagents={{22452,1}}},{id=28586,name="Super Rejuvenation Potion",ko="특급 회복 물약",skill=375,rank="",reagents={{22793,2},{22786,1},{22791,1},{3371,1}}},{id=28587,name="Flask of Fortification",ko="증강의 영약",skill=375,rank="",reagents={{22794,1},{22793,3},{22790,7},{3371,1}}},{id=28588,name="Flask of Mighty Restoration",ko="Flask of Mighty Restoration",skill=375,rank="",reagents={{22794,1},{22793,3},{22786,7},{3371,1}}},{id=28589,name="Flask of Relentless Assault",ko="가혹한 공격의 영약",skill=375,rank="",reagents={{22794,1},{22793,3},{22789,7},{3371,1}}},{id=28590,name="Flask of Blinding Light",ko="눈부신 빛의 영약",skill=375,rank="",reagents={{22794,1},{22793,3},{22791,7},{3371,1}}},{id=28591,name="Flask of Pure Death",ko="순수한 죽음의 영약",skill=375,rank="",reagents={{22794,1},{22793,3},{22792,7},{3371,1}}},{id=38961,name="Fel Mana Potion",ko="타락의 마나 물약",skill=375,rank="",reagents={{22793,1},{22792,2},{3371,1}}},{id=53842,name="Spellpower Elixir",ko="주문 강화의 비약",skill=375,rank="",reagents={{36901,1},{36904,1},{3371,1}}},{id=47046,name="Guardian's Alchemist Stone",ko="수호자의 연금술사 돌",skill=380,rank="",reagents={{13503,1},{22451,6},{30183,2}}},{id=47048,name="Sorcerer's Alchemist Stone",ko="마술사의 연금술사 돌",skill=380,rank="",reagents={{13503,1},{21884,6},{30183,2}}},{id=47049,name="Redeemer's Alchemist Stone",ko="구원자의 연금술사 돌",skill=380,rank="",reagents={{13503,1},{21886,6},{30183,2}}},{id=47050,name="Assassin's Alchemist Stone",ko="암살자의 연금술사 돌",skill=380,rank="",reagents={{13503,1},{22456,6},{30183,2}}},{id=53812,name="Pygmy Oil",ko="소인족 기름",skill=380,rank="",reagents={{40199,1}}},{id=53848,name="Guru's Elixir",ko="숙달의 비약",skill=380,rank="",reagents={{40195,3},{3371,1}}},{id=53899,name="Lesser Flask of Toughness",ko="하급 강인함의 영약",skill=380,rank="",reagents={{37921,4},{36901,1},{3371,1}}},{id=62409,name="Ethereal Oil",ko="에테르 기름",skill=380,rank="",reagents={{41814,2}}},{id=53900,name="Potion of Nightmares",ko="악몽의 물약",skill=385,rank="",reagents={{36901,1},{36907,2},{3371,1}}},{id=53847,name="Elixir of Spirit",ko="정신력의 비약",skill=390,rank="",reagents={{36907,3},{3371,1}}},{id=54218,name="Elixir of Mighty Strength",ko="강한 힘의 비약",skill=390,rank="",reagents={{36904,2},{3371,1}}},{id=53898,name="Elixir of Mighty Fortitude",ko="강한 인내의 비약",skill=395,rank="",reagents={{36901,4},{3371,1}}},{id=53840,name="Elixir of Mighty Agility",ko="강한 민첩의 비약",skill=400,rank="",reagents={{36901,2},{36903,2},{3371,1}}},{id=60367,name="Elixir of Mighty Thoughts",ko="강한 사고의 비약",skill=400,rank="",reagents={{37921,2},{36907,1},{3371,1}}},{id=53771,name="Transmute: Eternal Life to Shadow",ko="변환식: 영원의 생명을 어둠으로",skill=405,rank="",reagents={{35625,1}}},{id=53773,name="Transmute: Eternal Life to Fire",ko="변환식: 영원의 생명을 불로",skill=405,rank="",reagents={{35625,1}}},{id=53774,name="Transmute: Eternal Fire to Water",ko="변환식: 영원의 불을 물로",skill=405,rank="",reagents={{36860,1}}},{id=53775,name="Transmute: Eternal Fire to Life",ko="변환식: 영원의 불을 생명으로",skill=405,rank="",reagents={{36860,1}}},{id=53776,name="Transmute: Eternal Air to Water",ko="변환식: 영원의 바람을 물로",skill=405,rank="",reagents={{35623,1}}},{id=53777,name="Transmute: Eternal Air to Earth",ko="변환식: 영원의 바람을 대지로",skill=405,rank="",reagents={{35623,1}}},{id=53779,name="Transmute: Eternal Shadow to Earth",ko="변환식: 영원의 어둠을 대지로",skill=405,rank="",reagents={{35627,1}}},{id=53780,name="Transmute: Eternal Shadow to Life",ko="변환식: 영원의 어둠을 생명으로",skill=405,rank="",reagents={{35627,1}}},{id=53781,name="Transmute: Eternal Earth to Air",ko="변환식: 영원의 대지를 바람으로",skill=405,rank="",reagents={{35624,1}}},{id=53782,name="Transmute: Eternal Earth to Shadow",ko="변환식: 영원의 대지를 어둠으로",skill=405,rank="",reagents={{35624,1}}},{id=53783,name="Transmute: Eternal Water to Air",ko="변환식: 영원의 물을 바람으로",skill=405,rank="",reagents={{35622,1}}},{id=53784,name="Transmute: Eternal Water to Fire",ko="변환식: 영원의 물을 불로",skill=405,rank="",reagents={{35622,1}}},{id=53836,name="Runic Healing Potion",ko="룬 치유 물약",skill=410,rank="",reagents={{36901,1},{36906,2},{3371,1}}},{id=53936,name="Mighty Arcane Protection Potion",ko="강한 비전 보호 물약",skill=410,rank="",reagents={{37701,2},{3371,1}}},{id=53937,name="Mighty Frost Protection Potion",ko="강한 냉기 보호 물약",skill=410,rank="",reagents={{37702,2},{3371,1}}},{id=53938,name="Mighty Shadow Protection Potion",ko="강한 암흑 보호 물약",skill=410,rank="",reagents={{37704,2},{3371,1}}},{id=53939,name="Mighty Fire Protection Potion",ko="강한 화염 보호 물약",skill=410,rank="",reagents={{37705,2},{3371,1}}},{id=53942,name="Mighty Nature Protection Potion",ko="강한 자연 보호 물약",skill=410,rank="",reagents={{37703,2},{3371,1}}},{id=58871,name="Endless Healing Potion",ko="무한의 치유 물약",skill=410,rank="",reagents={{33447,10},{3371,1}}},{id=53837,name="Runic Mana Potion",ko="룬 마나 물약",skill=415,rank="",reagents={{36905,2},{36901,1},{3371,1}}},{id=53895,name="Crazy Alchemist's Potion",ko="광기의 연금술사 물약",skill=415,rank="",reagents={{36901,2},{3371,1}}},{id=53904,name="Powerful Rejuvenation Potion",ko="강력한 회복 물약",skill=415,rank="",reagents={{36907,2},{36905,2},{3371,1}}},{id=53905,name="Indestructible Potion",ko="파괴 불가능의 물약",skill=415,rank="",reagents={{36906,2},{3371,1}}},{id=54220,name="Elixir of Protection",ko="보호의 비약",skill=415,rank="",reagents={{36906,2},{37701,1},{3371,1}}},{id=54221,name="Potion of Speed",ko="속도의 물약",skill=415,rank="",reagents={{36903,2},{40195,1},{3371,1}}},{id=54222,name="Potion of Wild Magic",ko="마법 폭주의 물약",skill=415,rank="",reagents={{36905,2},{40195,1},{3371,1}}},{id=56519,name="Elixir of Mighty Mageblood",ko="강한 마법사의 피 비약",skill=415,rank="",reagents={{36901,1},{36905,2},{3371,1}}},{id=58868,name="Endless Mana Potion",ko="무한의 마나 물약",skill=415,rank="",reagents={{33448,10},{3371,1}}},{id=60354,name="Elixir of Accuracy",ko="적중의 비약",skill=415,rank="",reagents={{36904,2},{36907,1},{3371,1}}},{id=60355,name="Elixir of Deadly Strikes",ko="치명적인 일격의 비약",skill=415,rank="",reagents={{36901,1},{36903,2},{3371,1}}},{id=60356,name="Elixir of Mighty Defense",ko="강한 방어의 비약",skill=415,rank="",reagents={{36906,2},{37704,1},{3371,1}}},{id=60357,name="Elixir of Expertise",ko="숙련 향상의 비약",skill=415,rank="",reagents={{36901,1},{36903,2},{3371,1}}},{id=60365,name="Elixir of Armor Piercing",ko="방어구 관통의 비약",skill=415,rank="",reagents={{36904,2},{3371,1}}},{id=60366,name="Elixir of Lightning Speed",ko="광속의 비약",skill=415,rank="",reagents={{37921,1},{37704,1},{3371,1}}},{id=60893,name="Northrend Alchemy Research",ko="노스렌드 연금술 연구",skill=415,rank="",reagents={{36901,10},{36903,10},{36907,4},{3371,4}}},{id=62410,name="Elixir of Water Walking",ko="수면 걷기의 비약",skill=415,rank="",reagents={{44958,3},{3371,1}}},{id=60350,name="Transmute: Titanium",ko="변환식: 티타늄",skill=420,rank="",reagents={{36913,8}}},{id=60396,name="Mercurial Alchemist Stone",ko="수은 깃든 연금술사 돌",skill=420,rank="",reagents={{36901,20},{35625,2},{36908,1}}},{id=60403,name="Indestructible Alchemist Stone",ko="깨지지 않는 연금술사 돌",skill=420,rank="",reagents={{37921,20},{40195,12},{36908,1}}},{id=60405,name="Mighty Alchemist Stone",ko="강한 연금술사 돌",skill=420,rank="",reagents={{36903,15},{36904,15},{36908,1}}},{id=57427,name="Transmute: Earthsiege Diamond",ko="변환식: 대지울림 다이아몬드",skill=435,rank="",reagents={{36932,1},{36929,1},{36860,1}}},{id=57425,name="Transmute: Skyflare Diamond",ko="변환식: 하늘섬광 다이아몬드",skill=440,rank="",reagents={{36917,1},{36923,1},{35623,1}}},{id=66658,name="Transmute: Ametrine",ko="변환식: 자황수정",skill=440,rank="",reagents={{36930,1},{35627,1}}},{id=66659,name="Transmute: Cardinal Ruby",ko="변환식: 선홍빛 루비",skill=440,rank="",reagents={{36860,1},{36918,1}}},{id=66660,name="Transmute: King's Amber",ko="변환식: 왕의 호박석",skill=440,rank="",reagents={{36921,1},{35625,1}}},{id=66662,name="Transmute: Dreadstone",ko="변환식: 공포석",skill=440,rank="",reagents={{35627,1},{36927,1}}},{id=66663,name="Transmute: Majestic Zircon",ko="변환식: 귀족 지르콘",skill=440,rank="",reagents={{35623,1},{36924,1}}},{id=66664,name="Transmute: Eye of Zul",ko="변환식: 줄의 눈",skill=440,rank="",reagents={{36933,3}}},{id=93935,name="Draught of War",ko="전쟁의 비약",skill=440,rank="",reagents={{52983,1},{3371,1}}},{id=54020,name="Transmute: Eternal Might",ko="변환식: 영원의 힘",skill=445,rank="",reagents={{35623,1},{35624,1},{36860,1},{35622,1}}},{id=53901,name="Flask of the Frost Wyrm",ko="서리고룡의 영약",skill=450,rank="",reagents={{36906,5},{36905,5},{36908,1},{3371,1}}},{id=53902,name="Flask of Stoneblood",ko="완전한 피의 영약",skill=450,rank="",reagents={{36905,7},{37704,3},{36908,1},{3371,1}}},{id=53903,name="Flask of Endless Rage",ko="끝없는 분노의 영약",skill=450,rank="",reagents={{36905,7},{36901,3},{36908,1},{3371,1}}},{id=54213,name="Flask of Pure Mojo",ko="순수한 모조의 영약",skill=450,rank="",reagents={{36906,7},{40195,3},{36908,1},{3371,1}}},{id=80477,name="Ghost Elixir",ko="유령 비약",skill=455,rank="",reagents={{52983,2},{3371,1}}},{id=80478,name="Earthen Potion",ko="대지의 물약",skill=455,rank="",reagents={{52984,2},{3371,1}}},{id=80479,name="Deathblood Venom",ko="죽음의 피 독액",skill=460,rank="",reagents={{52984,2},{3371,1}}},{id=80480,name="Elixir of the Naga",ko="나가 비약",skill=460,rank="",reagents={{52984,1},{52985,1},{3371,1}}},{id=80481,name="Volcanic Potion",ko="화산 물약",skill=465,rank="",reagents={{52983,1},{52985,1},{3371,1}}},{id=80269,name="Potion of Illusion",ko="환영의 물약",skill=470,rank="",reagents={{52329,3},{52985,1},{3371,1}}},{id=80482,name="Potion of Concentration",ko="집중의 물약",skill=470,rank="",reagents={{52985,2},{3371,1}}},{id=80484,name="Elixir of the Cobra",ko="코브라의 비약",skill=470,rank="",reagents={{52985,1},{52983,1},{3371,1}}},{id=80486,name="Deepstone Oil",ko="심해석 기름",skill=475,rank="",reagents={{53065,1}}},{id=80487,name="Mysterious Potion",ko="수수께끼의 물약",skill=475,rank="",reagents={{56850,2},{3371,1}}},{id=80488,name="Elixir of Deep Earth",ko="깊은 대지의 비약",skill=480,rank="",reagents={{52986,2},{3371,1}}},{id=80490,name="Mighty Rejuvenation Potion",ko="강한 회복 물약",skill=480,rank="",reagents={{52988,2},{52329,1},{3371,1}}},{id=80491,name="Elixir of Impossible Accuracy",ko="불가능한 적중의 비약",skill=485,rank="",reagents={{52983,1},{52986,1},{3371,1}}},{id=80492,name="Prismatic Elixir",ko="오색 비약",skill=485,rank="",reagents={{52983,1},{52988,1},{3371,1}}},{id=80494,name="Mythical Mana Potion",ko="신화의 마나 물약",skill=490,rank="",reagents={{52983,1},{52988,1},{3371,1}}},{id=80495,name="Potion of the Tol'vir",ko="톨비르의 물약",skill=490,rank="",reagents={{52984,1},{52988,1},{3371,1}}},{id=80493,name="Elixir of Mighty Speed",ko="강한 속도의 비약",skill=495,rank="",reagents={{52984,1},{52987,1},{3371,1}}},{id=80496,name="Golemblood Potion",ko="골렘피 물약",skill=495,rank="",reagents={{52329,1},{52986,1},{3371,1}}},{id=80497,name="Elixir of the Master",ko="대가의 비약",skill=500,rank="",reagents={{52987,1},{52986,1},{3371,1}}},{id=80498,name="Mythical Healing Potion",ko="신화의 치유 물약",skill=500,rank="",reagents={{52987,1},{3371,1}}},{id=80719,name="Flask of Steelskin",ko="강철가죽의 영약",skill=505,rank="",reagents={{52329,8},{52983,8},{52987,8},{3371,1}}},{id=94162,name="Flask of Flowing Water",ko="흐르는 물의 영약",skill=505,rank="",reagents={{52329,8},{52984,8},{52986,8},{3371,1}}},{id=78866,name="Transmute: Living Elements",ko="변환식: 살아 있는 원소",skill=510,rank="",reagents={{52329,15}}},{id=80251,name="Transmute: Dream Emerald",ko="변환식: 꿈 에메랄드",skill=510,rank="",reagents={{52182,3},{52984,3}}},{id=80508,name="Lifebound Alchemist Stone",ko="생명결속 연금술사 돌",skill=510,rank="",reagents={{52329,50},{52983,12},{52985,12},{52986,12}}},{id=80720,name="Flask of the Draconic Mind",ko="가혹한 마음의 영약",skill=510,rank="",reagents={{52329,8},{52985,8},{52987,8},{3371,1}}},{id=96252,name="Volatile Alchemist Stone",ko="휘발성 연금술사 돌",skill=510,rank="",reagents={{52329,50},{52983,12},{52986,24}}},{id=96253,name="Quicksilver Alchemist Stone",ko="쾌활의 연금술사 돌",skill=510,rank="",reagents={{52329,50},{52983,24},{52986,12}}},{id=96254,name="Vibrant Alchemist Stone",ko="고동치는 연금술사 돌",skill=510,rank="",reagents={{52329,50},{52983,8},{52985,20},{52986,8}}},{id=80250,name="Transmute: Ember Topaz",ko="변환식: 잿불 황옥",skill=515,rank="",reagents={{52181,3},{52983,3}}},{id=80721,name="Flask of the Winds",ko="바람의 영약",skill=515,rank="",reagents={{52329,8},{52985,8},{52988,8},{3371,1}}},{id=80723,name="Flask of Titanic Strength",ko="티탄급 힘의 영약",skill=515,rank="",reagents={{52329,8},{52983,8},{52988,8},{3371,1}}},{id=114751,name="Alchemist's Rejuvenation",ko="연금술사의 회복약",skill=515,rank="",reagents={{3371,1},{72234,1}}},{id=114752,name="Master Healing Potion",ko="명인 치유 물약",skill=515,rank="",reagents={{3371,1},{72234,1}}},{id=136197,name="Zen Alchemist Stone",ko="참선의 연금술사 돌",skill=515,rank="",reagents={}},{id=80246,name="Transmute: Ocean Sapphire",ko="변환식: 대양 사파이어",skill=520,rank="",reagents={{52178,3},{52985,3}}},{id=80248,name="Transmute: Demonseye",ko="변환식: 귀안석",skill=520,rank="",reagents={{52180,3},{52987,3}}},{id=80237,name="Transmute: Shadowspirit Diamond",ko="변환식: 어둠영혼 다이아몬드",skill=525,rank="",reagents={{52179,3},{52180,3},{52178,3},{52177,3},{52181,3},{52182,3}}},{id=80243,name="Transmute: Truegold",ko="변환식: 진금",skill=525,rank="",reagents={{51950,3},{52325,10},{52328,10},{52326,10}}},{id=80244,name="Transmute: Pyrium Bar",ko="변환식: 황철 주괴",skill=525,rank="",reagents={{52186,1},{52327,1}}},{id=80245,name="Transmute: Inferno Ruby",ko="변환식: 지옥불 루비",skill=525,rank="",reagents={{52177,3},{52986,3}}},{id=80247,name="Transmute: Amberjewel",ko="변환식: 호박보석",skill=525,rank="",reagents={{52179,3},{52988,3}}},{id=80725,name="Potion of Deepholm",ko="심원의 영지 물약",skill=525,rank="",reagents={{52986,5},{3371,1}}},{id=80726,name="Potion of Treasure Finding",ko="보물 탐색의 물약",skill=525,rank="",reagents={{52983,8},{52984,4},{52986,6},{52988,4},{3371,1}}},{id=92643,name="Cauldron of Battle",ko="전투 가마솥",skill=525,rank="",reagents={{58085,1},{58086,1},{58087,1},{58088,1},{58142,8}}},{id=92688,name="Big Cauldron of Battle",ko="커다란 전투 가마솥",skill=525,rank="",reagents={{58085,3},{58086,3},{58087,3},{58088,3}}},{id=93328,name="Vial of the Sands",ko="모래의 약병",skill=525,rank="",reagents={{65892,1},{65893,8},{58480,12},{58087,8},{58088,8},{56850,8}}},{id=114753,name="Potion of the Mountains",ko="산의 물약",skill=540,rank="",reagents={{3371,1},{72234,1},{72237,1}}},{id=114754,name="Mad Hozen Elixir",ko="미치광이 호젠의 비약",skill=540,rank="",reagents={{3371,1},{72237,2}}},{id=114755,name="Mantid Elixir",ko="사마귀 비약",skill=540,rank="",reagents={{3371,1},{72234,2}}},{id=114756,name="Elixir of Weaponry",ko="무기의 비약",skill=540,rank="",reagents={{3371,1},{72235,2}}},{id=114757,name="Potion of the Jade Serpent",ko="옥룡의 물약",skill=540,rank="",reagents={{3371,1},{72234,1},{72235,1}}},{id=114758,name="Monk's Elixir",ko="수도사의 비약",skill=540,rank="",reagents={{3371,1},{72237,1},{72235,1}}},{id=114761,name="Desecrated Oil",ko="더럽혀진 기름",skill=540,rank="",reagents={{83064,3}}},{id=114759,name="Elixir of the Rapids",ko="신속성의 비약",skill=565,rank="",reagents={{3371,1},{72237,1},{79010,1}}},{id=114760,name="Potion of Mogu Power",ko="모구의 힘 물약",skill=565,rank="",reagents={{3371,1},{72234,1},{79011,1}}},{id=114762,name="Elixir of Perfection",ko="완벽의 비약",skill=565,rank="",reagents={{3371,1},{72235,1},{79010,1}}},{id=114763,name="Elixir of Mirrors",ko="거울의 비약",skill=565,rank="",reagents={{3371,1},{72235,1},{79011,1}}},{id=114764,name="Elixir of Peace",ko="평화의 비약",skill=565,rank="",reagents={{3371,1},{72237,1},{79011,1}}},{id=114765,name="Virmen's Bite",ko="토깽의 침",skill=565,rank="",reagents={{3371,1},{72234,1},{79010,1}}},{id=114774,name="Darkwater Potion",ko="검은물 물약",skill=565,rank="",reagents={{3371,1},{87872,3}}},{id=114782,name="Potion of Focus",ko="집중력의 물약",skill=565,rank="",reagents={{3371,1},{79010,2}}},{id=114766,name="Transmute: River's Heart",ko="변환식: 강의 심장",skill=600,rank="",reagents={{76133,1},{72238,1}}},{id=114767,name="Transmute: Wild Jade",ko="변환식: 거친 비취",skill=600,rank="",reagents={{76137,1},{72238,1}}},{id=114769,name="Flask of Spring Blossoms",ko="봄꽃의 영약",skill=600,rank="",reagents={{3371,1},{79010,4},{72238,1}}},{id=114770,name="Flask of the Earth",ko="대지의 영약",skill=600,rank="",reagents={{3371,1},{72237,4},{72238,1}}},{id=114771,name="Flask of the Warm Sun",ko="더운 햇살의 영약",skill=600,rank="",reagents={{3371,1},{72235,4},{72238,1}}},{id=114772,name="Flask of Falling Leaves",ko="낙엽의 영약",skill=600,rank="",reagents={{3371,1},{72234,4},{72238,1}}},{id=114773,name="Flask of Winter's Bite",ko="혹한의 영약",skill=600,rank="",reagents={{3371,1},{79011,4},{72238,1}}},{id=114775,name="Master Mana Potion",ko="명인 마나 물약",skill=600,rank="",reagents={{3371,2},{79010,1},{72234,1},{79011,1}}},{id=114776,name="Transmute: Vermilion Onyx",ko="변환식: 주홍 마노",skill=600,rank="",reagents={{76130,1},{72238,1}}},{id=114777,name="Transmute: Imperial Amethyst",ko="변환식: 황제의 자수정",skill=600,rank="",reagents={{76135,1},{72238,1}}},{id=114778,name="Transmute: Sun's Radiance",ko="변환식: 태양의 광휘",skill=600,rank="",reagents={{76134,1},{72238,1}}},{id=114781,name="Transmute: Primal Diamond",ko="변환식: 원시 다이아몬드",skill=600,rank="",reagents={{76139,2},{76140,2},{76141,2}}},{id=114783,name="Transmute: Trillium Bar",ko="변환식: 트릴리움 주괴",skill=600,rank="",reagents={{72096,10}}},{id=114784,name="Transmute: Primordial Ruby",ko="변환식: 태고의 루비",skill=600,rank="",reagents={{76136,1},{72238,1}}},{id=114779,name="Potion of Luck",ko="행운의 물약",skill=605,rank="",reagents={{3371,1},{72238,1}}},{id=114780,name="Transmute: Living Steel",ko="변환식: 살아있는 강철",skill=605,rank="",reagents={{72095,6}}},{id=130326,name="Riddle of Steel",ko="강철의 수수께끼",skill=605,rank="",reagents={{72095,3},{76061,3}}}}},{id=185,name="Cooking",ko="요리",icon="INTERFACE\\ICONS\\INV_MISC_FOOD_15",tiers={{id=2550,step=1,cap=75,level=0},{id=3102,step=2,cap=150,level=0},{id=3413,step=3,cap=225,level=0},{id=18260,step=4,cap=300,level=0},{id=33359,step=5,cap=375,level=0},{id=51296,step=6,cap=450,level=0},{id=88053,step=7,cap=525,level=0},{id=104381,step=8,cap=600,level=0}},recipes={{id=818,name="Cooking Fire",ko="요리용 모닥불",skill=1,rank="",reagents={}},{id=37836,name="Spice Bread",ko="양념빵",skill=30,rank="",reagents={{30817,1},{2678,1}}},{id=65454,name="Bread of the Dead",ko="망자의 빵",skill=30,rank="",reagents={{30817,1},{1179,1}}},{id=125117,name="Sliced Peaches",ko="저민 복숭아",skill=30,rank="",reagents={{74660,1}}},{id=2538,name="Charred Wolf Meat",ko="늑대 숯불구이",skill=45,rank="",reagents={{2672,1}}},{id=2540,name="Roasted Boar Meat",ko="멧돼지 숯불구이",skill=45,rank="",reagents={{769,1}}},{id=7751,name="Brilliant Smallfish",ko="비단잉어 구이",skill=45,rank="",reagents={{6291,1}}},{id=7752,name="Slitherskin Mackerel",ko="줄무늬고등어 구이",skill=45,rank="",reagents={{6303,1}}},{id=8604,name="Herb Baked Egg",ko="알 약초구이",skill=45,rank="",reagents={{6889,1}}},{id=15935,name="Crispy Bat Wing",ko="바삭바삭한 박쥐 날개",skill=45,rank="",reagents={{12223,1}}},{id=21143,name="Gingerbread Cookie",ko="생강 과자빵",skill=45,rank="",reagents={{6889,1},{17194,1}}},{id=33276,name="Lynx Steak",ko="스라소니 스테이크",skill=45,rank="",reagents={{27668,1}}},{id=33277,name="Roasted Moongraze Tenderloin",ko="달새김 안심 스테이크",skill=45,rank="",reagents={{23676,1}}},{id=2539,name="Spiced Wolf Meat",ko="늑대 양념 구이",skill=50,rank="",reagents={{2672,1}}},{id=6412,name="Kaldorei Spider Kabob",ko="칼도레이 거미 케밥",skill=50,rank="",reagents={{5465,1}}},{id=43779,name="Delicious Chocolate Cake",ko="맛좋은 초콜릿 케이크",skill=50,rank="",reagents={{30817,8},{1179,4},{2678,4},{6889,8},{2593,1},{785,3}}},{id=2795,name="Beer Basted Boar Ribs",ko="맥주로 양념한 멧돼지 갈비",skill=60,rank="",reagents={{2886,1}}},{id=6413,name="Scorpid Surprise",ko="전갈 별미",skill=60,rank="",reagents={{5466,1}}},{id=125067,name="Perfectly Cooked Instant Noodles",ko="잘 익은 라면",skill=60,rank="",reagents={{74854,1}}},{id=6414,name="Roasted Kodo Meat",ko="코도 숯불구이",skill=75,rank="",reagents={{5467,1}}},{id=21144,name="Winter Veil Egg Nog",ko="겨울맞이 축제 에그노그",skill=75,rank="",reagents={{6889,1},{1179,1},{17196,1},{17194,1}}},{id=8607,name="Smoked Bear Meat",ko="곰고기 숯불구이",skill=80,rank="",reagents={{3173,1}}},{id=93741,name="Venison Jerky",ko="사슴 육포",skill=80,rank="",reagents={{67229,1}}},{id=2541,name="Coyote Steak",ko="코요테 스테이크",skill=90,rank="",reagents={{2673,1}}},{id=2542,name="Goretusk Liver Pie",ko="뿔엄니멧돼지 간 파이",skill=90,rank="",reagents={{723,1}}},{id=6415,name="Fillet of Frenzy",ko="광포어살 요리",skill=90,rank="",reagents={{5468,1}}},{id=6416,name="Strider Stew",ko="타조 스튜",skill=90,rank="",reagents={{5469,1}}},{id=6499,name="Boiled Clams",ko="삶은 조개",skill=90,rank="",reagents={{5503,1},{159,1}}},{id=7753,name="Longjaw Mud Snapper",ko="긴주둥이진흙퉁돔 구이",skill=90,rank="",reagents={{6289,1}}},{id=7754,name="Loch Frenzy Delight",ko="호수광포어 별미",skill=90,rank="",reagents={{6317,1}}},{id=7827,name="Rainbow Fin Albacore",ko="무지개날개다랑어 구이",skill=90,rank="",reagents={{6361,1}}},{id=33278,name="Bat Bites",ko="박쥐 꼬치",skill=90,rank="",reagents={{27669,1}}},{id=62050,name="Spice Bread Stuffing",ko="양념빵 범벅",skill=90,rank="",reagents={{30816,1},{44835,1}}},{id=66038,name="Spice Bread Stuffing",ko="양념빵 범벅",skill=90,rank="",reagents={{30816,1},{44835,1}}},{id=124225,name="Toasted Fish Jerky",ko="불에 구운 어포",skill=90,rank="",reagents={{74866,1}}},{id=3371,name="Blood Sausage",ko="선지 소시지",skill=100,rank="",reagents={{3173,1}}},{id=9513,name="Thistle Tea",ko="엉겅퀴 차",skill=100,rank="",reagents={{2452,1},{159,1}}},{id=28267,name="Crunchy Spider Surprise",ko="바삭바삭한 거미 튀김",skill=100,rank="",reagents={{22644,1}}},{id=45695,name="Captain Rumsey's Lager",ko="럼지 선장의 맥주",skill=100,rank="",reagents={{2596,1},{2594,1}}},{id=2543,name="Westfall Stew",ko="서부정통 스튜",skill=115,rank="",reagents={{769,1},{159,1}}},{id=2544,name="Crab Cake",ko="게살 케이크",skill=115,rank="",reagents={{2674,1}}},{id=2546,name="Dry Pork Ribs",ko="말린 돼지 갈비",skill=120,rank="",reagents={{2677,1}}},{id=3370,name="Crocolisk Steak",ko="악어 스테이크",skill=120,rank="",reagents={{2924,1}}},{id=25704,name="Smoked Sagefish",ko="훈제 총명어",skill=120,rank="",reagents={{21071,1}}},{id=124227,name="Dried Needle Mushrooms",ko="말린 가시 버섯",skill=120,rank="",reagents={{85583,1}}},{id=2545,name="Cooked Crab Claw",ko="집게발 요리",skill=125,rank="",reagents={{2675,1}}},{id=8238,name="Savory Deviate Delight",ko="돌연변이 물고기 별미",skill=125,rank="",reagents={{6522,1}}},{id=2548,name="Succulent Pork Ribs",ko="육즙이 많은 돼지 갈비",skill=130,rank="",reagents={{2677,2}}},{id=3372,name="Murloc Fin Soup",ko="멀록 지느러미 수프",skill=130,rank="",reagents={{1468,2}}},{id=6417,name="Dig Rat Stew",ko="들쥐 스튜",skill=130,rank="",reagents={{5051,1}}},{id=6501,name="Clam Chowder",ko="조개 수프",skill=130,rank="",reagents={{5503,1},{1179,1}}},{id=2547,name="Redridge Goulash",ko="붉은마루산 굴라시 스튜",skill=135,rank="",reagents={{1080,1}}},{id=2549,name="Seasoned Wolf Kabob",ko="양념 늑대 케밥",skill=140,rank="",reagents={{1015,2}}},{id=6418,name="Crispy Lizard Tail",ko="바삭바삭한 도마뱀 꼬리",skill=140,rank="",reagents={{5470,1}}},{id=7755,name="Bristle Whisker Catfish",ko="표범메기 구이",skill=140,rank="",reagents={{6308,1}}},{id=3377,name="Gooey Spider Cake",ko="쫄깃쫄깃한 거미 케이크",skill=150,rank="",reagents={{2251,2}}},{id=3397,name="Big Bear Steak",ko="큰 곰 스테이크",skill=150,rank="",reagents={{3730,1}}},{id=6419,name="Lean Venison",ko="사슴 살코기 구이",skill=150,rank="",reagents={{5471,1}}},{id=62044,name="Pumpkin Pie",ko="호박 파이",skill=150,rank="",reagents={{46784,1},{44853,1}}},{id=66036,name="Pumpkin Pie",ko="호박 파이",skill=150,rank="",reagents={{46796,1},{44853,1}}},{id=124223,name="Pounded Rice Cake",ko="절편",skill=150,rank="",reagents={{74851,1}}},{id=3373,name="Crocolisk Gumbo",ko="악어 검보 스튜",skill=160,rank="",reagents={{3667,1}}},{id=24418,name="Heavy Crocolisk Stew",ko="푸짐한 악어 스튜",skill=160,rank="",reagents={{3667,2}}},{id=6500,name="Goblin Deviled Clams",ko="고블린식 매운 조개 요리",skill=165,rank="",reagents={{5504,1}}},{id=15853,name="Lean Wolf Steak",ko="늑대 살코기 스테이크",skill=165,rank="",reagents={{1015,1}}},{id=3376,name="Curiously Tasty Omelet",ko="진기한 맛의 오믈렛",skill=170,rank="",reagents={{3685,1}}},{id=3398,name="Hot Lion Chops",ko="매운 사자 고기",skill=175,rank="",reagents={{3731,1}}},{id=13028,name="Goldthorn Tea",ko="황금가시 차",skill=175,rank="",reagents={{3821,1},{159,1}}},{id=124224,name="Yak Cheese Curds",ko="야크 못난이 치즈",skill=180,rank="",reagents={{74852,1}}},{id=3399,name="Tasty Lion Steak",ko="맛있는 사자 스테이크",skill=190,rank="",reagents={{3731,2}}},{id=7828,name="Rockscale Cod",ko="돌비늘대구 구이",skill=190,rank="",reagents={{6362,1}}},{id=62049,name="Cranberry Chutney",ko="새콤달콤 덩굴월귤 소스",skill=210,rank="",reagents={{44854,1},{44853,1}}},{id=66035,name="Cranberry Chutney",ko="새콤달콤 덩굴월귤 소스",skill=210,rank="",reagents={{46793,1},{44853,1}}},{id=124226,name="Dried Peaches",ko="말린 복숭아",skill=210,rank="",reagents={{74660,1}}},{id=3400,name="Soothing Turtle Bisque",ko="독특한 거북이 비스크",skill=215,rank="",reagents={{3712,1}}},{id=4094,name="Barbecued Buzzard Wing",ko="대머리수리 날개 구이",skill=215,rank="",reagents={{3404,1}}},{id=7213,name="Giant Clam Scorcho",ko="대합 구이",skill=215,rank="",reagents={{4655,1}}},{id=15855,name="Roast Raptor",ko="랩터 숯불구이",skill=215,rank="",reagents={{12184,1}}},{id=15856,name="Hot Wolf Ribs",ko="늑대 양념 갈비",skill=215,rank="",reagents={{12203,1}}},{id=15861,name="Jungle Stew",ko="밀림 스튜",skill=215,rank="",reagents={{12202,1},{159,1}}},{id=15863,name="Carrion Surprise",ko="고기말이 별미",skill=215,rank="",reagents={{12037,1}}},{id=15865,name="Mystery Stew",ko="신비의 스튜",skill=215,rank="",reagents={{12037,1},{2596,1}}},{id=20916,name="Mithril Head Trout",ko="미스릴송어 구이",skill=215,rank="",reagents={{8365,1}}},{id=25954,name="Sagefish Delight",ko="총명어 별미",skill=215,rank="",reagents={{21153,1}}},{id=15906,name="Dragonbreath Chili",ko="용숨결 칠리",skill=225,rank="",reagents={{12037,1},{4402,1}}},{id=15910,name="Heavy Kodo Stew",ko="코도 고기 스튜",skill=225,rank="",reagents={{12204,2}}},{id=21175,name="Spider Sausage",ko="거미 소시지",skill=225,rank="",reagents={{12205,2}}},{id=124228,name="Boiled Silkworm Pupa",ko="삶은 번데기",skill=240,rank="",reagents={{85584,1}}},{id=15915,name="Spiced Chili Crab",ko="매콤한 칠리 게요리",skill=250,rank="",reagents={{12206,1}}},{id=15933,name="Monster Omelet",ko="괴물 오믈렛",skill=250,rank="",reagents={{12207,1}}},{id=18238,name="Spotted Yellowtail",ko="점박이놀래기 구이",skill=250,rank="",reagents={{4603,1}}},{id=18239,name="Cooked Glossy Mightfish",ko="빛깔좋은 망둥어 요리",skill=250,rank="",reagents={{13754,1}}},{id=18241,name="Filet of Redgill",ko="붉은아가미돔 통구이",skill=250,rank="",reagents={{13758,1}}},{id=20626,name="Undermine Clam Chowder",ko="언더마인 조개 수프",skill=250,rank="",reagents={{7974,2}}},{id=22480,name="Tender Wolf Steak",ko="연한 늑대 스테이크",skill=250,rank="",reagents={{12208,1}}},{id=64054,name="Clamlette Magnifique",ko="조개 진미",skill=250,rank="",reagents={{7974,1}}},{id=18240,name="Grilled Squid",ko="오징어 구이",skill=265,rank="",reagents={{13755,1}}},{id=18242,name="Hot Smoked Bass",ko="농어 훈제",skill=265,rank="",reagents={{13756,1}}},{id=62051,name="Candied Sweet Potato",ko="고구마 맛탕",skill=270,rank="",reagents={{44855,1},{44853,1},{44835,1}}},{id=66034,name="Candied Sweet Potato",ko="고구마 맛탕",skill=270,rank="",reagents={{46797,1},{44853,1},{44835,1}}},{id=125078,name="Roasted Barley Tea",ko="볶은 보리차",skill=270,rank="",reagents={{74832,1}}},{id=18243,name="Nightfin Soup",ko="밤비늘퉁돔 수프",skill=275,rank="",reagents={{13759,1},{159,1}}},{id=18244,name="Poached Sunscale Salmon",ko="삶은 해비늘연어",skill=275,rank="",reagents={{13760,1}}},{id=46684,name="Charred Bear Kabobs",ko="곰 갈빗살 꼬치구이",skill=275,rank="",reagents={{35562,1}}},{id=46688,name="Juicy Bear Burger",ko="맛있는 곰 갈빗살 버거",skill=275,rank="",reagents={{35562,1}}},{id=18245,name="Lobster Stew",ko="바닷가재 스튜",skill=300,rank="",reagents={{13888,1},{159,1}}},{id=18246,name="Mightfish Steak",ko="망둥어 스테이크",skill=300,rank="",reagents={{13893,1}}},{id=18247,name="Baked Salmon",ko="훈제 연어",skill=300,rank="",reagents={{13889,1}}},{id=22761,name="Runn Tum Tuber Surprise",ko="룬툼 줄기 별미",skill=300,rank="",reagents={{18255,1}}},{id=104237,name="Golden Carp Consomme",ko="황금 잉어탕",skill=300,rank="",reagents={{74866,2}}},{id=24801,name="Smoked Desert Dumplings",ko="훈제 사막 경단",skill=310,rank="",reagents={{20424,1}}},{id=33279,name="Buzzard Bites",ko="대머리수리 꼬치",skill=320,rank="",reagents={{27671,1}}},{id=33284,name="Ravager Dog",ko="칼날발톱 핫도그",skill=320,rank="",reagents={{27674,1}}},{id=33290,name="Blackened Trout",ko="송어 장작구이",skill=320,rank="",reagents={{27422,1}}},{id=33291,name="Feltail Delight",ko="지옥꼬리퉁돔 별미",skill=320,rank="",reagents={{27425,1}}},{id=36210,name="Clam Bar",ko="조개맛살",skill=320,rank="",reagents={{24477,2}}},{id=43758,name="Stormchops",ko="번개구이",skill=320,rank="",reagents={{27678,1},{13757,1}}},{id=43761,name="Broiled Bloodfin",ko="피지느러미 구이",skill=320,rank="",reagents={{33823,1}}},{id=25659,name="Dirge's Kickin' Chimaerok Chops",ko="더지의 기똥찬 키메로크 찹스테이크",skill=325,rank="",reagents={{9061,1},{8150,1},{21024,1}}},{id=45022,name="Hot Apple Cider",ko="따뜻한 사과맛 탄산수",skill=325,rank="",reagents={{34412,1},{17196,1},{17194,1}}},{id=33292,name="Blackened Sporefish",ko="포자물고기 장작구이",skill=330,rank="",reagents={{27429,1}}},{id=104297,name="Fish Cake",ko="어묵 완자",skill=330,rank="",reagents={{74866,2}}},{id=33286,name="Blackened Basilisk",ko="바실리스크 장작구이",skill=335,rank="",reagents={{27677,1}}},{id=42296,name="Stewed Trout",ko="송어 매운탕",skill=335,rank="",reagents={{27422,1}}},{id=43707,name="Skullfish Soup",ko="해골물고기 수프",skill=335,rank="",reagents={{33824,1}}},{id=43765,name="Spicy Hot Talbuk",ko="매콤한 양념 탈부크 구이",skill=335,rank="",reagents={{27682,1}}},{id=33293,name="Grilled Mudfish",ko="미꾸라지 구이",skill=340,rank="",reagents={{27435,1}}},{id=33294,name="Poached Bluefish",ko="삶은 게르치",skill=340,rank="",reagents={{27437,1}}},{id=33287,name="Roasted Clefthoof",ko="갈래발굽 숯불구이",skill=345,rank="",reagents={{27678,1}}},{id=33288,name="Warp Burger",ko="차원의 버거",skill=345,rank="",reagents={{27681,1}}},{id=33289,name="Talbuk Steak",ko="탈부크 스테이크",skill=345,rank="",reagents={{27682,1}}},{id=33295,name="Golden Fish Sticks",ko="황금 어묵",skill=345,rank="",reagents={{27438,1}}},{id=43772,name="Kibler's Bits",ko="키블러의 간식",skill=345,rank="",reagents={{27671,1}}},{id=45549,name="Mammoth Meal",ko="매머드 고기",skill=350,rank="",reagents={{34736,1}}},{id=45550,name="Shoveltusk Steak",ko="뾰족엄니 스테이크",skill=350,rank="",reagents={{43009,1}}},{id=45551,name="Worm Delight",ko="벌레 별미",skill=350,rank="",reagents={{43010,1}}},{id=45552,name="Roasted Worg",ko="검은늑대 숯불구이",skill=350,rank="",reagents={{43011,1}}},{id=45553,name="Rhino Dogs",ko="코뿔소 핫도그",skill=350,rank="",reagents={{43012,1}}},{id=45560,name="Smoked Rockfin",ko="훈제 바위지느러미",skill=350,rank="",reagents={{41803,1}}},{id=45561,name="Grilled Bonescale",ko="뼈비늘 퉁돔 구이",skill=350,rank="",reagents={{41808,1}}},{id=45562,name="Sauteed Goby",ko="살짝 데친 망둥이",skill=350,rank="",reagents={{41812,1}}},{id=45563,name="Grilled Sculpin",ko="둑중개 구이",skill=350,rank="",reagents={{41806,1}}},{id=45564,name="Smoked Salmon",ko="훈제 연어",skill=350,rank="",reagents={{41809,1}}},{id=45565,name="Poached Nettlefish",ko="삶은 해파리",skill=350,rank="",reagents={{41813,1}}},{id=45566,name="Pickled Fangtooth",ko="절인 송곳니 청어",skill=350,rank="",reagents={{41810,1}}},{id=45569,name="Baked Manta Ray",ko="쥐가오리 구이",skill=350,rank="",reagents={{41802,1}}},{id=57421,name="Northern Stew",ko="북극 스튜",skill=350,rank="",reagents={{43013,1}}},{id=58065,name="Dalaran Clam Chowder",ko="달라란 조개 수프",skill=350,rank="",reagents={{36782,2}}},{id=58512,name="Tasty Cupcake",ko="맛있는 컵케이크",skill=350,rank="",reagents={{30817,2},{43501,1}}},{id=58521,name="Last Week's Mammoth",ko="한 주 묵은 매머드 고기",skill=350,rank="",reagents={{34736,1}}},{id=58523,name="Bad Clams",ko="상한 조개",skill=350,rank="",reagents={{36782,1},{22577,1}}},{id=58525,name="Haunted Herring",ko="유령 청어",skill=350,rank="",reagents={{41810,1},{12808,1}}},{id=62350,name="Worg Tartare",ko="검은늑대 육회",skill=350,rank="",reagents={{43011,2},{43007,1}}},{id=38867,name="Mok'Nathal Shortribs",ko="모크나탈 갈비",skill=355,rank="",reagents={{31670,1}}},{id=38868,name="Crunchy Serpent",ko="바삭바삭 천둥매 튀김",skill=355,rank="",reagents={{31671,1}}},{id=124233,name="Blanched Needle Mushrooms",ko="데친 가시 버섯",skill=360,rank="",reagents={{85583,2}}},{id=33296,name="Spicy Crawdad",ko="매운 가재",skill=370,rank="",reagents={{27439,1}}},{id=42302,name="Fisherman's Feast",ko="낚시꾼의 별미",skill=375,rank="",reagents={{27515,1}}},{id=42305,name="Hot Buttered Trout",ko="송어 버터 구이",skill=375,rank="",reagents={{27516,1}}},{id=45554,name="Great Feast",ko="연회용 통구이",skill=375,rank="",reagents={{34736,1},{43009,1},{43010,1},{43013,2}}},{id=53056,name="Kungaloosh",ko="과일동동 맛나주",skill=375,rank="",reagents={{35949,2},{35948,1}}},{id=124229,name="Red Bean Bun",ko="호빵",skill=390,rank="",reagents={{85585,1}}},{id=64358,name="Black Jelly",ko="검은 젤리",skill=400,rank="",reagents={{41805,3}}},{id=62045,name="Slow-Roasted Turkey",ko="서서히 구운 칠면조",skill=405,rank="",reagents={{44834,1},{44853,2},{44835,1}}},{id=66037,name="Slow-Roasted Turkey",ko="서서히 구운 칠면조",skill=405,rank="",reagents={{44834,1},{44853,2},{44835,1}}},{id=124234,name="Skewered Peanut Chicken",ko="땅콩 닭꼬치",skill=420,rank="",reagents={{74659,1}}},{id=45555,name="Mega Mammoth Meal",ko="커다란 매머드 고기",skill=425,rank="",reagents={{34736,2},{43007,1}}},{id=45556,name="Tender Shoveltusk Steak",ko="부드러운 뾰족엄니 스테이크",skill=425,rank="",reagents={{43009,2},{43007,1}}},{id=45557,name="Spiced Worm Burger",ko="매콤한 벌레 햄버거",skill=425,rank="",reagents={{43010,2},{43007,1}}},{id=45558,name="Very Burnt Worg",ko="탄 검은늑대 고기",skill=425,rank="",reagents={{43011,1},{43007,1}}},{id=45559,name="Mighty Rhino Dogs",ko="커다란 코뿔소 핫도그",skill=425,rank="",reagents={{43012,2},{43007,1}}},{id=45567,name="Poached Northern Sculpin",ko="삶은 북해 둑중개",skill=425,rank="",reagents={{41806,1},{43007,1}}},{id=45568,name="Firecracker Salmon",ko="연어 숯불구이",skill=425,rank="",reagents={{41809,1},{43007,1}}},{id=45570,name="Imperial Manta Steak",ko="황제 쥐가오리 스테이크",skill=425,rank="",reagents={{41802,1},{43007,1}}},{id=45571,name="Spicy Blue Nettlefish",ko="매콤한 청해파리",skill=425,rank="",reagents={{41813,1},{43007,1}}},{id=57433,name="Spicy Fried Herring",ko="매콤한 청어 튀김",skill=425,rank="",reagents={{41810,1},{43007,1}}},{id=57434,name="Rhinolicious Wormsteak",ko="코뿔소진미 벌레 스테이크",skill=425,rank="",reagents={{43010,1},{43012,1},{43007,1}}},{id=57435,name="Critter Bites",ko="동물 먹이",skill=425,rank="",reagents={{43013,2},{43007,1}}},{id=57436,name="Hearty Rhino",ko="영양가 높은 코뿔소 고기",skill=425,rank="",reagents={{43012,1},{43007,1}}},{id=57437,name="Snapper Extreme",ko="퉁돔 순살 구이",skill=425,rank="",reagents={{41808,3},{43007,1}}},{id=57438,name="Blackened Worg Steak",ko="검은늑대 스테이크",skill=425,rank="",reagents={{43011,1},{43007,1}}},{id=57439,name="Cuttlesteak",ko="오징어 스테이크",skill=425,rank="",reagents={{41801,1},{43007,1}}},{id=57440,name="Spiced Mammoth Treats",ko="매콤한 매머드고기 요리",skill=425,rank="",reagents={{34736,1},{43007,1}}},{id=57441,name="Blackened Dragonfin",ko="용지느러미 장작구이",skill=425,rank="",reagents={{41807,1},{43007,1}}},{id=57442,name="Dragonfin Filet",ko="용지느러미 살코기 요리",skill=425,rank="",reagents={{41807,1},{43007,1}}},{id=57443,name="Tracker Snacks",ko="추적자 과자",skill=425,rank="",reagents={{43009,1},{43007,1}}},{id=88015,name="Darkbrew Lager",ko="다크브루 맥주",skill=430,rank="",reagents={{2596,2},{2595,1}}},{id=58527,name="Gigantic Feast",ko="대연회용 통구이",skill=435,rank="",reagents={{41800,2},{34736,2},{41803,2},{43007,1}}},{id=58528,name="Small Feast",ko="소연회용 통구이",skill=435,rank="",reagents={{41813,2},{43012,2},{41809,2},{43007,1}}},{id=88017,name="Feathered Lure",ko="깃털장식 미끼",skill=440,rank="",reagents={{62785,1}}},{id=88006,name="Blackened Surprise",ko="검은 별미",skill=450,rank="",reagents={{62778,1}}},{id=124231,name="Green Curry Fish",ko="녹색 카레 생선구이",skill=450,rank="",reagents={{74851,1},{74866,2}}},{id=57423,name="Fish Feast",ko="생선 통구이",skill=455,rank="",reagents={{41806,2},{41809,2},{41813,2},{43007,1}}},{id=88022,name="Highland Spirits",ko="고원 독주",skill=455,rank="",reagents={{58265,1},{159,1}}},{id=88045,name="Starfire Espresso",ko="별빛섬광 쌍화차",skill=455,rank="",reagents={{62786,1},{159,1}}},{id=88012,name="Broiled Mountain Trout",ko="산악 송어 찌개",skill=465,rank="",reagents={{53063,1}}},{id=88024,name="Lavascale Fillet",ko="용암비늘 살꼬치",skill=465,rank="",reagents={{53068,1}}},{id=88028,name="Lightly Fried Lurker",ko="잠수어 볶음",skill=465,rank="",reagents={{53067,1}}},{id=88030,name="Lurker Lunch",ko="잠수어 도시락",skill=465,rank="",reagents={{53067,1}}},{id=88035,name="Salted Eye",ko="눈알 젓갈",skill=465,rank="",reagents={{62780,1}}},{id=88037,name="Seasoned Crab",ko="양념 게장",skill=465,rank="",reagents={{62779,1}}},{id=88047,name="Whitecrest Gumbo",ko="흰볏찜",skill=465,rank="",reagents={{62791,1}}},{id=124232,name="Peach Pie",ko="복숭아 파이",skill=480,rank="",reagents={{74660,2}}},{id=88018,name="Fish Fry",ko="생선전",skill=490,rank="",reagents={{53062,3}}},{id=88021,name="Hearty Seafood Soup",ko="푸짐한 해물탕",skill=490,rank="",reagents={{62791,1}}},{id=88033,name="Pickled Guppy",ko="송사리 절임",skill=490,rank="",reagents={{53064,1}}},{id=88046,name="Tender Baked Turtle",ko="부드러운 거북 구이",skill=490,rank="",reagents={{62781,1}}},{id=96133,name="Scalding Murglesnout",ko="보글보글 꼴록주둥이탕",skill=490,rank="",reagents={{53069,3}}},{id=124230,name="Tangy Yogurt",ko="톡 쏘는 요구르트",skill=495,rank="",reagents={{74852,1},{74660,1}}},{id=88013,name="Chocolate Cookie",ko="초콜릿 과자",skill=510,rank="",reagents={{30817,1},{62786,1}}},{id=125080,name="Pearl Milk Tea",ko="진주 우유차",skill=510,rank="",reagents={{74852,2}}},{id=88003,name="Baked Rockfish",ko="볼락 구이",skill=515,rank="",reagents={{53071,1}}},{id=88004,name="Basilisk Liverdog",ko="바실리스크 간 산적",skill=515,rank="",reagents={{62783,1}}},{id=88005,name="Beer-Basted Crocolisk",ko="맥주로 양념한 악어 꼬리",skill=515,rank="",reagents={{62784,1}}},{id=88014,name="Crocolisk Au Gratin",ko="노릇노릇 악어 구이",skill=515,rank="",reagents={{62784,1}}},{id=88016,name="Delicious Sagefish Tail",ko="맛깔나는 총명어 꼬리무침",skill=515,rank="",reagents={{53072,1}}},{id=88020,name="Grilled Dragon",ko="용 숯불구이",skill=515,rank="",reagents={{62782,1}}},{id=88025,name="Lavascale Minestrone",ko="용암비늘 채소국",skill=515,rank="",reagents={{53068,1}}},{id=88031,name="Mushroom Sauce Mudfish",ko="버섯 양념 추어탕",skill=515,rank="",reagents={{53066,1}}},{id=88034,name="Blackbelly Sushi",ko="검은배 초밥",skill=515,rank="",reagents={{53066,1}}},{id=88039,name="Severed Sagefish Head",ko="총명어 머리찜",skill=515,rank="",reagents={{53072,1}}},{id=88042,name="Skewered Eel",ko="장어 꼬치",skill=515,rank="",reagents={{53070,1}}},{id=125121,name="Wildfowl Ginseng Soup",ko="삼조탕",skill=520,rank="",reagents={{74845,1},{74839,1}}},{id=88011,name="Broiled Dragon Feast",ko="용봉탕 잔치",skill=525,rank="",reagents={{62782,3},{62785,2}}},{id=88019,name="Fortune Cookie",ko="행운 과자",skill=525,rank="",reagents={{30817,1},{60838,1}}},{id=88036,name="Seafood Magnifique Feast",ko="해산물 대잔치",skill=525,rank="",reagents={{53064,2},{53068,2},{53070,2}}},{id=88044,name="South Island Iced Tea",ko="남쪽 섬 냉차",skill=525,rank="",reagents={{58278,1},{159,1}}},{id=124029,name="Viseclaw Soup",ko="야물집게발 수프",skill=530,rank="",reagents={{85506,1}}},{id=124032,name="Krasarang Fritters",ko="크라사랑 모둠 튀김",skill=530,rank="",reagents={{74865,1}}},{id=125122,name="Rice Pudding",ko="쌀 푸딩",skill=530,rank="",reagents={{74851,1},{74852,1}}},{id=105190,name="Pandaren Banquet",ko="판다렌 잔칫상",skill=600,rank="",reagents={{74853,1},{74863,10},{74833,10},{74849,50}}},{id=105194,name="Great Pandaren Banquet",ko="푸짐한 판다렌 잔칫상",skill=600,rank="",reagents={{74853,1},{74863,20},{74833,20},{74849,100}}},{id=125120,name="Spicy Salmon",ko="매콤한 연어",skill=600,rank="",reagents={{74859,5},{74846,25},{74848,25},{74851,1}}},{id=125123,name="Spicy Vegetable Chips",ko="매콤한 야채 튀김",skill=600,rank="",reagents={{74847,25},{74849,25},{74841,25}}},{id=145308,name="Mango Ice",ko="얼음 망고",skill=600,rank="",reagents={}},{id=145038,name="Noodle Cart Kit",ko="국수 수레 준비물",skill=605,rank="",reagents={}},{id=145167,name="Grand Noodle Cart Kit",ko="특 국수 수레 준비물",skill=606,rank="",reagents={}},{id=145061,name="Deluxe Noodle Cart Kit",ko="곱빼기 국수 수레 준비물",skill=607,rank="",reagents={}},{id=145170,name="Grand Deluxe Noodle Cart Kit",ko="특 곱빼기 국수 수레 준비물",skill=610,rank="",reagents={}},{id=145062,name="Pandaren Treasure Noodle Cart Kit",ko="판다렌의 보물 국수 수레 준비물",skill=611,rank="",reagents={}},{id=145197,name="Grand Pandaren Treasure Noodle Cart Kit",ko="특 판다렌의 보물 국수 수레 준비물",skill=612,rank="",reagents={}}}},{id=186,name="Mining",ko="채광",icon="INTERFACE\\ICONS\\INV_PICK_02",tiers={{id=2575,step=1,cap=75,level=0},{id=2576,step=2,cap=150,level=0},{id=3564,step=3,cap=225,level=0},{id=10248,step=4,cap=300,level=0},{id=29354,step=5,cap=375,level=0},{id=50310,step=6,cap=450,level=0},{id=74517,step=7,cap=525,level=0},{id=102161,step=8,cap=600,level=0}},recipes={{id=2580,name="Find Minerals",ko="광물 찾기",skill=1,rank="",reagents={}},{id=2656,name="Smelting",ko="제련술",skill=1,rank="",reagents={}},{id=8388,name="Find Minerals",ko="광물 찾기",skill=1,rank="",reagents={}},{id=32606,name="Mining",ko="채광",skill=1,rank="",reagents={}},{id=2657,name="Smelt Copper",ko="구리 제련",skill=20,rank="",reagents={{2770,1}}},{id=3304,name="Smelt Tin",ko="주석 제련",skill=40,rank="",reagents={{2771,1}}},{id=2659,name="Smelt Bronze",ko="청동 제련",skill=50,rank="",reagents={{2840,1},{3576,1}}},{id=2658,name="Smelt Silver",ko="은 제련",skill=100,rank="",reagents={{2775,1}}},{id=3307,name="Smelt Iron",ko="철 제련",skill=100,rank="",reagents={{2772,1}}},{id=3569,name="Smelt Steel",ko="강철 제련",skill=125,rank="",reagents={{3575,1},{3857,1}}},{id=3308,name="Smelt Gold",ko="금 제련",skill=150,rank="",reagents={{2776,1}}},{id=10097,name="Smelt Mithril",ko="미스릴 제련",skill=150,rank="",reagents={{3858,1}}},{id=10098,name="Smelt Truesilver",ko="진은 제련",skill=200,rank="",reagents={{7911,1}}},{id=16153,name="Smelt Thorium",ko="토륨 제련",skill=200,rank="",reagents={{10620,1}}},{id=70524,name="Enchanted Thorium Bar",ko="마력 깃든 토륨 주괴",skill=250,rank="",reagents={{12359,1},{11176,3}}},{id=29356,name="Smelt Fel Iron",ko="지옥무쇠 제련",skill=275,rank="",reagents={{23424,2}}},{id=14891,name="Smelt Dark Iron",ko="검은무쇠 제련",skill=300,rank="",reagents={{11370,8}}},{id=35750,name="Earth Shatter",ko="대지의 근원을 티끌로",skill=300,rank="",reagents={{22452,1}}},{id=35751,name="Fire Sunder",ko="불의 근원을 티끌로",skill=300,rank="",reagents={{21884,1}}},{id=29358,name="Smelt Adamantite",ko="아다만타이트 제련",skill=325,rank="",reagents={{23425,2}}},{id=29360,name="Smelt Felsteel",ko="지옥강철 제련",skill=340,rank="",reagents={{23445,3},{23447,2}}},{id=22967,name="Smelt Enchanted Elementium",ko="마력 깃든 엘레멘티움 제련",skill=350,rank="",reagents={{18562,1},{12360,10},{17010,1},{18567,3}}},{id=29359,name="Smelt Eternium",ko="이터늄 제련",skill=350,rank="",reagents={{23427,2}}},{id=49252,name="Smelt Cobalt",ko="코발트 제련",skill=350,rank="",reagents={{36909,1}}},{id=46353,name="Smelt Hardened Khorium",ko="강화 코륨 제련",skill=375,rank="",reagents={{23449,3},{23573,1}}},{id=29361,name="Smelt Khorium",ko="코륨 제련",skill=385,rank="",reagents={{23426,2}}},{id=29686,name="Smelt Hardened Adamantite",ko="강화된 아다만타이트 제련",skill=385,rank="",reagents={{23446,10}}},{id=49258,name="Smelt Saronite",ko="사로나이트 제련",skill=400,rank="",reagents={{36912,2}}},{id=84038,name="Smelt Obsidium",ko="흑요암 제련",skill=400,rank="",reagents={{53038,2}}},{id=55208,name="Smelt Titansteel",ko="티탄강철 제련",skill=450,rank="",reagents={{41163,3},{36860,1},{35624,1},{35627,1}}},{id=55211,name="Smelt Titanium",ko="티타늄 제련",skill=450,rank="",reagents={{36910,2}}},{id=74530,name="Smelt Elementium",ko="엘레멘티움 제련",skill=450,rank="",reagents={{52185,2}}},{id=74537,name="Smelt Hardened Elementium",ko="강화 엘레멘티움 제련",skill=475,rank="",reagents={{52186,10},{52327,4}}},{id=102165,name="Smelt Ghost Iron",ko="유령무쇠 제련",skill=475,rank="",reagents={{72092,2}}},{id=74529,name="Smelt Pyrite",ko="황철석 제련",skill=525,rank="",reagents={{52183,2}}},{id=102167,name="Smelt Trillium",ko="트릴리움 제련",skill=600,rank="",reagents={{72094,2},{72103,2}}}}},{id=197,name="Tailoring",ko="재봉술",icon="INTERFACE\\ICONS\\TRADE_TAILORING",tiers={{id=3908,step=1,cap=75,level=0},{id=3909,step=2,cap=150,level=0},{id=3910,step=3,cap=225,level=0},{id=12180,step=4,cap=300,level=0},{id=26790,step=5,cap=375,level=0},{id=51309,step=6,cap=450,level=0},{id=75156,step=7,cap=525,level=0},{id=110426,step=8,cap=600,level=0}},recipes={{id=55642,name="Lightweave Embroidery",ko="빛매듭 자수",skill=1,rank="",reagents={{38426,1}}},{id=55769,name="Darkglow Embroidery",ko="Darkglow Embroidery",skill=1,rank="",reagents={{38426,1}}},{id=55777,name="Swordguard Embroidery",ko="Swordguard Embroidery",skill=1,rank="",reagents={{38426,1}}},{id=56034,name="Master's Spellthread",ko="지배자의 마법실타래",skill=1,rank="",reagents={{38426,1}}},{id=56039,name="Sanctified Spellthread",ko="축성의 마법실타래",skill=1,rank="",reagents={{38426,1}}},{id=59390,name="Northern Cloth Scavenging",ko="Northern Cloth Scavenging",skill=1,rank="",reagents={}},{id=75154,name="Master's Spellthread",ko="지배자의 마법실타래",skill=1,rank="",reagents={{38426,2}}},{id=75155,name="Sanctified Spellthread",ko="축성의 마법실타래",skill=1,rank="",reagents={{38426,2}}},{id=75172,name="Lightweave Embroidery",ko="빛매듭 자수",skill=1,rank="",reagents={{38426,2}}},{id=75175,name="Darkglow Embroidery",ko="Darkglow Embroidery",skill=1,rank="",reagents={{38426,2}}},{id=75178,name="Swordguard Embroidery",ko="Swordguard Embroidery",skill=1,rank="",reagents={{38426,2}}},{id=125481,name="Lightweave Embroidery",ko="빛매듭 자수",skill=1,rank="",reagents={{38426,3}}},{id=125482,name="Darkglow Embroidery",ko="Darkglow Embroidery",skill=1,rank="",reagents={{38426,3}}},{id=125483,name="Swordguard Embroidery",ko="Swordguard Embroidery",skill=1,rank="",reagents={{38426,3}}},{id=125496,name="Master's Spellthread",ko="지배자의 마법실타래",skill=1,rank="",reagents={{38426,3}}},{id=125497,name="Sanctified Spellthread",ko="축성의 마법실타래",skill=1,rank="",reagents={{38426,3}}},{id=2963,name="Bolt of Linen Cloth",ko="리넨 두루마리",skill=25,rank="",reagents={{2589,2}}},{id=2387,name="Linen Cloak",ko="리넨 망토",skill=35,rank="",reagents={{2996,1},{2320,1}}},{id=2393,name="White Linen Shirt",ko="흰색 리넨 셔츠",skill=35,rank="",reagents={{2996,1},{2320,1},{2324,1}}},{id=3915,name="Brown Linen Shirt",ko="갈색 리넨 셔츠",skill=35,rank="",reagents={{2996,1},{2320,1}}},{id=12044,name="Simple Linen Pants",ko="수수한 리넨 바지",skill=35,rank="",reagents={{2996,1},{2320,1}}},{id=2385,name="Brown Linen Vest",ko="갈색 리넨 조끼",skill=45,rank="",reagents={{2996,1},{2320,1}}},{id=8776,name="Linen Belt",ko="리넨 허리띠",skill=50,rank="",reagents={{2996,1},{2320,1}}},{id=12045,name="Simple Linen Boots",ko="수수한 리넨 장화",skill=50,rank="",reagents={{2996,2},{2318,1},{2320,1}}},{id=3914,name="Brown Linen Pants",ko="갈색 리넨 바지",skill=55,rank="",reagents={{2996,2},{2320,1}}},{id=7623,name="Brown Linen Robe",ko="갈색 리넨 로브",skill=55,rank="",reagents={{2996,3},{2320,1}}},{id=7624,name="White Linen Robe",ko="흰색 리넨 로브",skill=55,rank="",reagents={{2996,3},{2320,1},{2324,1}}},{id=3840,name="Heavy Linen Gloves",ko="질긴 리넨 장갑",skill=60,rank="",reagents={{2996,2},{2320,1}}},{id=2389,name="Red Linen Robe",ko="붉은색 리넨 로브",skill=65,rank="",reagents={{2996,3},{2320,2},{2604,2}}},{id=2392,name="Red Linen Shirt",ko="붉은색 리넨 셔츠",skill=65,rank="",reagents={{2996,2},{2320,1},{2604,1}}},{id=2394,name="Blue Linen Shirt",ko="파란색 리넨 셔츠",skill=65,rank="",reagents={{2996,2},{2320,1},{6260,1}}},{id=8465,name="Simple Dress",ko="수수한 드레스",skill=65,rank="",reagents={{2996,2},{2320,1},{6260,1},{2324,1}}},{id=3755,name="Linen Bag",ko="리넨 가방",skill=70,rank="",reagents={{2996,3},{2320,3}}},{id=7629,name="Red Linen Vest",ko="붉은색 리넨 조끼",skill=80,rank="",reagents={{2996,3},{2320,1},{2604,1}}},{id=7630,name="Blue Linen Vest",ko="파란색 리넨 조끼",skill=80,rank="",reagents={{2996,3},{2320,1},{6260,1}}},{id=2397,name="Reinforced Linen Cape",ko="질긴 리넨 단망토",skill=85,rank="",reagents={{2996,2},{2320,3}}},{id=3841,name="Green Linen Bracers",ko="녹색 리넨 팔보호구",skill=85,rank="",reagents={{2996,3},{2320,2},{2605,1}}},{id=2386,name="Linen Boots",ko="리넨 장화",skill=90,rank="",reagents={{2996,3},{2320,1},{2318,1}}},{id=2964,name="Bolt of Woolen Cloth",ko="양모 두루마리",skill=90,rank="",reagents={{2592,3}}},{id=2395,name="Barbaric Linen Vest",ko="야만전사의 리넨 조끼",skill=95,rank="",reagents={{2996,4},{2318,1},{2321,1}}},{id=2396,name="Green Linen Shirt",ko="녹색 리넨 셔츠",skill=95,rank="",reagents={{2996,3},{2321,1},{2605,1}}},{id=3842,name="Handstitched Linen Britches",ko="손바느질한 리넨 무릎바지",skill=95,rank="",reagents={{2996,4},{2321,2}}},{id=6686,name="Red Linen Bag",ko="빨간 리넨 가방",skill=95,rank="",reagents={{2996,4},{2321,1},{2604,1}}},{id=7633,name="Blue Linen Robe",ko="파란색 리넨 로브",skill=95,rank="",reagents={{2996,4},{2320,2},{6260,2}}},{id=2402,name="Woolen Cape",ko="양모 단망토",skill=100,rank="",reagents={{2997,1},{2321,1}}},{id=12046,name="Simple Kilt",ko="수수한 킬트",skill=100,rank="",reagents={{2996,4},{2321,1}}},{id=3757,name="Woolen Bag",ko="양모 자루",skill=105,rank="",reagents={{2997,3},{2321,1}}},{id=3845,name="Soft-soled Linen Boots",ko="부드러운 리넨 장화",skill=105,rank="",reagents={{2996,5},{2318,2},{2321,1}}},{id=2399,name="Green Woolen Vest",ko="녹색 양모 조끼",skill=110,rank="",reagents={{2997,2},{2321,2},{2605,1}}},{id=2406,name="Gray Woolen Shirt",ko="회색 양모 셔츠",skill=110,rank="",reagents={{2997,2},{2321,1},{4340,1}}},{id=3843,name="Heavy Woolen Gloves",ko="두꺼운 양모 장갑",skill=110,rank="",reagents={{2997,3},{2321,1}}},{id=6521,name="Pearl-clasped Cloak",ko="진주장식 망토",skill=115,rank="",reagents={{2997,3},{2321,2},{5498,1}}},{id=7636,name="Green Woolen Robe",ko="녹색 양모 로브",skill=115,rank="",reagents={{2997,3},{2321,2},{2605,1}}},{id=2401,name="Woolen Boots",ko="양모 장화",skill=120,rank="",reagents={{2997,4},{2321,2},{2318,2}}},{id=3758,name="Green Woolen Bag",ko="녹색 양모 자루",skill=120,rank="",reagents={{2997,4},{2605,1},{2321,1}}},{id=3847,name="Red Woolen Boots",ko="붉은색 양모 장화",skill=120,rank="",reagents={{2997,4},{2318,2},{2321,1},{2604,2}}},{id=3844,name="Heavy Woolen Cloak",ko="두꺼운 양모 망토",skill=125,rank="",reagents={{2997,3},{2321,2},{5498,2}}},{id=7639,name="Blue Overalls",ko="파란색 작업복",skill=125,rank="",reagents={{2997,4},{2321,2},{6260,2}}},{id=2403,name="Gray Woolen Robe",ko="회색 양모 로브",skill=130,rank="",reagents={{2997,4},{2321,3},{4340,1}}},{id=3839,name="Bolt of Silk Cloth",ko="비단 두루마리",skill=135,rank="",reagents={{4306,4}}},{id=3848,name="Double-stitched Woolen Shoulders",ko="이중 양모 어깨보호구",skill=135,rank="",reagents={{2997,3},{2321,2}}},{id=3850,name="Heavy Woolen Pants",ko="질긴 양모 바지",skill=135,rank="",reagents={{2997,5},{2321,4}}},{id=3866,name="Stylish Red Shirt",ko="세련된 붉은색 셔츠",skill=135,rank="",reagents={{2997,3},{2604,2},{2321,1}}},{id=8467,name="White Woolen Dress",ko="흰색 양모 드레스",skill=135,rank="",reagents={{2997,3},{2324,4},{2321,1}}},{id=6688,name="Red Woolen Bag",ko="붉은색 양모 자루",skill=140,rank="",reagents={{2997,4},{2604,1},{2321,1}}},{id=7643,name="Greater Adept's Robe",ko="상급사제용 로브",skill=140,rank="",reagents={{2997,5},{2321,3},{2604,3}}},{id=3849,name="Reinforced Woolen Shoulders",ko="질긴 양모 어깨보호구",skill=145,rank="",reagents={{2997,6},{2319,2},{2321,2}}},{id=3869,name="Bright Yellow Shirt",ko="밝은 노란색 셔츠",skill=145,rank="",reagents={{4305,1},{4341,1},{2321,1}}},{id=7892,name="Stylish Blue Shirt",ko="세련된 파란색 셔츠",skill=145,rank="",reagents={{2997,4},{6260,2},{4340,1},{2321,1}}},{id=7893,name="Stylish Green Shirt",ko="세련된 녹색 셔츠",skill=145,rank="",reagents={{2997,4},{2605,2},{4340,1},{2321,1}}},{id=12047,name="Colorful Kilt",ko="알록달록한 킬트",skill=145,rank="",reagents={{2997,5},{2604,3},{2321,1}}},{id=3851,name="Phoenix Pants",ko="불사조 바지",skill=150,rank="",reagents={{2997,6},{5500,1},{2321,3}}},{id=3852,name="Gloves of Meditation",ko="명상의 장갑",skill=150,rank="",reagents={{2997,4},{2321,3},{3383,1}}},{id=3855,name="Spidersilk Boots",ko="거미줄 장화",skill=150,rank="",reagents={{4305,2},{2319,4},{3182,4},{5500,2}}},{id=3868,name="Phoenix Gloves",ko="불사조 장갑",skill=150,rank="",reagents={{2997,4},{5500,1},{2321,4},{2324,2}}},{id=63742,name="Spidersilk Drape",ko="거미줄 덧옷",skill=150,rank="",reagents={{4305,3},{3182,6},{2321,2}}},{id=6690,name="Lesser Wizard's Robe",ko="수습마술사 로브",skill=155,rank="",reagents={{4305,2},{2321,2},{3182,2}}},{id=8760,name="Azure Silk Hood",ko="감청색 비단 두건",skill=155,rank="",reagents={{4305,2},{6260,2},{2321,1}}},{id=3856,name="Spider Silk Slippers",ko="거미줄 끌신",skill=160,rank="",reagents={{4305,3},{3182,1},{2321,2}}},{id=8758,name="Azure Silk Pants",ko="감청색 비단 바지",skill=160,rank="",reagents={{4305,4},{6260,2},{2321,3}}},{id=8778,name="Boots of Darkness",ko="암흑의 장화",skill=160,rank="",reagents={{4305,3},{2319,2},{6048,1},{2321,2}}},{id=3854,name="Azure Silk Gloves",ko="감청색 비단 장갑",skill=165,rank="",reagents={{4305,3},{4234,2},{6260,2},{2321,2}}},{id=3870,name="Dark Silk Shirt",ko="암색 비단 셔츠",skill=165,rank="",reagents={{4305,2},{4340,2},{2321,1}}},{id=8780,name="Hands of Darkness",ko="암흑의 장갑",skill=165,rank="",reagents={{4305,3},{4234,2},{6048,2},{2321,2}}},{id=3813,name="Small Silk Pack",ko="작은 비단 배낭",skill=170,rank="",reagents={{4305,3},{4234,2},{2321,3}}},{id=3859,name="Azure Silk Vest",ko="감청색 비단 조끼",skill=170,rank="",reagents={{4305,5},{6260,4}}},{id=6692,name="Robes of Arcana",ko="아카나의 로브",skill=170,rank="",reagents={{4305,4},{2321,2},{3182,2}}},{id=8483,name="White Swashbuckler's Shirt",ko="흰색 모험가 셔츠",skill=170,rank="",reagents={{4305,3},{2324,2},{4291,1}}},{id=8762,name="Silk Headband",ko="비단 머리띠",skill=170,rank="",reagents={{4305,3},{2321,2}}},{id=8782,name="Truefaith Gloves",ko="신앙의 장갑",skill=170,rank="",reagents={{4305,3},{4234,2},{929,4},{2321,1}}},{id=3865,name="Bolt of Mageweave",ko="마법 두루마리",skill=180,rank="",reagents={{4338,4}}},{id=3871,name="Formal White Shirt",ko="흰색 정장 셔츠",skill=180,rank="",reagents={{4305,3},{2324,2},{2321,1}}},{id=3857,name="Enchanter's Cowl",ko="마술사의 수도두건",skill=185,rank="",reagents={{4305,3},{2321,2},{4337,2}}},{id=8489,name="Red Swashbuckler's Shirt",ko="붉은색 모험가 셔츠",skill=185,rank="",reagents={{4305,3},{2604,2},{4291,1}}},{id=8784,name="Green Silk Armor",ko="녹색 비단 갑옷",skill=185,rank="",reagents={{4305,5},{2605,2},{4291,1}}},{id=3858,name="Shadow Hood",ko="그림자 두건",skill=190,rank="",reagents={{4305,4},{4291,1},{3824,1}}},{id=8764,name="Earthen Vest",ko="대지의 조끼",skill=190,rank="",reagents={{4305,3},{7067,1},{2321,2}}},{id=3860,name="Boots of the Enchanter",ko="마법부여사의 장화",skill=195,rank="",reagents={{4305,4},{4291,1},{4337,2}}},{id=3872,name="Rich Purple Silk Shirt",ko="진보라색 비단 셔츠",skill=195,rank="",reagents={{4305,4},{4342,1},{4291,1}}},{id=6693,name="Green Silk Pack",ko="녹색 비단 배낭",skill=195,rank="",reagents={{4305,4},{4234,3},{2321,3},{2605,1}}},{id=8766,name="Azure Silk Belt",ko="감청색 비단 허리띠",skill=195,rank="",reagents={{4305,4},{7070,1},{6260,2},{2321,2},{7071,1}}},{id=8772,name="Crimson Silk Belt",ko="심홍색 비단 허리띠",skill=195,rank="",reagents={{4305,4},{7071,1},{2604,2},{4291,1}}},{id=8786,name="Azure Silk Cloak",ko="감청색 비단 망토",skill=195,rank="",reagents={{4305,3},{6260,2},{2321,2}}},{id=3863,name="Spider Belt",ko="거미줄 허리띠",skill=200,rank="",reagents={{4305,4},{4337,2},{7071,1}}},{id=8774,name="Green Silken Shoulders",ko="녹색 비단 어깨보호구",skill=200,rank="",reagents={{4305,5},{4291,2}}},{id=8789,name="Crimson Silk Cloak",ko="심홍색 비단 망토",skill=200,rank="",reagents={{4305,5},{2604,2},{6371,2},{4291,1}}},{id=21945,name="Green Holiday Shirt",ko="녹색 축제일 셔츠",skill=200,rank="",reagents={{4305,5},{2605,4},{4291,1}}},{id=3861,name="Long Silken Cloak",ko="긴 비단 망토",skill=205,rank="",reagents={{4305,4},{3827,1},{4291,1}}},{id=6695,name="Black Silk Pack",ko="검은색 비단 배낭",skill=205,rank="",reagents={{4305,5},{2325,1},{2321,4}}},{id=8791,name="Crimson Silk Vest",ko="심홍색 비단 조끼",skill=205,rank="",reagents={{4305,4},{2604,2},{2321,2}}},{id=3873,name="Black Swashbuckler's Shirt",ko="검은색 모험가 셔츠",skill=210,rank="",reagents={{4305,5},{2325,1},{4291,1}}},{id=8770,name="Robe of Power",ko="마력의 로브",skill=210,rank="",reagents={{4339,2},{7067,2},{7070,2},{7068,2},{7069,2},{4291,2}}},{id=8793,name="Crimson Silk Shoulders",ko="심홍색 비단 어깨보호구",skill=210,rank="",reagents={{4305,5},{6371,2},{2604,2},{4291,2}}},{id=8795,name="Azure Shoulders",ko="감청색 어깨보호구",skill=210,rank="",reagents={{4305,6},{7072,2},{6260,2},{4291,2}}},{id=8797,name="Earthen Silk Belt",ko="대지의 비단 허리띠",skill=215,rank="",reagents={{4305,5},{7067,4},{4234,4},{7071,1},{4291,2}}},{id=8799,name="Crimson Silk Pantaloons",ko="심홍색 비단 통바지",skill=215,rank="",reagents={{4305,4},{2604,2},{4291,2}}},{id=3862,name="Icy Cloak",ko="얼음 망토",skill=220,rank="",reagents={{4339,3},{4291,2},{3829,1},{4337,2}}},{id=3864,name="Star Belt",ko="별장식 허리띠",skill=220,rank="",reagents={{4339,4},{4234,4},{3864,1},{7071,1},{4291,1}}},{id=8802,name="Crimson Silk Robe",ko="심홍색 비단 로브",skill=220,rank="",reagents={{4305,8},{7068,4},{3827,2},{2604,4},{4291,1}}},{id=12048,name="Black Mageweave Vest",ko="검은 마법매듭 조끼",skill=220,rank="",reagents={{4339,2},{4291,3}}},{id=12049,name="Black Mageweave Leggings",ko="검은 마법매듭 다리보호구",skill=220,rank="",reagents={{4339,2},{4291,3}}},{id=12059,name="White Bandit Mask",ko="하얀 산적 복면",skill=220,rank="",reagents={{4339,1},{2324,1},{8343,1}}},{id=12061,name="Orange Mageweave Shirt",ko="주황색 마법매듭 셔츠",skill=220,rank="",reagents={{4339,1},{6261,1},{8343,1}}},{id=8804,name="Crimson Silk Gloves",ko="심홍색 비단 장갑",skill=225,rank="",reagents={{4305,6},{7068,2},{6371,2},{4304,2},{2604,4},{4291,2}}},{id=12050,name="Black Mageweave Robe",ko="검은 마법매듭 로브",skill=225,rank="",reagents={{4339,3},{8343,1}}},{id=12052,name="Shadoweave Pants",ko="그림자매듭 바지",skill=225,rank="",reagents={{4339,3},{10285,2},{8343,1}}},{id=12064,name="Orange Martial Shirt",ko="주황색 무도복",skill=225,rank="",reagents={{4339,2},{6261,2},{8343,1}}},{id=12053,name="Black Mageweave Gloves",ko="검은 마법매듭 장갑",skill=230,rank="",reagents={{4339,2},{8343,2}}},{id=12055,name="Shadoweave Robe",ko="그림자매듭 로브",skill=230,rank="",reagents={{4339,3},{10285,2},{8343,1}}},{id=12056,name="Red Mageweave Vest",ko="붉은 마법매듭 조끼",skill=230,rank="",reagents={{4339,3},{2604,2},{8343,1}}},{id=12060,name="Red Mageweave Pants",ko="붉은 마법매듭 바지",skill=230,rank="",reagents={{4339,3},{2604,2},{8343,1}}},{id=12062,name="Stormcloth Pants",ko="폭풍매듭 바지",skill=235,rank="",reagents={{4339,4},{7079,2},{8343,2}}},{id=12063,name="Stormcloth Gloves",ko="폭풍매듭 장갑",skill=235,rank="",reagents={{4339,3},{7079,2},{8343,2}}},{id=12075,name="Lavender Mageweave Shirt",ko="연보라색 마법매듭 셔츠",skill=235,rank="",reagents={{4339,2},{4342,2},{8343,2}}},{id=12065,name="Mageweave Bag",ko="마법매듭 가방",skill=240,rank="",reagents={{4339,4},{4291,2}}},{id=12066,name="Red Mageweave Gloves",ko="붉은 마법매듭 장갑",skill=240,rank="",reagents={{4339,3},{2604,2},{8343,2}}},{id=12067,name="Dreamweave Gloves",ko="꿈매듭 장갑",skill=240,rank="",reagents={{4339,4},{8153,4},{10286,2},{8343,2}}},{id=12068,name="Stormcloth Vest",ko="폭풍매듭 조끼",skill=240,rank="",reagents={{4339,5},{7079,3},{8343,2}}},{id=12069,name="Cindercloth Robe",ko="숯매듭 로브",skill=240,rank="",reagents={{4339,5},{7077,2},{8343,2}}},{id=12070,name="Dreamweave Vest",ko="꿈매듭 조끼",skill=240,rank="",reagents={{4339,6},{8153,6},{10286,2},{8343,2}}},{id=12071,name="Shadoweave Gloves",ko="그림자매듭 장갑",skill=240,rank="",reagents={{4339,5},{10285,5},{8343,2}}},{id=12077,name="Simple Black Dress",ko="수수한 검은색 드레스",skill=240,rank="",reagents={{4339,3},{2325,1},{8343,1},{2324,1}}},{id=12080,name="Pink Mageweave Shirt",ko="분홍색 마법매듭 셔츠",skill=240,rank="",reagents={{4339,3},{10290,1},{8343,1}}},{id=27658,name="Enchanted Mageweave Pouch",ko="마력 깃든 마법매듭 가방",skill=240,rank="",reagents={{4339,4},{11137,4},{8343,2}}},{id=12072,name="Black Mageweave Headband",ko="검은 마법매듭 머리띠",skill=245,rank="",reagents={{4339,3},{8343,2}}},{id=12073,name="Black Mageweave Boots",ko="검은 마법매듭 장화",skill=245,rank="",reagents={{4339,3},{8343,2},{4304,2}}},{id=12074,name="Black Mageweave Shoulders",ko="검은 마법매듭 어깨보호구",skill=245,rank="",reagents={{4339,3},{8343,2}}},{id=12085,name="Tuxedo Shirt",ko="턱시도 셔츠",skill=245,rank="",reagents={{4339,4},{8343,2}}},{id=12076,name="Shadoweave Shoulders",ko="그림자매듭 어깨보호구",skill=250,rank="",reagents={{4339,5},{10285,4},{8343,2}}},{id=12078,name="Red Mageweave Shoulders",ko="붉은 마법매듭 어깨보호구",skill=250,rank="",reagents={{4339,4},{2604,2},{8343,3}}},{id=12079,name="Red Mageweave Bag",ko="빨간색 마법매듭 가방",skill=250,rank="",reagents={{4339,4},{2604,2},{8343,2}}},{id=12089,name="Tuxedo Pants",ko="턱시도 바지",skill=250,rank="",reagents={{4339,4},{8343,3}}},{id=44950,name="Green Winter Clothes",ko="초록색 겨울 의복",skill=250,rank="",reagents={{14048,4},{2997,1},{2605,2},{14341,1}}},{id=44958,name="Red Winter Clothes",ko="붉은색 겨울 의복",skill=250,rank="",reagents={{14048,4},{2997,1},{2604,2},{14341,1}}},{id=50647,name="Haliscan Pantaloons",ko="악사의 통바지",skill=250,rank="",reagents={{4339,4},{8343,3},{2325,3}}},{id=12081,name="Admiral's Hat",ko="함장 모자",skill=255,rank="",reagents={{4339,5},{8343,2}}},{id=12082,name="Shadoweave Boots",ko="그림자매듭 장화",skill=255,rank="",reagents={{4339,6},{10285,6},{8343,3},{4304,2}}},{id=12083,name="Stormcloth Headband",ko="폭풍매듭 머리띠",skill=255,rank="",reagents={{4339,4},{7079,4},{8343,2}}},{id=12084,name="Red Mageweave Headband",ko="붉은 마법매듭 머리띠",skill=255,rank="",reagents={{4339,4},{2604,2},{8343,2}}},{id=12091,name="White Wedding Dress",ko="하얀 웨딩드레스",skill=255,rank="",reagents={{4339,5},{8343,3},{2324,1}}},{id=18401,name="Bolt of Runecloth",ko="룬무늬 두루마리",skill=255,rank="",reagents={{14047,4}}},{id=49677,name="Dress Shoes",ko="드레스 신발",skill=255,rank="",reagents={{4339,4},{4304,2}}},{id=12086,name="Shadoweave Mask",ko="그림자매듭 복면",skill=260,rank="",reagents={{4339,2},{10285,8},{8343,2}}},{id=12087,name="Stormcloth Shoulders",ko="폭풍매듭 어깨보호구",skill=260,rank="",reagents={{4339,5},{7079,6},{8343,3}}},{id=12088,name="Cindercloth Boots",ko="숯매듭 장화",skill=260,rank="",reagents={{4339,5},{8343,3}}},{id=12090,name="Stormcloth Boots",ko="폭풍매듭 장화",skill=265,rank="",reagents={{4339,6},{7079,6},{8343,3},{4304,2}}},{id=12092,name="Dreamweave Circlet",ko="꿈매듭 머리장식",skill=265,rank="",reagents={{4339,8},{8153,4},{10286,2},{8343,3},{6037,1},{1529,1}}},{id=12093,name="Tuxedo Jacket",ko="턱시도 재킷",skill=265,rank="",reagents={{4339,5},{8343,3}}},{id=26403,name="Festival Dress",ko="축제 드레스",skill=265,rank="",reagents={{14048,4},{4625,2},{2604,2},{14341,1}}},{id=26407,name="Festival Suit",ko="축제 의상",skill=265,rank="",reagents={{14048,4},{4625,2},{2604,2},{14341,1}}},{id=50644,name="Haliscan Jacket",ko="악사의 재킷",skill=265,rank="",reagents={{4339,5},{2325,2},{2604,1},{8343,3}}},{id=18402,name="Runecloth Belt",ko="룬무늬 허리띠",skill=270,rank="",reagents={{14048,3},{14341,1}}},{id=18403,name="Frostweave Tunic",ko="서리매듭 튜닉",skill=270,rank="",reagents={{14048,5},{6260,2},{14341,1}}},{id=18404,name="Frostweave Robe",ko="서리매듭 로브",skill=270,rank="",reagents={{14048,5},{7079,2},{14341,1}}},{id=18405,name="Runecloth Bag",ko="룬무늬 가방",skill=275,rank="",reagents={{14048,5},{8170,2},{14341,1}}},{id=18406,name="Runecloth Robe",ko="룬무늬 로브",skill=275,rank="",reagents={{14048,5},{14227,1},{14341,1}}},{id=18407,name="Runecloth Tunic",ko="룬무늬 튜닉",skill=275,rank="",reagents={{14048,5},{14227,1},{14341,1}}},{id=18408,name="Cindercloth Vest",ko="숯매듭 조끼",skill=275,rank="",reagents={{14048,5},{7077,2},{14341,1}}},{id=26085,name="Soul Pouch",ko="영혼의 주머니",skill=275,rank="",reagents={{14048,6},{8170,4},{7972,2},{14341,1}}},{id=18409,name="Runecloth Cloak",ko="룬무늬 망토",skill=280,rank="",reagents={{14048,4},{14227,1}}},{id=18410,name="Ghostweave Belt",ko="유령매듭 허리띠",skill=280,rank="",reagents={{14048,2},{9210,2}}},{id=18411,name="Frostweave Gloves",ko="서리매듭 장갑",skill=280,rank="",reagents={{14048,5},{6260,2},{14341,1}}},{id=18412,name="Cindercloth Gloves",ko="숯매듭 장갑",skill=285,rank="",reagents={{14048,4},{7077,2},{14341,1}}},{id=18413,name="Ghostweave Gloves",ko="유령매듭 장갑",skill=285,rank="",reagents={{14048,2},{9210,2}}},{id=18414,name="Brightcloth Robe",ko="빛매듭 로브",skill=285,rank="",reagents={{14048,4},{3577,2}}},{id=18415,name="Brightcloth Gloves",ko="빛매듭 장갑",skill=285,rank="",reagents={{14048,4},{3577,2}}},{id=22813,name="Gordok Ogre Suit",ko="고르독 오우거 위장복",skill=285,rank="",reagents={{14048,2},{8170,4},{18240,1},{14341,1}}},{id=18416,name="Ghostweave Vest",ko="유령매듭 조끼",skill=290,rank="",reagents={{14048,2},{9210,3}}},{id=18417,name="Runecloth Gloves",ko="룬무늬 장갑",skill=290,rank="",reagents={{14048,5},{14341,2}}},{id=18418,name="Cindercloth Cloak",ko="숯매듭 망토",skill=290,rank="",reagents={{14048,5},{7078,1},{14341,1}}},{id=18419,name="Felcloth Pants",ko="지옥매듭 바지",skill=290,rank="",reagents={{14048,5},{14256,2},{14341,1}}},{id=18420,name="Brightcloth Cloak",ko="빛매듭 망토",skill=290,rank="",reagents={{14048,4},{3577,2}}},{id=18421,name="Wizardweave Leggings",ko="마술매듭 다리보호구",skill=290,rank="",reagents={{14048,4},{11176,1},{14341,1}}},{id=18422,name="Cloak of Fire",ko="불의 망토",skill=290,rank="",reagents={{14048,6},{7078,4},{7077,4},{7068,4},{14341,1}}},{id=18560,name="Mooncloth",ko="달빛 옷감",skill=290,rank="",reagents={{14256,2}}},{id=27659,name="Enchanted Runecloth Bag",ko="마력 깃든 룬무늬 가방",skill=290,rank="",reagents={{14048,5},{16203,2},{14341,2}}},{id=27724,name="Cenarion Herb Bag",ko="세나리온 약초 가방",skill=290,rank="",reagents={{14048,5},{8831,10},{14341,2}}},{id=18423,name="Runecloth Boots",ko="룬무늬 장화",skill=295,rank="",reagents={{14048,4},{8170,2},{14341,1}}},{id=18424,name="Frostweave Pants",ko="서리매듭 바지",skill=295,rank="",reagents={{14048,6},{6260,2},{14341,1}}},{id=18434,name="Cindercloth Pants",ko="숯매듭 바지",skill=295,rank="",reagents={{14048,6},{7078,1},{14341,1}}},{id=19435,name="Mooncloth Boots",ko="달빛매듭 장화",skill=295,rank="",reagents={{14048,6},{14342,4},{7971,2},{14341,1}}},{id=18436,name="Robe of Winter Night",ko="겨울밤의 로브",skill=300,rank="",reagents={{14048,10},{14256,12},{12808,4},{7080,4},{14341,1}}},{id=18437,name="Felcloth Boots",ko="지옥매듭 장화",skill=300,rank="",reagents={{14048,2},{14256,2},{8170,2},{14341,1}}},{id=18438,name="Runecloth Pants",ko="룬무늬 바지",skill=300,rank="",reagents={{14048,5},{14227,2},{14341,1}}},{id=26086,name="Felcloth Bag",ko="지옥매듭 가방",skill=300,rank="",reagents={{14256,12},{12810,6},{20520,2},{14227,4}}},{id=31460,name="Netherweave Net",ko="황천매듭 그물",skill=300,rank="",reagents={{21877,3}}},{id=18439,name="Brightcloth Pants",ko="빛매듭 바지",skill=305,rank="",reagents={{14048,6},{3577,4}}},{id=18440,name="Mooncloth Leggings",ko="달빛매듭 다리보호구",skill=305,rank="",reagents={{14048,6},{14342,4},{14341,1}}},{id=18441,name="Ghostweave Pants",ko="유령매듭 바지",skill=305,rank="",reagents={{14048,3},{9210,4}}},{id=18442,name="Felcloth Hood",ko="지옥매듭 두건",skill=305,rank="",reagents={{14048,2},{14256,2},{14341,1}}},{id=23662,name="Wisdom of the Timbermaw",ko="나무구렁의 지혜",skill=305,rank="",reagents={{14048,8},{7076,3},{12803,3},{14227,2}}},{id=23664,name="Argent Boots",ko="은빛 여명회 장화",skill=305,rank="",reagents={{14048,6},{12810,4},{13926,2},{12809,2},{14227,2}}},{id=26745,name="Bolt of Netherweave",ko="황천매듭 두루마리",skill=305,rank="",reagents={{21877,5}}},{id=18444,name="Runecloth Headband",ko="룬무늬 머리띠",skill=310,rank="",reagents={{14048,6},{14341,2}}},{id=18445,name="Mooncloth Bag",ko="달빛매듭 가방",skill=315,rank="",reagents={{14048,4},{14342,1},{14341,1}}},{id=18446,name="Wizardweave Robe",ko="마술매듭 로브",skill=315,rank="",reagents={{14048,8},{11176,2},{14341,1}}},{id=18447,name="Mooncloth Vest",ko="달빛매듭 조끼",skill=315,rank="",reagents={{14048,6},{14342,4},{14341,1}}},{id=18448,name="Mooncloth Shoulders",ko="달빛매듭 어깨보호구",skill=315,rank="",reagents={{14048,5},{14342,5},{14341,1}}},{id=18449,name="Runecloth Shoulders",ko="룬무늬 어깨보호구",skill=315,rank="",reagents={{14048,7},{14227,2},{8170,4},{14341,1}}},{id=18450,name="Wizardweave Turban",ko="마술매듭 터번",skill=315,rank="",reagents={{14048,6},{11176,4},{7910,1},{14341,1}}},{id=18451,name="Felcloth Robe",ko="지옥매듭 로브",skill=315,rank="",reagents={{14048,8},{14256,3},{12662,2},{14341,2}}},{id=18452,name="Mooncloth Circlet",ko="달빛매듭 머리장식",skill=315,rank="",reagents={{14048,4},{14342,6},{12800,1},{12810,2},{14341,2}}},{id=18453,name="Felcloth Shoulders",ko="지옥매듭 어깨보호구",skill=315,rank="",reagents={{14048,7},{14256,3},{12662,2},{8170,4},{14341,2}}},{id=18454,name="Gloves of Spell Mastery",ko="주문 전문화 장갑",skill=315,rank="",reagents={{14048,10},{14342,10},{9210,10},{13926,6},{12364,6},{12810,8},{14341,2}}},{id=18455,name="Bottomless Bag",ko="무한의 가방",skill=315,rank="",reagents={{14048,8},{14342,12},{14344,2},{17012,2},{14341,2}}},{id=18456,name="Truefaith Vestments",ko="신앙의 예복",skill=315,rank="",reagents={{14048,12},{14342,10},{12811,4},{13926,4},{9210,10},{14341,2}}},{id=18457,name="Robe of the Archmage",ko="대마법사의 로브",skill=315,rank="",reagents={{14048,12},{7078,10},{7082,10},{7076,10},{7080,10},{14341,2}}},{id=18458,name="Robe of the Void",ko="공허의 로브",skill=315,rank="",reagents={{14048,12},{12662,20},{14256,40},{7078,12},{12808,12},{14341,2}}},{id=20848,name="Flarecore Mantle",ko="화염핵 어깨덧옷",skill=315,rank="",reagents={{14048,12},{17010,4},{17011,4},{12810,6},{14341,2}}},{id=20849,name="Flarecore Gloves",ko="화염핵 장갑",skill=315,rank="",reagents={{14048,8},{17010,6},{7078,4},{12810,2},{14341,2}}},{id=22866,name="Belt of the Archmage",ko="대마법사의 허리띠",skill=315,rank="",reagents={{14048,16},{9210,10},{14342,10},{7080,12},{7078,12},{14344,6},{14341,6}}},{id=22867,name="Felcloth Gloves",ko="지옥매듭 장갑",skill=315,rank="",reagents={{14048,12},{14256,20},{12662,6},{12808,8},{14341,2}}},{id=22868,name="Inferno Gloves",ko="지옥불 장갑",skill=315,rank="",reagents={{14048,12},{7078,10},{7910,2},{14341,2}}},{id=22869,name="Mooncloth Gloves",ko="달빛매듭 장갑",skill=315,rank="",reagents={{14048,12},{14342,6},{13926,2},{14341,2}}},{id=22870,name="Cloak of Warding",ko="수호의 망토",skill=315,rank="",reagents={{14048,12},{12809,4},{12360,1},{14341,2}}},{id=22902,name="Mooncloth Robe",ko="달빛매듭 로브",skill=315,rank="",reagents={{14048,6},{14342,4},{13926,2},{14341,2}}},{id=23663,name="Mantle of the Timbermaw",ko="나무구렁 어깨덧옷",skill=315,rank="",reagents={{14342,5},{7076,5},{12803,5},{14227,2}}},{id=23665,name="Argent Shoulders",ko="은빛 여명회 어깨보호구",skill=315,rank="",reagents={{14342,5},{12809,2},{14227,2}}},{id=23666,name="Flarecore Robe",ko="화염핵 로브",skill=315,rank="",reagents={{14342,10},{17010,2},{17011,3},{7078,6},{14227,4}}},{id=23667,name="Flarecore Leggings",ko="화염핵 다리보호구",skill=315,rank="",reagents={{14342,8},{17010,5},{17011,3},{7078,10},{14227,4}}},{id=24091,name="Bloodvine Vest",ko="붉은덩굴 조끼",skill=315,rank="",reagents={{14342,3},{12804,3},{14227,2}}},{id=24092,name="Bloodvine Leggings",ko="붉은덩굴 다리보호구",skill=315,rank="",reagents={{14342,4},{12804,4},{14227,2}}},{id=24093,name="Bloodvine Boots",ko="붉은덩굴 장화",skill=315,rank="",reagents={{14342,4},{14227,2}}},{id=24901,name="Runed Stygian Leggings",ko="저승의 룬새김 다리보호구",skill=315,rank="",reagents={{14048,6},{20520,8},{14256,6},{14227,2}}},{id=24902,name="Runed Stygian Belt",ko="저승의 룬새김 허리띠",skill=315,rank="",reagents={{14048,2},{20520,6},{14256,2},{12810,2},{14227,2}}},{id=24903,name="Runed Stygian Boots",ko="저승의 룬새김 장화",skill=315,rank="",reagents={{14048,4},{20520,6},{14256,4},{12810,2},{14227,2}}},{id=26087,name="Core Felcloth Bag",ko="화산핵 지옥매듭 가방",skill=315,rank="",reagents={{14256,20},{17012,16},{7078,4},{14227,4}}},{id=27660,name="Big Bag of Enchantment",ko="큰 마법용품 가방",skill=315,rank="",reagents={{14048,6},{14344,4},{12810,4},{14227,4}}},{id=27725,name="Satchel of Cenarius",ko="세나리우스의 주머니",skill=315,rank="",reagents={{14048,6},{14342,2},{13468,1},{14227,4}}},{id=28205,name="Glacial Gloves",ko="빙하의 장갑",skill=315,rank="",reagents={{22682,5},{14048,4},{7080,4},{14227,4}}},{id=28207,name="Glacial Vest",ko="빙하의 조끼",skill=315,rank="",reagents={{22682,7},{14048,8},{7080,6},{14227,8}}},{id=28208,name="Glacial Cloak",ko="빙하의 망토",skill=315,rank="",reagents={{22682,5},{14048,4},{7080,2},{14227,4}}},{id=28209,name="Glacial Wrists",ko="빙하의 손목보호대",skill=315,rank="",reagents={{22682,4},{14048,2},{7080,2},{14227,4}}},{id=28210,name="Gaea's Embrace",ko="가이아의 은총",skill=315,rank="",reagents={{14048,3},{12803,5},{14227,4}}},{id=28480,name="Sylvan Vest",ko="숲의 조끼",skill=315,rank="",reagents={{14048,4},{12803,2},{14227,2}}},{id=28481,name="Sylvan Crown",ko="숲의 관",skill=315,rank="",reagents={{14048,4},{14342,2},{12803,2},{14227,2}}},{id=28482,name="Sylvan Shoulders",ko="숲의 어깨보호구",skill=315,rank="",reagents={{14048,2},{12803,4},{14227,2}}},{id=22759,name="Flarecore Wraps",ko="화염핵 손목띠",skill=320,rank="",reagents={{14342,6},{17010,8},{7078,2},{12810,6},{14341,4}}},{id=26746,name="Netherweave Bag",ko="황천매듭 가방",skill=320,rank="",reagents={{21840,4},{14341,1}}},{id=26764,name="Netherweave Bracers",ko="황천매듭 팔보호구",skill=320,rank="",reagents={{21840,3},{14341,1}}},{id=26765,name="Netherweave Belt",ko="황천매듭 허리띠",skill=320,rank="",reagents={{21840,3},{14341,1}}},{id=31461,name="Heavy Netherweave Net",ko="무거운 황천매듭 그물",skill=325,rank="",reagents={{21877,6}}},{id=26747,name="Bolt of Imbued Netherweave",ko="마력 깃든 황천매듭 두루마리",skill=330,rank="",reagents={{21840,3},{22445,2}}},{id=26770,name="Netherweave Gloves",ko="황천매듭 장갑",skill=330,rank="",reagents={{21840,4},{21887,2},{14341,1}}},{id=26771,name="Netherweave Pants",ko="황천매듭 바지",skill=335,rank="",reagents={{21840,6},{14341,1}}},{id=26749,name="Imbued Netherweave Bag",ko="마력 깃든 황천매듭 가방",skill=340,rank="",reagents={{21842,4},{21881,2},{22446,1}}},{id=60969,name="Flying Carpet",ko="비행 융단",skill=340,rank="",reagents={{21840,6},{23112,4},{22445,4},{8343,5}}},{id=26750,name="Bolt of Soulcloth",ko="영혼매듭 두루마리",skill=345,rank="",reagents={{21840,1},{21882,8}}},{id=26772,name="Netherweave Boots",ko="황천매듭 장화",skill=345,rank="",reagents={{21840,6},{21887,2},{14341,1}}},{id=31430,name="Mystic Spellthread",ko="신비한 마법실타래",skill=345,rank="",reagents={{14341,1},{22457,5}}},{id=31431,name="Silver Spellthread",ko="은 마법실타래",skill=345,rank="",reagents={{14341,1},{21886,5}}},{id=26751,name="Primal Mooncloth",ko="태초의 달빛 옷감",skill=350,rank="",reagents={{21842,1},{21886,1},{21885,1}}},{id=26773,name="Netherweave Robe",ko="황천매듭 로브",skill=350,rank="",reagents={{21840,8},{14341,2}}},{id=26775,name="Imbued Netherweave Pants",ko="마력 깃든 황천매듭 바지",skill=350,rank="",reagents={{21842,5},{21881,2},{14341,1}}},{id=31373,name="Spellcloth",ko="마력 깃든 옷감",skill=350,rank="",reagents={{21842,1},{22457,1},{21884,1}}},{id=31459,name="Bag of Jewels",ko="보석 자루",skill=350,rank="",reagents={{21842,6},{21887,4}}},{id=36686,name="Shadowcloth",ko="어둠 깃든 옷감",skill=350,rank="",reagents={{21842,1},{22456,1},{21884,1}}},{id=26774,name="Netherweave Tunic",ko="황천매듭 튜닉",skill=355,rank="",reagents={{21840,8},{14341,2}}},{id=26776,name="Imbued Netherweave Boots",ko="마력 깃든 황천매듭 장화",skill=360,rank="",reagents={{21842,4},{21887,6},{21881,2},{14341,1}}},{id=26782,name="Arcanoweave Bracers",ko="비전매듭 팔보호구",skill=360,rank="",reagents={{21840,6},{22445,12},{14341,2}}},{id=31434,name="Unyielding Bracers",ko="불굴의 팔보호구",skill=360,rank="",reagents={{21842,4},{22452,8}}},{id=31435,name="Bracers of Havok",ko="대혼란의 팔보호구",skill=360,rank="",reagents={{21842,4},{22452,4},{22456,4}}},{id=31437,name="Blackstrike Bracers",ko="검은 강타의 팔보호구",skill=360,rank="",reagents={{21842,4},{21884,8}}},{id=31438,name="Cloak of the Black Void",ko="검은 공허의 망토",skill=360,rank="",reagents={{21842,6},{22457,3},{22456,3}}},{id=31440,name="Cloak of Eternity",ko="영원의 망토",skill=360,rank="",reagents={{21842,6},{22452,6}}},{id=31441,name="White Remedy Cape",ko="백색 치유의 외투",skill=360,rank="",reagents={{21842,6},{21886,6}}},{id=37873,name="Cloak of Arcane Evasion",ko="비전 회피의 망토",skill=360,rank="",reagents={{21842,4},{22457,3},{21886,3},{21881,2}}},{id=37882,name="Flameheart Bracers",ko="화염심장 팔보호구",skill=360,rank="",reagents={{21840,5},{21884,5},{14341,2}}},{id=55902,name="Frostwoven Shoulders",ko="서리장식 어깨보호구",skill=360,rank="",reagents={{41510,3},{38426,1}}},{id=56031,name="Frostwoven Wristwraps",ko="서리장식 손목싸개",skill=360,rank="",reagents={{41510,3},{38426,1}}},{id=26752,name="Spellfire Belt",ko="마법불꽃 허리띠",skill=365,rank="",reagents={{24271,4},{21884,10},{21881,2}}},{id=26756,name="Frozen Shadoweave Shoulders",ko="얼어붙은 그림자매듭 어깨보호구",skill=365,rank="",reagents={{24272,4},{21885,10},{21881,2}}},{id=26760,name="Primal Mooncloth Belt",ko="태초의 달빛매듭 허리띠",skill=365,rank="",reagents={{21845,4},{21881,2},{21886,8}}},{id=26779,name="Soulcloth Gloves",ko="영혼매듭 장갑",skill=365,rank="",reagents={{21844,5},{21887,6},{14341,4}}},{id=36665,name="Netherflame Robe",ko="황천의 불길 로브",skill=365,rank="",reagents={{21840,10},{21884,5},{22456,6},{21881,2}}},{id=36667,name="Netherflame Belt",ko="황천의 불길 허리띠",skill=365,rank="",reagents={{21840,6},{21887,4},{21884,3},{22456,4},{21881,2}}},{id=36668,name="Netherflame Boots",ko="황천의 불길 장화",skill=365,rank="",reagents={{21840,6},{21887,4},{21884,2},{22456,6},{21881,2}}},{id=36669,name="Lifeblood Leggings",ko="생명의 피 다리보호구",skill=365,rank="",reagents={{21840,10},{21885,5},{21886,5},{21881,2}}},{id=36670,name="Lifeblood Belt",ko="생명의 피 허리띠",skill=365,rank="",reagents={{21840,6},{21887,4},{21885,3},{21886,3},{21881,2}}},{id=36672,name="Lifeblood Bracers",ko="생명의 피 팔보호구",skill=365,rank="",reagents={{21840,4},{21887,4},{21885,2},{21886,2},{21881,2}}},{id=26777,name="Imbued Netherweave Robe",ko="마력 깃든 황천매듭 로브",skill=370,rank="",reagents={{21842,6},{21881,2},{14341,1}}},{id=26778,name="Imbued Netherweave Tunic",ko="마력 깃든 황천매듭 튜닉",skill=370,rank="",reagents={{21842,6},{21881,2},{14341,1}}},{id=26783,name="Arcanoweave Boots",ko="비전매듭 장화",skill=370,rank="",reagents={{21840,8},{22445,16},{14341,2}}},{id=37883,name="Flameheart Gloves",ko="화염심장 장갑",skill=370,rank="",reagents={{21840,7},{21884,7},{14341,2}}},{id=55898,name="Frostweave Net",ko="서리매듭 그물",skill=370,rank="",reagents={{33470,6}}},{id=55899,name="Bolt of Frostweave",ko="서리매듭 두루마리",skill=370,rank="",reagents={{33470,5}}},{id=55903,name="Frostwoven Robe",ko="서리장식 로브",skill=370,rank="",reagents={{41510,4},{38426,1}}},{id=55904,name="Frostwoven Gloves",ko="서리장식 장갑",skill=370,rank="",reagents={{41510,3},{38426,1}}},{id=26753,name="Spellfire Gloves",ko="마법불꽃 장갑",skill=375,rank="",reagents={{24271,8},{21884,12},{21881,4}}},{id=26757,name="Frozen Shadoweave Boots",ko="얼어붙은 그림자매듭 장화",skill=375,rank="",reagents={{24272,8},{21885,12},{21881,2}}},{id=26761,name="Primal Mooncloth Shoulders",ko="태초의 달빛매듭 어깨보호대",skill=375,rank="",reagents={{21845,8},{21881,2},{21886,8}}},{id=26780,name="Soulcloth Shoulders",ko="영혼매듭 어깨보호구",skill=375,rank="",reagents={{21844,6},{14341,4}}},{id=31442,name="Unyielding Girdle",ko="불굴의 요대",skill=375,rank="",reagents={{21845,8},{22452,16},{23572,1}}},{id=31443,name="Girdle of Ruination",ko="몰락의 요대",skill=375,rank="",reagents={{24272,10},{21884,16},{23572,1}}},{id=31444,name="Black Belt of Knowledge",ko="지식의 검은 허리띠",skill=375,rank="",reagents={{21842,6},{22457,14},{23572,1}}},{id=31448,name="Resolute Cape",ko="결의의 외투",skill=375,rank="",reagents={{21845,10},{22452,12},{23572,1}}},{id=31449,name="Vengeance Wrap",ko="복수의 외투",skill=375,rank="",reagents={{24272,10},{22451,14},{23572,1}}},{id=31450,name="Manaweave Cloak",ko="마나매듭 망토",skill=375,rank="",reagents={{24271,10},{22457,12},{23572,1}}},{id=46128,name="Sunfire Handwraps",ko="태양불꽃 손등싸개",skill=375,rank="",reagents={{24271,10},{24272,10},{34664,6}}},{id=46129,name="Hands of Eternal Light",ko="영원한 빛의 장갑",skill=375,rank="",reagents={{21845,18},{21886,12},{21885,12},{34664,6}}},{id=46130,name="Sunfire Robe",ko="태양불꽃 로브",skill=375,rank="",reagents={{24271,12},{24272,12},{23572,2}}},{id=46131,name="Robe of Eternal Light",ko="영원한 빛의 로브",skill=375,rank="",reagents={{21845,20},{23572,2}}},{id=26781,name="Soulcloth Vest",ko="영혼매듭 조끼",skill=380,rank="",reagents={{21844,8},{14341,4}}},{id=26784,name="Arcanoweave Robe",ko="비전매듭 로브",skill=380,rank="",reagents={{21840,12},{22445,20},{14341,2}}},{id=37884,name="Flameheart Vest",ko="화염심장 조끼",skill=380,rank="",reagents={{21840,9},{21884,9},{14341,2}}},{id=55908,name="Frostwoven Belt",ko="서리장식 허리띠",skill=380,rank="",reagents={{41510,3},{38426,1}}},{id=26754,name="Spellfire Robe",ko="마법불꽃 로브",skill=385,rank="",reagents={{24271,14},{21884,16},{21881,4}}},{id=26755,name="Spellfire Bag",ko="마법불꽃 가방",skill=385,rank="",reagents={{24271,6},{22446,4},{21881,4}}},{id=26758,name="Frozen Shadoweave Robe",ko="얼어붙은 그림자매듭 로브",skill=385,rank="",reagents={{24272,14},{21885,16},{21881,4}}},{id=26759,name="Ebon Shadowbag",ko="칠흑의 암흑 가방",skill=385,rank="",reagents={{24272,6},{21881,4}}},{id=26762,name="Primal Mooncloth Robe",ko="태초의 달빛매듭 로브",skill=385,rank="",reagents={{21845,14},{22457,12},{21881,4}}},{id=26763,name="Primal Mooncloth Bag",ko="태초의 달빛매듭 가방",skill=385,rank="",reagents={{21845,8},{21881,4}}},{id=31432,name="Runic Spellthread",ko="룬문자 마법실타래",skill=385,rank="",reagents={{14341,1},{22457,10},{23572,1}}},{id=31433,name="Golden Spellthread",ko="황금 마법실타래",skill=385,rank="",reagents={{14341,1},{21886,10},{23572,1}}},{id=31451,name="Whitemend Pants",ko="백마법 바지",skill=385,rank="",reagents={{21845,10},{23571,5},{23572,1}}},{id=31452,name="Spellstrike Pants",ko="마법 강타의 바지",skill=385,rank="",reagents={{24271,10},{23571,5},{23572,1}}},{id=31453,name="Battlecast Pants",ko="전투시전술 바지",skill=385,rank="",reagents={{21842,12},{23571,8},{23572,1}}},{id=31454,name="Whitemend Hood",ko="백마법 두건",skill=385,rank="",reagents={{21845,10},{23571,5},{23572,1}}},{id=31455,name="Spellstrike Hood",ko="마법 강타의 두건",skill=385,rank="",reagents={{24271,10},{23571,5},{23572,1}}},{id=31456,name="Battlecast Hood",ko="전투시전술 두건",skill=385,rank="",reagents={{21842,12},{23571,8},{23572,1}}},{id=36315,name="Belt of Blasting",ko="발파의 허리띠",skill=385,rank="",reagents={{30183,2},{21842,4},{21884,15},{14341,2}}},{id=36316,name="Belt of the Long Road",ko="긴 여정의 허리띠",skill=385,rank="",reagents={{30183,2},{21842,4},{21886,10},{14341,2},{21885,10}}},{id=36317,name="Boots of Blasting",ko="발파의 장화",skill=385,rank="",reagents={{23572,2},{24272,4},{24271,4},{14341,2}}},{id=36318,name="Boots of the Long Road",ko="긴 여정의 장화",skill=385,rank="",reagents={{23572,2},{21845,4},{24271,4},{14341,2}}},{id=40020,name="Soulguard Slippers",ko="영혼의 수호자 끌신",skill=385,rank="",reagents={{32428,2},{22450,1},{21886,2},{22456,4},{21842,1}}},{id=40021,name="Soulguard Bracers",ko="영혼의 수호자 팔보호구",skill=385,rank="",reagents={{32428,1},{22450,1},{21886,2},{22456,2},{21842,1}}},{id=40023,name="Soulguard Leggings",ko="영혼의 수호자 다리보호구",skill=385,rank="",reagents={{32428,3},{22450,1},{21886,4},{22456,6},{21842,2}}},{id=40024,name="Soulguard Girdle",ko="영혼의 수호자 요대",skill=385,rank="",reagents={{32428,2},{22450,1},{21886,3},{22456,4},{21842,1}}},{id=40060,name="Night's End",ko="밤의 끝자락",skill=385,rank="",reagents={{32428,1},{22450,1},{21886,2},{22456,2},{21842,1}}},{id=41205,name="Bracers of Nimble Thought",ko="기민한 사고의 팔보호구",skill=385,rank="",reagents={{21842,3},{24271,4},{22457,8},{32428,4}}},{id=41206,name="Mantle of Nimble Thought",ko="기민한 사고의 어깨덧옷",skill=385,rank="",reagents={{21842,4},{24271,2},{22457,6},{32428,2}}},{id=41207,name="Swiftheal Wraps",ko="신속한 치유의 손목끈",skill=385,rank="",reagents={{21842,3},{21845,4},{21886,8},{32428,4}}},{id=41208,name="Swiftheal Mantle",ko="신속한 치유의 어깨덧옷",skill=385,rank="",reagents={{21842,4},{21845,2},{21886,6},{32428,2}}},{id=50194,name="Mycah's Botanical Bag",ko="미카의 채집용 주머니",skill=385,rank="",reagents={{21845,4},{22794,2}}},{id=55906,name="Frostwoven Boots",ko="서리장식 장화",skill=385,rank="",reagents={{41510,4},{38426,1}}},{id=55907,name="Frostwoven Cowl",ko="서리장식 수도두건",skill=390,rank="",reagents={{41510,5},{38426,1}}},{id=56030,name="Frostwoven Leggings",ko="서리장식 다리보호구",skill=390,rank="",reagents={{41510,5},{38426,1}}},{id=55910,name="Mystic Frostwoven Shoulders",ko="신비의 서리장식 어깨보호구",skill=395,rank="",reagents={{41510,7},{38426,4},{36783,1}}},{id=55913,name="Mystic Frostwoven Wristwraps",ko="신비의 서리장식 손목싸개",skill=395,rank="",reagents={{41510,5},{38426,4},{36783,2}}},{id=56014,name="Cloak of the Moon",ko="달의 망토",skill=395,rank="",reagents={{41510,7},{36783,1}}},{id=55900,name="Bolt of Imbued Frostweave",ko="마력 깃든 서리 매듭 두루마리",skill=400,rank="",reagents={{41510,2},{34054,2}}},{id=55911,name="Mystic Frostwoven Robe",ko="신비의 서리장식 로브",skill=400,rank="",reagents={{41510,8},{38426,4},{36783,1}}},{id=55914,name="Duskweave Belt",ko="어스름매듭 허리띠",skill=400,rank="",reagents={{41510,7},{38426,1}}},{id=55993,name="Red Lumberjack Shirt",ko="붉은색 나무꾼 셔츠",skill=400,rank="",reagents={{41510,4},{2604,1}}},{id=55994,name="Blue Lumberjack Shirt",ko="파란색 나무꾼 셔츠",skill=400,rank="",reagents={{41510,4},{6260,1}}},{id=55995,name="Yellow Lumberjack Shirt",ko="노란색 나무꾼 셔츠",skill=400,rank="",reagents={{41510,4},{4341,1}}},{id=55996,name="Green Lumberjack Shirt",ko="녹색 나무꾼 셔츠",skill=400,rank="",reagents={{41510,4},{2605,1}}},{id=55997,name="Red Workman's Shirt",ko="붉은색 일꾼 셔츠",skill=400,rank="",reagents={{41510,4},{2604,1}}},{id=55998,name="Blue Workman's Shirt",ko="파란색 일꾼 셔츠",skill=400,rank="",reagents={{41510,4},{6260,1}}},{id=55999,name="Rustic Workman's Shirt",ko="투박한 일꾼 셔츠",skill=400,rank="",reagents={{41510,4},{4341,1}}},{id=56000,name="Green Workman's Shirt",ko="녹색 일꾼 셔츠",skill=400,rank="",reagents={{41510,4},{2605,1}}},{id=56008,name="Shining Spellthread",ko="빛나는 마법실타래",skill=400,rank="",reagents={{37704,2},{42253,2}}},{id=56010,name="Azure Spellthread",ko="하늘빛 마법실타래",skill=400,rank="",reagents={{37702,2},{42253,2}}},{id=56015,name="Cloak of Frozen Spirits",ko="얼어붙은 영혼의 망토",skill=400,rank="",reagents={{41510,8},{36783,1}}},{id=55901,name="Duskweave Leggings",ko="어스름매듭 다리보호구",skill=405,rank="",reagents={{41510,8},{38426,1}}},{id=55919,name="Duskweave Cowl",ko="어스름매듭 수도두건",skill=405,rank="",reagents={{41510,8},{38426,1}}},{id=64729,name="Frostguard Drape",ko="서리수호 덧옷",skill=405,rank="",reagents={{41511,4},{42253,4},{35624,4}}},{id=55920,name="Duskweave Wristwraps",ko="어스름매듭 손목싸개",skill=410,rank="",reagents={{41510,8},{38426,1}}},{id=64730,name="Cloak of Crimson Snow",ko="심홍색 눈의 망토",skill=410,rank="",reagents={{41511,4},{42253,4},{35627,4}}},{id=55921,name="Duskweave Robe",ko="어스름매듭 로브",skill=415,rank="",reagents={{41510,10},{38426,1}}},{id=55922,name="Duskweave Gloves",ko="어스름매듭 장갑",skill=415,rank="",reagents={{41510,9},{38426,1}}},{id=55923,name="Duskweave Shoulders",ko="어스름매듭 어깨보호구",skill=420,rank="",reagents={{41510,10},{38426,1}}},{id=55924,name="Duskweave Boots",ko="어스름매듭 장화",skill=420,rank="",reagents={{41510,10},{38426,1}}},{id=55925,name="Black Duskweave Leggings",ko="검은 어스름매듭 다리보호구",skill=425,rank="",reagents={{41511,5},{42253,2},{38426,2}}},{id=55943,name="Black Duskweave Wristwraps",ko="검은 어스름매듭 손목싸개",skill=425,rank="",reagents={{41511,4},{42253,2},{38426,2}}},{id=56001,name="Moonshroud",ko="달빛수의 옷감",skill=425,rank="",reagents={{41511,1},{35625,2}}},{id=56002,name="Ebonweave",ko="흑단매듭 옷감",skill=425,rank="",reagents={{41511,1},{35627,2}}},{id=56003,name="Spellweave",ko="주문매듭 옷감",skill=425,rank="",reagents={{41511,1},{36860,2}}},{id=59582,name="Frostsavage Belt",ko="야만의 서리 허리띠",skill=425,rank="",reagents={{41511,3},{37702,3},{37701,3},{38426,2}}},{id=59583,name="Frostsavage Bracers",ko="야만의 서리 팔보호구",skill=425,rank="",reagents={{41511,3},{37702,3},{37701,3},{38426,2}}},{id=55941,name="Black Duskweave Robe",ko="검은 어스름매듭 로브",skill=430,rank="",reagents={{41511,5},{42253,2},{38426,2}}},{id=56007,name="Frostweave Bag",ko="서리매듭 가방",skill=430,rank="",reagents={{41511,6},{38426,2}}},{id=56019,name="Silky Iceshard Boots",ko="부드러운 얼음조각 장화",skill=430,rank="",reagents={{41595,1},{41511,5},{38425,2},{42253,4},{38426,1}}},{id=56020,name="Deep Frozen Cord",ko="두꺼운 얼음 장식끈",skill=430,rank="",reagents={{41595,1},{41511,4},{42253,4},{38426,1}}},{id=56022,name="Light Blessed Mittens",ko="축복받은 얇은 벙어리장갑",skill=430,rank="",reagents={{41594,1},{41511,4},{42253,4},{38426,1}}},{id=56023,name="Aurora Slippers",ko="서광의 끌신",skill=430,rank="",reagents={{41594,1},{41511,4},{38425,2},{42253,4},{38426,1}}},{id=59584,name="Frostsavage Shoulders",ko="야만의 서리 어깨보호구",skill=430,rank="",reagents={{41511,3},{37702,4},{37701,4},{38426,2}}},{id=59585,name="Frostsavage Boots",ko="야만의 서리 장화",skill=430,rank="",reagents={{41511,3},{37702,4},{37701,4},{38426,2}}},{id=59586,name="Frostsavage Gloves",ko="야만의 서리 장갑",skill=430,rank="",reagents={{41511,3},{37702,4},{37701,4},{38426,2}}},{id=59587,name="Frostsavage Robe",ko="야만의 서리 로브",skill=430,rank="",reagents={{41511,4},{37702,5},{37701,5},{38426,2}}},{id=59588,name="Frostsavage Leggings",ko="야만의 서리 다리보호구",skill=430,rank="",reagents={{41511,4},{37702,5},{37701,5},{38426,2}}},{id=59589,name="Frostsavage Cowl",ko="야만의 서리 수도두건",skill=430,rank="",reagents={{41511,4},{37702,5},{37701,5},{38426,2}}},{id=60990,name="Glacial Waistband",ko="빙하의 허리보호띠",skill=430,rank="",reagents={{41511,4},{36860,2},{35622,2},{38426,2},{43102,1}}},{id=60994,name="Glacial Slippers",ko="빙하의 끌신",skill=430,rank="",reagents={{41511,4},{36860,2},{35622,2},{38426,2},{43102,1}}},{id=56009,name="Brilliant Spellthread",ko="반짝이는 마법실타래",skill=435,rank="",reagents={{35625,4},{42253,4},{43102,1}}},{id=56011,name="Sapphire Spellthread",ko="사파이어 마법실타래",skill=435,rank="",reagents={{36860,4},{42253,4},{43102,1}}},{id=56016,name="Wispcloak",ko="위습망토",skill=435,rank="",reagents={{41511,5},{35625,6},{35622,4},{36784,1},{43102,1}}},{id=56017,name="Deathchill Cloak",ko="죽음의 한기 망토",skill=435,rank="",reagents={{41511,5},{36860,6},{35627,4},{36784,1},{43102,1}}},{id=56018,name="Hat of Wintry Doom",ko="겨울의 파멸 모자",skill=435,rank="",reagents={{41593,1},{41511,6},{42253,4},{38426,1}}},{id=56021,name="Frostmoon Pants",ko="서릿달 바지",skill=435,rank="",reagents={{41594,1},{41511,6},{42253,4},{38426,1}}},{id=60971,name="Magnificent Flying Carpet",ko="격조 높은 비행 융단",skill=435,rank="",reagents={{41511,12},{36930,4},{2604,4},{4341,2},{42253,4}}},{id=60993,name="Glacial Robe",ko="빙하의 로브",skill=435,rank="",reagents={{41511,6},{36860,3},{35622,3},{38426,3},{43102,1}}},{id=75247,name="Embersilk Net",ko="잿불비단 그물",skill=435,rank="",reagents={{53010,6}}},{id=75597,name="Frosty Flying Carpet",ko="서리 덮인 비행 융단",skill=435,rank="",reagents={{41594,1},{41595,1},{41593,1},{43102,4}}},{id=56004,name="Abyssal Bag",ko="심연의 가방",skill=440,rank="",reagents={{41593,4},{41595,2},{38426,1}}},{id=63924,name="Emerald Bag",ko="에메랄드 가방",skill=440,rank="",reagents={{41594,4},{36908,6}}},{id=74964,name="Bolt of Embersilk Cloth",ko="잿불비단 두루마리",skill=440,rank="",reagents={{53010,5}}},{id=56006,name="Mysterious Bag",ko="불가사의한 가방",skill=445,rank="",reagents={{41595,4},{41594,2},{38426,1}}},{id=56025,name="Moonshroud Gloves",ko="달빛수의 장갑",skill=445,rank="",reagents={{41594,4},{41511,4},{38426,1},{43102,1}}},{id=56027,name="Ebonweave Gloves",ko="흑단매듭 장갑",skill=445,rank="",reagents={{41593,4},{41511,4},{38426,1},{43102,1}}},{id=56029,name="Spellweave Gloves",ko="주문매듭 장갑",skill=445,rank="",reagents={{41595,4},{41511,4},{38426,1},{43102,1}}},{id=56005,name="Glacial Bag",ko="빙하의 가방",skill=450,rank="",reagents={{41594,4},{41593,4},{38426,1}}},{id=56024,name="Moonshroud Robe",ko="달빛수의 로브",skill=450,rank="",reagents={{41594,8},{41511,6},{38426,1},{43102,1}}},{id=56026,name="Ebonweave Robe",ko="흑단매듭 로브",skill=450,rank="",reagents={{41593,8},{41511,6},{38426,1},{43102,1}}},{id=56028,name="Spellweave Robe",ko="주문매듭 로브",skill=450,rank="",reagents={{41595,8},{41511,6},{38426,1},{43102,1}}},{id=63203,name="Sash of Ancient Power",ko="고대 마력의 장식띠",skill=455,rank="",reagents={{41595,4},{41593,4},{45087,6}}},{id=63204,name="Spellslinger's Slippers",ko="주문시전자의 끌신",skill=455,rank="",reagents={{41595,4},{41593,4},{45087,6}}},{id=63205,name="Cord of the White Dawn",ko="하얀 새벽 장식끈",skill=455,rank="",reagents={{41594,8},{45087,6}}},{id=63206,name="Savior's Slippers",ko="구원자의 끌신",skill=455,rank="",reagents={{41594,8},{45087,6}}},{id=75248,name="Deathsilk Belt",ko="죽음비단 허리띠",skill=455,rank="",reagents={{53643,2},{38426,2}}},{id=75249,name="Deathsilk Bracers",ko="죽음비단 팔보호구",skill=455,rank="",reagents={{53643,2},{38426,2}}},{id=67064,name="Royal Moonshroud Robe",ko="왕실 달빛수의 로브",skill=460,rank="",reagents={{41594,20},{36922,2},{47556,8}}},{id=67065,name="Royal Moonshroud Bracers",ko="왕실 달빛수의 팔보호구",skill=460,rank="",reagents={{41594,12},{47556,4}}},{id=67066,name="Merlin's Robe",ko="멀린의 로브",skill=460,rank="",reagents={{41593,8},{41595,8},{34052,8},{47556,8}}},{id=67079,name="Bejeweled Wizard's Bracers",ko="마술사의 보석 장식 팔보호구",skill=460,rank="",reagents={{41595,8},{36934,1},{36919,1},{36925,1},{47556,4}}},{id=67144,name="Royal Moonshroud Robe",ko="왕실 달빛수의 로브",skill=460,rank="",reagents={{41594,20},{36922,2},{47556,8}}},{id=67145,name="Bejeweled Wizard's Bracers",ko="마술사의 보석 장식 팔보호구",skill=460,rank="",reagents={{41595,8},{36934,1},{36919,1},{36925,1},{47556,4}}},{id=67146,name="Merlin's Robe",ko="멀린의 로브",skill=460,rank="",reagents={{41593,8},{41595,8},{34052,8},{47556,8}}},{id=67147,name="Royal Moonshroud Bracers",ko="왕실 달빛수의 팔보호구",skill=460,rank="",reagents={{41594,12},{47556,4}}},{id=75251,name="Deathsilk Shoulders",ko="죽음비단 어깨보호구",skill=460,rank="",reagents={{53643,3},{38426,2}}},{id=75252,name="Deathsilk Boots",ko="죽음비단 장화",skill=460,rank="",reagents={{53643,3},{38426,2}}},{id=75250,name="Enchanted Spellthread",ko="마력 깃든 마법실타래",skill=465,rank="",reagents={{53643,3},{52325,6}}},{id=75254,name="Deathsilk Leggings",ko="죽음비단 다리보호구",skill=465,rank="",reagents={{53643,3},{38426,2}}},{id=75253,name="Deathsilk Gloves",ko="죽음비단 장갑",skill=470,rank="",reagents={{53643,7},{52325,4}}},{id=75255,name="Ghostly Spellthread",ko="유령 마법실타래",skill=470,rank="",reagents={{53643,3},{52326,6}}},{id=75256,name="Deathsilk Cowl",ko="죽음비단 수도두건",skill=470,rank="",reagents={{53643,3},{38426,2}}},{id=70550,name="Leggings of Woven Death",ko="죽음을 엮은 다리보호구",skill=475,rank="",reagents={{41595,10},{41593,10},{49908,8}}},{id=70551,name="Deathfrost Boots",ko="혹한의 장화",skill=475,rank="",reagents={{41595,6},{41593,6},{49908,5}}},{id=70552,name="Lightweave Leggings",ko="빛매듭 다리보호구",skill=475,rank="",reagents={{41594,20},{49908,8}}},{id=70553,name="Sandals of Consecration",ko="축성의 덧신",skill=475,rank="",reagents={{41594,10},{49908,5}}},{id=75257,name="Deathsilk Robe",ko="죽음비단 로브",skill=475,rank="",reagents={{53643,8},{52325,5}}},{id=75258,name="Spiritmend Belt",ko="정신치유 허리띠",skill=475,rank="",reagents={{53643,4},{38426,2}}},{id=75259,name="Spiritmend Bracers",ko="정신치유 팔보호구",skill=475,rank="",reagents={{53643,4},{38426,2}}},{id=75261,name="Spiritmend Boots",ko="정신치유 장화",skill=480,rank="",reagents={{53643,4},{38426,2}}},{id=75260,name="Spiritmend Shoulders",ko="정신치유 어깨보호구",skill=485,rank="",reagents={{53643,9},{52326,5}}},{id=75262,name="Spiritmend Gloves",ko="정신치유 장갑",skill=485,rank="",reagents={{53643,4},{38426,2}}},{id=75263,name="Spiritmend Leggings",ko="정신치유 다리보호구",skill=485,rank="",reagents={{53643,4},{38426,2}}},{id=75264,name="Embersilk Bag",ko="잿불비단 가방",skill=490,rank="",reagents={{53643,15},{52555,15}}},{id=75265,name="Otherworldly Bag",ko="다른 세상의 가방",skill=490,rank="",reagents={{53643,9},{52555,8},{34055,4},{34052,1}}},{id=100585,name="Luxurious Silk Gem Bag",ko="호화로운 비단 보석 가방",skill=490,rank="",reagents={{54440,3}}},{id=75266,name="Spiritmend Cowl",ko="정신치유 수도두건",skill=500,rank="",reagents={{53643,15},{52326,6}}},{id=75267,name="Spiritmend Robe",ko="정신치유 로브",skill=500,rank="",reagents={{53643,6},{38426,2}}},{id=75268,name="Hyjal Expedition Bag",ko="하이잘 원정대 가방",skill=500,rank="",reagents={{53643,20},{52329,40}}},{id=99537,name="Vicious Embersilk Cape",ko="흉포한 잿불비단 단망토",skill=500,rank="",reagents={{53643,10},{52326,6},{52325,6}}},{id=75270,name="Vicious Embersilk Bracers",ko="흉포한 잿불비단 팔보호구",skill=505,rank="",reagents={{53643,6},{52325,4},{52326,4}}},{id=75288,name="Black Embersilk Gown",ko="검은 잿불비단 드레스",skill=505,rank="",reagents={{53643,8},{52325,8},{38426,8},{52078,1}}},{id=75290,name="Vicious Fireweave Bracers",ko="흉포한 불매듭 팔보호구",skill=505,rank="",reagents={{53643,6},{52325,3},{52328,3}}},{id=75291,name="Vicious Embersilk Shoulders",ko="흉포한 잿불비단 어깨보호구",skill=510,rank="",reagents={{53643,6},{52326,3},{52325,3}}},{id=75269,name="Vicious Fireweave Belt",ko="흉포한 불매듭 허리띠",skill=515,rank="",reagents={{53643,6},{52325,3},{52328,3}}},{id=75292,name="Vicious Fireweave Shoulders",ko="흉포한 불매듭 어깨보호구",skill=515,rank="",reagents={{53643,10},{52325,4},{52328,4}}},{id=75293,name="Vicious Embersilk Belt",ko="흉포한 잿불비단 허리띠",skill=515,rank="",reagents={{53643,10},{52326,4},{52325,4}}},{id=75294,name="Vicious Fireweave Boots",ko="흉포한 불매듭 장화",skill=520,rank="",reagents={{53643,10},{52325,4},{52326,4}}},{id=75295,name="Vicious Embersilk Gloves",ko="흉포한 잿불비단 장갑",skill=520,rank="",reagents={{53643,10},{52326,4},{52325,4}}},{id=134585,name="Bipsi's Gloves",ko="빕시의 장갑",skill=520,rank="",reagents={{53643,10},{52326,4},{52325,4}}},{id=75141,name="Dream of Skywall",ko="하늘담의 꿈",skill=525,rank="",reagents={{53643,8},{52328,30}}},{id=75142,name="Dream of Deepholm",ko="심원의 영지의 꿈",skill=525,rank="",reagents={{53643,8},{52327,30}}},{id=75144,name="Dream of Hyjal",ko="하이잘의 꿈",skill=525,rank="",reagents={{53643,8},{52329,30}}},{id=75145,name="Dream of Ragnaros",ko="라그나로스의 꿈",skill=525,rank="",reagents={{53643,8},{52325,30}}},{id=75146,name="Dream of Azshara",ko="아즈샤라의 꿈",skill=525,rank="",reagents={{53643,8},{52326,30}}},{id=75296,name="Vicious Fireweave Gloves",ko="흉포한 불매듭 장갑",skill=525,rank="",reagents={{53643,10},{52325,4},{52328,4}}},{id=75297,name="Vicious Embersilk Boots",ko="흉포한 잿불비단 장화",skill=525,rank="",reagents={{53643,10},{52326,4},{52325,4}}},{id=75298,name="Belt of the Depths",ko="나락의 허리띠",skill=525,rank="",reagents={{54440,4}}},{id=75299,name="Dreamless Belt",ko="꿈꾸지 않는 허리띠",skill=525,rank="",reagents={{54440,4}}},{id=75300,name="Breeches of Mended Nightmares",ko="치유된 악몽의 짧은바지",skill=525,rank="",reagents={{54440,6}}},{id=75301,name="Flame-Ascended Pantaloons",ko="솟아오른 불꽃의 통바지",skill=525,rank="",reagents={{54440,6}}},{id=75302,name="Vicious Fireweave Pants",ko="흉포한 불매듭 바지",skill=525,rank="",reagents={{53643,10},{52325,4},{52328,4}}},{id=75303,name="Vicious Fireweave Robe",ko="흉포한 불매듭 로브",skill=525,rank="",reagents={{53643,8},{52325,4},{52328,4}}},{id=75304,name="Vicious Fireweave Cowl",ko="흉포한 불매듭 수도두건",skill=525,rank="",reagents={{53643,10},{52325,4},{52328,4}}},{id=75305,name="Vicious Embersilk Robe",ko="흉포한 잿불비단 로브",skill=525,rank="",reagents={{53643,10},{52326,4},{52325,4}}},{id=75306,name="Vicious Embersilk Cowl",ko="흉포한 잿불비단 수도두건",skill=525,rank="",reagents={{53643,10},{52326,4},{52325,4}}},{id=75307,name="Vicious Embersilk Pants",ko="흉포한 잿불비단 바지",skill=525,rank="",reagents={{53643,10},{52326,4},{52325,4}}},{id=75308,name="Illusionary Bag",ko="환영 가방",skill=525,rank="",reagents={{54440,8}}},{id=75309,name="Powerful Enchanted Spellthread",ko="강력한 마력 깃든 마법실타래",skill=525,rank="",reagents={{54440,1}}},{id=75310,name="Powerful Ghostly Spellthread",ko="강력한 유령 마법실타래",skill=525,rank="",reagents={{54440,1}}},{id=94743,name="Dream of Destruction",ko="파괴의 꿈",skill=525,rank="",reagents={{53643,8},{52078,4}}},{id=99448,name="Grips of Altered Reality",ko="변모한 현실의 손장갑",skill=525,rank="",reagents={{54440,8},{69237,4}}},{id=99449,name="Don Tayo's Inferno Mittens",ko="돈 타요의 지옥불 벙어리장갑",skill=525,rank="",reagents={{54440,8},{69237,4}}},{id=99459,name="Endless Dream Walkers",ko="끝없는 꿈의 걸음장화",skill=525,rank="",reagents={{54440,8},{69237,4}}},{id=99460,name="Boots of the Black Flame",ko="검은 불길의 장화",skill=525,rank="",reagents={{54440,8},{69237,4}}},{id=101920,name="World Mender's Pants",ko="세계 치유사의 바지",skill=525,rank="",reagents={{54440,8},{71998,8}}},{id=101921,name="Lavaquake Legwraps",ko="용암지진 바지",skill=525,rank="",reagents={{54440,8},{71998,8}}},{id=101922,name="Dreamwraps of the Light",ko="빛의 꿈결두름",skill=525,rank="",reagents={{54440,8},{71998,4}}},{id=101923,name="Bracers of Unconquered Power",ko="정복되지 않은 힘의 팔보호구",skill=525,rank="",reagents={{54440,5},{71998,4}}},{id=125551,name="Bolt of Windwool Cloth",ko="바람양모 두루마리",skill=525,rank="",reagents={{72988,5}}},{id=75289,name="High Society Top Hat",ko="상류 사회 중산모",skill=530,rank="",reagents={{54440,4},{2325,1},{2605,1},{2321,4}}},{id=125526,name="Windwool Gloves",ko="바람양모 장갑",skill=545,rank="",reagents={{82441,4}}},{id=125528,name="Windwool Bracers",ko="바람양모 팔보호구",skill=545,rank="",reagents={{82441,3}}},{id=125552,name="Pearlescent Spellthread",ko="진줏빛 마법실타래",skill=550,rank="",reagents={{82441,4}}},{id=125524,name="Windwool Shoulders",ko="바람양모 어깨보호구",skill=555,rank="",reagents={{82441,4}}},{id=125530,name="Windwool Belt",ko="바람양모 허리띠",skill=555,rank="",reagents={{82441,4}}},{id=125553,name="Cerulean Spellthread",ko="감청색 마법실타래",skill=560,rank="",reagents={{82441,4}}},{id=125527,name="Windwool Pants",ko="바람양모 바지",skill=565,rank="",reagents={{82441,5}}},{id=125529,name="Windwool Boots",ko="바람양모 장화",skill=565,rank="",reagents={{82441,4}}},{id=125557,name="Imperial Silk",ko="황제의 비단",skill=570,rank="",reagents={{82441,8}}},{id=125523,name="Windwool Hood",ko="바람양모 두건",skill=575,rank="",reagents={{82441,5}}},{id=125525,name="Windwool Tunic",ko="바람양모 튜닉",skill=575,rank="",reagents={{82441,5}}},{id=104115,name="Release Fire Spirit",ko="불의 정령 해방",skill=600,rank="",reagents={}},{id=125531,name="Contender's Silk Cowl",ko="경쟁자의 비단 수도두건",skill=600,rank="",reagents={{82441,5}}},{id=125532,name="Contender's Silk Amice",ko="경쟁자의 비단 아미스",skill=600,rank="",reagents={{82441,4}}},{id=125533,name="Contender's Silk Raiment",ko="경쟁자의 비단 의복",skill=600,rank="",reagents={{82441,5}}},{id=125534,name="Contender's Silk Handwraps",ko="경쟁자의 비단 손등싸개",skill=600,rank="",reagents={{82441,4}}},{id=125535,name="Contender's Silk Pants",ko="경쟁자의 비단 바지",skill=600,rank="",reagents={{82441,5}}},{id=125536,name="Contender's Silk Cuffs",ko="경쟁자의 비단 소매장식",skill=600,rank="",reagents={{82441,3}}},{id=125537,name="Contender's Silk Footwraps",ko="경쟁자의 비단 발등싸개",skill=600,rank="",reagents={{82441,4}}},{id=125538,name="Contender's Silk Belt",ko="경쟁자의 비단 허리띠",skill=600,rank="",reagents={{82441,4}}},{id=125539,name="Contender's Satin Cowl",ko="경쟁자의 명주 수도두건",skill=600,rank="",reagents={{82441,5}}},{id=125540,name="Contender's Satin Amice",ko="경쟁자의 명주 아미스",skill=600,rank="",reagents={{82441,4}}},{id=125541,name="Contender's Satin Raiment",ko="경쟁자의 명주 의복",skill=600,rank="",reagents={{82441,5}}},{id=125542,name="Contender's Satin Handwraps",ko="경쟁자의 명주 손등싸개",skill=600,rank="",reagents={{82441,4}}},{id=125543,name="Contender's Satin Pants",ko="경쟁자의 명주 바지",skill=600,rank="",reagents={{82441,5}}},{id=125544,name="Contender's Satin Cuffs",ko="경쟁자의 명주 소매장식",skill=600,rank="",reagents={{82441,3}}},{id=125545,name="Contender's Satin Footwraps",ko="경쟁자의 명주 발등싸개",skill=600,rank="",reagents={{82441,4}}},{id=125546,name="Contender's Satin Belt",ko="경쟁자의 명주 허리띠",skill=600,rank="",reagents={{82441,4}}},{id=125547,name="Spelltwister's Grand Robe",ko="주문을 뒤트는 자의 큰로브",skill=600,rank="",reagents={{82447,6}}},{id=125548,name="Spelltwister's Gloves",ko="주문을 뒤트는 자의 장갑",skill=600,rank="",reagents={{82447,4}}},{id=125549,name="Robes of Creation",ko="창조의 로브",skill=600,rank="",reagents={{82447,6}}},{id=125550,name="Gloves of Creation",ko="창조의 장갑",skill=600,rank="",reagents={{82447,4}}},{id=125554,name="Greater Pearlescent Spellthread",ko="상급 진줏빛 마법실타래",skill=600,rank="",reagents={{82447,1}}},{id=125555,name="Greater Cerulean Spellthread",ko="상급 감청색 마법실타래",skill=600,rank="",reagents={{82447,1}}},{id=125556,name="Royal Satchel",ko="왕실 가방",skill=600,rank="",reagents={{82447,12}}},{id=125558,name="Robe of Eternal Rule",ko="영원한 지배의 로브",skill=600,rank="",reagents={{82447,6},{80433,8}}},{id=125559,name="Imperial Silk Gloves",ko="황제의 비단 장갑",skill=600,rank="",reagents={{82447,4},{80433,5}}},{id=125560,name="Legacy of the Emperor",ko="황제의 유산",skill=600,rank="",reagents={{82447,6},{80433,8}}},{id=125561,name="Touch of the Light",ko="광휘의 손길",skill=600,rank="",reagents={{82447,4},{80433,5}}},{id=130325,name="Song of Harmony",ko="조화의 노래",skill=600,rank="",reagents={{82441,5},{76061,3}}},{id=137907,name="Crafted Dreadful Gladiator's Cape of Cruelty",ko="제작된 가혹한 검투사의 잔혹 단망토",skill=600,rank="",reagents={}},{id=137908,name="Crafted Dreadful Gladiator's Cape of Prowess",ko="제작된 가혹한 검투사의 용감 단망토",skill=600,rank="",reagents={}},{id=137909,name="Crafted Dreadful Gladiator's Cord of Cruelty",ko="제작된 가혹한 검투사의 잔혹 장식끈",skill=600,rank="",reagents={}},{id=137910,name="Crafted Dreadful Gladiator's Cord of Accuracy",ko="제작된 가혹한 검투사의 적중 장식끈",skill=600,rank="",reagents={}},{id=137911,name="Crafted Dreadful Gladiator's Cord of Meditation",ko="제작된 가혹한 검투사의 명상 장식끈",skill=600,rank="",reagents={}},{id=137912,name="Crafted Dreadful Gladiator's Treads of Cruelty",ko="제작된 가혹한 검투사의 잔혹 발보호대",skill=600,rank="",reagents={}},{id=137913,name="Crafted Dreadful Gladiator's Treads of Alacrity",ko="제작된 가혹한 검투사의 날렵함 발보호대",skill=600,rank="",reagents={}},{id=137914,name="Crafted Dreadful Gladiator's Treads of Meditation",ko="제작된 가혹한 검투사의 명상 발보호대",skill=600,rank="",reagents={}},{id=137915,name="Crafted Dreadful Gladiator's Cuffs of Accuracy",ko="제작된 가혹한 검투사의 적중 소매장식",skill=600,rank="",reagents={}},{id=137916,name="Crafted Dreadful Gladiator's Cuffs of Prowess",ko="제작된 가혹한 검투사의 용감 소매장식",skill=600,rank="",reagents={}},{id=137917,name="Crafted Dreadful Gladiator's Cuffs of Meditation",ko="제작된 가혹한 검투사의 명상 소매장식",skill=600,rank="",reagents={}},{id=137918,name="Crafted Dreadful Gladiator's Drape of Cruelty",ko="제작된 가혹한 검투사의 잔혹 외투",skill=600,rank="",reagents={}},{id=137919,name="Crafted Dreadful Gladiator's Drape of Prowess",ko="제작된 가혹한 검투사의 용감 외투",skill=600,rank="",reagents={}},{id=137920,name="Crafted Dreadful Gladiator's Drape of Meditation",ko="제작된 가혹한 검투사의 명상 외투",skill=600,rank="",reagents={}},{id=137921,name="Crafted Dreadful Gladiator's Silk Handguards",ko="제작된 가혹한 검투사의 비단 손보호대",skill=600,rank="",reagents={}},{id=137922,name="Crafted Dreadful Gladiator's Silk Cowl",ko="제작된 가혹한 검투사의 비단 수도두건",skill=600,rank="",reagents={}},{id=137923,name="Crafted Dreadful Gladiator's Silk Trousers",ko="제작된 가혹한 검투사의 비단 바지",skill=600,rank="",reagents={}},{id=137924,name="Crafted Dreadful Gladiator's Silk Robe",ko="제작된 가혹한 검투사의 비단 로브",skill=600,rank="",reagents={}},{id=137925,name="Crafted Dreadful Gladiator's Silk Amice",ko="제작된 가혹한 검투사의 비단 아미스",skill=600,rank="",reagents={}},{id=137926,name="Crafted Dreadful Gladiator's Mooncloth Gloves",ko="제작된 가혹한 검투사의 달빛매듭 장갑",skill=600,rank="",reagents={}},{id=137927,name="Crafted Dreadful Gladiator's Mooncloth Helm",ko="제작된 가혹한 검투사의 달빛매듭 투구",skill=600,rank="",reagents={}},{id=137928,name="Crafted Dreadful Gladiator's Mooncloth Leggings",ko="제작된 가혹한 검투사의 달빛매듭 다리보호구",skill=600,rank="",reagents={}},{id=137929,name="Crafted Dreadful Gladiator's Mooncloth Robe",ko="제작된 가혹한 검투사의 달빛매듭 로브",skill=600,rank="",reagents={}},{id=137930,name="Crafted Dreadful Gladiator's Mooncloth Mantle",ko="제작된 가혹한 검투사의 달빛매듭 어깨덧옷",skill=600,rank="",reagents={}},{id=137931,name="Crafted Dreadful Gladiator's Satin Gloves",ko="제작된 가혹한 검투사의 명주 장갑",skill=600,rank="",reagents={}},{id=137932,name="Crafted Dreadful Gladiator's Satin Hood",ko="제작된 가혹한 검투사의 명주 두건",skill=600,rank="",reagents={}},{id=137933,name="Crafted Dreadful Gladiator's Satin Leggings",ko="제작된 가혹한 검투사의 명주 다리보호구",skill=600,rank="",reagents={}},{id=137934,name="Crafted Dreadful Gladiator's Satin Robe",ko="제작된 가혹한 검투사의 명주 로브",skill=600,rank="",reagents={}},{id=137935,name="Crafted Dreadful Gladiator's Satin Mantle",ko="제작된 가혹한 검투사의 명주 어깨덧옷",skill=600,rank="",reagents={}},{id=137936,name="Crafted Dreadful Gladiator's Cloak of Alacrity",ko="제작된 가혹한 검투사의 날렵함 망토",skill=600,rank="",reagents={}},{id=137937,name="Crafted Dreadful Gladiator's Cloak of Prowess",ko="제작된 가혹한 검투사의 용감 망토",skill=600,rank="",reagents={}},{id=137938,name="Crafted Dreadful Gladiator's Felweave Handguards",ko="제작된 가혹한 검투사의 지옥매듭 손보호대",skill=600,rank="",reagents={}},{id=137939,name="Crafted Dreadful Gladiator's Felweave Cowl",ko="제작된 가혹한 검투사의 지옥매듭 수도두건",skill=600,rank="",reagents={}},{id=137940,name="Crafted Dreadful Gladiator's Felweave Trousers",ko="제작된 가혹한 검투사의 지옥매듭 바지",skill=600,rank="",reagents={}},{id=137941,name="Crafted Dreadful Gladiator's Felweave Raiment",ko="제작된 가혹한 검투사의 지옥매듭 의복",skill=600,rank="",reagents={}},{id=137942,name="Crafted Dreadful Gladiator's Felweave Amice",ko="제작된 가혹한 검투사의 지옥매듭 아미스",skill=600,rank="",reagents={}},{id=138597,name="Falling Blossom Treads",ko="지는 꽃잎 발보호대",skill=600,rank="",reagents={}},{id=138598,name="Falling Blossom Cowl",ko="지는 꽃잎 수도두건",skill=600,rank="",reagents={}},{id=138599,name="Falling Blossom Sandals",ko="지는 꽃잎 덧신",skill=600,rank="",reagents={}},{id=138600,name="Falling Blossom Hood",ko="지는 꽃잎 두건",skill=600,rank="",reagents={}},{id=142951,name="White Cloud Leggings",ko="흰 구름 다리보호구",skill=600,rank="",reagents={}},{id=142955,name="Leggings of the Night Sky",ko="밤하늘의 다리보호구",skill=600,rank="",reagents={}},{id=142960,name="White Cloud Belt",ko="흰 구름 허리띠",skill=600,rank="",reagents={}},{id=142964,name="Belt of the Night Sky",ko="밤하늘의 허리띠",skill=600,rank="",reagents={}},{id=143011,name="Celestial Cloth",ko="천신의 옷감",skill=600,rank="",reagents={}},{id=143053,name="Crafted Malevolent Gladiator's Cape of Cruelty",ko="제작된 극악무도한 검투사의 잔혹 단망토",skill=600,rank="",reagents={}},{id=143054,name="Crafted Malevolent Gladiator's Cape of Prowess",ko="제작된 극악무도한 검투사의 용감 단망토",skill=600,rank="",reagents={}},{id=143055,name="Crafted Malevolent Gladiator's Cord of Cruelty",ko="제작된 극악무도한 검투사의 잔혹 장식끈",skill=600,rank="",reagents={}},{id=143056,name="Crafted Malevolent Gladiator's Cord of Accuracy",ko="제작된 극악무도한 검투사의 적중 장식끈",skill=600,rank="",reagents={}},{id=143057,name="Crafted Malevolent Gladiator's Cord of Meditation",ko="제작된 극악무도한 검투사의 명상 장식끈",skill=600,rank="",reagents={}},{id=143058,name="Crafted Malevolent Gladiator's Treads of Cruelty",ko="제작된 극악무도한 검투사의 잔혹 발보호대",skill=600,rank="",reagents={}},{id=143059,name="Crafted Malevolent Gladiator's Treads of Alacrity",ko="제작된 극악무도한 검투사의 날렵함 발보호대",skill=600,rank="",reagents={}},{id=143060,name="Crafted Malevolent Gladiator's Treads of Meditation",ko="제작된 극악무도한 검투사의 명상 발보호대",skill=600,rank="",reagents={}},{id=143061,name="Crafted Malevolent Gladiator's Cuffs of Accuracy",ko="제작된 극악무도한 검투사의 적중 소매장식",skill=600,rank="",reagents={}},{id=143062,name="Crafted Malevolent Gladiator's Cuffs of Prowess",ko="제작된 극악무도한 검투사의 용감 소매장식",skill=600,rank="",reagents={}},{id=143063,name="Crafted Malevolent Gladiator's Cuffs of Meditation",ko="제작된 극악무도한 검투사의 명상 소매장식",skill=600,rank="",reagents={}},{id=143064,name="Crafted Malevolent Gladiator's Drape of Cruelty",ko="제작된 극악무도한 검투사의 잔혹 외투",skill=600,rank="",reagents={}},{id=143065,name="Crafted Malevolent Gladiator's Drape of Prowess",ko="제작된 극악무도한 검투사의 용감 외투",skill=600,rank="",reagents={}},{id=143066,name="Crafted Malevolent Gladiator's Drape of Meditation",ko="제작된 극악무도한 검투사의 명상 외투",skill=600,rank="",reagents={}},{id=143067,name="Crafted Malevolent Gladiator's Silk Handguards",ko="제작된 극악무도한 검투사의 비단 손보호대",skill=600,rank="",reagents={}},{id=143068,name="Crafted Malevolent Gladiator's Silk Cowl",ko="제작된 극악무도한 검투사의 비단 수도두건",skill=600,rank="",reagents={}},{id=143069,name="Crafted Malevolent Gladiator's Silk Trousers",ko="제작된 극악무도한 검투사의 비단 바지",skill=600,rank="",reagents={}},{id=143070,name="Crafted Malevolent Gladiator's Silk Robe",ko="제작된 극악무도한 검투사의 비단 로브",skill=600,rank="",reagents={}},{id=143071,name="Crafted Malevolent Gladiator's Silk Amice",ko="제작된 극악무도한 검투사의 비단 아미스",skill=600,rank="",reagents={}},{id=143072,name="Crafted Malevolent Gladiator's Mooncloth Gloves",ko="제작된 극악무도한 검투사의 달빛매듭 장갑",skill=600,rank="",reagents={}},{id=143073,name="Crafted Malevolent Gladiator's Mooncloth Helm",ko="제작된 극악무도한 검투사의 달빛매듭 투구",skill=600,rank="",reagents={}},{id=143074,name="Crafted Malevolent Gladiator's Mooncloth Leggings",ko="제작된 극악무도한 검투사의 달빛매듭 다리보호구",skill=600,rank="",reagents={}},{id=143075,name="Crafted Malevolent Gladiator's Mooncloth Robe",ko="제작된 극악무도한 검투사의 달빛매듭 로브",skill=600,rank="",reagents={}},{id=143076,name="Crafted Malevolent Gladiator's Mooncloth Mantle",ko="제작된 극악무도한 검투사의 달빛매듭 어깨덧옷",skill=600,rank="",reagents={}},{id=143077,name="Crafted Malevolent Gladiator's Satin Gloves",ko="제작된 극악무도한 검투사의 명주 장갑",skill=600,rank="",reagents={}},{id=143078,name="Crafted Malevolent Gladiator's Satin Hood",ko="제작된 극악무도한 검투사의 명주 두건",skill=600,rank="",reagents={}},{id=143079,name="Crafted Malevolent Gladiator's Satin Leggings",ko="제작된 극악무도한 검투사의 명주 다리보호구",skill=600,rank="",reagents={}},{id=143080,name="Crafted Malevolent Gladiator's Satin Robe",ko="제작된 극악무도한 검투사의 명주 로브",skill=600,rank="",reagents={}},{id=143081,name="Crafted Malevolent Gladiator's Satin Mantle",ko="제작된 극악무도한 검투사의 명주 어깨덧옷",skill=600,rank="",reagents={}},{id=143082,name="Crafted Malevolent Gladiator's Cloak of Alacrity",ko="제작된 극악무도한 검투사의 날렵함 망토",skill=600,rank="",reagents={}},{id=143083,name="Crafted Malevolent Gladiator's Cloak of Prowess",ko="제작된 극악무도한 검투사의 용감 망토",skill=600,rank="",reagents={}},{id=143084,name="Crafted Malevolent Gladiator's Felweave Handguards",ko="제작된 극악무도한 검투사의 지옥매듭 손보호대",skill=600,rank="",reagents={}},{id=143085,name="Crafted Malevolent Gladiator's Felweave Cowl",ko="제작된 극악무도한 검투사의 지옥매듭 수도두건",skill=600,rank="",reagents={}},{id=143086,name="Crafted Malevolent Gladiator's Felweave Trousers",ko="제작된 극악무도한 검투사의 지옥매듭 바지",skill=600,rank="",reagents={}},{id=143087,name="Crafted Malevolent Gladiator's Felweave Raiment",ko="제작된 극악무도한 검투사의 지옥매듭 의복",skill=600,rank="",reagents={}},{id=143088,name="Crafted Malevolent Gladiator's Felweave Amice",ko="제작된 극악무도한 검투사의 지옥매듭 아미스",skill=600,rank="",reagents={}},{id=146925,name="Accelerated Celestial Cloth",ko="천신의 옷감 단축 생산",skill=600,rank="",reagents={}}}},{id=202,name="Engineering",ko="기계공학",icon="INTERFACE\\ICONS\\TRADE_ENGINEERING",tiers={{id=4036,step=1,cap=75,level=0},{id=4037,step=2,cap=150,level=0},{id=4038,step=3,cap=225,level=0},{id=12656,step=4,cap=300,level=0},{id=30350,step=5,cap=375,level=0},{id=51306,step=6,cap=450,level=0},{id=82774,step=7,cap=525,level=0},{id=110403,step=8,cap=600,level=0}},recipes={{id=13240,name="The Mortar: Reloaded",ko="박격포 재장전",skill=1,rank="",reagents={{10577,1},{3860,1},{10505,3}}},{id=20219,name="Gnomish Engineer",ko="노움 기계공학",skill=1,rank="",reagents={}},{id=20222,name="Goblin Engineer",ko="고블린 기계공학",skill=1,rank="",reagents={}},{id=49383,name="Engineering",ko="기계공학",skill=1,rank="",reagents={}},{id=3918,name="Rough Blasting Powder",ko="천연 화약",skill=20,rank="",reagents={{2835,1}}},{id=3919,name="Rough Dynamite",ko="천연 다이너마이트",skill=30,rank="",reagents={{4357,1},{2589,1}}},{id=3922,name="Handful of Copper Bolts",ko="구리 나사 한 줌",skill=45,rank="",reagents={{2840,1}}},{id=3923,name="Rough Copper Bomb",ko="천연 구리 폭탄",skill=60,rank="",reagents={{4357,2},{4359,1}}},{id=7430,name="Arclight Spanner",ko="만능 스패너",skill=70,rank="",reagents={{2840,6}}},{id=3925,name="Rough Boomstick",ko="조잡한 붐스틱",skill=80,rank="",reagents={{2840,4},{4359,3},{4399,1}}},{id=3929,name="Coarse Blasting Powder",ko="굵은 화약",skill=85,rank="",reagents={{2836,1}}},{id=3977,name="Crude Scope",ko="조잡한 조준경",skill=90,rank="",reagents={{2840,2},{774,2},{4359,1}}},{id=3931,name="Coarse Dynamite",ko="일반 다이너마이트",skill=95,rank="",reagents={{4364,1},{2589,1}}},{id=3928,name="Mechanical Squirrel Box",ko="기계 다람쥐 상자",skill=105,rank="",reagents={{4359,1},{2840,1},{774,2}}},{id=3973,name="Silver Contact",ko="은 접지",skill=110,rank="",reagents={{2842,1}}},{id=3932,name="Target Dummy",ko="표적 허수아비",skill=115,rank="",reagents={{2841,2},{2592,2}}},{id=3938,name="Bronze Tube",ko="청동관",skill=115,rank="",reagents={{2841,2}}},{id=8339,name="EZ-Thro Dynamite",ko="초보자용 다이너마이트",skill=115,rank="",reagents={{4364,4},{2592,1}}},{id=105518,name="Open Box",ko="상자 열기",skill=115,rank="",reagents={}},{id=3941,name="Small Bronze Bomb",ko="소형 청동 폭탄",skill=120,rank="",reagents={{4364,4},{2841,2},{4404,1},{2592,1}}},{id=3937,name="Large Copper Bomb",ko="대형 구리 폭탄",skill=125,rank="",reagents={{2840,3},{4364,4},{4404,1}}},{id=3942,name="Whirring Bronze Gizmo",ko="청동 회전 장치",skill=125,rank="",reagents={{2841,2},{2592,1}}},{id=3944,name="Flame Deflector",ko="화염 반사장치",skill=125,rank="",reagents={{4375,1},{4402,1}}},{id=3945,name="Heavy Blasting Powder",ko="강한 화약",skill=125,rank="",reagents={{2838,1}}},{id=3946,name="Heavy Dynamite",ko="강한 다이너마이트",skill=125,rank="",reagents={{4377,2},{2592,1}}},{id=8334,name="Clockwork Box",ko="태엽장치 상자",skill=125,rank="",reagents={{2841,3}}},{id=26416,name="Small Blue Rocket",ko="작은 파란색 폭죽",skill=125,rank="",reagents={{4364,1},{2319,1}}},{id=26417,name="Small Green Rocket",ko="작은 녹색 폭죽",skill=125,rank="",reagents={{4364,1},{2319,1}}},{id=26418,name="Small Red Rocket",ko="작은 빨간색 폭죽",skill=125,rank="",reagents={{4364,1},{2319,1}}},{id=3933,name="Small Seaforium Charge",ko="소형 시포리움 폭약",skill=130,rank="",reagents={{4364,2},{2318,1},{159,1}}},{id=3934,name="Flying Tiger Goggles",ko="비호 고글",skill=130,rank="",reagents={{2841,8},{818,2}}},{id=3936,name="Deadly Blunderbuss",ko="정교한 나팔총",skill=130,rank="",reagents={{4371,4},{4406,1},{4399,1}}},{id=3978,name="Standard Scope",ko="일반 조준경",skill=135,rank="",reagents={{4371,1},{1206,1}}},{id=3950,name="Big Bronze Bomb",ko="대형 청동 폭탄",skill=140,rank="",reagents={{4377,2},{2841,3},{4404,1}}},{id=3939,name="Lovingly Crafted Boomstick",ko="정성이 가득 담긴 붐스틱",skill=145,rank="",reagents={{4371,2},{4359,2},{4400,1},{1206,3}}},{id=3940,name="Shadow Goggles",ko="그림자 고글",skill=145,rank="",reagents={{2319,4},{1210,2}}},{id=3953,name="Bronze Framework",ko="청동 골격",skill=145,rank="",reagents={{2841,2},{2319,1},{2592,1}}},{id=9269,name="Gnomish Universal Remote",ko="노움의 만능 원격조종기",skill=150,rank="",reagents={{2841,6},{4375,1},{814,2},{818,1},{774,1}}},{id=9271,name="Aquadynamic Fish Attractor",ko="액체역학 물고기 유인기",skill=150,rank="",reagents={{2841,2},{6530,1},{4364,1}}},{id=12584,name="Gold Power Core",ko="황금 동력핵",skill=150,rank="",reagents={{3577,1}}},{id=23066,name="Red Firework",ko="붉은 폭죽",skill=150,rank="",reagents={{4377,1},{4234,1}}},{id=23067,name="Blue Firework",ko="푸른 폭죽",skill=150,rank="",reagents={{4377,1},{4234,1}}},{id=23068,name="Green Firework",ko="녹색 폭죽",skill=150,rank="",reagents={{4377,1},{4234,1}}},{id=3949,name="Silver-plated Shotgun",ko="은도금 산탄총",skill=155,rank="",reagents={{4371,2},{4375,2},{4400,1},{2842,3}}},{id=3958,name="Iron Strut",ko="철제 버팀대",skill=160,rank="",reagents={{3575,2}}},{id=6458,name="Ornate Spyglass",ko="화려한 망원경",skill=160,rank="",reagents={{4371,2},{4375,2},{1206,1}}},{id=9273,name="Goblin Jumper Cables",ko="고블린 점퍼 케이블",skill=160,rank="",reagents={{3575,6},{4375,2},{814,2},{4306,2},{1210,2},{7191,1}}},{id=3952,name="Minor Recombobulator",ko="최하급 유전자 역결합기",skill=165,rank="",reagents={{4371,1},{4375,2},{2319,2},{1206,1}}},{id=3954,name="Moonsight Rifle",ko="달빛 라이플",skill=170,rank="",reagents={{4371,3},{4375,3},{4400,1},{1705,2}}},{id=3961,name="Gyrochronatom",ko="태엽장치",skill=170,rank="",reagents={{3575,1},{10558,1}}},{id=3955,name="Explosive Sheep",ko="양 폭탄",skill=175,rank="",reagents={{4382,1},{4375,1},{4377,2},{2592,2}}},{id=3956,name="Green Tinted Goggles",ko="녹빛 고글",skill=175,rank="",reagents={{2319,4},{1206,2},{4368,1}}},{id=3957,name="Ice Deflector",ko="냉기 반사장치",skill=175,rank="",reagents={{4375,1},{3829,1}}},{id=3962,name="Iron Grenade",ko="철제 수류탄",skill=175,rank="",reagents={{3575,1},{4377,1},{4306,1}}},{id=3963,name="Compact Harvest Reaper Kit",ko="소형 허수아비골렘 수확기 키트",skill=175,rank="",reagents={{4387,2},{4382,1},{4389,2},{4234,4}}},{id=12585,name="Solid Blasting Powder",ko="조밀한 화약",skill=175,rank="",reagents={{7912,2}}},{id=12586,name="Solid Dynamite",ko="조밀한 다이너마이트",skill=175,rank="",reagents={{10505,1},{4306,1}}},{id=12590,name="Gyromatic Micro-Adjustor",ko="자동회전 초정밀조율기",skill=175,rank="",reagents={{3859,4}}},{id=26420,name="Large Blue Rocket",ko="큰 파란색 폭죽",skill=175,rank="",reagents={{4377,1},{4234,1}}},{id=26421,name="Large Green Rocket",ko="큰 녹색 폭죽",skill=175,rank="",reagents={{4377,1},{4234,1}}},{id=26422,name="Large Red Rocket",ko="큰 빨간색 폭죽",skill=175,rank="",reagents={{4377,1},{4234,1}}},{id=3959,name="Discombobulator Ray",ko="유전자 역결합 광선",skill=180,rank="",reagents={{4375,3},{4306,2},{1529,1},{4371,1}}},{id=3960,name="Portable Bronze Mortar",ko="휴대용 청동 박격포",skill=185,rank="",reagents={{4371,4},{4387,1},{4377,4},{2319,4}}},{id=3965,name="Advanced Target Dummy",ko="고급 표적 허수아비",skill=185,rank="",reagents={{4387,1},{4382,1},{4389,1},{4234,4}}},{id=8243,name="Flash Bomb",ko="섬광탄",skill=185,rank="",reagents={{4611,1},{4377,1},{4306,1}}},{id=3967,name="Big Iron Bomb",ko="대형 철제 폭탄",skill=190,rank="",reagents={{3575,3},{4377,3},{4404,1}}},{id=21940,name="Snowmaster 9000",ko="눈뭉치제조기 9000",skill=190,rank="",reagents={{3860,8},{4389,4},{17202,4},{3829,1}}},{id=12587,name="Bright-Eye Goggles",ko="초롱초롱 고글",skill=195,rank="",reagents={{4234,6},{3864,2}}},{id=12589,name="Mithril Tube",ko="미스릴관",skill=195,rank="",reagents={{3860,3}}},{id=12895,name="Inlaid Mithril Cylinder Plans",ko="세공된 미스릴 실린더 도면",skill=195,rank="",reagents={{39354,1},{10647,1}}},{id=3972,name="Large Seaforium Charge",ko="대형 시포리움 폭약",skill=200,rank="",reagents={{10505,2},{4234,2},{159,1}}},{id=3979,name="Accurate Scope",ko="정밀한 조준경",skill=200,rank="",reagents={{4371,1},{1529,1},{3864,1}}},{id=12591,name="Unstable Trigger",ko="유동성 제동장치",skill=200,rank="",reagents={{3860,1},{4338,1},{10505,1}}},{id=15255,name="Mechanical Repair Kit",ko="기계 수리 장비",skill=200,rank="",reagents={{3860,1},{4338,1},{10505,1}}},{id=23069,name="EZ-Thro Dynamite II",ko="초보자용 다이너마이트 II",skill=200,rank="",reagents={{10505,1},{4338,2}}},{id=3966,name="Craftsman's Monocle",ko="장인의 외눈안경",skill=205,rank="",reagents={{4234,6},{3864,2}}},{id=12715,name="Goblin Rocket Fuel Recipe",ko="고블린 로켓 연료",skill=205,rank="",reagents={{39354,1},{10647,1}}},{id=12760,name="Goblin Sapper Charge",ko="고블린 공병 폭탄",skill=205,rank="",reagents={{4338,1},{10505,3},{10560,1}}},{id=12900,name="Mobile Alarm",ko="휴대용 경보기",skill=205,rank="",reagents={{10559,1},{10560,1},{3860,4}}},{id=15628,name="Pet Bombling",ko="꼬마 폭탄",skill=205,rank="",reagents={{4394,1},{7077,1},{7191,1},{3860,6}}},{id=15633,name="Lil' Smoky",ko="꼬마 폴폴이",skill=205,rank="",reagents={{7075,1},{4389,2},{7191,1},{3860,2},{6037,1}}},{id=3968,name="Goblin Land Mine",ko="고블린 지뢰",skill=215,rank="",reagents={{4377,3},{3575,2},{4389,1}}},{id=12599,name="Mithril Casing",ko="미스릴 형틀",skill=215,rank="",reagents={{3860,3}}},{id=12603,name="Mithril Frag Bomb",ko="미스릴 파편 폭탄",skill=215,rank="",reagents={{10561,1},{10560,1},{10505,1}}},{id=3969,name="Mechanical Dragonling",ko="소형 기계용",skill=220,rank="",reagents={{4382,1},{4387,2},{4389,2},{3864,1}}},{id=3971,name="Gnomish Cloaking Device",ko="노움 은폐 장치",skill=220,rank="",reagents={{4389,4},{1529,2},{1705,2},{3864,2},{7191,1}}},{id=12594,name="Fire Goggles",ko="화염 고글",skill=225,rank="",reagents={{4385,1},{3864,2},{7068,2},{4234,4}}},{id=12595,name="Mithril Blunderbuss",ko="미스릴 나팔총",skill=225,rank="",reagents={{10559,1},{10560,1},{4400,1},{3860,4},{7068,2}}},{id=12716,name="Goblin Mortar",ko="고블린 박격포",skill=225,rank="",reagents={{10559,2},{3860,4},{10505,5},{10558,1},{7068,1}}},{id=12717,name="Goblin Mining Helmet",ko="고블린 채광용 보호모",skill=225,rank="",reagents={{3860,8},{3864,1},{7067,4}}},{id=12718,name="Goblin Construction Helmet",ko="고블린 공사용 보호모",skill=225,rank="",reagents={{3860,8},{3864,1},{7068,4}}},{id=12899,name="Gnomish Shrink Ray",ko="노움 난쟁이 광선",skill=225,rank="",reagents={{10559,1},{10560,1},{3860,4},{1529,2}}},{id=26423,name="Blue Rocket Cluster",ko="파란색 연발탄",skill=225,rank="",reagents={{10505,1},{4304,1}}},{id=26424,name="Green Rocket Cluster",ko="녹색 연발탄",skill=225,rank="",reagents={{10505,1},{4304,1}}},{id=26425,name="Red Rocket Cluster",ko="빨간색 연발탄",skill=225,rank="",reagents={{10505,1},{4304,1}}},{id=12597,name="Deadly Scope",ko="초정밀 조준경",skill=230,rank="",reagents={{10559,1},{7909,2},{4304,2}}},{id=12755,name="Goblin Bomb Dispenser",ko="고블린 폭탄 자판기",skill=230,rank="",reagents={{10561,2},{10505,4},{6037,6},{10560,1},{4407,2}}},{id=12897,name="Gnomish Goggles",ko="노움 고글",skill=230,rank="",reagents={{10500,1},{10559,1},{10558,2},{4234,2}}},{id=12902,name="Gnomish Net-o-Matic Projector",ko="노움 자동그물발사기",skill=230,rank="",reagents={{10559,1},{10285,2},{4337,4},{10505,2},{3860,4}}},{id=12619,name="Hi-Explosive Bomb",ko="고폭탄",skill=235,rank="",reagents={{10561,2},{10560,1},{10505,2}}},{id=12754,name="The Big One",ko="왕폭탄",skill=235,rank="",reagents={{10561,1},{9061,1},{10507,6},{10560,1}}},{id=12903,name="Gnomish Harm Prevention Belt",ko="노움 전투 방어 허리띠",skill=235,rank="",reagents={{7387,1},{3860,4},{6037,2},{10560,1},{7909,2}}},{id=12607,name="Catseye Ultra Goggles",ko="고양이눈 고글",skill=240,rank="",reagents={{4304,4},{7909,2},{10592,1}}},{id=12614,name="Mithril Heavy-bore Rifle",ko="미스릴 중구경 라이플",skill=240,rank="",reagents={{10559,2},{10560,1},{4400,1},{3860,6},{3864,2}}},{id=12722,name="Goblin Radio",ko="Goblin Radio",skill=240,rank="",reagents={{10561,1},{3860,2},{4389,1},{10560,1}}},{id=12904,name="Gnomish Ham Radio",ko="Gnomish Ham Radio",skill=240,rank="",reagents={{10561,1},{3860,2},{4389,1},{10560,1}}},{id=8895,name="Goblin Rocket Boots",ko="고블린 로켓 장화",skill=245,rank="",reagents={{10026,1},{10559,2},{4234,4},{9061,2},{10560,1}}},{id=12615,name="Spellpower Goggles Xtreme",ko="초강력 화력 고글",skill=245,rank="",reagents={{4304,4},{7910,2}}},{id=12616,name="Parachute Cloak",ko="낙하산 망토",skill=245,rank="",reagents={{4339,4},{10285,2},{10560,1},{10505,4}}},{id=12905,name="Gnomish Rocket Boots",ko="노움 로켓 장화",skill=245,rank="",reagents={{10026,1},{10559,2},{4234,4},{10505,8},{4389,4}}},{id=26442,name="Firework Launcher",ko="폭죽 발사대",skill=245,rank="",reagents={{9060,1},{9061,1},{10560,1},{10561,1}}},{id=12617,name="Deepdive Helmet",ko="잠수용 보호모",skill=250,rank="",reagents={{3860,8},{10561,1},{6037,1},{818,4},{774,4}}},{id=12618,name="Rose Colored Goggles",ko="장밋빛 고글",skill=250,rank="",reagents={{4304,6},{7910,2}}},{id=12906,name="Gnomish Battle Chicken",ko="노움 쌈닭",skill=250,rank="",reagents={{10561,1},{6037,6},{3860,6},{9060,2},{10558,1},{1529,2}}},{id=19788,name="Dense Blasting Powder",ko="강도 높은 화약",skill=250,rank="",reagents={{12365,2}}},{id=23070,name="Dense Dynamite",ko="강도 높은 다이너마이트",skill=250,rank="",reagents={{15992,2},{14047,3}}},{id=23507,name="Snake Burst Firework",ko="뱀꼬리 폭죽",skill=250,rank="",reagents={{15992,2},{14047,2},{8150,1}}},{id=12907,name="Gnomish Mind Control Cap",ko="노움 정신 지배 모자",skill=255,rank="",reagents={{3860,10},{6037,4},{10558,1},{7910,2},{4338,4}}},{id=12620,name="Sniper Scope",ko="저격용 조준경",skill=260,rank="",reagents={{10559,1},{7910,1},{6037,2}}},{id=12759,name="Gnomish Death Ray",ko="노움 즉사 광선",skill=260,rank="",reagents={{10559,2},{10560,1},{12808,1},{7972,4},{9060,1}}},{id=12908,name="Goblin Dragon Gun",ko="고블린 용화포",skill=260,rank="",reagents={{10559,2},{9061,4},{3860,6},{6037,6},{10560,1}}},{id=23129,name="World Enlarger",ko="세계 확대기",skill=260,rank="",reagents={{10561,1},{15994,2},{10558,1},{10560,1},{3864,1}}},{id=12622,name="Green Lens",ko="녹색 렌즈",skill=265,rank="",reagents={{4304,8},{1529,3},{7909,3},{10286,2},{8153,2}}},{id=12758,name="Goblin Rocket Helmet",ko="고블린 로켓 보호모",skill=265,rank="",reagents={{10543,1},{9061,4},{3860,4},{10560,1}}},{id=12624,name="Mithril Mechanical Dragonling",ko="소형 미스릴 기계용",skill=270,rank="",reagents={{3860,4},{7077,2},{6037,4},{7910,1}}},{id=19567,name="Salt Shaker",ko="Salt Shaker",skill=270,rank="",reagents={{10561,1},{12359,6},{10558,3}}},{id=23071,name="Truesilver Transformer",ko="진은 변환기",skill=270,rank="",reagents={{6037,2},{7067,2},{7069,1}}},{id=63750,name="High-powered Flashlight",ko="고성능 손전등",skill=270,rank="",reagents={{15994,4},{6037,6},{7078,6}}},{id=23080,name="Powerful Seaforium Charge",ko="강력한 시포리움 폭약",skill=275,rank="",reagents={{15994,2},{15992,3},{8170,2},{159,1}}},{id=23096,name="Gnomish Alarm-o-Bot",ko="노움 자동경보기",skill=275,rank="",reagents={{12359,4},{7191,1}}},{id=26426,name="Large Blue Rocket Cluster",ko="큰 파란색 연발탄",skill=275,rank="",reagents={{15992,1},{8170,1}}},{id=26427,name="Large Green Rocket Cluster",ko="큰 녹색 연발탄",skill=275,rank="",reagents={{15992,1},{8170,1}}},{id=26428,name="Large Red Rocket Cluster",ko="큰 빨간색 연발탄",skill=275,rank="",reagents={{15992,1},{8170,1}}},{id=28327,name="Steam Tonk Controller",ko="통통 전차 조종기",skill=275,rank="",reagents={{3860,3},{10558,1}}},{id=39895,name="Fused Wiring",ko="신관 배선",skill=275,rank="",reagents={{2840,6},{7078,2}}},{id=19790,name="Thorium Grenade",ko="토륨 수류탄",skill=280,rank="",reagents={{15994,1},{12359,3},{15992,3},{14047,3}}},{id=19791,name="Thorium Widget",ko="토륨 부품",skill=280,rank="",reagents={{12359,3},{14047,1}}},{id=19792,name="Thorium Rifle",ko="토륨 소총",skill=280,rank="",reagents={{10559,2},{10561,2},{15994,2},{12359,4},{10546,1}}},{id=23077,name="Gyrofreeze Ice Reflector",ko="회전냉각식 냉기 반사기",skill=280,rank="",reagents={{15994,6},{18631,2},{12361,2},{7078,4},{3829,2},{13467,4}}},{id=19793,name="Lifelike Mechanical Toad",ko="감쪽같은 기계개구리",skill=285,rank="",reagents={{12803,1},{15994,4},{10558,1},{8170,1}}},{id=23078,name="Goblin Jumper Cables XL",ko="고블린 점퍼 케이블 XL",skill=285,rank="",reagents={{15994,2},{18631,2},{7191,2},{14227,2},{7910,2}}},{id=23079,name="Major Recombobulator",ko="일급 유전자 역결합기",skill=285,rank="",reagents={{16000,2},{18631,1},{14047,2}}},{id=23486,name="Dimensional Ripper - Everlook",ko="차원 분할기: 눈망루 마을",skill=285,rank="",reagents={{3860,10},{18631,1},{7077,4},{7910,2},{10586,1}}},{id=23489,name="Ultrasafe Transporter - Gadgetzan",ko="안전보증 순간이동기: 가젯잔",skill=285,rank="",reagents={{3860,12},{18631,2},{7075,4},{7079,2},{7909,4},{9060,1}}},{id=19794,name="Spellpower Goggles Xtreme Plus",ko="최신형 주문증폭 고글",skill=290,rank="",reagents={{10502,1},{7910,4},{12810,2},{14047,8}}},{id=19795,name="Thorium Tube",ko="토륨관",skill=295,rank="",reagents={{12359,6}}},{id=19796,name="Dark Iron Rifle",ko="검은무쇠 소총",skill=295,rank="",reagents={{16000,2},{11371,6},{10546,2},{12361,2},{12799,2},{8170,4}}},{id=19814,name="Masterwork Target Dummy",ko="일급 표적 허수아비",skill=295,rank="",reagents={{10561,1},{16000,1},{15994,2},{6037,1},{8170,2},{14047,4}}},{id=26443,name="Cluster Launcher",ko="연발탄 발사대",skill=295,rank="",reagents={{10561,1},{9061,1}}},{id=30303,name="Elemental Blasting Powder",ko="원소 화약",skill=300,rank="",reagents={{22574,1},{22573,2}}},{id=30304,name="Fel Iron Casing",ko="지옥무쇠 형틀",skill=300,rank="",reagents={{23445,3}}},{id=30305,name="Handful of Fel Iron Bolts",ko="지옥무쇠 나사 한 줌",skill=300,rank="",reagents={{23445,1}}},{id=19799,name="Dark Iron Bomb",ko="검은무쇠 폭탄",skill=305,rank="",reagents={{15994,2},{11371,1},{15992,3},{14047,3}}},{id=19815,name="Delicate Arcanite Converter",ko="정교한 아케이나이트 변환기",skill=305,rank="",reagents={{12360,1},{14227,1}}},{id=30548,name="Zapthrottle Mote Extractor",ko="기압조절 가스 추출기",skill=305,rank="",reagents={{23782,2},{23783,2},{21886,4},{16006,1}}},{id=19819,name="Voice Amplification Modulator",ko="주문 확성 변조기",skill=310,rank="",reagents={{16006,2},{10558,1},{15994,1},{12799,1}}},{id=19825,name="Master Engineer's Goggles",ko="전문 기계공학자의 고글",skill=310,rank="",reagents={{10500,1},{12364,2},{12810,4}}},{id=23081,name="Hyper-Radiant Flame Reflector",ko="극고온 화염 반사기",skill=310,rank="",reagents={{11371,4},{18631,3},{7080,6},{7910,4},{12800,2}}},{id=19830,name="Arcanite Dragonling",ko="아케이나이트 기계용",skill=320,rank="",reagents={{10576,1},{16006,4}}},{id=19831,name="Arcane Bomb",ko="신비의 폭탄",skill=320,rank="",reagents={{16006,1},{12359,3},{14047,1}}},{id=19833,name="Flawless Arcanite Rifle",ko="정교한 아케이나이트 소총",skill=320,rank="",reagents={{12360,10},{16000,2},{7078,2},{7076,2},{12800,2},{12810,2}}},{id=22704,name="Field Repair Bot 74A",ko="야전수리로봇 74A",skill=320,rank="",reagents={{12359,16},{7191,2}}},{id=22793,name="Biznicks 247x128 Accurascope",ko="비즈닉스 247x128 조준경",skill=320,rank="",reagents={{17011,2},{7076,2},{16006,4},{11371,6},{16000,1}}},{id=22795,name="Core Marksman Rifle",ko="명사수의 라이플",skill=320,rank="",reagents={{17010,4},{17011,2},{12360,6},{16006,2},{16000,2}}},{id=22797,name="Force Reactive Disk",ko="마력장 원반",skill=320,rank="",reagents={{12360,6},{16006,2},{7082,8},{12803,12},{7076,8}}},{id=23082,name="Ultra-Flash Shadow Reflector",ko="초광자 암흑 반사기",skill=320,rank="",reagents={{11371,8},{18631,4},{12803,6},{12808,4},{12800,2},{12799,2}}},{id=24356,name="Bloodvine Goggles",ko="붉은덩굴 고글",skill=320,rank="",reagents={{7910,2},{12804,6},{12810,6}}},{id=24357,name="Bloodvine Lens",ko="붉은덩굴 렌즈",skill=320,rank="",reagents={{12655,4},{12800,1},{12804,6}}},{id=26011,name="Tranquil Mechanical Yeti",ko="온순한 기계설인",skill=320,rank="",reagents={{15407,1},{15994,4},{7079,2},{18631,2},{10558,1}}},{id=30310,name="Fel Iron Bomb",ko="지옥무쇠 폭탄",skill=320,rank="",reagents={{23782,1},{23783,2},{23781,1}}},{id=30306,name="Adamantite Frame",ko="아다만타이트 형틀",skill=325,rank="",reagents={{23446,4},{22452,1}}},{id=30348,name="Fel Iron Toolbox",ko="지옥무쇠 연장통",skill=325,rank="",reagents={{23782,1},{23445,5},{23783,2}}},{id=30549,name="Critter Enlarger",ko="Critter Enlarger",skill=325,rank="",reagents={{23784,1},{23783,2},{10558,1}}},{id=30558,name="The Bigger One",ko="대왕폭탄",skill=325,rank="",reagents={{23782,3},{23781,6},{22445,1},{23783,2}}},{id=30561,name="Goblin Tonk Controller",ko="Goblin Tonk Controller",skill=325,rank="",reagents={{23782,1},{23783,4},{10558,1}}},{id=30573,name="Gnomish Tonk Controller",ko="Gnomish Tonk Controller",skill=325,rank="",reagents={{23782,1},{23783,4},{10558,1}}},{id=30312,name="Fel Iron Musket",ko="지옥무쇠 머스킷총",skill=330,rank="",reagents={{4400,1},{23782,3},{23783,6}}},{id=30551,name="Healing Potion Injector",ko="치유 물약 주사기",skill=330,rank="",reagents={{23782,1},{23783,1},{21887,2},{22829,20}}},{id=44155,name="Flying Machine",ko="비행기",skill=330,rank="",reagents={{23782,2},{23781,20},{23783,20},{11291,8}}},{id=30311,name="Adamantite Grenade",ko="아다만타이트 수류탄",skill=335,rank="",reagents={{23446,4},{23783,2},{23781,1}}},{id=30337,name="Crashin' Thrashin' Robot",ko="우당탕 쿠당탕 전투로봇",skill=335,rank="",reagents={{23784,1},{23782,2},{10558,1},{23783,2}}},{id=30341,name="White Smoke Flare",ko="백색 조명탄",skill=335,rank="",reagents={{23781,1},{21877,1}}},{id=30342,name="Red Smoke Flare",ko="적색 조명탄",skill=335,rank="",reagents={{23781,1},{21877,1},{2604,1}}},{id=30343,name="Blue Smoke Flare",ko="청색 조명탄",skill=335,rank="",reagents={{23781,1},{21877,1},{6260,1}}},{id=30344,name="Green Smoke Flare",ko="녹색 조명탄",skill=335,rank="",reagents={{23781,1},{21877,1},{2605,1}}},{id=30568,name="Gnomish Flame Turret",ko="노움 화염 포탑",skill=335,rank="",reagents={{23784,1},{23783,2},{23781,3},{23782,1}}},{id=32814,name="Purple Smoke Flare",ko="보라색 조명탄",skill=335,rank="",reagents={{23781,1},{21877,1},{4342,1}}},{id=39971,name="Icy Blasting Primers",ko="얼음 뇌관",skill=335,rank="",reagents={{21885,1},{23781,2},{21877,2}}},{id=30560,name="Super Sapper Charge",ko="초강력 공병 폭탄",skill=340,rank="",reagents={{21877,4},{23781,4},{22457,1}}},{id=30329,name="Adamantite Scope",ko="아다만타이트 조준경",skill=345,rank="",reagents={{23446,8},{23112,2}}},{id=30552,name="Mana Potion Injector",ko="마나 물약 주사기",skill=345,rank="",reagents={{23782,1},{23783,1},{21887,2},{22832,20}}},{id=39973,name="Frost Grenade",ko="냉기 수류탄",skill=345,rank="",reagents={{32423,1},{23782,1},{23783,1}}},{id=30307,name="Hardened Adamantite Tube",ko="강화된 아다만타이트관",skill=350,rank="",reagents={{23573,1}}},{id=30308,name="Khorium Power Core",ko="코륨 동력핵",skill=350,rank="",reagents={{23449,1},{21884,1}}},{id=30309,name="Felsteel Stabilizer",ko="지옥강철 안정장치",skill=350,rank="",reagents={{23448,2}}},{id=30316,name="Cogspinner Goggles",ko="톱니바퀴 고글",skill=350,rank="",reagents={{23793,4},{23077,2},{22445,8}}},{id=30317,name="Power Amplification Goggles",ko="마력 증폭 고글",skill=350,rank="",reagents={{23793,4},{21929,2},{22445,8}}},{id=30547,name="Elemental Seaforium Charge",ko="원소 시포리움 폭약",skill=350,rank="",reagents={{23781,2},{23782,1},{23783,1}}},{id=36954,name="Dimensional Ripper - Area 52",ko="차원 분할기: 52번 구역",skill=350,rank="",reagents={{23784,1},{21884,2},{23826,2},{23783,4},{23786,1}}},{id=36955,name="Ultrasafe Transporter - Toshley's Station",ko="안전보증 순간이동기: 토쉴리의 연구기지",skill=350,rank="",reagents={{23784,1},{22451,2},{23787,2},{23783,4},{23786,1}}},{id=30313,name="Adamantite Rifle",ko="아다만타이트 소총",skill=360,rank="",reagents={{23782,3},{23784,2},{23783,4}}},{id=30318,name="Ultra-Spectropic Detection Goggles",ko="초분광 감지 고글",skill=360,rank="",reagents={{23793,4},{23449,2},{23079,2},{22448,2}}},{id=30563,name="Goblin Rocket Launcher",ko="고블린 로켓 발사기",skill=360,rank="",reagents={{23785,2},{23786,1},{23787,2},{21884,6},{22452,6},{16006,2}}},{id=30569,name="Gnomish Poultryizer",ko="노움 꼬꼬댁 변신장치",skill=360,rank="",reagents={{23785,2},{23786,2},{22445,10},{22449,2}}},{id=30570,name="Nigh-Invulnerability Belt",ko="거의 무적 허리띠",skill=360,rank="",reagents={{23793,8},{23786,4},{21886,10},{22456,10},{16006,2}}},{id=56349,name="Handful of Cobalt Bolts",ko="코발트 나사 한 줌",skill=360,rank="",reagents={{36916,2}}},{id=30556,name="Rocket Boots Xtreme",ko="극한의 로켓 장화",skill=365,rank="",reagents={{23793,8},{23786,2},{23785,2},{23787,4}}},{id=46697,name="Rocket Boots Xtreme Lite",ko="가벼운 극한의 로켓 장화",skill=365,rank="",reagents={{21840,8},{23786,2},{23785,2},{23787,4}}},{id=53281,name="Volatile Blasting Trigger",ko="휘발성 화약",skill=366,rank="",reagents={{36916,3},{37705,1}}},{id=30314,name="Felsteel Boomstick",ko="지옥강철 붐스틱",skill=370,rank="",reagents={{23785,1},{23787,4},{23783,4}}},{id=30325,name="Hyper-Vision Goggles",ko="고감도 고글",skill=370,rank="",reagents={{23793,4},{23449,2},{23441,2},{22449,2}}},{id=30332,name="Khorium Scope",ko="코륨 조준경",skill=370,rank="",reagents={{23785,1},{23449,4},{23440,2}}},{id=40274,name="Furious Gizmatic Goggles",ko="맹렬한 기계장치 고글",skill=370,rank="",reagents={{23793,6},{23786,1},{23785,2},{23787,4},{23572,1},{23436,2}}},{id=41311,name="Justicebringer 2000 Specs",ko="정의의 수호 반사경 2000",skill=370,rank="",reagents={{23793,6},{23786,1},{23785,2},{23787,4},{23572,1},{23440,2}}},{id=41312,name="Tankatronic Goggles",ko="전자방어 고글",skill=370,rank="",reagents={{23793,6},{23786,1},{23785,2},{23787,4},{23572,1},{23437,2}}},{id=41314,name="Surestrike Goggles v2.0",ko="일격보증 고글 v2.0",skill=370,rank="",reagents={{23793,6},{23786,1},{23785,2},{23787,4},{23572,1},{23441,2}}},{id=41315,name="Gadgetstorm Goggles",ko="폭풍기계장치 고글",skill=370,rank="",reagents={{23793,6},{23786,1},{23785,2},{23787,4},{23572,1},{23436,2}}},{id=41316,name="Living Replicator Specs",ko="생명의 순환 반사경",skill=370,rank="",reagents={{23793,6},{23786,1},{23785,2},{23787,4},{23572,1},{23439,2}}},{id=41317,name="Deathblow X11 Goggles",ko="죽음의 고글 X11",skill=370,rank="",reagents={{23793,6},{23786,1},{23785,2},{23787,4},{23572,1},{23436,2}}},{id=41318,name="Wonderheal XT40 Shades",ko="기적의 치유 색안경 XT40",skill=370,rank="",reagents={{23793,6},{23786,1},{23785,2},{23787,4},{23572,1},{23440,2}}},{id=41319,name="Magnified Moon Specs",ko="증폭된 달빛 반사경",skill=370,rank="",reagents={{23793,6},{23786,1},{23785,2},{23787,4},{23572,1},{23437,2}}},{id=41320,name="Destruction Holo-gogs",ko="파괴의 홀로그램 고글",skill=370,rank="",reagents={{23793,6},{23786,1},{23785,2},{23787,4},{23572,1},{23438,2}}},{id=41321,name="Powerheal 4000 Lens",ko="강력한 치유 렌즈 4000",skill=370,rank="",reagents={{23793,6},{23786,1},{23785,2},{23787,4},{23572,1},{23439,2}}},{id=44391,name="Field Repair Bot 110G",ko="야전수리로봇 110G",skill=370,rank="",reagents={{23446,8},{23783,8},{23786,1}}},{id=30565,name="Foreman's Enchanted Helmet",ko="현장감독의 마법 보호모",skill=375,rank="",reagents={{24272,4},{22457,12},{22451,12}}},{id=30566,name="Foreman's Reinforced Helmet",ko="현장감독의 강화 보호모",skill=375,rank="",reagents={{23573,8},{22452,12},{21884,12}}},{id=30574,name="Gnomish Power Goggles",ko="노움 주문증폭 고글",skill=375,rank="",reagents={{24271,4},{21884,8},{22451,8},{22452,8},{21885,8},{23437,2}}},{id=30575,name="Gnomish Battle Goggles",ko="노움 전투 고글",skill=375,rank="",reagents={{23793,8},{22456,12},{22452,12},{21884,12},{23436,2}}},{id=41307,name="Gyro-balanced Khorium Destroyer",ko="균형 잡힌 회전식 코륨 파괴자",skill=375,rank="",reagents={{23785,1},{23449,20},{23787,4},{21884,12},{22451,12},{23572,1}}},{id=56460,name="Cobalt Frag Bomb",ko="코발트 파편 폭탄",skill=375,rank="",reagents={{39681,2},{39690,1}}},{id=54793,name="Frag Belt",ko="파편 폭탄 허리띠",skill=380,rank="",reagents={{90146,1}}},{id=55002,name="Flexweave Underlay",ko="신축성 내피",skill=380,rank="",reagents={{90146,1}}},{id=56459,name="Hammer Pick",ko="망치 곡괭이",skill=380,rank="",reagents={{36916,5}}},{id=56461,name="Bladed Pickaxe",ko="칼날 곡괭이",skill=380,rank="",reagents={{36916,5}}},{id=56464,name="Overcharged Capacitor",ko="과충전된 축전기",skill=380,rank="",reagents={{36916,4},{37701,1}}},{id=30315,name="Ornate Khorium Rifle",ko="화려한 코륨 소총",skill=385,rank="",reagents={{23785,2},{23449,12},{23783,4},{23439,2}}},{id=30334,name="Stabilized Eternium Scope",ko="안정된 이터늄 조준경",skill=385,rank="",reagents={{23785,2},{23787,6},{23438,2}}},{id=44157,name="Turbo-Charged Flying Machine",ko="터보 충전 비행기",skill=385,rank="",reagents={{23784,4},{23786,8},{23787,8},{34249,1}}},{id=56463,name="Explosive Decoy",ko="폭발 미끼",skill=385,rank="",reagents={{33470,1},{39690,3}}},{id=46106,name="Wonderheal XT68 Shades",ko="기적의 치유 색안경 XT68",skill=390,rank="",reagents={{32479,1},{21885,4},{22457,8},{23572,4}}},{id=46107,name="Justicebringer 3000 Specs",ko="정의의 수호 반사경 3000",skill=390,rank="",reagents={{32472,1},{21886,8},{22457,8},{22452,8},{23572,4}}},{id=46108,name="Powerheal 9000 Lens",ko="강력한 치유 렌즈 9000",skill=390,rank="",reagents={{32495,1},{21886,8},{22457,8},{23572,4}}},{id=46109,name="Hyper-Magnified Moon Specs",ko="고도로 증폭된 달빛 반사경",skill=390,rank="",reagents={{32480,1},{21885,6},{21886,12},{23572,4}}},{id=46110,name="Primal-Attuned Goggles",ko="원소 조화의 고글",skill=390,rank="",reagents={{32475,1},{21886,5},{22457,5},{21885,5},{23572,4}}},{id=46111,name="Annihilator Holo-Gogs",ko="파멸의 홀로그램 고글",skill=390,rank="",reagents={{32494,1},{22456,4},{21884,4},{22457,4},{23572,4}}},{id=46112,name="Lightning Etched Specs",ko="번개 깃든 반사경",skill=390,rank="",reagents={{32476,1},{23571,2},{22451,2},{23572,4}}},{id=46113,name="Surestrike Goggles v3.0",ko="일격보증 고글 v3.0",skill=390,rank="",reagents={{32474,1},{22451,12},{23572,4}}},{id=46114,name="Mayhem Projection Goggles",ko="파괴력 투영 고글",skill=390,rank="",reagents={{32461,1},{21884,10},{23572,4}}},{id=46115,name="Hard Khorium Goggles",ko="단단한 코륨 고글",skill=390,rank="",reagents={{32473,1},{35128,2},{23571,1},{23572,4}}},{id=46116,name="Quad Deathblow X44 Goggles",ko="사중 죽음의 고글 X44",skill=390,rank="",reagents={{32478,1},{22456,12},{23572,4}}},{id=54736,name="EMP Generator",ko="EMP 생성기",skill=390,rank="",reagents={{90146,1}}},{id=56471,name="Froststeel Tube",ko="서리강철 관",skill=395,rank="",reagents={{36916,8},{37705,1}}},{id=54998,name="Hand-Mounted Pyro Rocket",ko="Hand-Mounted Pyro Rocket",skill=400,rank="",reagents={{90146,1}}},{id=54999,name="Hyperspeed Accelerators",ko="Hyperspeed Accelerators",skill=400,rank="",reagents={{90146,1}}},{id=55016,name="Nitro Boosts",ko="니트로 추진기",skill=400,rank="",reagents={{90146,1}}},{id=61471,name="Diamond-cut Refractor Scope",ko="다이아몬드 렌즈 조준경",skill=400,rank="",reagents={{39683,1},{39681,2}}},{id=63770,name="Reticulated Armor Webbing",ko="Reticulated Armor Webbing",skill=400,rank="",reagents={{90146,1}}},{id=54353,name="Mark \"S\" Boomstick",ko="마크 \"S\" 붐스틱",skill=405,rank="",reagents={{36913,10},{39683,2},{39684,1},{40533,1}}},{id=56468,name="Box of Bombs",ko="폭탄 담긴 상자",skill=410,rank="",reagents={{36913,5},{39690,1}}},{id=67839,name="Mind Amplification Dish",ko="정신 증폭 접시",skill=410,rank="",reagents={{90146,1}}},{id=55252,name="Scrapbot Construction Kit",ko="고철로봇 조립 도구",skill=415,rank="",reagents={{36913,10}}},{id=56476,name="Healing Injector Kit",ko="치유 주사 도구",skill=415,rank="",reagents={{36913,12},{39681,2}}},{id=67326,name="Goblin Beam Welder",ko="고블린 광선 용접기",skill=415,rank="",reagents={{36913,6},{37702,3},{37705,3}}},{id=56477,name="Mana Injector Kit",ko="마나 주사 도구",skill=420,rank="",reagents={{36913,12},{37705,2}}},{id=30349,name="Titanium Toolbox",ko="티타늄 연장통",skill=425,rank="",reagents={{36913,8},{41163,8},{39681,4}}},{id=56465,name="Mechanized Snow Goggles",ko="기계화 눈 고글",skill=425,rank="",reagents={{36913,8},{33568,2},{35627,1}}},{id=56514,name="Global Thermal Sapper Charge",ko="전방위 열반응 공병 폭탄",skill=425,rank="",reagents={{36913,1},{39690,1}}},{id=61481,name="Mechanized Snow Goggles",ko="기계화 눈 고글",skill=425,rank="",reagents={{36913,8},{33568,2},{35627,1}}},{id=61482,name="Mechanized Snow Goggles",ko="기계화 눈 고글",skill=425,rank="",reagents={{36913,8},{33568,2},{35627,1}}},{id=61483,name="Mechanized Snow Goggles",ko="기계화 눈 고글",skill=425,rank="",reagents={{36913,8},{33568,2},{35627,1}}},{id=82175,name="Synapse Springs",ko="노움식 만능 손가락",skill=425,rank="",reagents={{90146,1}}},{id=82177,name="Quickflip Deflection Plates",ko="Quickflip Deflection Plates",skill=425,rank="",reagents={{90146,1}}},{id=82180,name="Tazik Shocker",ko="Tazik Shocker",skill=425,rank="",reagents={{90146,1}}},{id=82200,name="Spinal Healing Injector",ko="척추 치료 주사기",skill=425,rank="",reagents={{90146,1}}},{id=82207,name="Explosive Bolts",ko="폭발성 나사",skill=425,rank="",reagents={{60224,1}}},{id=84424,name="Invisibility Field",ko="투명막",skill=425,rank="",reagents={{90146,1}}},{id=84425,name="Cardboard Assassin",ko="종이 자객",skill=425,rank="",reagents={{90146,1}}},{id=84427,name="Grounded Plasma Shield",ko="접지 플라스마 보호막",skill=425,rank="",reagents={{90146,1}}},{id=56469,name="Gnomish Lightning Generator",ko="노움 번개 생성기",skill=430,rank="",reagents={{41163,2},{36913,8},{35622,2},{35623,2}}},{id=56470,name="Sun Scope",ko="태양 조준경",skill=430,rank="",reagents={{39683,1},{36920,1},{36921,1}}},{id=56472,name="MOLL-E",ko="휴대용 우체통",skill=430,rank="",reagents={{36913,8},{35623,8}}},{id=56473,name="Gnomish X-Ray Specs",ko="노움 X선 안경",skill=430,rank="",reagents={{41163,6},{34052,2},{39681,2}}},{id=56466,name="Sonic Booster",ko="음속 부스터",skill=435,rank="",reagents={{39683,2},{39682,4},{39681,2}}},{id=56467,name="Noise Machine",ko="소음기",skill=435,rank="",reagents={{39683,2},{39682,2},{39681,8}}},{id=56478,name="Heartseeker Scope",ko="심장추적 조준경",skill=435,rank="",reagents={{36913,10},{36927,2}}},{id=84403,name="Handful of Obsidium Bolts",ko="흑요암 나사 한 줌",skill=435,rank="",reagents={{54849,2}}},{id=56462,name="Gnomish Army Knife",ko="노움 군용칼",skill=440,rank="",reagents={{36913,10},{7005,1},{2901,1},{5956,1}}},{id=56480,name="Armored Titanium Goggles",ko="무장된 티타늄 고글",skill=450,rank="",reagents={{41163,8},{38425,4},{36924,2},{35624,4},{43102,1}}},{id=56481,name="Weakness Spectralizers",ko="약점 분석 고글",skill=450,rank="",reagents={{41163,8},{38425,4},{36918,2},{35623,4},{43102,1}}},{id=56483,name="Charged Titanium Specs",ko="충전된 티타늄 반사경",skill=450,rank="",reagents={{41163,8},{38425,4},{36930,2},{36860,4},{43102,1}}},{id=56484,name="Visage Liquification Goggles",ko="액화 안면 고글",skill=450,rank="",reagents={{41163,8},{38425,4},{36918,2},{35627,4},{43102,1}}},{id=56486,name="Greensight Gogs",ko="초록눈 고글",skill=450,rank="",reagents={{41163,8},{38425,4},{36933,2},{35625,4},{43102,1}}},{id=56487,name="Electroflux Sight Enhancers",ko="전기력선 시야 확장기",skill=450,rank="",reagents={{41163,8},{38425,4},{36921,2},{35623,4},{43102,1}}},{id=56574,name="Truesight Ice Blinders",ko="얼음 덮인 시야 조절기",skill=450,rank="",reagents={{41163,8},{38425,4},{36927,2},{35622,4},{43102,1}}},{id=62271,name="Unbreakable Healing Amplifiers",ko="불굴의 치유 증폭기",skill=450,rank="",reagents={{41163,8},{38425,4},{36933,2},{35624,4},{43102,1}}},{id=67920,name="Wormhole Generator: Northrend",ko="웜홀 생성기: 노스렌드",skill=450,rank="",reagents={{41163,8},{35627,2},{35622,2},{36860,2},{35623,2}}},{id=95703,name="Electrostatic Condenser",ko="정전기 축전기",skill=450,rank="",reagents={{54849,4},{60224,6},{52327,4}}},{id=56479,name="Armor Plated Combat Shotgun",ko="강철도금 전투 산탄총",skill=455,rank="",reagents={{41163,10},{36913,20},{35623,15},{35622,15},{43102,1},{40533,1}}},{id=60874,name="Nesingwary 4000",ko="네싱워리 4000",skill=455,rank="",reagents={{41163,10},{43102,1},{36860,12},{35627,12},{41146,3},{40533,1}}},{id=84406,name="Authentic Jr. Engineer Goggles",ko="검증된 기계공학 영재 고글",skill=455,rank="",reagents={{54849,8},{52181,2},{52976,2}}},{id=94748,name="Electrified Ether",ko="전도성 에테르",skill=455,rank="",reagents={{52328,2}}},{id=84409,name="Volatile Seaforium Blastpack",ko="휘발성 시포리움 폭파꾸러미",skill=460,rank="",reagents={{60224,1},{67749,2}}},{id=84408,name="R19 Threatfinder",ko="R19 위협추적기",skill=470,rank="",reagents={{54849,6},{60224,6},{52179,2}}},{id=84410,name="Safety Catch Removal Kit",ko="잠금장치 제거 도구",skill=470,rank="",reagents={{54849,10},{60224,10}}},{id=60866,name="Mechano-Hog",ko="호토바이",skill=480,rank="",reagents={{37663,12},{39681,40},{44128,2},{44499,1},{44501,8},{44500,1}}},{id=60867,name="Mekgineer's Chopper",ko="기계박사의 붕붕이",skill=480,rank="",reagents={{37663,12},{39681,40},{44128,2},{44499,1},{44501,8},{44500,1}}},{id=68067,name="Jeeves",ko="지브스",skill=480,rank="",reagents={{18232,2},{34113,10},{40769,20},{37663,8},{36922,2},{39681,30}}},{id=84411,name="High-Powered Bolt Gun",ko="고성능 나사 총",skill=480,rank="",reagents={{54849,10},{60224,8},{67749,4}}},{id=84415,name="Lure Master Tackle Box",ko="미끼 낚시의 대가 낚시상자",skill=490,rank="",reagents={{52186,20},{60224,4}}},{id=84429,name="Goblin Barbecue",ko="고블린식 통구이",skill=490,rank="",reagents={{52186,2},{62778,2},{62654,2}}},{id=84412,name="Personal World Destroyer",ko="개인용 세계 파괴자",skill=495,rank="",reagents={{54849,10},{60224,8},{67749,8}}},{id=84413,name="De-Weaponized Mechanical Companion",ko="무기라도 됐으면 좋을 기계 친구",skill=495,rank="",reagents={{54849,12},{60224,4},{67749,8},{52182,2}}},{id=84416,name="Elementium Toolbox",ko="엘레멘티움 연장통",skill=495,rank="",reagents={{52186,15},{52327,12}}},{id=84421,name="Loot-a-Rang",ko="원거리 획득기",skill=495,rank="",reagents={{53039,5},{67749,5}}},{id=84430,name="Heat-Treated Spinning Lure",ko="열처리 회전 미끼",skill=500,rank="",reagents={{60224,1},{52186,4},{52325,1}}},{id=84418,name="Elementium Dragonling",ko="엘레멘티움 기계용",skill=505,rank="",reagents={{60224,2},{67749,8},{52186,16},{53010,20}}},{id=95705,name="Gnomish Gravity Well",ko="노움 중력 우물",skill=505,rank="",reagents={{67749,6},{53039,3}}},{id=95707,name="Big Daddy",ko="왕아빠",skill=505,rank="",reagents={{67749,1},{52186,6}}},{id=84420,name="Finely-Tuned Throat Needler",ko="정교하게 조정된 숨통 쐐기석궁",skill=510,rank="",reagents={{54849,4},{67749,2},{53039,5}}},{id=84417,name="Volatile Thunderstick",ko="휘발성 천둥막대",skill=515,rank="",reagents={{67749,2},{53039,5},{52325,6}}},{id=127124,name="Locksmith's Powderkeg",ko="자물쇠 상인의 폭파꾸러미",skill=520,rank="",reagents={{4470,1},{77468,1}}},{id=81714,name="Reinforced Bio-Optic Killshades",ko="강화된 생체광학 처치용 가리개",skill=525,rank="",reagents={{60224,6},{67749,6},{53039,3},{52190,2},{58480,1},{52078,1}}},{id=81715,name="Specialized Bio-Optic Killshades",ko="특화된 생체광학 처치용 가리개",skill=525,rank="",reagents={{60224,6},{67749,6},{53039,3},{52191,2},{58480,1},{52078,1}}},{id=81716,name="Deadly Bio-Optic Killshades",ko="치명적인 생체광학 처치용 가리개",skill=525,rank="",reagents={{60224,6},{67749,6},{53039,3},{52192,2},{58480,1},{52078,1}}},{id=81720,name="Energized Bio-Optic Killshades",ko="활력의 생체광학 처치용 가리개",skill=525,rank="",reagents={{60224,6},{67749,6},{53039,3},{52191,2},{58480,1},{52078,1}}},{id=81722,name="Agile Bio-Optic Killshades",ko="기민함의 생체광학 처치용 가리개",skill=525,rank="",reagents={{60224,6},{67749,6},{53039,3},{52192,2},{58480,1},{52078,1}}},{id=81724,name="Camouflage Bio-Optic Killshades",ko="위장의 생체광학 처치용 가리개",skill=525,rank="",reagents={{60224,6},{67749,6},{53039,3},{52191,2},{58480,1},{52078,1}}},{id=81725,name="Lightweight Bio-Optic Killshades",ko="가벼운 생체광학 처치용 가리개",skill=525,rank="",reagents={{60224,6},{67749,6},{53039,3},{52191,2},{58480,1},{52078,1}}},{id=84428,name="Gnomish X-Ray Scope",ko="노움 X선 조준경",skill=525,rank="",reagents={{53039,2},{52192,2}}},{id=84431,name="Overpowered Chicken Splitter",ko="지나치게 강력한 닭 분쇄기",skill=525,rank="",reagents={{53039,12},{58480,2},{60224,6},{67749,8},{52078,1}}},{id=84432,name="Kickback 5000",ko="반동 5000",skill=525,rank="",reagents={{53039,9},{58480,3},{39684,1},{40533,1},{52078,1}}},{id=100587,name="Flintlocke's Woodchucker",ko="플린트로크의 땅굴쥐",skill=525,rank="",reagents={{53039,1},{67749,4},{60224,5},{52192,2}}},{id=100687,name="Extreme-Impact Hole Puncher",ko="굉장한 위력의 타공기",skill=525,rank="",reagents={{53039,5},{58480,8},{39684,1},{40533,1},{52078,5}}},{id=127113,name="Ghost Iron Bolts",ko="유령무쇠 나사 한 줌",skill=525,rank="",reagents={{72096,3}}},{id=127114,name="High-Explosive Gunpowder",ko="고성능 폭약",skill=525,rank="",reagents={{72096,1}}},{id=128260,name="Celestial Firework",ko="천공의 폭죽",skill=525,rank="",reagents={{77468,1}}},{id=128261,name="Grand Celebration Firework",ko="대축제 폭죽",skill=525,rank="",reagents={{77468,1}}},{id=128262,name="Serpent's Heart Firework",ko="용의 심장 폭죽",skill=525,rank="",reagents={{77468,1}}},{id=131256,name="Autumn Flower Firework",ko="가을 꽃 폭죽",skill=525,rank="",reagents={{77468,1}}},{id=131258,name="Jade Blossom Firework",ko="비취 꽃 폭죽",skill=525,rank="",reagents={{77468,1}}},{id=131353,name="Pandaria Fireworks",ko="판다리아 폭죽",skill=525,rank="",reagents={{77468,3}}},{id=131211,name="Flashing Tinker's Gear",ko="번쩍이는 땜장이의 톱니바퀴",skill=535,rank="",reagents={{72096,2}}},{id=131212,name="Fractured Tinker's Gear",ko="부서진 땜장이의 톱니바퀴",skill=535,rank="",reagents={{72096,2}}},{id=131213,name="Precise Tinker's Gear",ko="정교한 땜장이의 톱니바퀴",skill=535,rank="",reagents={{72096,2}}},{id=131214,name="Quick Tinker's Gear",ko="쾌속의 땜장이의 톱니바퀴",skill=535,rank="",reagents={{72096,2}}},{id=131215,name="Rigid Tinker's Gear",ko="강도 높은 땜장이의 톱니바퀴",skill=535,rank="",reagents={{72096,2}}},{id=131216,name="Smooth Tinker's Gear",ko="매끄러운 땜장이의 톱니바퀴",skill=535,rank="",reagents={{72096,2}}},{id=131217,name="Sparkling Tinker's Gear",ko="반짝거리는 땜장이의 톱니바퀴",skill=535,rank="",reagents={{72096,2}}},{id=131218,name="Subtle Tinker's Gear",ko="미묘한 땜장이의 톱니바퀴",skill=535,rank="",reagents={{72096,2}}},{id=108789,name="Phase Fingers",ko="Phase Fingers",skill=550,rank="",reagents={{90146,1}}},{id=109077,name="Incendiary Fireworks Launcher",ko="Incendiary Fireworks Launcher",skill=550,rank="",reagents={{90146,1}}},{id=109099,name="Watergliding Jets",ko="물결가름 추진기",skill=550,rank="",reagents={{90146,1}}},{id=126392,name="Goblin Glider",ko="고블린 글라이더",skill=550,rank="",reagents={{90146,1}}},{id=126731,name="Synapse Springs",ko="노움식 만능 손가락",skill=550,rank="",reagents={{90146,1}}},{id=127127,name="G91 Landshark",ko="G91 땅상어",skill=550,rank="",reagents={{77467,2},{77468,2}}},{id=127128,name="Goblin Dragon Gun, Mark II",ko="고블린 용화포 - 마크 II",skill=565,rank="",reagents={{77467,3},{77468,8}}},{id=127136,name="Big Game Hunter",ko="나 이런 사냥총이야",skill=565,rank="",reagents={{77467,12},{39684,1},{40533,1},{77531,1}}},{id=127116,name="Mirror Scope",ko="거울 조준경",skill=575,rank="",reagents={{77467,4},{76133,2}}},{id=127131,name="Thermal Anvil",ko="열기 모루",skill=575,rank="",reagents={{77468,8},{77467,6}}},{id=127134,name="Ghost Iron Dragonling",ko="유령무쇠 기계용",skill=575,rank="",reagents={{72988,12},{77467,8},{77468,4}}},{id=131563,name="Tinker's Kit",ko="땜장이의 도구",skill=575,rank="",reagents={{77467,2},{72988,2},{77468,2}}},{id=127115,name="Lord Blastington's Scope of Doom",ko="블라스팅턴 경의 파멸 조준경",skill=600,rank="",reagents={{77467,18},{76131,2},{76061,1}}},{id=127130,name="Mist-Piercing Goggles",ko="안개투시 고글",skill=600,rank="",reagents={{77467,8},{76061,2}}},{id=127132,name="Wormhole Generator: Pandaria",ko="웜홀 생성기: 판다리아",skill=600,rank="",reagents={{72095,12},{76061,2}}},{id=127135,name="Mechanical Pandaren Dragonling",ko="판다렌 기계용",skill=600,rank="",reagents={{72096,4},{72095,6},{76061,2}}},{id=139197,name="Advanced Refrigeration Unit",ko="고급형 냉장기",skill=600,rank="",reagents={}},{id=127117,name="Lightweight Retinal Armor",ko="가벼운 망막의 갑옷",skill=605,rank="",reagents={{72104,6},{76138,1},{77467,6}}},{id=127118,name="Agile Retinal Armor",ko="기민한 망막의 갑옷",skill=605,rank="",reagents={{72104,6},{76132,1},{77467,6}}},{id=127119,name="Camouflage Retinal Armor",ko="위장된 망막의 갑옷",skill=605,rank="",reagents={{72104,6},{76138,1},{77467,6}}},{id=127120,name="Deadly Retinal Armor",ko="치명적인 망막의 갑옷",skill=605,rank="",reagents={{72104,6},{76139,1},{77467,6}}},{id=127121,name="Energized Retinal Armor",ko="활력의 망막의 갑옷",skill=605,rank="",reagents={{72104,6},{76138,1},{77467,6}}},{id=127122,name="Specialized Retinal Armor",ko="특화된 망막의 갑옷",skill=605,rank="",reagents={{72104,6},{76142,1},{77467,6}}},{id=127123,name="Reinforced Retinal Armor",ko="강화된 망막의 갑옷",skill=605,rank="",reagents={{72104,6},{77467,12}}},{id=127129,name="Blingtron 4000",ko="블링트론 4000",skill=605,rank="",reagents={{72104,4},{72095,4},{72096,4},{76140,4},{76139,4},{76061,4}}},{id=127137,name="Long-Range Trillium Sniper",ko="장거리 트릴리움 저격총",skill=605,rank="",reagents={{72095,12},{39684,1},{76061,1},{77529,1}}},{id=127138,name="Depleted-Kyparium Rocket",ko="열화 키파리움 로켓",skill=605,rank="",reagents={{72104,12},{72093,200},{83092,3},{77468,12},{76061,12},{77467,20}}},{id=127139,name="Geosynchronous World Spinner",ko="정지궤도 행성돌이 로켓",skill=605,rank="",reagents={{72104,12},{72095,12},{76061,12},{77467,20},{83092,3}}},{id=139176,name="Jard's Peculiar Energy Source",ko="자르드의 기묘한 에너지원",skill=605,rank="",reagents={}},{id=139192,name="Sky Golem",ko="하늘 골렘",skill=605,rank="",reagents={}},{id=139196,name="Pierre",ko="피에르",skill=605,rank="",reagents={}},{id=143714,name="Rascal-Bot",ko="악동로봇",skill=605,rank="",reagents={}}}},{id=333,name="Enchanting",ko="마법부여",icon="INTERFACE\\ICONS\\TRADE_ENGRAVING",tiers={{id=7411,step=1,cap=75,level=0},{id=7412,step=2,cap=150,level=0},{id=7413,step=3,cap=225,level=0},{id=13920,step=4,cap=300,level=0},{id=28029,step=5,cap=375,level=0},{id=51313,step=6,cap=450,level=0},{id=74258,step=7,cap=525,level=0},{id=110400,step=8,cap=600,level=0}},recipes={{id=7421,name="Runed Copper Rod",ko="룬새김 구리마법막대",skill=5,rank="",reagents={{6217,1},{10940,1},{10938,1}}},{id=28022,name="Large Prismatic Shard",ko="무지갯빛 큰 결정",skill=5,rank="",reagents={{22448,3}}},{id=13262,name="Disenchant",ko="마력 추출",skill=20,rank="",reagents={}},{id=25124,name="Minor Wizard Oil",ko="최하급 마술사 오일",skill=55,rank="",reagents={{10940,2},{3371,1}}},{id=7418,name="Enchant Bracer - Minor Health",ko="Enchant Bracer - Minor Health",skill=70,rank="",reagents={{10940,1}}},{id=7420,name="Enchant Chest - Minor Health",ko="Enchant Chest - Minor Health",skill=70,rank="",reagents={{10940,1}}},{id=14293,name="Lesser Magic Wand",ko="하급 마술봉",skill=75,rank="",reagents={{4470,1},{10938,1}}},{id=7428,name="Enchant Bracer - Minor Dodge",ko="Enchant Bracer - Minor Dodge",skill=80,rank="",reagents={{10938,1},{10940,1}}},{id=7443,name="Enchant Chest - Minor Mana",ko="Enchant Chest - Minor Mana",skill=80,rank="",reagents={{10938,1}}},{id=7426,name="Enchant Chest - Minor Absorption",ko="Enchant Chest - Minor Absorption",skill=90,rank="",reagents={{10940,2},{10938,1}}},{id=7457,name="Enchant Bracer - Minor Stamina",ko="Enchant Bracer - Minor Stamina",skill=100,rank="",reagents={{10940,3}}},{id=7748,name="Enchant Chest - Lesser Health",ko="Enchant Chest - Lesser Health",skill=105,rank="",reagents={{10940,2},{10938,2}}},{id=7766,name="Enchant Bracer - Minor Spirit",ko="Enchant Bracer - Minor Spirit",skill=105,rank="",reagents={{10938,2}}},{id=7771,name="Enchant Cloak - Minor Protection",ko="Enchant Cloak - Minor Protection",skill=110,rank="",reagents={{10940,3},{10939,1}}},{id=14807,name="Greater Magic Wand",ko="상급 마술봉",skill=110,rank="",reagents={{4470,1},{10939,1}}},{id=7776,name="Enchant Chest - Lesser Mana",ko="Enchant Chest - Lesser Mana",skill=115,rank="",reagents={{10939,1},{10938,1}}},{id=7779,name="Enchant Bracer - Minor Agility",ko="Enchant Bracer - Minor Agility",skill=115,rank="",reagents={{10940,2},{10939,1}}},{id=7782,name="Enchant Bracer - Minor Strength",ko="Enchant Bracer - Minor Strength",skill=115,rank="",reagents={{10940,5}}},{id=7786,name="Enchant Weapon - Minor Beastslayer",ko="Enchant Weapon - Minor Beastslayer",skill=120,rank="",reagents={{10940,4},{10939,2}}},{id=7788,name="Enchant Weapon - Minor Striking",ko="Enchant Weapon - Minor Striking",skill=120,rank="",reagents={{10940,2},{10939,1},{10978,1}}},{id=7745,name="Enchant 2H Weapon - Minor Impact",ko="Enchant 2H Weapon - Minor Impact",skill=130,rank="",reagents={{10940,4},{10978,1}}},{id=7793,name="Enchant 2H Weapon - Lesser Intellect",ko="Enchant 2H Weapon - Lesser Intellect",skill=130,rank="",reagents={{10939,3}}},{id=13378,name="Enchant Shield - Minor Stamina",ko="Enchant Shield - Minor Stamina",skill=130,rank="",reagents={{10998,1},{10940,2}}},{id=13380,name="Enchant 2H Weapon - Lesser Spirit",ko="Enchant 2H Weapon - Lesser Spirit",skill=135,rank="",reagents={{10998,1},{10940,6}}},{id=13419,name="Enchant Cloak - Minor Agility",ko="Enchant Cloak - Minor Agility",skill=135,rank="",reagents={{10998,1}}},{id=13421,name="Enchant Cloak - Lesser Protection",ko="Enchant Cloak - Lesser Protection",skill=140,rank="",reagents={{10940,6},{10978,1}}},{id=13464,name="Enchant Shield - Lesser Protection",ko="Enchant Shield - Lesser Protection",skill=140,rank="",reagents={{10998,1},{10940,1},{10978,1}}},{id=7857,name="Enchant Chest - Health",ko="Enchant Chest - Health",skill=145,rank="",reagents={{10940,4},{10998,1}}},{id=7859,name="Enchant Bracer - Lesser Spirit",ko="Enchant Bracer - Lesser Spirit",skill=145,rank="",reagents={{10998,2}}},{id=7863,name="Enchant Boots - Minor Stamina",ko="Enchant Boots - Minor Stamina",skill=150,rank="",reagents={{10940,8}}},{id=7867,name="Enchant Boots - Minor Agility",ko="Enchant Boots - Minor Agility",skill=150,rank="",reagents={{10940,6},{10998,2}}},{id=13485,name="Enchant Shield - Lesser Spirit",ko="Enchant Shield - Lesser Spirit",skill=155,rank="",reagents={{10998,2},{10940,4}}},{id=13501,name="Enchant Bracer - Lesser Stamina",ko="Enchant Bracer - Lesser Stamina",skill=155,rank="",reagents={{11083,2}}},{id=25125,name="Minor Mana Oil",ko="최하급 마나 오일",skill=160,rank="",reagents={{11083,3},{3371,1}}},{id=13503,name="Enchant Weapon - Lesser Striking",ko="Enchant Weapon - Lesser Striking",skill=165,rank="",reagents={{11083,2},{11084,1}}},{id=13536,name="Enchant Bracer - Lesser Strength",ko="Enchant Bracer - Lesser Strength",skill=165,rank="",reagents={{11083,2}}},{id=13538,name="Enchant Chest - Lesser Absorption",ko="Enchant Chest - Lesser Absorption",skill=165,rank="",reagents={{10940,2},{11082,1},{11084,1}}},{id=13529,name="Enchant 2H Weapon - Lesser Impact",ko="Enchant 2H Weapon - Lesser Impact",skill=170,rank="",reagents={{11083,3},{11084,1}}},{id=13607,name="Enchant Chest - Mana",ko="Enchant Chest - Mana",skill=170,rank="",reagents={{11082,1},{10998,2}}},{id=13612,name="Enchant Gloves - Mining",ko="Enchant Gloves - Mining",skill=170,rank="",reagents={{11083,1},{2772,3}}},{id=13617,name="Enchant Gloves - Herbalism",ko="Enchant Gloves - Herbalism",skill=170,rank="",reagents={{11083,1},{3356,3}}},{id=13620,name="Enchant Gloves - Fishing",ko="Enchant Gloves - Fishing",skill=170,rank="",reagents={{11083,1},{6370,3}}},{id=13622,name="Enchant Bracer - Lesser Intellect",ko="Enchant Bracer - Lesser Intellect",skill=175,rank="",reagents={{11082,2}}},{id=13626,name="Enchant Chest - Minor Stats",ko="Enchant Chest - Minor Stats",skill=175,rank="",reagents={{11082,1},{11083,1},{11084,1}}},{id=13631,name="Enchant Shield - Lesser Stamina",ko="Enchant Shield - Lesser Stamina",skill=175,rank="",reagents={{11134,1},{11083,1}}},{id=13635,name="Enchant Cloak - Defense",ko="Enchant Cloak - Defense",skill=175,rank="",reagents={{11138,1},{11083,3}}},{id=14809,name="Lesser Mystic Wand",ko="신비한 하급 마술봉",skill=175,rank="",reagents={{11291,1},{11134,1},{11083,1}}},{id=13637,name="Enchant Boots - Lesser Agility",ko="Enchant Boots - Lesser Agility",skill=180,rank="",reagents={{11083,1},{11134,1}}},{id=13640,name="Enchant Chest - Greater Health",ko="Enchant Chest - Greater Health",skill=180,rank="",reagents={{11083,3}}},{id=13642,name="Enchant Bracer - Spirit",ko="Enchant Bracer - Spirit",skill=185,rank="",reagents={{11134,1}}},{id=13644,name="Enchant Boots - Lesser Stamina",ko="Enchant Boots - Lesser Stamina",skill=190,rank="",reagents={{11083,4}}},{id=13646,name="Enchant Bracer - Lesser Dodge",ko="Enchant Bracer - Lesser Dodge",skill=190,rank="",reagents={{11134,1},{11083,2}}},{id=13648,name="Enchant Bracer - Stamina",ko="Enchant Bracer - Stamina",skill=190,rank="",reagents={{11083,6}}},{id=13653,name="Enchant Weapon - Lesser Beastslayer",ko="Enchant Weapon - Lesser Beastslayer",skill=195,rank="",reagents={{11134,1},{5637,2},{11138,1}}},{id=13655,name="Enchant Weapon - Lesser Elemental Slayer",ko="Enchant Weapon - Lesser Elemental Slayer",skill=195,rank="",reagents={{11134,1},{7067,1},{11138,1}}},{id=14810,name="Greater Mystic Wand",ko="신비한 상급 마술봉",skill=195,rank="",reagents={{11291,1},{11135,1},{11137,1}}},{id=13659,name="Enchant Shield - Spirit",ko="Enchant Shield - Spirit",skill=200,rank="",reagents={{11135,1},{11137,1}}},{id=13661,name="Enchant Bracer - Strength",ko="Enchant Bracer - Strength",skill=200,rank="",reagents={{11137,1}}},{id=13663,name="Enchant Chest - Greater Mana",ko="Enchant Chest - Greater Mana",skill=205,rank="",reagents={{11135,1}}},{id=13687,name="Enchant Boots - Lesser Spirit",ko="Enchant Boots - Lesser Spirit",skill=210,rank="",reagents={{11135,1},{11134,2}}},{id=21931,name="Enchant Weapon - Winter's Might",ko="Enchant Weapon - Winter's Might",skill=210,rank="",reagents={{11135,3},{11137,3},{11139,1},{3819,2}}},{id=25126,name="Lesser Wizard Oil",ko="하급 마술사 오일",skill=210,rank="",reagents={{11137,3},{3371,1}}},{id=13689,name="Enchant Shield - Lesser Parry",ko="Enchant Shield - Lesser Parry",skill=215,rank="",reagents={{11135,2},{11137,2},{11139,1}}},{id=13693,name="Enchant Weapon - Striking",ko="Enchant Weapon - Striking",skill=215,rank="",reagents={{11135,2},{11139,1}}},{id=13695,name="Enchant 2H Weapon - Impact",ko="Enchant 2H Weapon - Impact",skill=220,rank="",reagents={{11137,4},{11139,1}}},{id=13698,name="Enchant Gloves - Skinning",ko="Enchant Gloves - Skinning",skill=220,rank="",reagents={{11137,1},{7392,3}}},{id=13700,name="Enchant Chest - Lesser Stats",ko="Enchant Chest - Lesser Stats",skill=220,rank="",reagents={{11135,2},{11137,2},{11139,1}}},{id=13746,name="Enchant Cloak - Greater Defense",ko="Enchant Cloak - Greater Defense",skill=225,rank="",reagents={{11137,3}}},{id=13815,name="Enchant Gloves - Agility",ko="Enchant Gloves - Agility",skill=230,rank="",reagents={{11174,1},{11137,1}}},{id=13817,name="Enchant Shield - Stamina",ko="Enchant Shield - Stamina",skill=230,rank="",reagents={{11137,5}}},{id=13822,name="Enchant Bracer - Intellect",ko="Enchant Bracer - Intellect",skill=230,rank="",reagents={{11174,2}}},{id=13836,name="Enchant Boots - Stamina",ko="Enchant Boots - Stamina",skill=235,rank="",reagents={{11137,5}}},{id=13841,name="Enchant Gloves - Advanced Mining",ko="Enchant Gloves - Advanced Mining",skill=235,rank="",reagents={{11137,3},{6037,3}}},{id=13846,name="Enchant Bracer - Greater Spirit",ko="Enchant Bracer - Greater Spirit",skill=240,rank="",reagents={{11174,3},{11137,1}}},{id=13858,name="Enchant Chest - Superior Health",ko="Enchant Chest - Superior Health",skill=240,rank="",reagents={{11137,6}}},{id=13868,name="Enchant Gloves - Advanced Herbalism",ko="Enchant Gloves - Advanced Herbalism",skill=245,rank="",reagents={{11137,3},{8838,3}}},{id=13882,name="Enchant Cloak - Lesser Agility",ko="Enchant Cloak - Lesser Agility",skill=245,rank="",reagents={{11174,2}}},{id=13887,name="Enchant Gloves - Strength",ko="Enchant Gloves - Strength",skill=245,rank="",reagents={{11174,2},{11137,3}}},{id=13890,name="Enchant Boots - Minor Speed",ko="Enchant Boots - Minor Speed",skill=245,rank="",reagents={{11177,1},{7909,1},{11174,1}}},{id=63746,name="Enchant Boots - Lesser Accuracy",ko="Enchant Boots - Lesser Accuracy",skill=245,rank="",reagents={{11137,4},{11174,1}}},{id=13905,name="Enchant Shield - Greater Spirit",ko="Enchant Shield - Greater Spirit",skill=250,rank="",reagents={{11175,1},{11176,2}}},{id=13915,name="Enchant Weapon - Demonslaying",ko="Enchant Weapon - Demonslaying",skill=250,rank="",reagents={{11177,1},{11176,2},{9224,1}}},{id=13917,name="Enchant Chest - Superior Mana",ko="Enchant Chest - Superior Mana",skill=250,rank="",reagents={{11175,1},{11174,2}}},{id=17180,name="Enchanted Thorium Bar",ko="마력 깃든 토륨 주괴",skill=250,rank="",reagents={{12359,1},{11176,3}}},{id=17181,name="Enchanted Leather",ko="마력 깃든 가죽",skill=250,rank="",reagents={{8170,1},{16202,1}}},{id=13931,name="Enchant Bracer - Dodge",ko="Enchant Bracer - Dodge",skill=255,rank="",reagents={{11175,1},{11176,2}}},{id=13935,name="Enchant Boots - Agility",ko="Enchant Boots - Agility",skill=255,rank="",reagents={{11175,2}}},{id=13937,name="Enchant 2H Weapon - Greater Impact",ko="Enchant 2H Weapon - Greater Impact",skill=260,rank="",reagents={{11178,2},{11176,2}}},{id=13939,name="Enchant Bracer - Greater Strength",ko="Enchant Bracer - Greater Strength",skill=260,rank="",reagents={{11176,2},{11175,1}}},{id=25127,name="Lesser Mana Oil",ko="하급 마나 오일",skill=260,rank="",reagents={{11176,3},{8831,2},{3371,1}}},{id=13941,name="Enchant Chest - Stats",ko="Enchant Chest - Stats",skill=265,rank="",reagents={{11178,1},{11176,3},{11175,2}}},{id=13943,name="Enchant Weapon - Greater Striking",ko="Enchant Weapon - Greater Striking",skill=265,rank="",reagents={{11178,2},{11175,2}}},{id=13945,name="Enchant Bracer - Greater Stamina",ko="Enchant Bracer - Greater Stamina",skill=265,rank="",reagents={{11176,5}}},{id=13947,name="Enchant Gloves - Riding Skill",ko="Enchant Gloves - Riding Skill",skill=270,rank="",reagents={{11178,2},{11176,3}}},{id=13948,name="Enchant Gloves - Minor Haste",ko="Enchant Gloves - Minor Haste",skill=270,rank="",reagents={{11178,2},{8153,2}}},{id=20008,name="Enchant Bracer - Greater Intellect",ko="Enchant Bracer - Greater Intellect",skill=275,rank="",reagents={{16202,3}}},{id=20020,name="Enchant Boots - Greater Stamina",ko="Enchant Boots - Greater Stamina",skill=280,rank="",reagents={{11176,5}}},{id=13898,name="Enchant Weapon - Fiery Weapon",ko="Enchant Weapon - Fiery Weapon",skill=285,rank="",reagents={{11177,4},{7078,1}}},{id=15596,name="Smoking Heart of the Mountain",ko="연기나는 산의 정수",skill=285,rank="",reagents={{7078,3},{14343,3}}},{id=20017,name="Enchant Shield - Greater Stamina",ko="Enchant Shield - Greater Stamina",skill=285,rank="",reagents={{11176,5}}},{id=25128,name="Wizard Oil",ko="마술사 오일",skill=285,rank="",reagents={{16204,3},{4625,2},{3371,1}}},{id=20009,name="Enchant Bracer - Superior Spirit",ko="Enchant Bracer - Superior Spirit",skill=290,rank="",reagents={{16202,3},{11176,4}}},{id=20012,name="Enchant Gloves - Greater Agility",ko="Enchant Gloves - Greater Agility",skill=290,rank="",reagents={{16202,2},{16204,3}}},{id=20024,name="Enchant Boots - Spirit",ko="Enchant Boots - Spirit",skill=295,rank="",reagents={{16203,2}}},{id=20026,name="Enchant Chest - Major Health",ko="Enchant Chest - Major Health",skill=295,rank="",reagents={{14343,2}}},{id=42613,name="Nexus Transformation",ko="Nexus Transformation",skill=295,rank="",reagents={{20725,1}}},{id=20015,name="Enchant Cloak - Superior Defense",ko="Enchant Cloak - Superior Defense",skill=300,rank="",reagents={{16204,8}}},{id=20016,name="Enchant Shield - Vitality",ko="Enchant Shield - Vitality",skill=300,rank="",reagents={{16203,1},{16204,4}}},{id=20029,name="Enchant Weapon - Icy Chill",ko="Enchant Weapon - Icy Chill",skill=300,rank="",reagents={{14343,4},{7080,1},{7082,1},{13467,1}}},{id=20028,name="Enchant Chest - Major Mana",ko="Enchant Chest - Major Mana",skill=305,rank="",reagents={{16204,8}}},{id=23799,name="Enchant Weapon - Strength",ko="Enchant Weapon - Strength",skill=305,rank="",reagents={{14344,4},{7076,4}}},{id=23800,name="Enchant Weapon - Agility",ko="Enchant Weapon - Agility",skill=305,rank="",reagents={{14344,4},{7082,4}}},{id=23801,name="Enchant Bracer - Mana Regeneration",ko="Enchant Bracer - Mana Regeneration",skill=305,rank="",reagents={{16204,4},{16202,4},{7080,2}}},{id=27837,name="Enchant 2H Weapon - Agility",ko="Enchant 2H Weapon - Agility",skill=305,rank="",reagents={{14344,8},{7082,4}}},{id=20010,name="Enchant Bracer - Superior Strength",ko="Enchant Bracer - Superior Strength",skill=310,rank="",reagents={{16204,6},{16203,2}}},{id=20011,name="Enchant Bracer - Superior Stamina",ko="Enchant Bracer - Superior Stamina",skill=310,rank="",reagents={{16204,10}}},{id=20013,name="Enchant Gloves - Greater Strength",ko="Enchant Gloves - Greater Strength",skill=310,rank="",reagents={{16202,4},{16204,4}}},{id=20023,name="Enchant Boots - Greater Agility",ko="Enchant Boots - Greater Agility",skill=310,rank="",reagents={{16202,2},{8153,2}}},{id=20025,name="Enchant Chest - Greater Stats",ko="Enchant Chest - Greater Stats",skill=310,rank="",reagents={{14344,2},{16204,6}}},{id=20030,name="Enchant 2H Weapon - Superior Impact",ko="Enchant 2H Weapon - Superior Impact",skill=310,rank="",reagents={{14344,4},{16204,10}}},{id=20031,name="Enchant Weapon - Superior Striking",ko="Enchant Weapon - Superior Striking",skill=310,rank="",reagents={{14344,2},{16203,4}}},{id=20032,name="Enchant Weapon - Lifestealing",ko="Enchant Weapon - Lifestealing",skill=310,rank="",reagents={{14344,4},{12808,4},{12803,4}}},{id=20033,name="Enchant Weapon - Unholy Weapon",ko="Enchant Weapon - Unholy Weapon",skill=310,rank="",reagents={{14344,4},{12808,4}}},{id=20034,name="Enchant Weapon - Crusader",ko="Enchant Weapon - Crusader",skill=310,rank="",reagents={{14344,4},{12811,2}}},{id=20035,name="Enchant 2H Weapon - Major Spirit",ko="Enchant 2H Weapon - Major Spirit",skill=310,rank="",reagents={{16203,4},{14344,2}}},{id=20036,name="Enchant 2H Weapon - Major Intellect",ko="Enchant 2H Weapon - Major Intellect",skill=310,rank="",reagents={{16203,4},{14344,2}}},{id=22749,name="Enchant Weapon - Spellpower",ko="Enchant Weapon - Spellpower",skill=310,rank="",reagents={{14344,4},{16203,6},{13926,2}}},{id=22750,name="Enchant Weapon - Healing Power",ko="Enchant Weapon - Healing Power",skill=310,rank="",reagents={{14344,4},{16203,4},{7080,4}}},{id=23802,name="Enchant Bracer - Healing Power",ko="Enchant Bracer - Healing Power",skill=310,rank="",reagents={{14344,2},{16204,4},{16202,4}}},{id=23803,name="Enchant Weapon - Mighty Spirit",ko="Enchant Weapon - Mighty Spirit",skill=310,rank="",reagents={{14344,6},{16203,4},{16204,12}}},{id=23804,name="Enchant Weapon - Mighty Intellect",ko="Enchant Weapon - Mighty Intellect",skill=310,rank="",reagents={{14344,6},{16203,5},{16204,20}}},{id=25072,name="Enchant Gloves - Threat",ko="Enchant Gloves - Threat",skill=310,rank="",reagents={{22448,4},{22446,2},{21886,8}}},{id=25073,name="Enchant Gloves - Shadow Power",ko="Enchant Gloves - Shadow Power",skill=310,rank="",reagents={{22448,3},{14344,10},{12808,6}}},{id=25074,name="Enchant Gloves - Frost Power",ko="Enchant Gloves - Frost Power",skill=310,rank="",reagents={{22448,3},{14344,10},{7080,4}}},{id=25078,name="Enchant Gloves - Fire Power",ko="Enchant Gloves - Fire Power",skill=310,rank="",reagents={{22448,2},{14344,10},{7078,4}}},{id=25079,name="Enchant Gloves - Healing Power",ko="Enchant Gloves - Healing Power",skill=310,rank="",reagents={{22448,3},{14344,8},{12811,1}}},{id=25080,name="Enchant Gloves - Superior Agility",ko="Enchant Gloves - Superior Agility",skill=310,rank="",reagents={{22448,3},{22446,3},{22451,2}}},{id=25083,name="Enchant Cloak - Stealth",ko="Enchant Cloak - Stealth",skill=310,rank="",reagents={{22448,3},{22446,3},{22794,2}}},{id=25084,name="Enchant Cloak - Subtlety",ko="Enchant Cloak - Subtlety",skill=310,rank="",reagents={{22448,4},{22446,2},{22456,8}}},{id=25086,name="Enchant Cloak - Dodge",ko="Enchant Cloak - Dodge",skill=310,rank="",reagents={{22448,3},{22446,3},{22452,8}}},{id=25129,name="Brilliant Wizard Oil",ko="반짝이는 마술사 오일",skill=310,rank="",reagents={{14344,2},{4625,3},{3371,1}}},{id=25130,name="Brilliant Mana Oil",ko="반짝이는 마나 오일",skill=310,rank="",reagents={{14344,2},{8831,3},{3371,1}}},{id=28016,name="Superior Mana Oil",ko="최상급 마나 오일",skill=310,rank="",reagents={{22445,3},{22791,1},{3371,1}}},{id=33991,name="Enchant Chest - Restore Mana Prime",ko="Enchant Chest - Restore Mana Prime",skill=310,rank="",reagents={{22447,2},{22445,2}}},{id=34002,name="Enchant Bracer - Lesser Assault",ko="Enchant Bracer - Lesser Assault",skill=310,rank="",reagents={{22445,6}}},{id=27899,name="Enchant Bracer - Brawn",ko="Enchant Bracer - Brawn",skill=315,rank="",reagents={{22445,6}}},{id=27948,name="Enchant Boots - Vitality",ko="Enchant Boots - Vitality",skill=315,rank="",reagents={{22445,6},{13446,4},{13444,4}}},{id=33993,name="Enchant Gloves - Blasting",ko="Enchant Gloves - Blasting",skill=315,rank="",reagents={{22447,1},{22445,4}}},{id=34001,name="Enchant Bracer - Major Intellect",ko="Enchant Bracer - Major Intellect",skill=315,rank="",reagents={{22447,3}}},{id=42615,name="Small Prismatic Shard",ko="무지갯빛 작은 결정",skill=315,rank="",reagents={{22449,1}}},{id=27944,name="Enchant Shield - Lesser Dodge",ko="Enchant Shield - Lesser Dodge",skill=320,rank="",reagents={{22445,6},{22452,10}}},{id=27961,name="Enchant Cloak - Major Armor",ko="Enchant Cloak - Major Armor",skill=320,rank="",reagents={{22445,8}}},{id=33996,name="Enchant Gloves - Assault",ko="Enchant Gloves - Assault",skill=320,rank="",reagents={{22445,8}}},{id=34004,name="Enchant Cloak - Greater Agility",ko="Enchant Cloak - Greater Agility",skill=320,rank="",reagents={{22446,1},{22445,4},{22451,1}}},{id=27905,name="Enchant Bracer - Stats",ko="Enchant Bracer - Stats",skill=325,rank="",reagents={{22445,6},{22447,6}}},{id=27957,name="Enchant Chest - Exceptional Health",ko="Enchant Chest - Exceptional Health",skill=325,rank="",reagents={{22445,8},{13446,4},{14344,2}}},{id=28027,name="Prismatic Sphere",ko="무지갯빛 구슬",skill=325,rank="",reagents={{22449,4}}},{id=27906,name="Enchant Bracer - Greater Dodge",ko="Enchant Bracer - Greater Dodge",skill=330,rank="",reagents={{22448,2},{22445,10}}},{id=27950,name="Enchant Boots - Fortitude",ko="Enchant Boots - Fortitude",skill=330,rank="",reagents={{22445,12}}},{id=33990,name="Enchant Chest - Major Spirit",ko="Enchant Chest - Major Spirit",skill=330,rank="",reagents={{22446,2}}},{id=27911,name="Enchant Bracer - Superior Healing",ko="Enchant Bracer - Superior Healing",skill=335,rank="",reagents={{22446,4},{21886,4}}},{id=27945,name="Enchant Shield - Intellect",ko="Enchant Shield - Intellect",skill=335,rank="",reagents={{22446,4}}},{id=28021,name="Arcane Dust",ko="신비한 수정 가루",skill=335,rank="",reagents={{12363,1}}},{id=34003,name="Enchant Cloak - PvP Power",ko="Enchant Cloak - PvP Power",skill=335,rank="",reagents={{22446,2},{22445,6},{22457,2}}},{id=34009,name="Enchant Shield - Major Stamina",ko="Enchant Shield - Major Stamina",skill=335,rank="",reagents={{22445,15}}},{id=28019,name="Superior Wizard Oil",ko="최상급 마술사 오일",skill=340,rank="",reagents={{22445,3},{22792,1},{3371,1}}},{id=44383,name="Enchant Shield - Resilience",ko="Enchant Shield - Resilience",skill=340,rank="",reagents={{22449,1},{22447,4}}},{id=27913,name="Enchant Bracer - Restore Mana Prime",ko="Enchant Bracer - Restore Mana Prime",skill=345,rank="",reagents={{22446,8}}},{id=27946,name="Enchant Shield - Parry",ko="Enchant Shield - Parry",skill=350,rank="",reagents={{22445,12},{22446,4},{22452,10}}},{id=27951,name="Enchant Boots - Dexterity",ko="Enchant Boots - Dexterity",skill=350,rank="",reagents={{22446,8},{22445,8}}},{id=27967,name="Enchant Weapon - Major Striking",ko="Enchant Weapon - Major Striking",skill=350,rank="",reagents={{22449,2},{22446,6},{22445,6}}},{id=27968,name="Enchant Weapon - Major Intellect",ko="Enchant Weapon - Major Intellect",skill=350,rank="",reagents={{22449,2},{22446,10}}},{id=33995,name="Enchant Gloves - Major Strength",ko="Enchant Gloves - Major Strength",skill=350,rank="",reagents={{22445,12},{22446,1}}},{id=46578,name="Enchant Weapon - Deathfrost",ko="Enchant Weapon - Deathfrost",skill=350,rank="",reagents={{22456,2},{21885,2}}},{id=27960,name="Enchant Chest - Exceptional Stats",ko="Enchant Chest - Exceptional Stats",skill=355,rank="",reagents={{22449,4},{22445,4},{22446,4}}},{id=33992,name="Enchant Chest - Major Resilience",ko="Enchant Chest - Major Resilience",skill=355,rank="",reagents={{22446,4},{22445,10}}},{id=42620,name="Enchant Weapon - Greater Agility",ko="Enchant Weapon - Greater Agility",skill=360,rank="",reagents={{22445,8},{22446,4},{22449,6},{22451,2}}},{id=45765,name="Void Shatter",ko="공허의 조각",skill=360,rank="",reagents={{22450,1}}},{id=27914,name="Enchant Bracer - Fortitude",ko="Enchant Bracer - Fortitude",skill=370,rank="",reagents={{22449,1},{22446,10},{22445,20}}},{id=27917,name="Enchant Bracer - Spellpower",ko="Enchant Bracer - Spellpower",skill=370,rank="",reagents={{22449,6},{21884,6},{21885,6}}},{id=27920,name="Enchant Ring - Striking",ko="Enchant Ring - Striking",skill=370,rank="",reagents={{22449,2},{22445,6}}},{id=27924,name="Enchant Ring - Minor Intellect",ko="Enchant Ring - Minor Intellect",skill=370,rank="",reagents={{22446,1}}},{id=27971,name="Enchant 2H Weapon - Savagery",ko="Enchant 2H Weapon - Savagery",skill=370,rank="",reagents={{22449,4},{22445,40}}},{id=27972,name="Enchant Weapon - Potency",ko="Enchant Weapon - Potency",skill=370,rank="",reagents={{22449,4},{22446,5},{22445,20}}},{id=27975,name="Enchant Weapon - Major Spellpower",ko="Enchant Weapon - Major Spellpower",skill=370,rank="",reagents={{22449,8},{22446,8}}},{id=27977,name="Enchant 2H Weapon - Major Agility",ko="Enchant 2H Weapon - Major Agility",skill=370,rank="",reagents={{22449,8},{22446,6},{22445,20}}},{id=28003,name="Enchant Weapon - Spellsurge",ko="Enchant Weapon - Spellsurge",skill=370,rank="",reagents={{22449,12},{22446,10},{22445,20}}},{id=28004,name="Enchant Weapon - Battlemaster",ko="Enchant Weapon - Battlemaster",skill=370,rank="",reagents={{22450,8},{22449,8},{21885,2}}},{id=28028,name="Void Sphere",ko="공허의 구슬",skill=370,rank="",reagents={{22450,2}}},{id=33994,name="Enchant Gloves - Precise Strikes",ko="Enchant Gloves - Precise Strikes",skill=370,rank="",reagents={{22446,8},{22445,2},{22449,2}}},{id=33997,name="Enchant Gloves - Major Spellpower",ko="Enchant Gloves - Major Spellpower",skill=370,rank="",reagents={{22446,6},{22449,6},{22457,6}}},{id=33999,name="Enchant Gloves - Major Healing",ko="Enchant Gloves - Major Healing",skill=370,rank="",reagents={{22446,6},{22449,6},{21886,6}}},{id=34007,name="Enchant Boots - Cat's Swiftness",ko="Enchant Boots - Cat's Swiftness",skill=370,rank="",reagents={{22449,8},{22451,8}}},{id=34008,name="Enchant Boots - Boar's Speed",ko="Enchant Boots - Boar's Speed",skill=370,rank="",reagents={{22449,8},{22452,8}}},{id=34010,name="Enchant Weapon - Major Healing",ko="Enchant Weapon - Major Healing",skill=370,rank="",reagents={{22449,8},{21885,8},{21886,8}}},{id=46594,name="Enchant Chest - Dodge",ko="Enchant Chest - Dodge",skill=370,rank="",reagents={{22446,4},{22445,8},{23427,4}}},{id=27958,name="Enchant Chest - Exceptional Mana",ko="Enchant Chest - Exceptional Mana",skill=375,rank="",reagents={{34054,3}}},{id=44592,name="Enchant Gloves - Exceptional Spellpower",ko="Enchant Gloves - Exceptional Spellpower",skill=375,rank="",reagents={{34054,2},{34056,1}}},{id=60609,name="Enchant Cloak - Speed",ko="Enchant Cloak - Speed",skill=375,rank="",reagents={{34054,3}}},{id=60616,name="Enchant Bracer - Assault",ko="Enchant Bracer - Assault",skill=375,rank="",reagents={{34054,4}}},{id=27927,name="Enchant Ring - Stats",ko="Enchant Ring - Stats",skill=380,rank="",reagents={{22450,2},{22449,2}}},{id=27954,name="Enchant Boots - Surefooted",ko="Enchant Boots - Surefooted",skill=380,rank="",reagents={{22450,2},{22449,4}}},{id=27982,name="Enchant Weapon - Soulfrost",ko="Enchant Weapon - Soulfrost",skill=380,rank="",reagents={{22450,12},{22449,10},{22446,8},{21885,6},{22456,6}}},{id=27984,name="Enchant Weapon - Mongoose",ko="Enchant Weapon - Mongoose",skill=380,rank="",reagents={{22450,6},{22449,10},{22446,8},{22445,40}}},{id=42974,name="Enchant Weapon - Executioner",ko="Enchant Weapon - Executioner",skill=380,rank="",reagents={{22450,6},{22449,10},{22446,6},{22445,30},{22824,3}}},{id=44623,name="Enchant Chest - Super Stats",ko="Enchant Chest - Super Stats",skill=380,rank="",reagents={{34056,3}}},{id=47051,name="Enchant Cloak - Greater Dodge",ko="Enchant Cloak - Greater Dodge",skill=380,rank="",reagents={{22446,8},{22452,8}}},{id=44555,name="Enchant Bracer - Exceptional Intellect",ko="Enchant Bracer - Exceptional Intellect",skill=385,rank="",reagents={{34054,10}}},{id=60606,name="Enchant Boots - Assault",ko="Enchant Boots - Assault",skill=385,rank="",reagents={{34054,4},{34056,4}}},{id=71692,name="Enchant Gloves - Angler",ko="Enchant Gloves - Angler",skill=385,rank="",reagents={{34054,1},{44958,3}}},{id=27981,name="Enchant Weapon - Sunfire",ko="Enchant Weapon - Sunfire",skill=390,rank="",reagents={{22450,12},{22449,10},{22446,8},{21884,6},{23571,1}}},{id=44506,name="Enchant Gloves - Gatherer",ko="Enchant Gloves - Gatherer",skill=390,rank="",reagents={{34055,1}}},{id=60621,name="Enchant Weapon - Greater Potency",ko="Enchant Weapon - Greater Potency",skill=390,rank="",reagents={{34054,2},{34056,4}}},{id=44582,name="Enchant Cloak - Minor Power",ko="Enchant Cloak - Minor Power",skill=395,rank="",reagents={{34054,15}}},{id=60623,name="Enchant Boots - Icewalker",ko="Enchant Boots - Icewalker",skill=395,rank="",reagents={{34054,8},{37705,1}}},{id=62959,name="Enchant Staff - Spellpower",ko="Enchant Staff - Spellpower",skill=395,rank="",reagents={{34054,12},{34055,1}}},{id=44528,name="Enchant Boots - Greater Fortitude",ko="Enchant Boots - Greater Fortitude",skill=400,rank="",reagents={{34056,3},{34054,3}}},{id=44630,name="Enchant 2H Weapon - Greater Savagery",ko="Enchant 2H Weapon - Greater Savagery",skill=400,rank="",reagents={{34054,6},{34055,2}}},{id=44636,name="Enchant Ring - Lesser Intellect",ko="Enchant Ring - Lesser Intellect",skill=400,rank="",reagents={{34054,2}}},{id=44645,name="Enchant Ring - Assault",ko="Enchant Ring - Assault",skill=400,rank="",reagents={{34054,2}}},{id=59636,name="Enchant Ring - Lesser Stamina",ko="Enchant Ring - Lesser Stamina",skill=400,rank="",reagents={{34054,2}}},{id=69412,name="Abyssal Shatter",ko="심연의 파괴",skill=400,rank="",reagents={{34057,1}}},{id=44492,name="Enchant Chest - Mighty Health",ko="Enchant Chest - Mighty Health",skill=405,rank="",reagents={{34055,3}}},{id=44500,name="Enchant Cloak - Superior Agility",ko="Enchant Cloak - Superior Agility",skill=405,rank="",reagents={{34054,9}}},{id=44513,name="Enchant Gloves - Greater Assault",ko="Enchant Gloves - Greater Assault",skill=405,rank="",reagents={{34054,6},{34055,1}}},{id=44612,name="Enchant Gloves - Greater Blasting",ko="Enchant Gloves - Greater Blasting",skill=405,rank="",reagents={{34054,30},{34052,1}}},{id=44629,name="Enchant Weapon - Exceptional Spellpower",ko="Enchant Weapon - Exceptional Spellpower",skill=405,rank="",reagents={{34054,10},{34055,2}}},{id=44635,name="Enchant Bracer - Greater Spellpower",ko="Enchant Bracer - Greater Spellpower",skill=405,rank="",reagents={{34054,8},{34056,4}}},{id=60653,name="Enchant Shield - Greater Intellect",ko="Enchant Shield - Greater Intellect",skill=405,rank="",reagents={{34054,12}}},{id=44616,name="Enchant Bracer - Greater Stats",ko="Enchant Bracer - Greater Stats",skill=410,rank="",reagents={{34054,9},{34055,1}}},{id=47766,name="Enchant Chest - Greater Dodge",ko="Enchant Chest - Greater Dodge",skill=410,rank="",reagents={{34054,3},{35624,1}}},{id=44484,name="Enchant Gloves - Expertise",ko="Enchant Gloves - Expertise",skill=415,rank="",reagents={{34054,12}}},{id=44584,name="Enchant Boots - Greater Vitality",ko="Enchant Boots - Greater Vitality",skill=415,rank="",reagents={{34054,4},{34056,2}}},{id=44488,name="Enchant Gloves - Precision",ko="Enchant Gloves - Precision",skill=425,rank="",reagents={{34055,4}}},{id=44508,name="Enchant Boots - Greater Spirit",ko="Enchant Boots - Greater Spirit",skill=425,rank="",reagents={{34054,8},{34056,1}}},{id=44510,name="Enchant Weapon - Exceptional Spirit",ko="Enchant Weapon - Exceptional Spirit",skill=425,rank="",reagents={{34052,4},{34054,3}}},{id=44529,name="Enchant Gloves - Major Agility",ko="Enchant Gloves - Major Agility",skill=425,rank="",reagents={{34056,4},{34052,1}}},{id=44589,name="Enchant Boots - Superior Agility",ko="Enchant Boots - Superior Agility",skill=425,rank="",reagents={{34054,6},{34055,2}}},{id=44598,name="Enchant Bracer - Expertise",ko="Enchant Bracer - Expertise",skill=425,rank="",reagents={{34054,12},{34055,1}}},{id=44633,name="Enchant Weapon - Exceptional Agility",ko="Enchant Weapon - Exceptional Agility",skill=425,rank="",reagents={{34052,4},{35623,1}}},{id=44489,name="Enchant Shield - Dodge",ko="Enchant Shield - Dodge",skill=430,rank="",reagents={{34054,6},{35624,1}}},{id=44509,name="Enchant Chest - Greater Mana Restoration",ko="Enchant Chest - Greater Mana Restoration",skill=430,rank="",reagents={{34054,4},{34056,4}}},{id=44593,name="Enchant Bracer - Major Spirit",ko="Enchant Bracer - Major Spirit",skill=430,rank="",reagents={{34054,4},{34055,2}}},{id=60663,name="Enchant Cloak - Major Agility",ko="Enchant Cloak - Major Agility",skill=430,rank="",reagents={{34054,3},{34052,3}}},{id=44524,name="Enchant Weapon - Icebreaker",ko="Enchant Weapon - Icebreaker",skill=435,rank="",reagents={{34052,4},{36860,4}}},{id=44576,name="Enchant Weapon - Lifeward",ko="Enchant Weapon - Lifeward",skill=435,rank="",reagents={{34052,1},{35625,4}}},{id=44588,name="Enchant Chest - Exceptional Resilience",ko="Enchant Chest - Exceptional Resilience",skill=435,rank="",reagents={{34055,2},{34052,2}}},{id=47900,name="Enchant Chest - Super Health",ko="Enchant Chest - Super Health",skill=435,rank="",reagents={{34054,7},{34056,7}}},{id=60668,name="Enchant Gloves - Crusher",ko="Enchant Gloves - Crusher",skill=435,rank="",reagents={{34054,15}}},{id=44575,name="Enchant Bracer - Greater Assault",ko="Enchant Bracer - Greater Assault",skill=440,rank="",reagents={{34054,24},{34055,6}}},{id=44595,name="Enchant 2H Weapon - Scourgebane",ko="Enchant 2H Weapon - Scourgebane",skill=440,rank="",reagents={{34054,6},{34052,6}}},{id=44621,name="Enchant Weapon - Giant Slayer",ko="Enchant Weapon - Giant Slayer",skill=440,rank="",reagents={{34055,2},{34052,6}}},{id=47672,name="Enchant Cloak - Mighty Stamina",ko="Enchant Cloak - Mighty Stamina",skill=440,rank="",reagents={{34054,15},{34055,2}}},{id=47898,name="Enchant Cloak - Greater Speed",ko="Enchant Cloak - Greater Speed",skill=440,rank="",reagents={{34054,16},{34055,4}}},{id=60691,name="Enchant 2H Weapon - Massacre",ko="Enchant 2H Weapon - Massacre",skill=440,rank="",reagents={{34054,40},{34055,6},{34057,6}}},{id=74132,name="Enchant Gloves - Mastery",ko="Enchant Gloves - Mastery",skill=440,rank="",reagents={{52555,1},{52718,1}}},{id=74189,name="Enchant Boots - Earthen Vitality",ko="Enchant Boots - Earthen Vitality",skill=440,rank="",reagents={{52555,2}}},{id=74191,name="Enchant Chest - Mighty Stats",ko="Enchant Chest - Mighty Stats",skill=440,rank="",reagents={{52718,2}}},{id=44591,name="Enchant Cloak - Superior Dodge",ko="Enchant Cloak - Superior Dodge",skill=445,rank="",reagents={{34054,8},{41163,2},{34052,2}}},{id=44625,name="Enchant Gloves - Armsman",ko="Enchant Gloves - Armsman",skill=445,rank="",reagents={{34052,2},{35624,8}}},{id=60707,name="Enchant Weapon - Superior Potency",ko="Enchant Weapon - Superior Potency",skill=445,rank="",reagents={{34054,10},{34055,2},{34052,2},{34057,4}}},{id=60714,name="Enchant Weapon - Mighty Spellpower",ko="Enchant Weapon - Mighty Spellpower",skill=445,rank="",reagents={{34054,30},{34052,6},{34057,6}}},{id=44631,name="Enchant Cloak - Shadow Armor",ko="Enchant Cloak - Shadow Armor",skill=450,rank="",reagents={{34054,12},{34057,1}}},{id=47899,name="Enchant Cloak - Wisdom",ko="Enchant Cloak - Wisdom",skill=450,rank="",reagents={{34055,6},{34057,1}}},{id=47901,name="Enchant Boots - Tuskarr's Vitality",ko="Enchant Boots - Tuskarr's Vitality",skill=450,rank="",reagents={{34054,10},{34055,2},{34052,2}}},{id=59619,name="Enchant Weapon - Accuracy",ko="Enchant Weapon - Accuracy",skill=450,rank="",reagents={{34054,20},{34055,4},{34052,4},{34057,6}}},{id=59621,name="Enchant Weapon - Berserking",ko="Enchant Weapon - Berserking",skill=450,rank="",reagents={{34054,12},{34055,4},{34052,4},{34057,10}}},{id=59625,name="Enchant Weapon - Black Magic",ko="Enchant Weapon - Black Magic",skill=450,rank="",reagents={{34055,6},{34052,6},{34057,6}}},{id=60692,name="Enchant Chest - Powerful Stats",ko="Enchant Chest - Powerful Stats",skill=450,rank="",reagents={{34052,4},{34057,4}}},{id=60763,name="Enchant Boots - Greater Assault",ko="Enchant Boots - Greater Assault",skill=450,rank="",reagents={{34055,4},{34052,4}}},{id=60767,name="Enchant Bracer - Superior Spellpower",ko="Enchant Bracer - Superior Spellpower",skill=450,rank="",reagents={{34054,6},{34055,6},{34052,1}}},{id=74192,name="Enchant Cloak - Lesser Power",ko="Enchant Cloak - Lesser Power",skill=450,rank="",reagents={{52555,3}}},{id=74193,name="Enchant Bracer - Speed",ko="Enchant Bracer - Speed",skill=450,rank="",reagents={{52555,2},{52718,1}}},{id=62948,name="Enchant Staff - Greater Spellpower",ko="Enchant Staff - Greater Spellpower",skill=455,rank="",reagents={{34054,40},{34052,6},{34057,6}}},{id=64441,name="Enchant Weapon - Blade Ward",ko="Enchant Weapon - Blade Ward",skill=455,rank="",reagents={{34057,4},{34055,8},{37663,1}}},{id=64579,name="Enchant Weapon - Blood Draining",ko="Enchant Weapon - Blood Draining",skill=455,rank="",reagents={{34057,4},{34054,40},{36918,1}}},{id=74215,name="Enchant Ring - Strength",ko="Enchant Ring - Strength",skill=455,rank="",reagents={{52721,1}}},{id=74216,name="Enchant Ring - Agility",ko="Enchant Ring - Agility",skill=455,rank="",reagents={{52721,1}}},{id=74217,name="Enchant Ring - Intellect",ko="Enchant Ring - Intellect",skill=455,rank="",reagents={{52721,1}}},{id=74218,name="Enchant Ring - Stamina",ko="Enchant Ring - Stamina",skill=455,rank="",reagents={{52721,1}}},{id=62256,name="Enchant Bracer - Major Stamina",ko="Enchant Bracer - Major Stamina",skill=460,rank="",reagents={{34055,4},{34057,1}}},{id=62257,name="Enchant Weapon - Titanguard",ko="Enchant Weapon - Titanguard",skill=460,rank="",reagents={{34052,4},{37663,1}}},{id=74195,name="Enchant Weapon - Mending",ko="Enchant Weapon - Mending",skill=460,rank="",reagents={{52555,11},{52719,3}}},{id=74197,name="Enchant Weapon - Avalanche",ko="Enchant Weapon - Avalanche",skill=460,rank="",reagents={{52555,4},{52719,6}}},{id=74198,name="Enchant Gloves - Haste",ko="Enchant Gloves - Haste",skill=465,rank="",reagents={{52555,4},{52718,1}}},{id=74199,name="Enchant Boots - Haste",ko="Enchant Boots - Haste",skill=465,rank="",reagents={{52555,2},{52719,1}}},{id=104698,name="Maelstrom Shatter",ko="소용돌이 깨뜨리기",skill=465,rank="",reagents={{52722,1}}},{id=74200,name="Enchant Chest - Stamina",ko="Enchant Chest - Stamina",skill=470,rank="",reagents={{52555,5},{52718,1}}},{id=74201,name="Enchant Bracer - Critical Strike",ko="Enchant Bracer - Critical Strike",skill=470,rank="",reagents={{52555,4},{52718,2}}},{id=74202,name="Enchant Cloak - Intellect",ko="Enchant Cloak - Intellect",skill=475,rank="",reagents={{52555,6}}},{id=74207,name="Enchant Shield - Protection",ko="Enchant Shield - Protection",skill=475,rank="",reagents={{52719,1},{52327,15}}},{id=116497,name="Mysterious Essence",ko="신비로운 정수",skill=475,rank="",reagents={{74249,5}}},{id=118237,name="Mysterious Diffusion",ko="신비로운 방산",skill=475,rank="",reagents={{74250,1}}},{id=74211,name="Enchant Weapon - Elemental Slayer",ko="Enchant Weapon - Elemental Slayer",skill=480,rank="",reagents={{52555,7},{52719,2},{52721,1}}},{id=74212,name="Enchant Gloves - Exceptional Strength",ko="Enchant Gloves - Exceptional Strength",skill=480,rank="",reagents={{52555,3},{52719,2}}},{id=95471,name="Enchant 2H Weapon - Mighty Agility",ko="Enchant 2H Weapon - Mighty Agility",skill=480,rank="",reagents={{52555,3},{52719,3},{52721,3}}},{id=116498,name="Ethereal Shard",ko="에테리얼 파편",skill=480,rank="",reagents={{74250,5}}},{id=118239,name="Sha Shatter",ko="샤 깨뜨리기",skill=480,rank="",reagents={{74248,1}}},{id=74213,name="Enchant Boots - Major Agility",ko="Enchant Boots - Major Agility",skill=485,rank="",reagents={{52555,4},{52719,2}}},{id=74214,name="Enchant Chest - Mighty Resilience",ko="Enchant Chest - Mighty Resilience",skill=485,rank="",reagents={{52555,9}}},{id=116499,name="Sha Crystal",ko="샤 수정",skill=485,rank="",reagents={{74247,5}}},{id=118238,name="Ethereal Shatter",ko="에테리얼 분해",skill=485,rank="",reagents={{74247,1}}},{id=74220,name="Enchant Gloves - Greater Expertise",ko="Enchant Gloves - Greater Expertise",skill=490,rank="",reagents={{52555,5},{52719,2}}},{id=74223,name="Enchant Weapon - Hurricane",ko="Enchant Weapon - Hurricane",skill=490,rank="",reagents={{52721,6},{52328,6}}},{id=74225,name="Enchant Weapon - Heartsong",ko="Enchant Weapon - Heartsong",skill=495,rank="",reagents={{52555,9},{52719,3},{52721,3},{52329,3}}},{id=74226,name="Enchant Shield - Mastery",ko="Enchant Shield - Mastery",skill=495,rank="",reagents={{52555,12}}},{id=74229,name="Enchant Bracer - Superior Dodge",ko="Enchant Bracer - Superior Dodge",skill=500,rank="",reagents={{52719,5},{52328,1}}},{id=74230,name="Enchant Cloak - Critical Strike",ko="Enchant Cloak - Critical Strike",skill=500,rank="",reagents={{52555,8},{52719,2}}},{id=74231,name="Enchant Chest - Exceptional Spirit",ko="Enchant Chest - Exceptional Spirit",skill=505,rank="",reagents={{52555,10},{52719,2}}},{id=74232,name="Enchant Bracer - Precision",ko="Enchant Bracer - Precision",skill=505,rank="",reagents={{52555,12},{52719,1}}},{id=74234,name="Enchant Cloak - Protection",ko="Enchant Cloak - Protection",skill=510,rank="",reagents={{52555,8},{52719,3}}},{id=74235,name="Enchant Off-Hand - Superior Intellect",ko="Enchant Off-Hand - Superior Intellect",skill=510,rank="",reagents={{52555,6},{52719,4}}},{id=74236,name="Enchant Boots - Precision",ko="Enchant Boots - Precision",skill=510,rank="",reagents={{52555,2},{52719,2},{58094,1}}},{id=74237,name="Enchant Bracer - Exceptional Spirit",ko="Enchant Bracer - Exceptional Spirit",skill=515,rank="",reagents={{52555,9},{52719,3}}},{id=74238,name="Enchant Boots - Mastery",ko="Enchant Boots - Mastery",skill=520,rank="",reagents={{52555,10},{52719,3}}},{id=74239,name="Enchant Bracer - Greater Expertise",ko="Enchant Bracer - Greater Expertise",skill=520,rank="",reagents={{52555,4},{52719,6}}},{id=74240,name="Enchant Cloak - Greater Intellect",ko="Enchant Cloak - Greater Intellect",skill=520,rank="",reagents={{52555,9},{52719,4}}},{id=74242,name="Enchant Weapon - Power Torrent",ko="Enchant Weapon - Power Torrent",skill=525,rank="",reagents={{52555,14},{52721,8},{52722,4}}},{id=74244,name="Enchant Weapon - Windwalk",ko="Enchant Weapon - Windwalk",skill=525,rank="",reagents={{52719,4},{52721,6},{52722,6}}},{id=74246,name="Enchant Weapon - Landslide",ko="Enchant Weapon - Landslide",skill=525,rank="",reagents={{52555,6},{52719,5},{52721,5},{52722,5}}},{id=74247,name="Enchant Cloak - Greater Critical Strike",ko="Enchant Cloak - Greater Critical Strike",skill=525,rank="",reagents={{52722,5}}},{id=74248,name="Enchant Bracer - Greater Critical Strike",ko="Enchant Bracer - Greater Critical Strike",skill=525,rank="",reagents={{52555,15},{52719,3},{52721,2},{52722,1}}},{id=74250,name="Enchant Chest - Peerless Stats",ko="Enchant Chest - Peerless Stats",skill=525,rank="",reagents={{52721,3},{52722,3}}},{id=74251,name="Enchant Chest - Greater Stamina",ko="Enchant Chest - Greater Stamina",skill=525,rank="",reagents={{52555,10},{52721,4},{52722,2}}},{id=74252,name="Enchant Boots - Assassin's Step",ko="Enchant Boots - Assassin's Step",skill=525,rank="",reagents={{52555,5},{52719,7},{52721,2},{52722,1}}},{id=74253,name="Enchant Boots - Lavawalker",ko="Enchant Boots - Lavawalker",skill=525,rank="",reagents={{52719,10},{52721,2},{52722,1}}},{id=74254,name="Enchant Gloves - Mighty Strength",ko="Enchant Gloves - Mighty Strength",skill=525,rank="",reagents={{52555,4},{52719,8},{52722,2}}},{id=74255,name="Enchant Gloves - Greater Mastery",ko="Enchant Gloves - Greater Mastery",skill=525,rank="",reagents={{52555,10},{52719,5},{52722,2}}},{id=74256,name="Enchant Bracer - Greater Speed",ko="Enchant Bracer - Greater Speed",skill=525,rank="",reagents={{52555,12},{52719,4},{52721,2},{52722,1}}},{id=93841,name="Enchanted Lantern",ko="마력 깃든 초롱",skill=525,rank="",reagents={{52721,8},{52722,1},{52555,8}}},{id=93843,name="Magic Lamp",ko="마법 등불",skill=525,rank="",reagents={{52721,8},{52722,1},{52719,4}}},{id=96261,name="Enchant Bracer - Major Strength",ko="Enchant Bracer - Major Strength",skill=525,rank="",reagents={{52555,6},{52722,2},{52327,25}}},{id=96262,name="Enchant Bracer - Mighty Intellect",ko="Enchant Bracer - Mighty Intellect",skill=525,rank="",reagents={{52555,4},{52719,4},{52722,2},{52326,15}}},{id=96264,name="Enchant Bracer - Agility",ko="Enchant Bracer - Agility",skill=525,rank="",reagents={{52555,12},{52722,2},{52328,15}}},{id=104338,name="Enchant Bracer - Mastery",ko="손목보호구 마법부여 - 특화",skill=525,rank="",reagents={{74249,4}}},{id=104404,name="Enchant Cloak - Superior Critical Strike",ko="Enchant Cloak - Superior Critical Strike",skill=525,rank="",reagents={{74250,1}}},{id=104385,name="Enchant Bracer - Major Dodge",ko="Enchant Bracer - Major Dodge",skill=550,rank="",reagents={{74249,8},{74250,2}}},{id=104392,name="Enchant Chest - Super Resilience",ko="특급 탄력성",skill=550,rank="",reagents={{74249,3},{74250,1}}},{id=104393,name="Enchant Chest - Mighty Spirit",ko="Enchant Chest - Mighty Spirit",skill=550,rank="",reagents={{74249,4}}},{id=104403,name="Enchant Cloak - Superior Intellect",ko="최상급 지능",skill=550,rank="",reagents={{74249,3},{74250,3}}},{id=104408,name="Enchant Boots - Greater Precision",ko="Enchant Boots - Greater Precision",skill=550,rank="",reagents={{74249,2},{74250,1}}},{id=104416,name="Enchant Gloves - Greater Haste",ko="장갑 마법부여 - 상급 가속",skill=550,rank="",reagents={{74249,4}}},{id=104430,name="Enchant Weapon - Elemental Force",ko="Enchant Weapon - Elemental Force",skill=550,rank="",reagents={{74250,3}}},{id=103461,name="Enchant Ring - Greater Agility",ko="Enchant Ring - Greater Agility",skill=555,rank="",reagents={{74249,2}}},{id=103462,name="Enchant Ring - Greater Intellect",ko="반지 마법부여 - 상급 지능",skill=555,rank="",reagents={{74249,2}}},{id=103463,name="Enchant Ring - Greater Stamina",ko="Enchant Ring - Greater Stamina",skill=555,rank="",reagents={{74249,2}}},{id=103465,name="Enchant Ring - Greater Strength",ko="Enchant Ring - Greater Strength",skill=555,rank="",reagents={{74249,2}}},{id=104397,name="Enchant Chest - Superior Stamina",ko="Enchant Chest - Superior Stamina",skill=575,rank="",reagents={{74249,4},{74250,1}}},{id=104398,name="Enchant Cloak - Accuracy",ko="Enchant Cloak - Accuracy",skill=575,rank="",reagents={{74249,7}}},{id=104407,name="Enchant Boots - Greater Haste",ko="Enchant Boots - Greater Haste",skill=575,rank="",reagents={{74249,2},{74250,1}}},{id=104409,name="Enchant Boots - Blurred Speed",ko="Enchant Boots - Blurred Speed",skill=575,rank="",reagents={{74247,2}}},{id=104417,name="Enchant Gloves - Superior Expertise",ko="Enchant Gloves - Superior Expertise",skill=575,rank="",reagents={{74250,2}}},{id=104425,name="Enchant Weapon - Windsong",ko="Enchant Weapon - Windsong",skill=575,rank="",reagents={{74249,12},{74247,1}}},{id=104395,name="Enchant Chest - Glorious Stats",ko="명예로운 능력치",skill=600,rank="",reagents={{74249,2},{74250,3}}},{id=104401,name="Enchant Cloak - Greater Protection",ko="Enchant Cloak - Greater Protection",skill=600,rank="",reagents={{74247,2}}},{id=104414,name="Enchant Boots - Pandaren's Step",ko="장화 마법부여 - 판다렌의 발걸음",skill=600,rank="",reagents={{74249,4},{74250,3}}},{id=104419,name="Enchant Gloves - Super Strength",ko="Enchant Gloves - Super Strength",skill=600,rank="",reagents={{74249,3},{74250,1},{74247,1}}},{id=104420,name="Enchant Gloves - Superior Mastery",ko="장갑 마법부여 - 최상급 특화",skill=600,rank="",reagents={{74250,3}}},{id=104440,name="Enchant Weapon - Colossus",ko="Enchant Weapon - Colossus",skill=600,rank="",reagents={{74247,3}}},{id=104445,name="Enchant Off-Hand - Major Intellect",ko="보조장비 마법부여 - 일급 지능",skill=600,rank="",reagents={{74250,3}}},{id=130758,name="Enchant Shield - Greater Parry",ko="Enchant Shield - Greater Parry",skill=600,rank="",reagents={{74250,3},{74247,1}}},{id=104389,name="Enchant Bracer - Super Intellect",ko="손목보호구 마법부여 - 특급 지능",skill=615,rank="",reagents={{74248,3}}},{id=104390,name="Enchant Bracer - Exceptional Strength",ko="Enchant Bracer - Exceptional Strength",skill=615,rank="",reagents={{74248,3}}},{id=104391,name="Enchant Bracer - Greater Agility",ko="Enchant Bracer - Greater Agility",skill=615,rank="",reagents={{74248,3}}},{id=104427,name="Enchant Weapon - Jade Spirit",ko="무기 마법부여 - 비취혼",skill=615,rank="",reagents={{74250,4},{74248,10}}},{id=104434,name="Enchant Weapon - Dancing Steel",ko="Enchant Weapon - Dancing Steel",skill=615,rank="",reagents={{74249,12},{74248,10}}},{id=104442,name="Enchant Weapon - River's Song",ko="Enchant Weapon - River's Song",skill=615,rank="",reagents={{76138,1},{74250,50}}}}},{id=393,name="Skinning",ko="무두질",icon="INTERFACE\\ICONS\\INV_MISC_PELT_WOLF_01",tiers={{id=8613,step=1,cap=75,level=0},{id=8617,step=2,cap=150,level=0},{id=8618,step=3,cap=225,level=0},{id=10768,step=4,cap=300,level=0},{id=32678,step=5,cap=375,level=0},{id=50305,step=6,cap=450,level=0},{id=74522,step=7,cap=525,level=0},{id=102216,step=8,cap=600,level=0}},recipes={}},{id=755,name="Jewelcrafting",ko="보석세공",icon="INTERFACE\\ICONS\\INV_MISC_GEM_01",tiers={{id=25229,step=1,cap=75,level=0},{id=25230,step=2,cap=150,level=0},{id=28894,step=3,cap=225,level=0},{id=28895,step=4,cap=300,level=0},{id=28897,step=5,cap=375,level=0},{id=51311,step=6,cap=450,level=0},{id=73318,step=7,cap=525,level=0},{id=110420,step=8,cap=600,level=0}},recipes={{id=31252,name="Prospecting",ko="보석 추출",skill=1,rank="",reagents={}},{id=25255,name="Delicate Copper Wire",ko="가느다란 구리 철사",skill=20,rank="",reagents={{2840,2}}},{id=25493,name="Braided Copper Ring",ko="갈래매듭 구리 반지",skill=30,rank="",reagents={{20816,2}}},{id=26925,name="Woven Copper Ring",ko="띠매듭 구리 반지",skill=30,rank="",reagents={{20816,2},{2840,1}}},{id=32259,name="Rough Stone Statue",ko="조잡한 돌 조각상",skill=30,rank="",reagents={{2835,8}}},{id=26926,name="Heavy Copper Ring",ko="묵직한 구리 반지",skill=35,rank="",reagents={{2840,4},{20816,2}}},{id=32178,name="Malachite Pendant",ko="공작석 펜던트",skill=50,rank="",reagents={{774,1},{20816,1}}},{id=32179,name="Tigerseye Band",ko="호안석 고리",skill=50,rank="",reagents={{818,1},{20816,1}}},{id=25283,name="Inlaid Malachite Ring",ko="세공된 공작석 반지",skill=60,rank="",reagents={{774,2},{2840,2}}},{id=26928,name="Ornate Tigerseye Necklace",ko="화려한 호안석 목걸이",skill=60,rank="",reagents={{818,2},{2840,2},{20816,1}}},{id=25278,name="Bronze Setting",ko="청동 장식",skill=70,rank="",reagents={{2841,2}}},{id=32801,name="Coarse Stone Statue",ko="일반 돌 조각상",skill=70,rank="",reagents={{2836,8}}},{id=25280,name="Elegant Silver Ring",ko="세련된 은 반지",skill=80,rank="",reagents={{2842,1}}},{id=25490,name="Solid Bronze Ring",ko="순 청동 반지",skill=80,rank="",reagents={{2841,4}}},{id=26927,name="Thick Bronze Necklace",ko="두꺼운 청동 목걸이",skill=80,rank="",reagents={{2841,2},{1210,1},{20816,1}}},{id=25284,name="Simple Pearl Ring",ko="간결한 진주 반지",skill=90,rank="",reagents={{5498,1},{20817,1},{2840,2}}},{id=37818,name="Bronze Band of Force",ko="마력의 청동 고리",skill=95,rank="",reagents={{2841,2},{20817,1},{774,3},{818,3},{1210,2}}},{id=25287,name="Gloom Band",ko="어둠의 고리",skill=100,rank="",reagents={{1210,2},{20817,1},{20816,2}}},{id=36523,name="Brilliant Necklace",ko="찬란한 목걸이",skill=105,rank="",reagents={{2841,4},{20817,1},{1206,1}}},{id=25317,name="Ring of Silver Might",ko="힘의 은 반지",skill=110,rank="",reagents={{2842,2}}},{id=38175,name="Bronze Torc",ko="청동 목걸이",skill=110,rank="",reagents={{2841,6},{20817,1},{1705,1}}},{id=25305,name="Heavy Silver Ring",ko="무거운 은 반지",skill=120,rank="",reagents={{2842,2},{20817,1},{1206,1},{1705,1}}},{id=32807,name="Heavy Stone Statue",ko="단단한 돌 조각상",skill=120,rank="",reagents={{2838,8}}},{id=25318,name="Ring of Twilight Shadows",ko="황혼의 그림자 반지",skill=130,rank="",reagents={{1210,2},{2841,2}}},{id=36524,name="Heavy Jade Ring",ko="무거운 비취 반지",skill=135,rank="",reagents={{1529,1},{20817,1},{3575,2}}},{id=25339,name="Amulet of the Moon",ko="달의 아뮬렛",skill=140,rank="",reagents={{1705,2},{20817,1}}},{id=25498,name="Barbaric Iron Collar",ko="야만전사의 철제 목줄",skill=140,rank="",reagents={{3575,8},{5637,2},{20817,2}}},{id=25321,name="Moonsoul Crown",ko="달의 영혼 관",skill=150,rank="",reagents={{1705,3},{5498,3},{11083,4},{2842,4},{3827,2}}},{id=25610,name="Pendant of the Agate Shield",ko="보호의 태마노 펜던트",skill=150,rank="",reagents={{1206,1},{20817,1}}},{id=25323,name="Wicked Moonstone Ring",ko="부정한 월장석 반지",skill=155,rank="",reagents={{1705,1},{3824,1},{3575,4}}},{id=25612,name="Heavy Iron Knuckles",ko="묵직한 철제 너클",skill=155,rank="",reagents={{3575,8},{3391,2}}},{id=25613,name="Golden Dragon Ring",ko="황금 용 반지",skill=165,rank="",reagents={{1529,1},{3577,2},{20816,2}}},{id=25615,name="Mithril Filigree",ko="미스릴 장식",skill=170,rank="",reagents={{3860,2}}},{id=25614,name="Silver Rose Pendant",ko="은장미 펜던트",skill=175,rank="",reagents={{1206,1},{1529,1},{2842,2},{20817,2}}},{id=32808,name="Solid Stone Statue",ko="견고한 돌 조각상",skill=175,rank="",reagents={{7912,10}}},{id=25320,name="Heavy Golden Necklace of Battle",ko="전투의 묵직한 황금 목걸이",skill=180,rank="",reagents={{3577,1},{1206,2},{3391,1}}},{id=25617,name="Blazing Citrine Ring",ko="타오르는 황수정 반지",skill=180,rank="",reagents={{3864,1},{20963,1}}},{id=25618,name="Jade Pendant of Blasting",ko="작렬하는 비취 펜던트",skill=190,rank="",reagents={{1529,1},{20963,2}}},{id=34955,name="Golden Ring of Power",ko="마력의 금반지",skill=190,rank="",reagents={{3577,4},{1705,1},{1529,1},{3864,1}}},{id=25619,name="The Jade Eye",ko="비취의 눈",skill=200,rank="",reagents={{1529,1},{7067,2}}},{id=25620,name="Engraved Truesilver Ring",ko="글자가 새겨진 진은 반지",skill=200,rank="",reagents={{6037,1},{20963,2}}},{id=25621,name="Citrine Ring of Rapid Healing",ko="신속한 치유의 황수정 반지",skill=210,rank="",reagents={{3864,1},{3860,2}}},{id=34959,name="Truesilver Commander's Ring",ko="지휘관의 진은 반지",skill=210,rank="",reagents={{6037,3},{7910,2},{3864,2}}},{id=63743,name="Amulet of Truesight",ko="진실한 시각의 아뮬렛",skill=210,rank="",reagents={{6037,8}}},{id=25622,name="Citrine Pendant of Golden Healing",ko="황금빛 치유의 황수정 펜던트",skill=220,rank="",reagents={{3864,1},{7070,2},{3577,2},{20817,1}}},{id=26872,name="Figurine - Jade Owl",ko="조각상 - 비취 올빼미",skill=225,rank="",reagents={{1529,4},{6037,2},{11137,4},{20963,4}}},{id=26873,name="Figurine - Golden Hare",ko="조각상 - 황금 토끼",skill=225,rank="",reagents={{3577,6},{3864,2}}},{id=32809,name="Dense Stone Statue",ko="강도 높은 돌 조각상",skill=225,rank="",reagents={{12365,10}}},{id=26874,name="Aquamarine Signet",ko="남옥 인장 반지",skill=235,rank="",reagents={{7909,3},{52188,1}}},{id=26880,name="Thorium Setting",ko="토륨 장식",skill=235,rank="",reagents={{12359,1}}},{id=26875,name="Figurine - Black Pearl Panther",ko="조각상 - 검은 진주 표범",skill=240,rank="",reagents={{7971,4}}},{id=26876,name="Aquamarine Pendant of the Warrior",ko="전사의 남옥 펜던트",skill=245,rank="",reagents={{7909,1},{20963,3}}},{id=26878,name="Ruby Crown of Restoration",ko="회복의 루비 왕관",skill=250,rank="",reagents={{7910,2},{7971,2},{6037,4},{21752,4},{6149,4}}},{id=26881,name="Figurine - Truesilver Crab",ko="조각상 - 진은 게",skill=250,rank="",reagents={{7909,2},{6037,4},{7075,2},{7079,2}}},{id=36525,name="Red Ring of Destruction",ko="파괴의 붉은 반지",skill=255,rank="",reagents={{7910,1},{21752,1}}},{id=26882,name="Figurine - Truesilver Boar",ko="조각상 - 진은 멧돼지",skill=260,rank="",reagents={{7910,2},{6037,4},{7077,2},{7081,2}}},{id=26883,name="Ruby Pendant of Fire",ko="불의 루비 펜던트",skill=260,rank="",reagents={{7910,1},{21752,1}}},{id=26885,name="Truesilver Healing Ring",ko="치유의 진은 반지",skill=265,rank="",reagents={{6037,2},{10286,2}}},{id=26887,name="The Aquamarine Ward",ko="남옥 수호 반지",skill=270,rank="",reagents={{7909,1},{21752,1}}},{id=26896,name="Gem Studded Band",ko="보석 박힌 고리",skill=275,rank="",reagents={{7909,2},{3864,2},{21752,4},{6037,2}}},{id=26897,name="Opal Necklace of Impact",ko="충돌의 오팔 목걸이",skill=275,rank="",reagents={{12799,2},{21752,2},{6037,4},{11178,2},{20963,2}}},{id=26900,name="Figurine - Ruby Serpent",ko="조각상 - 루비 뱀",skill=280,rank="",reagents={{7910,2},{7078,2},{6037,2}}},{id=26902,name="Simple Opal Ring",ko="간결한 오팔 반지",skill=280,rank="",reagents={{12799,1},{21752,1}}},{id=26903,name="Sapphire Signet",ko="사파이어 인장 반지",skill=285,rank="",reagents={{12361,4},{6037,2},{21752,1}}},{id=26906,name="Emerald Crown of Destruction",ko="파괴의 에메랄드 왕관",skill=285,rank="",reagents={{12364,2},{12799,2},{12361,2},{12360,2},{12359,2}}},{id=36526,name="Diamond Focus Ring",ko="다이아몬드 정신집중 반지",skill=285,rank="",reagents={{12800,1},{21752,1}}},{id=26907,name="Onslaught Ring",ko="맹공격의 반지",skill=290,rank="",reagents={{21752,1},{12804,1},{7076,1}}},{id=26908,name="Sapphire Pendant of Winter Night",ko="겨울밤의 사파이어 펜던트",skill=290,rank="",reagents={{12361,1},{12808,1},{21752,1}}},{id=34960,name="Glowing Thorium Band",ko="작열하는 토륨 반지",skill=290,rank="",reagents={{12800,2},{21752,1}}},{id=26909,name="Figurine - Emerald Owl",ko="조각상 - 에메랄드 올빼미",skill=295,rank="",reagents={{12364,2},{12360,2},{12359,2},{12804,4}}},{id=26910,name="Ring of Bitter Shadows",ko="가혹한 어둠의 반지",skill=295,rank="",reagents={{12363,1},{12808,2},{12662,1}}},{id=26911,name="Living Emerald Pendant",ko="생명의 에메랄드 펜던트",skill=300,rank="",reagents={{12364,2},{12803,4},{12804,4}}},{id=28903,name="Brilliant Blood Garnet",ko="찬란한 혈류석",skill=300,rank="",reagents={{23077,1}}},{id=28910,name="Inscribed Flame Spessarite",ko="문자가 새겨진 불꽃석류석",skill=300,rank="",reagents={{21929,1}}},{id=28916,name="Radiant Deep Peridot",ko="눈부신 심연의 감람석",skill=300,rank="",reagents={{23079,1}}},{id=28925,name="Timeless Shadow Draenite",ko="변함없는 암흑 드레나이트",skill=300,rank="",reagents={{23107,1}}},{id=28950,name="Solid Azure Moonstone",ko="단단한 하늘월장석",skill=300,rank="",reagents={{23117,1}}},{id=32810,name="Primal Stone Statue",ko="고대 돌 조각상",skill=300,rank="",reagents={{22452,1}}},{id=34961,name="Emerald Lion Ring",ko="에메랄드 사자 반지",skill=300,rank="",reagents={{12364,2},{21752,1}}},{id=28905,name="Bold Blood Garnet",ko="굵은 혈류석",skill=305,rank="",reagents={{23077,1}}},{id=28912,name="Reckless Flame Spessarite",ko="무모의 불꽃석류석",skill=305,rank="",reagents={{21929,1}}},{id=28917,name="Jagged Deep Peridot",ko="톱니모양 심연의 감람석",skill=305,rank="",reagents={{23079,1}}},{id=28927,name="Purified Shadow Draenite",ko="정화된 암흑 드레나이트",skill=305,rank="",reagents={{23107,1}}},{id=28944,name="Smooth Golden Draenite",ko="매끄러운 황금 드레나이트",skill=305,rank="",reagents={{23112,1}}},{id=28953,name="Sparkling Azure Moonstone",ko="반짝거리는 하늘월장석",skill=305,rank="",reagents={{23117,1}}},{id=34590,name="Delicate Blood Garnet",ko="섬세한 혈류석",skill=305,rank="",reagents={{23077,1}}},{id=26912,name="Figurine - Black Diamond Crab",ko="조각상 - 검은 다이아몬드 게",skill=310,rank="",reagents={{18335,4},{11754,4},{12800,2},{12360,2},{12359,4}}},{id=26914,name="Figurine - Dark Iron Scorpid",ko="조각상 - 검은무쇠 전갈",skill=310,rank="",reagents={{11371,4},{12360,2},{7910,2}}},{id=62941,name="Prismatic Black Diamond",ko="변화무쌍한 검은 다이아몬드",skill=310,rank="",reagents={{11754,1}}},{id=26915,name="Necklace of the Diamond Tower",ko="다이아몬드 탑 목걸이",skill=315,rank="",reagents={{12800,2},{21752,2},{12360,2}}},{id=28914,name="Glinting Shadow Draenite",ko="예리하게 빛나는 암흑 드레나이트",skill=315,rank="",reagents={{23107,1}}},{id=28918,name="Regal Deep Peridot",ko="제왕의 심연의 감람석",skill=315,rank="",reagents={{23079,1}}},{id=28933,name="Shifting Shadow Draenite",ko="아른거리는 암흑 드레나이트",skill=315,rank="",reagents={{23107,1}}},{id=28947,name="Subtle Golden Draenite",ko="미묘한 황금 드레나이트",skill=315,rank="",reagents={{23112,1}}},{id=28955,name="Stormy Azure Moonstone",ko="휘몰아치는 하늘월장석",skill=315,rank="",reagents={{23117,1}}},{id=26916,name="Band of Natural Fire",ko="자연의 불꽃 고리",skill=320,rank="",reagents={{21929,1},{7078,4},{12803,4}}},{id=31048,name="Fel Iron Blood Ring",ko="피의 지옥무쇠 반지",skill=320,rank="",reagents={{23445,1},{23077,2}}},{id=31049,name="Golden Draenite Ring",ko="황금 드레나이트 반지",skill=320,rank="",reagents={{23445,1},{23112,2}}},{id=26918,name="Arcanite Sword Pendant",ko="아케이나이트 검 펜던트",skill=325,rank="",reagents={{12360,4},{7076,4},{7082,4}}},{id=28915,name="Potent Flame Spessarite",ko="마력이 담긴 불꽃석류석",skill=325,rank="",reagents={{21929,1}}},{id=28936,name="Sovereign Shadow Draenite",ko="최상급 암흑 드레나이트",skill=325,rank="",reagents={{23107,1}}},{id=28948,name="Rigid Azure Moonstone",ko="강도 높은 하늘월장석",skill=325,rank="",reagents={{23117,1}}},{id=38068,name="Mercurial Adamantite",ko="수은 아다만타이트",skill=325,rank="",reagents={{24243,4},{22452,1}}},{id=39466,name="Veiled Shadow Draenite",ko="가리어진 암흑 드레나이트",skill=325,rank="",reagents={{23107,1}}},{id=39467,name="Deadly Flame Spessarite",ko="아주 날카로운 불꽃석류석",skill=325,rank="",reagents={{21929,1}}},{id=41420,name="Purified Jaggal Pearl",ko="정화된 톱니조개 진주",skill=325,rank="",reagents={{24478,1},{27860,1}}},{id=31050,name="Azure Moonstone Ring",ko="하늘월장석 반지",skill=330,rank="",reagents={{23445,1},{23117,2},{23079,1}}},{id=26920,name="Blood Crown",ko="피의 왕관",skill=335,rank="",reagents={{12359,8},{11382,2},{7910,4},{12938,2}}},{id=41414,name="Brilliant Pearl Band",ko="찬란한 진주 고리",skill=335,rank="",reagents={{24478,8},{23447,2}}},{id=40514,name="Necklace of the Deep",ko="심연의 목걸이",skill=340,rank="",reagents={{22578,3},{24478,10},{24479,1}}},{id=41415,name="The Black Pearl",ko="흑진주 고리",skill=340,rank="",reagents={{24479,1},{31079,4}}},{id=31051,name="Thick Adamantite Necklace",ko="두꺼운 아다만타이트 목걸이",skill=345,rank="",reagents={{23446,2},{31079,1}}},{id=31052,name="Heavy Adamantite Ring",ko="무거운 아다만타이트 반지",skill=345,rank="",reagents={{23446,1},{31079,1}}},{id=31084,name="Bold Living Ruby",ko="굵은 생명의 루비",skill=350,rank="",reagents={{23436,1}}},{id=31085,name="Delicate Living Ruby",ko="섬세한 생명의 루비",skill=350,rank="",reagents={{23436,1}}},{id=31088,name="Brilliant Living Ruby",ko="찬란한 생명의 루비",skill=350,rank="",reagents={{23436,1}}},{id=31090,name="Subtle Dawnstone",ko="미묘한 여명석",skill=350,rank="",reagents={{23440,1}}},{id=31091,name="Flashing Living Ruby",ko="번쩍이는 생명의 루비",skill=350,rank="",reagents={{23436,1}}},{id=31092,name="Solid Star of Elune",ko="단단한 엘룬의 별",skill=350,rank="",reagents={{23438,1}}},{id=31095,name="Stormy Star of Elune",ko="휘몰아치는 엘룬의 별",skill=350,rank="",reagents={{23438,1}}},{id=31097,name="Smooth Dawnstone",ko="매끄러운 여명석",skill=350,rank="",reagents={{23440,1}}},{id=31098,name="Rigid Star of Elune",ko="강도 높은 엘룬의 별",skill=350,rank="",reagents={{23438,1}}},{id=31101,name="Mystic Dawnstone",ko="신비로운 여명석",skill=350,rank="",reagents={{23440,1}}},{id=31102,name="Sovereign Nightseye",ko="최상급 야안석",skill=350,rank="",reagents={{23441,1}}},{id=31103,name="Shifting Nightseye",ko="아른거리는 야안석",skill=350,rank="",reagents={{23441,1}}},{id=31104,name="Timeless Nightseye",ko="변함없는 야안석",skill=350,rank="",reagents={{23441,1}}},{id=31106,name="Inscribed Noble Topaz",ko="문자가 새겨진 귀황옥",skill=350,rank="",reagents={{23439,1}}},{id=31107,name="Potent Noble Topaz",ko="마력이 담긴 귀황옥",skill=350,rank="",reagents={{23439,1}}},{id=31108,name="Reckless Noble Topaz",ko="무모의 귀황옥",skill=350,rank="",reagents={{23439,1}}},{id=31109,name="Glinting Nightseye",ko="예리하게 빛나는 야안석",skill=350,rank="",reagents={{23441,1}}},{id=31111,name="Radiant Talasite",ko="눈부신 탈라사이트",skill=350,rank="",reagents={{23437,1}}},{id=31112,name="Purified Nightseye",ko="정화된 야안석",skill=350,rank="",reagents={{23441,1}}},{id=31113,name="Jagged Talasite",ko="톱니모양 탈라사이트",skill=350,rank="",reagents={{23437,1}}},{id=31149,name="Sparkling Star of Elune",ko="반짝거리는 엘룬의 별",skill=350,rank="",reagents={{23438,1}}},{id=39470,name="Veiled Nightseye",ko="가리어진 야안석",skill=350,rank="",reagents={{23441,1}}},{id=39471,name="Deadly Noble Topaz",ko="아주 날카로운 귀황옥",skill=350,rank="",reagents={{23439,1}}},{id=41429,name="Purified Shadow Pearl",ko="정화된 암흑 진주",skill=350,rank="",reagents={{24479,1},{27860,1}}},{id=43493,name="Steady Talasite",ko="한결같은 탈라사이트",skill=350,rank="",reagents={{23437,1}}},{id=46403,name="Quick Dawnstone",ko="쾌속의 여명석",skill=350,rank="",reagents={{23440,1}}},{id=46405,name="Forceful Talasite",ko="강인한 탈라사이트",skill=350,rank="",reagents={{23437,1}}},{id=46803,name="Regal Talasite",ko="제왕의 탈라사이트",skill=350,rank="",reagents={{23437,1}}},{id=47280,name="Brilliant Glass",ko="반짝이는 유리",skill=350,rank="",reagents={{23117,3},{23077,3},{23079,3},{21929,3},{23112,3},{23107,3}}},{id=31058,name="Heavy Felsteel Ring",ko="무거운 지옥강철 반지",skill=355,rank="",reagents={{23448,2},{31079,4}}},{id=31053,name="Khorium Band of Shadows",ko="암흑의 코륨 고리",skill=360,rank="",reagents={{23449,2},{31079,3},{22456,3}}},{id=56205,name="Dark Jade Focusing Lens",ko="집중의 암색 비취 렌즈",skill=360,rank="",reagents={{36932,1}}},{id=31054,name="Khorium Band of Frost",ko="냉기의 코륨 고리",skill=365,rank="",reagents={{23449,2},{31079,4},{21885,3}}},{id=31055,name="Khorium Inferno Band",ko="불지옥의 코륨 고리",skill=365,rank="",reagents={{23449,2},{31079,4},{21884,3}}},{id=31060,name="Delicate Eternium Ring",ko="섬세한 이터늄 반지",skill=365,rank="",reagents={{23447,1},{31079,5}}},{id=31067,name="Thick Felsteel Necklace",ko="두꺼운 지옥강철 목걸이",skill=365,rank="",reagents={{23448,2},{31079,3}}},{id=31068,name="Living Ruby Pendant",ko="생명의 루비 펜던트",skill=365,rank="",reagents={{23449,4},{31079,1},{23436,1}}},{id=42558,name="Don Julio's Heart",ko="돈 훌리오의 심장",skill=365,rank="",reagents={{23436,1}}},{id=42588,name="Kailee's Rose",ko="카일리의 장미",skill=365,rank="",reagents={{23436,1}}},{id=42589,name="Crimson Sun",ko="진홍빛 태양",skill=365,rank="",reagents={{23436,1}}},{id=42590,name="Falling Star",ko="별똥별",skill=365,rank="",reagents={{23438,1}}},{id=42591,name="Stone of Blades",ko="검단석",skill=365,rank="",reagents={{23440,1}}},{id=42592,name="Blood of Amber",ko="호박석 조각",skill=365,rank="",reagents={{23440,1}}},{id=42593,name="Facet of Eternity",ko="영원의 상",skill=365,rank="",reagents={{23440,1}}},{id=31056,name="Khorium Band of Leaves",ko="나뭇잎의 코륨 고리",skill=370,rank="",reagents={{23449,2},{31079,4},{21886,3}}},{id=31057,name="Arcane Khorium Band",ko="비전의 코륨 고리",skill=370,rank="",reagents={{23449,2},{31079,4},{22457,3}}},{id=31062,name="Pendant of Frozen Flame",ko="얼어붙은 불길의 펜던트",skill=370,rank="",reagents={{23448,2},{21885,6},{21884,4},{31079,1}}},{id=31063,name="Pendant of Thawing",ko="해빙의 펜던트",skill=370,rank="",reagents={{23448,2},{21884,6},{21885,4},{31079,1}}},{id=31064,name="Pendant of Withering",ko="가뭄의 펜던트",skill=370,rank="",reagents={{23448,2},{22456,6},{21886,4},{31079,1}}},{id=31065,name="Pendant of Shadow's End",ko="암흑 종말의 펜던트",skill=370,rank="",reagents={{23448,2},{21886,6},{22456,4},{31079,1}}},{id=31066,name="Pendant of the Null Rune",ko="무의미한 룬의 펜던트",skill=370,rank="",reagents={{23448,2},{22457,8},{31079,1}}},{id=31070,name="Braided Eternium Chain",ko="이터늄 고리 목걸이",skill=370,rank="",reagents={{23447,2},{31079,3}}},{id=31071,name="Eye of the Night",ko="밤의 눈",skill=370,rank="",reagents={{23573,2},{31079,2},{23441,1}}},{id=37855,name="Ring of Arcane Shielding",ko="비전 보호의 반지",skill=370,rank="",reagents={{23447,2},{22457,8}}},{id=56206,name="Shadow Crystal Focusing Lens",ko="집중의 암흑 수정 렌즈",skill=370,rank="",reagents={{36926,1}}},{id=31061,name="Blazing Eternium Band",ko="타오르는 이터늄 반지",skill=375,rank="",reagents={{23447,2},{31079,4},{21884,4}}},{id=31072,name="Embrace of the Dawn",ko="여명의 선물",skill=375,rank="",reagents={{23447,2},{31079,4},{23112,2}}},{id=31076,name="Chain of the Twilight Owl",ko="황혼의 올빼미 사슬 목걸이",skill=375,rank="",reagents={{23449,2},{31079,4},{23117,2}}},{id=31077,name="Coronet of Verdant Flame",ko="풀빛 불길의 화관",skill=375,rank="",reagents={{23449,20},{21886,20},{23437,2},{31079,5}}},{id=31078,name="Circlet of Arcane Might",ko="신비한 힘의 화관",skill=375,rank="",reagents={{23448,20},{22457,20},{23438,2},{31079,5}}},{id=31079,name="Figurine - Felsteel Boar",ko="조각상 - 지옥강철 멧돼지",skill=375,rank="",reagents={{23448,8},{23077,2},{22452,4}}},{id=31080,name="Figurine - Dawnstone Crab",ko="조각상 - 여명석 게",skill=375,rank="",reagents={{23449,4},{23440,2},{23112,4}}},{id=31081,name="Figurine - Living Ruby Serpent",ko="조각상 - 생명의 루비 뱀",skill=375,rank="",reagents={{23448,2},{23436,2},{21884,4}}},{id=31082,name="Figurine - Talasite Owl",ko="조각상 - 탈라사이트 올빼미",skill=375,rank="",reagents={{23447,2},{23437,2},{22457,4}}},{id=31083,name="Figurine - Nightseye Panther",ko="조각상 - 야안석 표범",skill=375,rank="",reagents={{23573,6},{23441,2},{22456,2}}},{id=32866,name="Powerful Earthstorm Diamond",ko="강력한 대지폭풍 다이아몬드",skill=375,rank="",reagents={{25867,1}}},{id=32867,name="Bracing Earthstorm Diamond",ko="원기 회복의 대지폭풍 다이아몬드",skill=375,rank="",reagents={{25867,1}}},{id=32868,name="Tenacious Earthstorm Diamond",ko="불굴의 대지폭풍 다이아몬드",skill=375,rank="",reagents={{25867,1}}},{id=32869,name="Brutal Earthstorm Diamond",ko="무자비의 대지폭풍 다이아몬드",skill=375,rank="",reagents={{25867,1}}},{id=32870,name="Insightful Earthstorm Diamond",ko="통찰의 대지폭풍 다이아몬드",skill=375,rank="",reagents={{25867,1}}},{id=32871,name="Destructive Skyfire Diamond",ko="파괴의 하늘불꽃 다이아몬드",skill=375,rank="",reagents={{25868,1}}},{id=32872,name="Mystical Skyfire Diamond",ko="신비의 하늘불꽃 다이아몬드",skill=375,rank="",reagents={{25868,1}}},{id=32873,name="Swift Skyfire Diamond",ko="신속의 하늘불꽃 다이아몬드",skill=375,rank="",reagents={{25868,1}}},{id=32874,name="Enigmatic Skyfire Diamond",ko="불가사의의 하늘불꽃 다이아몬드",skill=375,rank="",reagents={{25868,1}}},{id=38503,name="The Frozen Eye",ko="얼어붙은 눈",skill=375,rank="",reagents={{31079,4},{23449,2},{21885,6},{21884,6}}},{id=38504,name="The Natural Ward",ko="자연의 수호",skill=375,rank="",reagents={{31079,4},{23448,2},{21886,6},{22456,6}}},{id=39705,name="Bold Crimson Spinel",ko="굵은 진홍빛 첨정석",skill=375,rank="",reagents={{32227,1}}},{id=39706,name="Delicate Crimson Spinel",ko="섬세한 진홍빛 첨정석",skill=375,rank="",reagents={{32227,1}}},{id=39711,name="Brilliant Crimson Spinel",ko="찬란한 진홍빛 첨정석",skill=375,rank="",reagents={{32227,1}}},{id=39713,name="Subtle Lionseye",ko="미묘한 사안석",skill=375,rank="",reagents={{32229,1}}},{id=39714,name="Flashing Crimson Spinel",ko="번쩍이는 진홍빛 첨정석",skill=375,rank="",reagents={{32227,1}}},{id=39715,name="Solid Empyrean Sapphire",ko="단단한 창공의 사파이어",skill=375,rank="",reagents={{32228,1}}},{id=39716,name="Sparkling Empyrean Sapphire",ko="반짝거리는 창공의 사파이어",skill=375,rank="",reagents={{32228,1}}},{id=39718,name="Stormy Empyrean Sapphire",ko="휘몰아치는 창공의 사파이어",skill=375,rank="",reagents={{32228,1}}},{id=39720,name="Smooth Lionseye",ko="매끄러운 사안석",skill=375,rank="",reagents={{32229,1}}},{id=39721,name="Rigid Empyrean Sapphire",ko="강도 높은 창공의 사파이어",skill=375,rank="",reagents={{32228,1}}},{id=39724,name="Mystic Lionseye",ko="신비로운 사안석",skill=375,rank="",reagents={{32229,1}}},{id=39727,name="Sovereign Shadowsong Amethyst",ko="최상급 어둠노래 자수정",skill=375,rank="",reagents={{32230,1}}},{id=39728,name="Shifting Shadowsong Amethyst",ko="아른거리는 어둠노래 자수정",skill=375,rank="",reagents={{32230,1}}},{id=39731,name="Timeless Shadowsong Amethyst",ko="변함없는 어둠노래 자수정",skill=375,rank="",reagents={{32230,1}}},{id=39733,name="Inscribed Pyrestone",ko="문자가 새겨진 열화석",skill=375,rank="",reagents={{32231,1}}},{id=39734,name="Potent Pyrestone",ko="마력이 담긴 열화석",skill=375,rank="",reagents={{32231,1}}},{id=39736,name="Glinting Shadowsong Amethyst",ko="예리하게 빛나는 어둠노래 자수정",skill=375,rank="",reagents={{32230,1}}},{id=39737,name="Veiled Shadowsong Amethyst",ko="가리어진 어둠노래 자수정",skill=375,rank="",reagents={{32230,1}}},{id=39738,name="Deadly Pyrestone",ko="아주 날카로운 열화석",skill=375,rank="",reagents={{32231,1}}},{id=39739,name="Regal Seaspray Emerald",ko="제왕의 바다안개 에메랄드",skill=375,rank="",reagents={{32249,1}}},{id=39740,name="Radiant Seaspray Emerald",ko="눈부신 바다안개 에메랄드",skill=375,rank="",reagents={{32249,1}}},{id=39741,name="Purified Shadowsong Amethyst",ko="정화된 어둠노래 자수정",skill=375,rank="",reagents={{32230,1}}},{id=39742,name="Jagged Seaspray Emerald",ko="톱니모양 바다안개 에메랄드",skill=375,rank="",reagents={{32249,1}}},{id=39961,name="Relentless Earthstorm Diamond",ko="냉혹의 대지폭풍 다이아몬드",skill=375,rank="",reagents={{25867,1}}},{id=39963,name="Thundering Skyfire Diamond",ko="천둥치는 하늘불꽃 다이아몬드",skill=375,rank="",reagents={{25868,1}}},{id=41418,name="Crown of the Sea Witch",ko="바다 마녀의 관",skill=375,rank="",reagents={{23449,12},{31079,4},{24478,20},{24479,3}}},{id=44794,name="Chaotic Skyfire Diamond",ko="혼돈의 하늘불꽃 다이아몬드",skill=375,rank="",reagents={{25868,1}}},{id=46122,name="Loop of Forged Power",ko="벼려낸 힘의 실반지",skill=375,rank="",reagents={{35128,4},{23571,4},{31079,12},{34664,5}}},{id=46123,name="Ring of Flowing Life",ko="샘솟는 생명의 반지",skill=375,rank="",reagents={{35128,4},{21886,20},{31079,12},{34664,5}}},{id=46124,name="Hard Khorium Band",ko="단단한 코륨 반지",skill=375,rank="",reagents={{35128,4},{22451,20},{31079,12},{34664,5}}},{id=46125,name="Pendant of Sunfire",ko="태양불꽃 펜던트",skill=375,rank="",reagents={{31079,12},{32227,3},{32228,3}}},{id=46126,name="Amulet of Flowing Life",ko="샘솟는 생명의 아뮬렛",skill=375,rank="",reagents={{31079,6},{32249,6}}},{id=46127,name="Hard Khorium Choker",ko="단단한 코륨 목장식",skill=375,rank="",reagents={{35128,6},{23572,9}}},{id=46597,name="Eternal Earthstorm Diamond",ko="영원의 대지폭풍 다이아몬드",skill=375,rank="",reagents={{25867,1}}},{id=46601,name="Ember Skyfire Diamond",ko="이글거리는 하늘불꽃 다이아몬드",skill=375,rank="",reagents={{25868,1}}},{id=46775,name="Figurine - Empyrean Tortoise",ko="조각상 - 창공의 거북이",skill=375,rank="",reagents={{23449,8},{32228,2},{23440,6}}},{id=46776,name="Figurine - Khorium Boar",ko="조각상 - 코륨 멧돼지",skill=375,rank="",reagents={{23449,8},{32231,2},{22452,8}}},{id=46777,name="Figurine - Crimson Serpent",ko="조각상 - 진홍빛 뱀",skill=375,rank="",reagents={{23447,8},{32227,2},{21884,8}}},{id=46778,name="Figurine - Shadowsong Panther",ko="조각상 - 어둠노래 퓨마",skill=375,rank="",reagents={{23573,4},{32230,2},{22456,8}}},{id=46779,name="Figurine - Seaspray Albatross",ko="조각상 - 바다안개 알바트로스",skill=375,rank="",reagents={{23447,8},{32249,2},{22457,8}}},{id=47053,name="Forceful Seaspray Emerald",ko="강인한 바다안개 에메랄드",skill=375,rank="",reagents={{32249,1}}},{id=47054,name="Steady Seaspray Emerald",ko="한결같은 바다안개 에메랄드",skill=375,rank="",reagents={{32249,1}}},{id=47055,name="Reckless Pyrestone",ko="무모의 열화석",skill=375,rank="",reagents={{32231,1}}},{id=47056,name="Quick Lionseye",ko="쾌속의 사안석",skill=375,rank="",reagents={{32229,1}}},{id=53831,name="Bold Bloodstone",ko="굵은 혈석",skill=375,rank="",reagents={{36917,1}}},{id=53832,name="Delicate Bloodstone",ko="섬세한 혈석",skill=375,rank="",reagents={{36917,1}}},{id=53843,name="Subtle Sun Crystal",ko="미묘한 태양 수정",skill=375,rank="",reagents={{36920,1}}},{id=53844,name="Flashing Bloodstone",ko="번쩍이는 혈석",skill=375,rank="",reagents={{36917,1}}},{id=53845,name="Smooth Sun Crystal",ko="매끄러운 태양 수정",skill=375,rank="",reagents={{36920,1}}},{id=53852,name="Brilliant Bloodstone",ko="찬란한 혈석",skill=375,rank="",reagents={{36917,1}}},{id=53854,name="Rigid Chalcedony",ko="강도 높은 옥수",skill=375,rank="",reagents={{36923,1}}},{id=53856,name="Quick Sun Crystal",ko="쾌속의 태양 수정",skill=375,rank="",reagents={{36920,1}}},{id=53857,name="Mystic Sun Crystal",ko="신비로운 태양 수정",skill=375,rank="",reagents={{36920,1}}},{id=53859,name="Sovereign Shadow Crystal",ko="최상급 암흑 수정",skill=375,rank="",reagents={{36926,1}}},{id=53860,name="Shifting Shadow Crystal",ko="아른거리는 암흑 수정",skill=375,rank="",reagents={{36926,1}}},{id=53861,name="Glinting Shadow Crystal",ko="예리하게 빛나는 암흑 수정",skill=375,rank="",reagents={{36926,1}}},{id=53865,name="Mysterious Shadow Crystal",ko="신비한 암흑 수정",skill=375,rank="",reagents={{36926,1}}},{id=53869,name="Defender's Shadow Crystal",ko="파수병의 암흑 수정",skill=375,rank="",reagents={{36926,1}}},{id=53870,name="Jagged Dark Jade",ko="톱니모양 암색 비취",skill=375,rank="",reagents={{36932,1}}},{id=53871,name="Guardian's Shadow Crystal",ko="수호자의 암흑 수정",skill=375,rank="",reagents={{36926,1}}},{id=53872,name="Inscribed Huge Citrine",ko="문자가 새겨진 거대 황수정",skill=375,rank="",reagents={{36929,1}}},{id=53873,name="Etched Shadow Crystal",ko="새김눈 암흑 수정",skill=375,rank="",reagents={{36926,1}}},{id=53874,name="Champion's Huge Citrine",ko="용사의 거대 황수정",skill=375,rank="",reagents={{36929,1}}},{id=53875,name="Resplendent Huge Citrine",ko="반들반들한 거대 황수정",skill=375,rank="",reagents={{36929,1}}},{id=53876,name="Fierce Huge Citrine",ko="이글거리는 거대 황수정",skill=375,rank="",reagents={{36929,1}}},{id=53877,name="Deadly Huge Citrine",ko="아주 날카로운 거대 황수정",skill=375,rank="",reagents={{36929,1}}},{id=53879,name="Lucent Huge Citrine",ko="반짝이는 거대 황수정",skill=375,rank="",reagents={{36929,1}}},{id=53880,name="Deft Huge Citrine",ko="기교의 거대 황수정",skill=375,rank="",reagents={{36929,1}}},{id=53882,name="Potent Huge Citrine",ko="마력이 담긴 거대 황수정",skill=375,rank="",reagents={{36929,1}}},{id=53883,name="Veiled Shadow Crystal",ko="가리어진 암흑 수정",skill=375,rank="",reagents={{36926,1}}},{id=53884,name="Willful Huge Citrine",ko="고의의 거대 황수정",skill=375,rank="",reagents={{36929,1}}},{id=53885,name="Reckless Huge Citrine",ko="무모의 거대 황수정",skill=375,rank="",reagents={{36929,1}}},{id=53891,name="Stalwart Huge Citrine",ko="옹골진 거대 황수정",skill=375,rank="",reagents={{36929,1}}},{id=53892,name="Accurate Shadow Crystal",ko="정밀한 암흑 수정",skill=375,rank="",reagents={{36926,1}}},{id=53893,name="Resolute Huge Citrine",ko="결의의 거대 황수정",skill=375,rank="",reagents={{36929,1}}},{id=53894,name="Timeless Shadow Crystal",ko="변함없는 암흑 수정",skill=375,rank="",reagents={{36926,1}}},{id=53917,name="Nimble Dark Jade",ko="빈틈없는 암색 비취",skill=375,rank="",reagents={{36932,1}}},{id=53918,name="Regal Dark Jade",ko="제왕의 암색 비취",skill=375,rank="",reagents={{36932,1}}},{id=53919,name="Steady Dark Jade",ko="한결같은 암색 비취",skill=375,rank="",reagents={{36932,1}}},{id=53920,name="Forceful Dark Jade",ko="강인한 암색 비취",skill=375,rank="",reagents={{36932,1}}},{id=53921,name="Purified Shadow Crystal",ko="정화된 암흑 수정",skill=375,rank="",reagents={{36926,1}}},{id=53922,name="Misty Dark Jade",ko="안개 어린 암색 비취",skill=375,rank="",reagents={{36932,1}}},{id=53923,name="Lightning Dark Jade",ko="번개의 암색 비취",skill=375,rank="",reagents={{36932,1}}},{id=53924,name="Turbid Dark Jade",ko="농밀한 암색 비취",skill=375,rank="",reagents={{36932,1}}},{id=53925,name="Energized Dark Jade",ko="활력의 암색 비취",skill=375,rank="",reagents={{36932,1}}},{id=53932,name="Radiant Dark Jade",ko="눈부신 암색 비취",skill=375,rank="",reagents={{36932,1}}},{id=53933,name="Shattered Dark Jade",ko="으스러진 암색 비취",skill=375,rank="",reagents={{36932,1}}},{id=53934,name="Solid Chalcedony",ko="단단한 옥수",skill=375,rank="",reagents={{36923,1}}},{id=53941,name="Sparkling Chalcedony",ko="반짝거리는 옥수",skill=375,rank="",reagents={{36923,1}}},{id=53943,name="Stormy Chalcedony",ko="휘몰아치는 옥수",skill=375,rank="",reagents={{36923,1}}},{id=54017,name="Precise Bloodstone",ko="정교한 혈석",skill=375,rank="",reagents={{36917,1}}},{id=56193,name="Bloodstone Band",ko="혈석 고리",skill=380,rank="",reagents={{37701,2},{36917,1}}},{id=56194,name="Sun Rock Ring",ko="해바위 반지",skill=380,rank="",reagents={{37701,2},{36920,1}}},{id=56208,name="Shadow Jade Focusing Lens",ko="집중의 암흑 비취 렌즈",skill=380,rank="",reagents={{36926,1},{36932,1}}},{id=56530,name="Enchanted Pearl",ko="마력 깃든 진주",skill=380,rank="",reagents={{36783,1},{34054,1}}},{id=58141,name="Crystal Citrine Necklace",ko="투명한 황수정 목걸이",skill=380,rank="",reagents={{37701,2},{36929,1}}},{id=58142,name="Crystal Chalcedony Amulet",ko="투명한 옥수 아뮬렛",skill=380,rank="",reagents={{37701,2},{36923,1}}},{id=56049,name="Bold Dragon's Eye",ko="굵은 용의 눈",skill=390,rank="",reagents={{42225,1}}},{id=56052,name="Delicate Dragon's Eye",ko="섬세한 용의 눈",skill=390,rank="",reagents={{42225,1}}},{id=56053,name="Brilliant Dragon's Eye",ko="찬란한 용의 눈",skill=390,rank="",reagents={{42225,1}}},{id=56055,name="Subtle Dragon's Eye",ko="미묘한 용의 눈",skill=390,rank="",reagents={{42225,1}}},{id=56056,name="Flashing Dragon's Eye",ko="번쩍이는 용의 눈",skill=390,rank="",reagents={{42225,1}}},{id=56079,name="Mystic Dragon's Eye",ko="신비로운 용의 눈",skill=390,rank="",reagents={{42225,1}}},{id=56081,name="Precise Dragon's Eye",ko="정교한 용의 눈",skill=390,rank="",reagents={{42225,1}}},{id=56083,name="Quick Dragon's Eye",ko="쾌속의 용의 눈",skill=390,rank="",reagents={{42225,1}}},{id=56084,name="Rigid Dragon's Eye",ko="강도 높은 용의 눈",skill=390,rank="",reagents={{42225,1}}},{id=56085,name="Smooth Dragon's Eye",ko="매끄러운 용의 눈",skill=390,rank="",reagents={{42225,1}}},{id=56086,name="Solid Dragon's Eye",ko="단단한 용의 눈",skill=390,rank="",reagents={{42225,1}}},{id=56087,name="Sparkling Dragon's Eye",ko="반짝거리는 용의 눈",skill=390,rank="",reagents={{42225,1}}},{id=56088,name="Stormy Dragon's Eye",ko="휘몰아치는 용의 눈",skill=390,rank="",reagents={{42225,1}}},{id=58143,name="Earthshadow Ring",ko="대지그늘 반지",skill=390,rank="",reagents={{35624,1},{36926,2}}},{id=58144,name="Jade Ring of Slaying",ko="학살의 비취 반지",skill=390,rank="",reagents={{35624,1},{36932,2}}},{id=56195,name="Jade Dagger Pendant",ko="비취 단검 펜던트",skill=400,rank="",reagents={{35624,1},{36929,2},{36932,2}}},{id=56196,name="Blood Sun Necklace",ko="핏빛 태양 목걸이",skill=400,rank="",reagents={{35624,1},{36917,1},{36920,2},{36923,1}}},{id=53830,name="Bold Scarlet Ruby",ko="굵은 단홍빛 루비",skill=410,rank="",reagents={{36918,1}}},{id=53945,name="Delicate Scarlet Ruby",ko="섬세한 단홍빛 루비",skill=410,rank="",reagents={{36918,1}}},{id=53946,name="Brilliant Scarlet Ruby",ko="찬란한 단홍빛 루비",skill=410,rank="",reagents={{36918,1}}},{id=53948,name="Subtle Autumn's Glow",ko="미묘한 단풍석",skill=410,rank="",reagents={{36921,1}}},{id=53949,name="Flashing Scarlet Ruby",ko="번쩍이는 단홍빛 루비",skill=410,rank="",reagents={{36918,1}}},{id=53951,name="Precise Scarlet Ruby",ko="정교한 단홍빛 루비",skill=410,rank="",reagents={{36918,1}}},{id=53952,name="Solid Sky Sapphire",ko="단단한 하늘 사파이어",skill=410,rank="",reagents={{36924,1}}},{id=53954,name="Sparkling Sky Sapphire",ko="반짝거리는 하늘 사파이어",skill=410,rank="",reagents={{36924,1}}},{id=53955,name="Stormy Sky Sapphire",ko="휘몰아치는 하늘 사파이어",skill=410,rank="",reagents={{36924,1}}},{id=53957,name="Smooth Autumn's Glow",ko="매끄러운 단풍석",skill=410,rank="",reagents={{36921,1}}},{id=53958,name="Rigid Sky Sapphire",ko="강도 높은 하늘 사파이어",skill=410,rank="",reagents={{36924,1}}},{id=53960,name="Mystic Autumn's Glow",ko="신비로운 단풍석",skill=410,rank="",reagents={{36921,1}}},{id=53961,name="Quick Autumn's Glow",ko="쾌속의 단풍석",skill=410,rank="",reagents={{36921,1}}},{id=53962,name="Sovereign Twilight Opal",ko="최상급 황혼 오팔",skill=410,rank="",reagents={{36927,1}}},{id=53963,name="Shifting Twilight Opal",ko="아른거리는 황혼 오팔",skill=410,rank="",reagents={{36927,1}}},{id=53965,name="Timeless Twilight Opal",ko="변함없는 황혼 오팔",skill=410,rank="",reagents={{36927,1}}},{id=53966,name="Purified Twilight Opal",ko="정화된 황혼 오팔",skill=410,rank="",reagents={{36927,1}}},{id=53968,name="Mysterious Twilight Opal",ko="신비한 황혼 오팔",skill=410,rank="",reagents={{36927,1}}},{id=53972,name="Defender's Twilight Opal",ko="파수병의 황혼 오팔",skill=410,rank="",reagents={{36927,1}}},{id=53974,name="Guardian's Twilight Opal",ko="수호자의 황혼 오팔",skill=410,rank="",reagents={{36927,1}}},{id=53975,name="Inscribed Monarch Topaz",ko="문자가 새겨진 제왕 토파즈",skill=410,rank="",reagents={{36930,1}}},{id=53976,name="Etched Twilight Opal",ko="새김눈 황혼 오팔",skill=410,rank="",reagents={{36927,1}}},{id=53977,name="Champion's Monarch Topaz",ko="용사의 제왕 토파즈",skill=410,rank="",reagents={{36930,1}}},{id=53978,name="Resplendent Monarch Topaz",ko="반들반들한 제왕 토파즈",skill=410,rank="",reagents={{36930,1}}},{id=53980,name="Glinting Twilight Opal",ko="예리하게 빛나는 황혼 오팔",skill=410,rank="",reagents={{36927,1}}},{id=53981,name="Lucent Monarch Topaz",ko="반짝이는 제왕 토파즈",skill=410,rank="",reagents={{36930,1}}},{id=53984,name="Potent Monarch Topaz",ko="마력이 담긴 제왕 토파즈",skill=410,rank="",reagents={{36930,1}}},{id=53985,name="Veiled Twilight Opal",ko="가리어진 황혼 오팔",skill=410,rank="",reagents={{36927,1}}},{id=53986,name="Willful Monarch Topaz",ko="고의의 제왕 토파즈",skill=410,rank="",reagents={{36930,1}}},{id=53987,name="Reckless Monarch Topaz",ko="무모의 제왕 토파즈",skill=410,rank="",reagents={{36930,1}}},{id=53988,name="Deadly Monarch Topaz",ko="아주 날카로운 제왕 토파즈",skill=410,rank="",reagents={{36930,1}}},{id=53991,name="Deft Monarch Topaz",ko="기교의 제왕 토파즈",skill=410,rank="",reagents={{36930,1}}},{id=53993,name="Stalwart Monarch Topaz",ko="옹골진 제왕 토파즈",skill=410,rank="",reagents={{36930,1}}},{id=53994,name="Accurate Twilight Opal",ko="정밀한 황혼 오팔",skill=410,rank="",reagents={{36927,1}}},{id=53996,name="Jagged Forest Emerald",ko="톱니모양 숲 에메랄드",skill=410,rank="",reagents={{36933,1}}},{id=53997,name="Nimble Forest Emerald",ko="빈틈없는 숲 에메랄드",skill=410,rank="",reagents={{36933,1}}},{id=53998,name="Regal Forest Emerald",ko="제왕의 숲 에메랄드",skill=410,rank="",reagents={{36933,1}}},{id=54000,name="Steady Forest Emerald",ko="한결같은 숲 에메랄드",skill=410,rank="",reagents={{36933,1}}},{id=54001,name="Forceful Forest Emerald",ko="강인한 숲 에메랄드",skill=410,rank="",reagents={{36933,1}}},{id=54003,name="Misty Forest Emerald",ko="안개 어린 숲 에메랄드",skill=410,rank="",reagents={{36933,1}}},{id=54005,name="Turbid Forest Emerald",ko="농밀한 숲 에메랄드",skill=410,rank="",reagents={{36933,1}}},{id=54009,name="Lightning Forest Emerald",ko="번개의 숲 에메랄드",skill=410,rank="",reagents={{36933,1}}},{id=54011,name="Energized Forest Emerald",ko="활력의 숲 에메랄드",skill=410,rank="",reagents={{36933,1}}},{id=54012,name="Radiant Forest Emerald",ko="눈부신 숲 에메랄드",skill=410,rank="",reagents={{36933,1}}},{id=54014,name="Shattered Forest Emerald",ko="으스러진 숲 에메랄드",skill=410,rank="",reagents={{36933,1}}},{id=54019,name="Fierce Monarch Topaz",ko="이글거리는 제왕 토파즈",skill=410,rank="",reagents={{36930,1}}},{id=54023,name="Resolute Monarch Topaz",ko="결의의 제왕 토파즈",skill=410,rank="",reagents={{36930,1}}},{id=56531,name="Enchanted Tear",ko="마력 깃든 눈물",skill=410,rank="",reagents={{36784,1},{34054,4}}},{id=58145,name="Stoneguard Band",ko="바위수호자 고리",skill=410,rank="",reagents={{35624,2}}},{id=58146,name="Shadowmight Ring",ko="암흑력의 반지",skill=410,rank="",reagents={{35624,1},{35627,1}}},{id=56199,name="Figurine - Ruby Hare",ko="조각상 - 루비 토끼",skill=430,rank="",reagents={{41163,2},{36918,2},{36921,1}}},{id=56201,name="Figurine - Twilight Serpent",ko="조각상 - 황혼뱀",skill=430,rank="",reagents={{41163,2},{36927,2},{36930,1}}},{id=56202,name="Figurine - Sapphire Owl",ko="조각상 - 사파이어 올빼미",skill=430,rank="",reagents={{41163,2},{36924,2},{36933,1}}},{id=56203,name="Figurine - Emerald Boar",ko="조각상 - 에메랄드 멧돼지",skill=430,rank="",reagents={{41163,2},{36933,2},{36918,1}}},{id=59759,name="Figurine - Monarch Crab",ko="조각상 - 제왕 게",skill=430,rank="",reagents={{41163,2},{36930,2},{36933,1}}},{id=55384,name="Shielded Skyflare Diamond",ko="감춰진 하늘섬광 다이아몬드",skill=440,rank="",reagents={{41266,1}}},{id=55386,name="Tireless Skyflare Diamond",ko="변함없는 하늘섬광 다이아몬드",skill=440,rank="",reagents={{41266,1}}},{id=55387,name="Forlorn Skyflare Diamond",ko="절망의 하늘섬광 다이아몬드",skill=440,rank="",reagents={{41266,1}}},{id=55388,name="Impassive Skyflare Diamond",ko="무감각의 하늘섬광 다이아몬드",skill=440,rank="",reagents={{41266,1}}},{id=55389,name="Chaotic Skyflare Diamond",ko="혼돈의 하늘섬광 다이아몬드",skill=440,rank="",reagents={{41266,1}}},{id=55390,name="Destructive Skyflare Diamond",ko="파괴의 하늘섬광 다이아몬드",skill=440,rank="",reagents={{41266,1}}},{id=55392,name="Ember Skyflare Diamond",ko="이글거리는 하늘섬광 다이아몬드",skill=440,rank="",reagents={{41266,1}}},{id=55393,name="Enigmatic Skyflare Diamond",ko="불가사의의 하늘섬광 다이아몬드",skill=440,rank="",reagents={{41266,1}}},{id=55394,name="Swift Skyflare Diamond",ko="신속의 하늘섬광 다이아몬드",skill=440,rank="",reagents={{41266,1}}},{id=55395,name="Thundering Skyflare Diamond",ko="천둥치는 하늘섬광 다이아몬드",skill=440,rank="",reagents={{41266,1}}},{id=55396,name="Insightful Earthsiege Diamond",ko="통찰의 대지울림 다이아몬드",skill=440,rank="",reagents={{41334,1}}},{id=55397,name="Bracing Earthsiege Diamond",ko="원기 회복의 대지울림 다이아몬드",skill=440,rank="",reagents={{41334,1}}},{id=55398,name="Eternal Earthsiege Diamond",ko="영원의 대지울림 다이아몬드",skill=440,rank="",reagents={{41334,1}}},{id=55399,name="Powerful Earthsiege Diamond",ko="강력한 대지울림 다이아몬드",skill=440,rank="",reagents={{41334,1}}},{id=55400,name="Relentless Earthsiege Diamond",ko="냉혹의 대지울림 다이아몬드",skill=440,rank="",reagents={{41334,1}}},{id=55401,name="Austere Earthsiege Diamond",ko="간결한 대지울림 다이아몬드",skill=440,rank="",reagents={{41334,1}}},{id=55402,name="Persistent Earthsiege Diamond",ko="영속의 대지울림 다이아몬드",skill=440,rank="",reagents={{41334,1}}},{id=55403,name="Trenchant Earthsiege Diamond",ko="예리한 대지울림 다이아몬드",skill=440,rank="",reagents={{41334,1}}},{id=55404,name="Invigorating Earthsiege Diamond",ko="활기의 대지울림 다이아몬드",skill=440,rank="",reagents={{41334,1}}},{id=55405,name="Beaming Earthsiege Diamond",ko="빛을 내뿜는 대지울림 다이아몬드",skill=440,rank="",reagents={{41334,1}}},{id=55407,name="Revitalizing Skyflare Diamond",ko="부흥의 하늘섬광 다이아몬드",skill=440,rank="",reagents={{41266,1}}},{id=56197,name="Dream Signet",ko="꿈의 인장",skill=440,rank="",reagents={{41163,1},{36933,1},{34052,1}}},{id=58147,name="Ring of Earthen Might",ko="대지력의 반지",skill=440,rank="",reagents={{41163,2},{35624,2}}},{id=58148,name="Ring of Scarlet Shadows",ko="붉은 그림자 반지",skill=440,rank="",reagents={{41163,2},{35627,3},{36918,1}}},{id=58149,name="Windfire Band",ko="바람불꽃 고리",skill=440,rank="",reagents={{41163,2},{35623,1},{36860,2}}},{id=58150,name="Ring of Northern Tears",ko="북해의 눈물 반지",skill=440,rank="",reagents={{41163,2},{35622,1},{36783,4}}},{id=58492,name="Savage Titanium Ring",ko="야만의 티타늄 반지",skill=440,rank="",reagents={{41163,4},{36860,4}}},{id=58507,name="Savage Titanium Band",ko="야만의 티타늄 고리",skill=440,rank="",reagents={{41163,4},{36860,4}}},{id=58954,name="Titanium Frostguard Ring",ko="티타늄 서리수호 반지",skill=440,rank="",reagents={{41163,2},{35622,3},{36860,3},{43102,1}}},{id=64725,name="Emerald Choker",ko="에메랄드 목장식",skill=440,rank="",reagents={{41163,1},{36933,3}}},{id=64726,name="Sky Sapphire Amulet",ko="하늘 사파이어 아뮬렛",skill=440,rank="",reagents={{41163,2},{36924,2}}},{id=64727,name="Runed Mana Band",ko="룬새김 마나 고리",skill=440,rank="",reagents={{41163,2},{36927,2}}},{id=64728,name="Scarlet Signet",ko="단홍빛 인장",skill=440,rank="",reagents={{41163,2},{36918,1}}},{id=66338,name="Regal Eye of Zul",ko="제왕의 줄의 눈",skill=440,rank="",reagents={{36934,1}}},{id=66428,name="Steady Eye of Zul",ko="한결같은 줄의 눈",skill=440,rank="",reagents={{36934,1}}},{id=66429,name="Nimble Eye of Zul",ko="빈틈없는 줄의 눈",skill=440,rank="",reagents={{36934,1}}},{id=66431,name="Jagged Eye of Zul",ko="톱니모양 줄의 눈",skill=440,rank="",reagents={{36934,1}}},{id=66432,name="Timeless Dreadstone",ko="변함없는 공포석",skill=440,rank="",reagents={{36928,1}}},{id=66434,name="Forceful Eye of Zul",ko="강인한 줄의 눈",skill=440,rank="",reagents={{36934,1}}},{id=66435,name="Misty Eye of Zul",ko="안개 어린 줄의 눈",skill=440,rank="",reagents={{36934,1}}},{id=66439,name="Lightning Eye of Zul",ko="번개의 줄의 눈",skill=440,rank="",reagents={{36934,1}}},{id=66441,name="Radiant Eye of Zul",ko="눈부신 줄의 눈",skill=440,rank="",reagents={{36934,1}}},{id=66442,name="Energized Eye of Zul",ko="활력의 줄의 눈",skill=440,rank="",reagents={{36934,1}}},{id=66443,name="Shattered Eye of Zul",ko="으스러진 줄의 눈",skill=440,rank="",reagents={{36934,1}}},{id=66445,name="Turbid Eye of Zul",ko="농밀한 줄의 눈",skill=440,rank="",reagents={{36934,1}}},{id=66446,name="Brilliant Cardinal Ruby",ko="찬란한 선홍빛 루비",skill=440,rank="",reagents={{36919,1}}},{id=66447,name="Bold Cardinal Ruby",ko="굵은 선홍빛 루비",skill=440,rank="",reagents={{36919,1}}},{id=66448,name="Delicate Cardinal Ruby",ko="섬세한 선홍빛 루비",skill=440,rank="",reagents={{36919,1}}},{id=66450,name="Precise Cardinal Ruby",ko="정교한 선홍빛 루비",skill=440,rank="",reagents={{36919,1}}},{id=66452,name="Subtle King's Amber",ko="미묘한 왕의 호박석",skill=440,rank="",reagents={{36922,1}}},{id=66453,name="Flashing Cardinal Ruby",ko="번쩍이는 선홍빛 루비",skill=440,rank="",reagents={{36919,1}}},{id=66497,name="Solid Majestic Zircon",ko="단단한 귀족 지르콘",skill=440,rank="",reagents={{36925,1}}},{id=66498,name="Sparkling Majestic Zircon",ko="반짝거리는 귀족 지르콘",skill=440,rank="",reagents={{36925,1}}},{id=66499,name="Stormy Majestic Zircon",ko="휘몰아치는 귀족 지르콘",skill=440,rank="",reagents={{36925,1}}},{id=66501,name="Rigid Majestic Zircon",ko="강도 높은 귀족 지르콘",skill=440,rank="",reagents={{36925,1}}},{id=66502,name="Smooth King's Amber",ko="매끄러운 왕의 호박석",skill=440,rank="",reagents={{36922,1}}},{id=66505,name="Mystic King's Amber",ko="신비로운 왕의 호박석",skill=440,rank="",reagents={{36922,1}}},{id=66506,name="Quick King's Amber",ko="쾌속의 왕의 호박석",skill=440,rank="",reagents={{36922,1}}},{id=66554,name="Sovereign Dreadstone",ko="최상급 공포석",skill=440,rank="",reagents={{36928,1}}},{id=66556,name="Purified Dreadstone",ko="정화된 공포석",skill=440,rank="",reagents={{36928,1}}},{id=66557,name="Shifting Dreadstone",ko="아른거리는 공포석",skill=440,rank="",reagents={{36928,1}}},{id=66560,name="Defender's Dreadstone",ko="파수병의 공포석",skill=440,rank="",reagents={{36928,1}}},{id=66561,name="Guardian's Dreadstone",ko="수호자의 공포석",skill=440,rank="",reagents={{36928,1}}},{id=66562,name="Mysterious Dreadstone",ko="신비한 공포석",skill=440,rank="",reagents={{36928,1}}},{id=66567,name="Inscribed Ametrine",ko="문자가 새겨진 자황수정",skill=440,rank="",reagents={{36931,1}}},{id=66568,name="Deadly Ametrine",ko="아주 날카로운 자황수정",skill=440,rank="",reagents={{36931,1}}},{id=66569,name="Potent Ametrine",ko="마력이 담긴 자황수정",skill=440,rank="",reagents={{36931,1}}},{id=66570,name="Veiled Dreadstone",ko="가리어진 공포석",skill=440,rank="",reagents={{36928,1}}},{id=66571,name="Willful Ametrine",ko="고의의 자황수정",skill=440,rank="",reagents={{36931,1}}},{id=66572,name="Etched Dreadstone",ko="새김눈 공포석",skill=440,rank="",reagents={{36928,1}}},{id=66573,name="Glinting Dreadstone",ko="예리하게 빛나는 공포석",skill=440,rank="",reagents={{36928,1}}},{id=66574,name="Reckless Ametrine",ko="무모의 자황수정",skill=440,rank="",reagents={{36931,1}}},{id=66576,name="Accurate Dreadstone",ko="정밀한 공포석",skill=440,rank="",reagents={{36928,1}}},{id=66579,name="Champion's Ametrine",ko="용사의 자황수정",skill=440,rank="",reagents={{36931,1}}},{id=66581,name="Stalwart Ametrine",ko="옹골진 자황수정",skill=440,rank="",reagents={{36931,1}}},{id=66582,name="Resplendent Ametrine",ko="반들반들한 자황수정",skill=440,rank="",reagents={{36931,1}}},{id=66583,name="Fierce Ametrine",ko="이글거리는 자황수정",skill=440,rank="",reagents={{36931,1}}},{id=66584,name="Deft Ametrine",ko="기교의 자황수정",skill=440,rank="",reagents={{36931,1}}},{id=66585,name="Lucent Ametrine",ko="반짝이는 자황수정",skill=440,rank="",reagents={{36931,1}}},{id=66586,name="Resolute Ametrine",ko="결의의 자황수정",skill=440,rank="",reagents={{36931,1}}},{id=68253,name="Nightmare Tear",ko="악몽의 눈물",skill=440,rank="",reagents={{42225,1},{34054,5}}},{id=62242,name="Icy Prism",ko="얼어붙은 프리즘",skill=445,rank="",reagents={{43102,1},{36923,1},{36926,1},{36932,1}}},{id=56496,name="Titanium Impact Band",ko="티타늄 충격 고리",skill=450,rank="",reagents={{41163,2},{42225,4},{36860,4},{35627,4},{43102,1}}},{id=56497,name="Titanium Earthguard Ring",ko="티타늄 대지수호 반지",skill=450,rank="",reagents={{41163,2},{42225,4},{35624,4},{35625,4},{43102,1}}},{id=56498,name="Titanium Spellshock Ring",ko="티타늄 주문충격 반지",skill=450,rank="",reagents={{41163,2},{42225,4},{35622,4},{35623,4},{43102,1}}},{id=56499,name="Titanium Impact Choker",ko="티타늄 충격 목장식",skill=450,rank="",reagents={{41163,2},{42225,4},{35623,6},{36860,6},{43102,1}}},{id=56500,name="Titanium Earthguard Chain",ko="티타늄 대지수호 사슬목걸이",skill=450,rank="",reagents={{41163,2},{42225,4},{35625,6},{35624,6},{43102,1}}},{id=56501,name="Titanium Spellshock Necklace",ko="티타늄 주문충격 목걸이",skill=450,rank="",reagents={{41163,2},{42225,4},{35627,6},{35622,6},{43102,1}}},{id=73222,name="Bold Carnelian",ko="굵은 홍옥수",skill=450,rank="",reagents={{52177,1}}},{id=73223,name="Delicate Carnelian",ko="섬세한 홍옥수",skill=450,rank="",reagents={{52177,1}}},{id=73224,name="Flashing Carnelian",ko="번쩍이는 홍옥수",skill=450,rank="",reagents={{52177,1}}},{id=73225,name="Brilliant Carnelian",ko="찬란한 홍옥수",skill=450,rank="",reagents={{52177,1}}},{id=73226,name="Precise Carnelian",ko="정교한 홍옥수",skill=450,rank="",reagents={{52177,1}}},{id=73227,name="Solid Zephyrite",ko="단단한 서풍석",skill=450,rank="",reagents={{52178,1}}},{id=73228,name="Sparkling Zephyrite",ko="반짝거리는 서풍석",skill=450,rank="",reagents={{52178,1}}},{id=73229,name="Stormy Zephyrite",ko="휘몰아치는 서풍석",skill=450,rank="",reagents={{52178,1}}},{id=73230,name="Rigid Zephyrite",ko="강도 높은 서풍석",skill=450,rank="",reagents={{52178,1}}},{id=73231,name="Subtle Alicite",ko="미묘한 알리사이트",skill=450,rank="",reagents={{52179,1}}},{id=73232,name="Smooth Alicite",ko="매끄러운 알리사이트",skill=450,rank="",reagents={{52179,1}}},{id=73233,name="Mystic Alicite",ko="신비로운 알리사이트",skill=450,rank="",reagents={{52179,1}}},{id=73234,name="Quick Alicite",ko="쾌속의 알리사이트",skill=450,rank="",reagents={{52179,1}}},{id=73239,name="Fractured Alicite",ko="부서진 알리사이트",skill=450,rank="",reagents={{52179,1}}},{id=73240,name="Sovereign Nightstone",ko="최상급 야밤석",skill=450,rank="",reagents={{52180,1}}},{id=73241,name="Shifting Nightstone",ko="아른거리는 야밤석",skill=450,rank="",reagents={{52180,1}}},{id=73242,name="Defender's Nightstone",ko="파수병의 야밤석",skill=450,rank="",reagents={{52180,1}}},{id=73243,name="Timeless Nightstone",ko="변함없는 야밤석",skill=450,rank="",reagents={{52180,1}}},{id=73244,name="Guardian's Nightstone",ko="수호자의 야밤석",skill=450,rank="",reagents={{52180,1}}},{id=73245,name="Purified Nightstone",ko="정화된 야밤석",skill=450,rank="",reagents={{52180,1}}},{id=73246,name="Etched Nightstone",ko="새김눈 야밤석",skill=450,rank="",reagents={{52180,1}}},{id=73247,name="Glinting Nightstone",ko="예리하게 빛나는 야밤석",skill=450,rank="",reagents={{52180,1}}},{id=73248,name="Retaliating Nightstone",ko="보복의 야밤석",skill=450,rank="",reagents={{52180,1}}},{id=73249,name="Veiled Nightstone",ko="가리어진 야밤석",skill=450,rank="",reagents={{52180,1}}},{id=73250,name="Accurate Nightstone",ko="정밀한 야밤석",skill=450,rank="",reagents={{52180,1}}},{id=73258,name="Polished Hessonite",ko="광택나는 헤소나이트",skill=450,rank="",reagents={{52181,1}}},{id=73259,name="Resolute Hessonite",ko="결의의 헤소나이트",skill=450,rank="",reagents={{52181,1}}},{id=73260,name="Inscribed Hessonite",ko="문자가 새겨진 헤소나이트",skill=450,rank="",reagents={{52181,1}}},{id=73262,name="Deadly Hessonite",ko="아주 날카로운 헤소나이트",skill=450,rank="",reagents={{52181,1}}},{id=73263,name="Potent Hessonite",ko="마력이 담긴 헤소나이트",skill=450,rank="",reagents={{52181,1}}},{id=73264,name="Fierce Hessonite",ko="이글거리는 헤소나이트",skill=450,rank="",reagents={{52181,1}}},{id=73265,name="Deft Hessonite",ko="기교의 헤소나이트",skill=450,rank="",reagents={{52181,1}}},{id=73266,name="Reckless Hessonite",ko="무모의 헤소나이트",skill=450,rank="",reagents={{52181,1}}},{id=73267,name="Skillful Hessonite",ko="교묘한 헤소나이트",skill=450,rank="",reagents={{52181,1}}},{id=73268,name="Adept Hessonite",ko="숙련의 헤소나이트",skill=450,rank="",reagents={{52181,1}}},{id=73269,name="Fine Hessonite",ko="우수한 헤소나이트",skill=450,rank="",reagents={{52181,1}}},{id=73270,name="Artful Hessonite",ko="솜씨의 헤소나이트",skill=450,rank="",reagents={{52181,1}}},{id=73271,name="Keen Hessonite",ko="서슬 푸른 헤소나이트",skill=450,rank="",reagents={{52181,1}}},{id=73272,name="Regal Jasper",ko="제왕의 벽옥",skill=450,rank="",reagents={{52182,1}}},{id=73273,name="Nimble Jasper",ko="빈틈없는 벽옥",skill=450,rank="",reagents={{52182,1}}},{id=73274,name="Jagged Jasper",ko="톱니모양 벽옥",skill=450,rank="",reagents={{52182,1}}},{id=73275,name="Piercing Jasper",ko="꿰뚫는 벽옥",skill=450,rank="",reagents={{52182,1}}},{id=73276,name="Steady Jasper",ko="한결같은 벽옥",skill=450,rank="",reagents={{52182,1}}},{id=73277,name="Forceful Jasper",ko="강인한 벽옥",skill=450,rank="",reagents={{52182,1}}},{id=73278,name="Lightning Jasper",ko="번개의 벽옥",skill=450,rank="",reagents={{52182,1}}},{id=73279,name="Puissant Jasper",ko="권력의 벽옥",skill=450,rank="",reagents={{52182,1}}},{id=73280,name="Zen Jasper",ko="참선의 벽옥",skill=450,rank="",reagents={{52182,1}}},{id=73281,name="Sensei's Jasper",ko="스승의 벽옥",skill=450,rank="",reagents={{52182,1}}},{id=73494,name="Jasper Ring",ko="벽옥 반지",skill=450,rank="",reagents={{52188,1},{52182,1}}},{id=73496,name="Alicite Pendant",ko="알리사이트 펜던트",skill=450,rank="",reagents={{52188,1},{52179,2}}},{id=73622,name="Stardust",ko="별가루",skill=450,rank="",reagents={{52180,1}}},{id=73620,name="Carnelian Spikes",ko="홍옥수 장착쐐기",skill=470,rank="",reagents={{52177,3},{52188,3}}},{id=73625,name="Jeweler's Ruby Monocle",ko="보석세공인의 루비 외눈안경",skill=480,rank="",reagents={{52190,3},{52186,2},{52325,50}}},{id=73495,name="Hessonite Band",ko="헤소나이트 고리",skill=485,rank="",reagents={{52188,1},{52181,2}}},{id=73626,name="Jeweler's Sapphire Monocle",ko="보석세공인의 사파이어 외눈안경",skill=485,rank="",reagents={{52191,3},{52186,2},{52326,50}}},{id=73627,name="Jeweler's Amber Monocle",ko="보석세공인의 호박석 외눈안경",skill=490,rank="",reagents={{52195,3},{52186,2},{52329,50}}},{id=73497,name="Nightstone Choker",ko="야밤석 목장식",skill=495,rank="",reagents={{52188,1},{52180,2}}},{id=73335,name="Bold Inferno Ruby",ko="굵은 지옥불 루비",skill=500,rank="",reagents={{52190,1}}},{id=73336,name="Delicate Inferno Ruby",ko="섬세한 지옥불 루비",skill=500,rank="",reagents={{52190,1}}},{id=73337,name="Flashing Inferno Ruby",ko="번쩍이는 지옥불 루비",skill=500,rank="",reagents={{52190,1}}},{id=73338,name="Brilliant Inferno Ruby",ko="찬란한 지옥불 루비",skill=500,rank="",reagents={{52190,1}}},{id=73339,name="Precise Inferno Ruby",ko="정교한 지옥불 루비",skill=500,rank="",reagents={{52190,1}}},{id=73340,name="Solid Ocean Sapphire",ko="단단한 대양 사파이어",skill=500,rank="",reagents={{52191,1}}},{id=73341,name="Sparkling Ocean Sapphire",ko="반짝거리는 대양 사파이어",skill=500,rank="",reagents={{52191,1}}},{id=73343,name="Stormy Ocean Sapphire",ko="휘몰아치는 대양 사파이어",skill=500,rank="",reagents={{52191,1}}},{id=73344,name="Rigid Ocean Sapphire",ko="강도 높은 대양 사파이어",skill=500,rank="",reagents={{52191,1}}},{id=73345,name="Subtle Amberjewel",ko="미묘한 호박보석",skill=500,rank="",reagents={{52195,1}}},{id=73346,name="Smooth Amberjewel",ko="매끄러운 호박보석",skill=500,rank="",reagents={{52195,1}}},{id=73347,name="Mystic Amberjewel",ko="신비로운 호박보석",skill=500,rank="",reagents={{52195,1}}},{id=73348,name="Quick Amberjewel",ko="쾌속의 호박보석",skill=500,rank="",reagents={{52195,1}}},{id=73349,name="Fractured Amberjewel",ko="부서진 호박보석",skill=500,rank="",reagents={{52195,1}}},{id=73350,name="Sovereign Demonseye",ko="최상급 귀안석",skill=500,rank="",reagents={{52194,1}}},{id=73351,name="Shifting Demonseye",ko="아른거리는 귀안석",skill=500,rank="",reagents={{52194,1}}},{id=73352,name="Defender's Demonseye",ko="파수병의 귀안석",skill=500,rank="",reagents={{52194,1}}},{id=73353,name="Timeless Demonseye",ko="변함없는 귀안석",skill=500,rank="",reagents={{52194,1}}},{id=73354,name="Guardian's Demonseye",ko="수호자의 귀안석",skill=500,rank="",reagents={{52194,1}}},{id=73355,name="Purified Demonseye",ko="정화된 귀안석",skill=500,rank="",reagents={{52194,1}}},{id=73356,name="Etched Demonseye",ko="새김눈 귀안석",skill=500,rank="",reagents={{52194,1}}},{id=73357,name="Glinting Demonseye",ko="예리하게 빛나는 귀안석",skill=500,rank="",reagents={{52194,1}}},{id=73358,name="Retaliating Demonseye",ko="보복의 귀안석",skill=500,rank="",reagents={{52194,1}}},{id=73359,name="Veiled Demonseye",ko="가리어진 귀안석",skill=500,rank="",reagents={{52194,1}}},{id=73360,name="Accurate Demonseye",ko="정밀한 귀안석",skill=500,rank="",reagents={{52194,1}}},{id=73361,name="Polished Ember Topaz",ko="광택나는 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=73362,name="Resolute Ember Topaz",ko="결의의 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=73364,name="Inscribed Ember Topaz",ko="문자가 새겨진 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=73365,name="Deadly Ember Topaz",ko="아주 날카로운 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=73366,name="Potent Ember Topaz",ko="마력이 담긴 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=73367,name="Fierce Ember Topaz",ko="이글거리는 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=73368,name="Deft Ember Topaz",ko="기교의 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=73369,name="Reckless Ember Topaz",ko="무모의 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=73370,name="Skillful Ember Topaz",ko="교묘한 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=73371,name="Adept Ember Topaz",ko="숙련의 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=73372,name="Fine Ember Topaz",ko="우수한 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=73373,name="Artful Ember Topaz",ko="솜씨의 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=73374,name="Keen Ember Topaz",ko="서슬 푸른 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=73375,name="Regal Dream Emerald",ko="제왕의 꿈 에메랄드",skill=500,rank="",reagents={{52192,1}}},{id=73376,name="Nimble Dream Emerald",ko="빈틈없는 꿈 에메랄드",skill=500,rank="",reagents={{52192,1}}},{id=73377,name="Jagged Dream Emerald",ko="톱니모양 꿈 에메랄드",skill=500,rank="",reagents={{52192,1}}},{id=73378,name="Piercing Dream Emerald",ko="꿰뚫는 꿈 에메랄드",skill=500,rank="",reagents={{52192,1}}},{id=73379,name="Steady Dream Emerald",ko="한결같은 꿈 에메랄드",skill=500,rank="",reagents={{52192,1}}},{id=73380,name="Forceful Dream Emerald",ko="강인한 꿈 에메랄드",skill=500,rank="",reagents={{52192,1}}},{id=73381,name="Lightning Dream Emerald",ko="번개의 꿈 에메랄드",skill=500,rank="",reagents={{52192,1}}},{id=73382,name="Puissant Dream Emerald",ko="권력의 꿈 에메랄드",skill=500,rank="",reagents={{52192,1}}},{id=73383,name="Zen Dream Emerald",ko="참선의 꿈 에메랄드",skill=500,rank="",reagents={{52192,1}}},{id=73384,name="Sensei's Dream Emerald",ko="스승의 꿈 에메랄드",skill=500,rank="",reagents={{52192,1}}},{id=73621,name="The Perforator",ko="천공기",skill=500,rank="",reagents={{52195,1},{52194,1},{52192,1},{52193,1},{52191,1},{52190,1}}},{id=95754,name="Willful Ember Topaz",ko="고의의 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=95755,name="Lucent Ember Topaz",ko="반짝이는 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=95756,name="Resplendent Ember Topaz",ko="반들반들한 잿불 황옥",skill=500,rank="",reagents={{52193,1}}},{id=96226,name="Vivid Dream Emerald",ko="선명한 꿈 에메랄드",skill=500,rank="",reagents={{52192,1}}},{id=73396,name="Bold Chimera's Eye",ko="굵은 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73397,name="Delicate Chimera's Eye",ko="섬세한 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73398,name="Flashing Chimera's Eye",ko="번쩍이는 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73399,name="Brilliant Chimera's Eye",ko="찬란한 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73400,name="Precise Chimera's Eye",ko="정교한 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73401,name="Solid Chimera's Eye",ko="단단한 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73402,name="Sparkling Chimera's Eye",ko="반짝거리는 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73403,name="Stormy Chimera's Eye",ko="휘몰아치는 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73404,name="Rigid Chimera's Eye",ko="강도 높은 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73405,name="Subtle Chimera's Eye",ko="미묘한 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73406,name="Smooth Chimera's Eye",ko="매끄러운 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73407,name="Mystic Chimera's Eye",ko="신비로운 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73408,name="Quick Chimera's Eye",ko="쾌속의 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73409,name="Fractured Chimera's Eye",ko="부서진 키메라 눈",skill=505,rank="",reagents={{52196,1}}},{id=73464,name="Fleet Shadowspirit Diamond",ko="광속의 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=73465,name="Chaotic Shadowspirit Diamond",ko="혼돈의 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=73466,name="Bracing Shadowspirit Diamond",ko="원기 회복의 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=73467,name="Eternal Shadowspirit Diamond",ko="영원의 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=73468,name="Austere Shadowspirit Diamond",ko="간결한 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=73469,name="Effulgent Shadowspirit Diamond",ko="눈부시게 빛나는 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=73470,name="Ember Shadowspirit Diamond",ko="이글거리는 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=73471,name="Revitalizing Shadowspirit Diamond",ko="부흥의 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=73472,name="Destructive Shadowspirit Diamond",ko="파괴의 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=73473,name="Powerful Shadowspirit Diamond",ko="강력한 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=73474,name="Enigmatic Shadowspirit Diamond",ko="불가사의의 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=73475,name="Impassive Shadowspirit Diamond",ko="무감각의 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=73476,name="Forlorn Shadowspirit Diamond",ko="절망의 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=96255,name="Agile Shadowspirit Diamond",ko="민첩한 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=96256,name="Reverberating Shadowspirit Diamond",ko="반향의 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=96257,name="Burning Shadowspirit Diamond",ko="불타는 어둠영혼 다이아몬드",skill=515,rank="",reagents={{52303,1}}},{id=99539,name="Vicious Sapphire Ring",ko="흉포한 사파이어 반지",skill=515,rank="",reagents={{52188,1},{52191,4},{52328,8}}},{id=99540,name="Vicious Amberjewel Band",ko="흉포한 호박보석 고리",skill=515,rank="",reagents={{52188,1},{52195,4},{52326,8}}},{id=99541,name="Vicious Ruby Signet",ko="흉포한 루비 인장",skill=515,rank="",reagents={{52188,1},{52190,4},{52327,8}}},{id=73478,name="Fire Prism",ko="화염 프리즘",skill=525,rank="",reagents={{52177,3},{52179,3},{52181,3},{52182,3},{52180,3},{52178,3}}},{id=73498,name="Band of Blades",ko="칼날 고리",skill=525,rank="",reagents={{52186,4},{52196,4},{52194,4},{52328,75}}},{id=73502,name="Ring of Warring Elements",ko="대립하는 정령의 반지",skill=525,rank="",reagents={{52186,4},{52196,4},{52193,4},{52325,75}}},{id=73503,name="Elementium Moebius Band",ko="엘레멘티움 뫼비우스 고리",skill=525,rank="",reagents={{52186,4},{52196,4},{52192,4},{52329,75}}},{id=73504,name="Entwined Elementium Choker",ko="휘감은 엘레멘티움 목장식",skill=525,rank="",reagents={{52186,4},{52196,4},{52195,4},{52326,75}}},{id=73505,name="Eye of Many Deaths",ko="수많은 죽음의 눈",skill=525,rank="",reagents={{52186,4},{52196,4},{52190,4},{52325,75}}},{id=73506,name="Elementium Guardian",ko="엘레멘티움 수호목걸이",skill=525,rank="",reagents={{52186,4},{52196,4},{52191,4},{52327,75}}},{id=73520,name="Elementium Destroyer's Ring",ko="엘레멘티움 파괴자의 반지",skill=525,rank="",reagents={{52186,4},{52196,4},{52194,4},{52328,75}}},{id=73521,name="Brazen Elementium Medallion",ko="놋쇠빛 엘레멘티움 메달",skill=525,rank="",reagents={{52186,4},{52196,4},{52195,4},{52326,75}}},{id=73623,name="Rhinestone Sunglasses",ko="라인석 색안경",skill=525,rank="",reagents={{58480,2},{52196,2},{52555,8},{52192,2}}},{id=98921,name="Punisher's Band",ko="응징자의 고리",skill=525,rank="",reagents={{52186,4},{52196,4},{52195,4},{52327,75}}},{id=99542,name="Vicious Sapphire Necklace",ko="흉포한 사파이어 목걸이",skill=525,rank="",reagents={{52188,1},{52191,5},{52328,8},{52325,4}}},{id=99543,name="Vicious Amberjewel Pendant",ko="흉포한 호박보석 펜던트",skill=525,rank="",reagents={{52188,1},{52195,5},{52326,8},{52329,4}}},{id=99544,name="Vicious Ruby Choker",ko="흉포한 루비 목장식",skill=525,rank="",reagents={{52188,1},{52190,5},{52327,8},{52326,6}}},{id=101735,name="Rigid Deepholm Iolite",ko="강도 높은 심원의 영지 근청석",skill=525,rank="",reagents={{71807,1}}},{id=101740,name="Stormy Deepholm Iolite",ko="휘몰아치는 심원의 영지 근청석",skill=525,rank="",reagents={{71807,1}}},{id=101741,name="Sparkling Deepholm Iolite",ko="반짝거리는 심원의 영지 근청석",skill=525,rank="",reagents={{71807,1}}},{id=101742,name="Solid Deepholm Iolite",ko="단단한 심원의 영지 근청석",skill=525,rank="",reagents={{71807,1}}},{id=101743,name="Misty Elven Peridot",ko="안개 어린 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101744,name="Piercing Elven Peridot",ko="꿰뚫는 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101745,name="Lightning Elven Peridot",ko="번개의 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101746,name="Sensei's Elven Peridot",ko="스승의 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101747,name="Infused Elven Peridot",ko="마력이 주입된 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101748,name="Zen Elven Peridot",ko="참선의 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101749,name="Balanced Elven Peridot",ko="균형 잡힌 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101750,name="Vivid Elven Peridot",ko="선명한 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101751,name="Turbid Elven Peridot",ko="농밀한 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101752,name="Radiant Elven Peridot",ko="눈부신 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101753,name="Shattered Elven Peridot",ko="으스러진 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101754,name="Energized Elven Peridot",ko="활력의 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101755,name="Jagged Elven Peridot",ko="톱니모양 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101756,name="Regal Elven Peridot",ko="제왕의 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101757,name="Forceful Elven Peridot",ko="강인한 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101758,name="Nimble Elven Peridot",ko="빈틈없는 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101759,name="Puissant Elven Peridot",ko="권력의 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101760,name="Steady Elven Peridot",ko="한결같은 엘프 감람석",skill=525,rank="",reagents={{71810,1}}},{id=101761,name="Deadly Lava Coral",ko="아주 날카로운 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101762,name="Crafty Lava Coral",ko="오밀조밀한 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101763,name="Potent Lava Coral",ko="마력이 담긴 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101764,name="Inscribed Lava Coral",ko="문자가 새겨진 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101765,name="Polished Lava Coral",ko="광택나는 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101766,name="Resolute Lava Coral",ko="결의의 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101767,name="Stalwart Lava Coral",ko="옹골진 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101768,name="Champion's Lava Coral",ko="용사의 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101769,name="Deft Lava Coral",ko="기교의 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101770,name="Wicked Lava Coral",ko="부정한 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101771,name="Reckless Lava Coral",ko="무모의 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101772,name="Fierce Lava Coral",ko="이글거리는 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101773,name="Adept Lava Coral",ko="숙련의 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101774,name="Keen Lava Coral",ko="서슬 푸른 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101775,name="Artful Lava Coral",ko="솜씨의 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101776,name="Fine Lava Coral",ko="우수한 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101777,name="Skillful Lava Coral",ko="교묘한 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101778,name="Lucent Lava Coral",ko="반짝이는 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101779,name="Tenuous Lava Coral",ko="얄팍한 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101780,name="Willful Lava Coral",ko="고의의 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101781,name="Splendid Lava Coral",ko="뛰어난 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101782,name="Resplendent Lava Coral",ko="반들반들한 용암 산호",skill=525,rank="",reagents={{71808,1}}},{id=101783,name="Glinting Shadow Spinel",ko="예리하게 빛나는 암흑 첨정석",skill=525,rank="",reagents={{71809,1}}},{id=101784,name="Accurate Shadow Spinel",ko="정밀한 암흑 첨정석",skill=525,rank="",reagents={{71809,1}}},{id=101785,name="Veiled Shadow Spinel",ko="가리어진 암흑 첨정석",skill=525,rank="",reagents={{71809,1}}},{id=101786,name="Retaliating Shadow Spinel",ko="보복의 암흑 첨정석",skill=525,rank="",reagents={{71809,1}}},{id=101787,name="Etched Shadow Spinel",ko="새김눈 암흑 첨정석",skill=525,rank="",reagents={{71809,1}}},{id=101788,name="Mysterious Shadow Spinel",ko="신비한 암흑 첨정석",skill=525,rank="",reagents={{71809,1}}},{id=101789,name="Purified Shadow Spinel",ko="정화된 암흑 첨정석",skill=525,rank="",reagents={{71809,1}}},{id=101790,name="Shifting Shadow Spinel",ko="아른거리는 암흑 첨정석",skill=525,rank="",reagents={{71809,1}}},{id=101791,name="Guardian's Shadow Spinel",ko="수호자의 암흑 첨정석",skill=525,rank="",reagents={{71809,1}}},{id=101792,name="Timeless Shadow Spinel",ko="변함없는 암흑 첨정석",skill=525,rank="",reagents={{71809,1}}},{id=101793,name="Defender's Shadow Spinel",ko="파수병의 암흑 첨정석",skill=525,rank="",reagents={{71809,1}}},{id=101794,name="Sovereign Shadow Spinel",ko="최상급 암흑 첨정석",skill=525,rank="",reagents={{71809,1}}},{id=101795,name="Delicate Queen's Garnet",ko="섬세한 여왕의 석류석",skill=525,rank="",reagents={{71805,1}}},{id=101796,name="Precise Queen's Garnet",ko="정교한 여왕의 석류석",skill=525,rank="",reagents={{71805,1}}},{id=101797,name="Brilliant Queen's Garnet",ko="찬란한 여왕의 석류석",skill=525,rank="",reagents={{71805,1}}},{id=101798,name="Flashing Queen's Garnet",ko="번쩍이는 여왕의 석류석",skill=525,rank="",reagents={{71805,1}}},{id=101799,name="Bold Queen's Garnet",ko="굵은 여왕의 석류석",skill=525,rank="",reagents={{71805,1}}},{id=101800,name="Smooth Lightstone",ko="매끄러운 광명석",skill=525,rank="",reagents={{71806,1}}},{id=101801,name="Subtle Lightstone",ko="미묘한 광명석",skill=525,rank="",reagents={{71806,1}}},{id=101802,name="Quick Lightstone",ko="쾌속의 광명석",skill=525,rank="",reagents={{71806,1}}},{id=101803,name="Fractured Lightstone",ko="부서진 광명석",skill=525,rank="",reagents={{71806,1}}},{id=101804,name="Mystic Lightstone",ko="신비로운 광명석",skill=525,rank="",reagents={{71806,1}}},{id=107598,name="Balanced Alexandrite",ko="균형 잡힌 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107599,name="Effulgent Alexandrite",ko="눈부시게 빛나는 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107600,name="Energized Alexandrite",ko="활력의 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107601,name="Forceful Alexandrite",ko="강인한 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107602,name="Jagged Alexandrite",ko="톱니모양 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107604,name="Lightning Alexandrite",ko="번개의 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107605,name="Misty Alexandrite",ko="안개 어린 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107606,name="Nimble Alexandrite",ko="빈틈없는 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107607,name="Piercing Alexandrite",ko="꿰뚫는 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107608,name="Puissant Alexandrite",ko="권력의 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107609,name="Radiant Alexandrite",ko="눈부신 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107610,name="Regal Alexandrite",ko="제왕의 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107611,name="Sensei's Alexandrite",ko="스승의 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107612,name="Shattered Alexandrite",ko="으스러진 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107613,name="Steady Alexandrite",ko="한결같은 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107614,name="Turbid Alexandrite",ko="농밀한 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107615,name="Vivid Alexandrite",ko="선명한 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107616,name="Zen Alexandrite",ko="참선의 금록석",skill=575,rank="",reagents={{76137,1}}},{id=107617,name="Rigid Lapis Lazuli",ko="강도 높은 청금석",skill=575,rank="",reagents={{76133,1}}},{id=107619,name="Solid Lapis Lazuli",ko="단단한 청금석",skill=575,rank="",reagents={{76133,1}}},{id=107620,name="Sparkling Lapis Lazuli",ko="반짝거리는 청금석",skill=575,rank="",reagents={{76133,1}}},{id=107621,name="Stormy Lapis Lazuli",ko="휘몰아치는 청금석",skill=575,rank="",reagents={{76133,1}}},{id=107622,name="Bold Pandarian Garnet",ko="굵은 판다리안 석류석",skill=575,rank="",reagents={{76136,1}}},{id=107623,name="Brilliant Pandarian Garnet",ko="찬란한 판다리안 석류석",skill=575,rank="",reagents={{76136,1}}},{id=107624,name="Delicate Pandarian Garnet",ko="섬세한 판다리안 석류석",skill=575,rank="",reagents={{76136,1}}},{id=107625,name="Flashing Pandarian Garnet",ko="번쩍이는 판다리안 석류석",skill=575,rank="",reagents={{76136,1}}},{id=107626,name="Precise Pandarian Garnet",ko="정교한 판다리안 석류석",skill=575,rank="",reagents={{76136,1}}},{id=107627,name="Accurate Roguestone",ko="정밀한 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=107628,name="Defender's Roguestone",ko="파수병의 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=107630,name="Etched Roguestone",ko="새김눈 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=107631,name="Glinting Roguestone",ko="예리하게 빛나는 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=107632,name="Guardian's Roguestone",ko="수호자의 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=107633,name="Mysterious Roguestone",ko="신비한 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=107634,name="Purified Roguestone",ko="정화된 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=107635,name="Retaliating Roguestone",ko="보복의 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=107636,name="Shifting Roguestone",ko="아른거리는 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=107637,name="Sovereign Roguestone",ko="최상급 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=107638,name="Timeless Roguestone",ko="변함없는 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=107639,name="Veiled Roguestone",ko="가리어진 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=107640,name="Fractured Sunstone",ko="부서진 태양석",skill=575,rank="",reagents={{76134,1}}},{id=107641,name="Mystic Sunstone",ko="신비로운 태양석",skill=575,rank="",reagents={{76134,1}}},{id=107642,name="Quick Sunstone",ko="쾌속의 태양석",skill=575,rank="",reagents={{76134,1}}},{id=107643,name="Smooth Sunstone",ko="매끄러운 태양석",skill=575,rank="",reagents={{76134,1}}},{id=107644,name="Subtle Sunstone",ko="미묘한 태양석",skill=575,rank="",reagents={{76134,1}}},{id=107645,name="Adept Tiger Opal",ko="숙련의 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107646,name="Artful Tiger Opal",ko="솜씨의 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107647,name="Champion's Tiger Opal",ko="용사의 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107648,name="Crafty Tiger Opal",ko="오밀조밀한 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107649,name="Deadly Tiger Opal",ko="아주 날카로운 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107650,name="Deft Tiger Opal",ko="기교의 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107651,name="Fierce Tiger Opal",ko="이글거리는 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107652,name="Fine Tiger Opal",ko="우수한 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107653,name="Inscribed Tiger Opal",ko="문자가 새겨진 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107654,name="Keen Tiger Opal",ko="서슬 푸른 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107655,name="Lucent Tiger Opal",ko="반짝이는 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107656,name="Polished Tiger Opal",ko="광택나는 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107657,name="Potent Tiger Opal",ko="마력이 담긴 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107658,name="Reckless Tiger Opal",ko="무모의 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107659,name="Resolute Tiger Opal",ko="결의의 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107660,name="Resplendent Tiger Opal",ko="반들반들한 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107661,name="Skillful Tiger Opal",ko="교묘한 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107662,name="Splendid Tiger Opal",ko="뛰어난 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107663,name="Stalwart Tiger Opal",ko="옹골진 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107665,name="Tenuous Tiger Opal",ko="얄팍한 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107666,name="Wicked Tiger Opal",ko="부정한 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=107667,name="Willful Tiger Opal",ko="고의의 호랑이 오팔",skill=575,rank="",reagents={{76130,1}}},{id=122661,name="Ornate Band",ko="화려한 고리",skill=575,rank="",reagents={{52188,1},{76133,1},{76130,1},{76134,1}}},{id=122662,name="Shadowfire Necklace",ko="어둠불 목걸이",skill=575,rank="",reagents={{52188,1},{76135,1},{76137,1},{76136,1}}},{id=122663,name="Scrying Roguestone",ko="수정점 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=122674,name="Delicate Serpent's Eye",ko="섬세한 운룡의 눈",skill=575,rank="",reagents={{76734,1}}},{id=122675,name="Bold Serpent's Eye",ko="굵은 운룡의 눈",skill=575,rank="",reagents={{76734,1}}},{id=122676,name="Brilliant Serpent's Eye",ko="찬란한 운룡의 눈",skill=575,rank="",reagents={{76734,1}}},{id=122677,name="Sparkling Serpent's Eye",ko="반짝거리는 운룡의 눈",skill=575,rank="",reagents={{76734,1}}},{id=122678,name="Solid Serpent's Eye",ko="단단한 운룡의 눈",skill=575,rank="",reagents={{76734,1}}},{id=122679,name="Subtle Serpent's Eye",ko="미묘한 운룡의 눈",skill=575,rank="",reagents={{76734,1}}},{id=122680,name="Smooth Serpent's Eye",ko="매끄러운 운룡의 눈",skill=575,rank="",reagents={{76734,1}}},{id=122681,name="Rigid Serpent's Eye",ko="강도 높은 운룡의 눈",skill=575,rank="",reagents={{76734,1}}},{id=122682,name="Quick Serpent's Eye",ko="쾌속의 운룡의 눈",skill=575,rank="",reagents={{76734,1}}},{id=122683,name="Precise Serpent's Eye",ko="정교한 운룡의 눈",skill=575,rank="",reagents={{76734,1}}},{id=122684,name="Fractured Serpent's Eye",ko="부서진 운룡의 눈",skill=575,rank="",reagents={{76734,1}}},{id=122685,name="Flashing Serpent's Eye",ko="번쩍이는 운룡의 눈",skill=575,rank="",reagents={{76734,1}}},{id=130655,name="Tense Roguestone",ko="조밀한 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=130656,name="Assassin's Roguestone",ko="암살자의 강탈석",skill=575,rank="",reagents={{76135,1}}},{id=136269,name="Resplendent Serpent's Eye",ko="반들반들한 운룡의 눈",skill=575,rank="",reagents={}},{id=136270,name="Lucent Serpent's Eye",ko="반짝이는 운룡의 눈",skill=575,rank="",reagents={}},{id=136272,name="Willful Serpent's Eye",ko="고의의 운룡의 눈",skill=575,rank="",reagents={}},{id=136273,name="Tense Serpent's Eye",ko="조밀한 운룡의 눈",skill=575,rank="",reagents={}},{id=136274,name="Assassin's Serpent's Eye",ko="암살자의 운룡의 눈",skill=575,rank="",reagents={}},{id=136275,name="Mysterious Serpent's Eye",ko="신비한 운룡의 눈",skill=575,rank="",reagents={}},{id=106947,name="Rigid River's Heart",ko="강도 높은 강의 심장",skill=600,rank="",reagents={{76138,1}}},{id=106948,name="Stormy River's Heart",ko="휘몰아치는 강의 심장",skill=600,rank="",reagents={{76138,1}}},{id=106949,name="Sparkling River's Heart",ko="반짝거리는 강의 심장",skill=600,rank="",reagents={{76138,1}}},{id=106950,name="Solid River's Heart",ko="단단한 강의 심장",skill=600,rank="",reagents={{76138,1}}},{id=106953,name="Misty Wild Jade",ko="안개 어린 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=106954,name="Piercing Wild Jade",ko="꿰뚫는 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=106955,name="Lightning Wild Jade",ko="번개의 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=106956,name="Sensei's Wild Jade",ko="스승의 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=106957,name="Effulgent Wild Jade",ko="눈부시게 빛나는 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=106958,name="Zen Wild Jade",ko="참선의 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=106960,name="Balanced Wild Jade",ko="균형 잡힌 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=106961,name="Vivid Wild Jade",ko="선명한 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=106962,name="Turbid Wild Jade",ko="농밀한 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=107693,name="Accurate Imperial Amethyst",ko="정밀한 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=107694,name="Defender's Imperial Amethyst",ko="파수병의 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=107695,name="Etched Imperial Amethyst",ko="새김눈 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=107696,name="Glinting Imperial Amethyst",ko="예리하게 빛나는 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=107697,name="Guardian's Imperial Amethyst",ko="수호자의 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=107698,name="Mysterious Imperial Amethyst",ko="신비한 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=107699,name="Purified Imperial Amethyst",ko="정화된 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=107700,name="Retaliating Imperial Amethyst",ko="보복의 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=107701,name="Shifting Imperial Amethyst",ko="아른거리는 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=107702,name="Sovereign Imperial Amethyst",ko="최상급 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=107703,name="Timeless Imperial Amethyst",ko="변함없는 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=107704,name="Veiled Imperial Amethyst",ko="가리어진 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=107705,name="Bold Primordial Ruby",ko="굵은 태고의 루비",skill=600,rank="",reagents={{76131,1}}},{id=107706,name="Brilliant Primordial Ruby",ko="찬란한 태고의 루비",skill=600,rank="",reagents={{76131,1}}},{id=107707,name="Delicate Primordial Ruby",ko="섬세한 태고의 루비",skill=600,rank="",reagents={{76131,1}}},{id=107708,name="Flashing Primordial Ruby",ko="번쩍이는 태고의 루비",skill=600,rank="",reagents={{76131,1}}},{id=107709,name="Precise Primordial Ruby",ko="정교한 태고의 루비",skill=600,rank="",reagents={{76131,1}}},{id=107710,name="Fractured Sun's Radiance",ko="부서진 태양의 광휘",skill=600,rank="",reagents={{76142,1}}},{id=107711,name="Mystic Sun's Radiance",ko="신비로운 태양의 광휘",skill=600,rank="",reagents={{76142,1}}},{id=107712,name="Quick Sun's Radiance",ko="쾌속의 태양의 광휘",skill=600,rank="",reagents={{76142,1}}},{id=107713,name="Smooth Sun's Radiance",ko="매끄러운 태양의 광휘",skill=600,rank="",reagents={{76142,1}}},{id=107714,name="Subtle Sun's Radiance",ko="미묘한 태양의 광휘",skill=600,rank="",reagents={{76142,1}}},{id=107715,name="Adept Vermilion Onyx",ko="숙련의 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107716,name="Artful Vermilion Onyx",ko="솜씨의 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107717,name="Champion's Vermilion Onyx",ko="용사의 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107718,name="Crafty Vermilion Onyx",ko="오밀조밀한 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107719,name="Deadly Vermilion Onyx",ko="아주 날카로운 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107720,name="Deft Vermilion Onyx",ko="기교의 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107721,name="Fierce Vermilion Onyx",ko="이글거리는 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107722,name="Fine Vermilion Onyx",ko="우수한 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107723,name="Inscribed Vermilion Onyx",ko="문자가 새겨진 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107724,name="Keen Vermilion Onyx",ko="서슬 푸른 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107725,name="Lucent Vermilion Onyx",ko="반짝이는 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107726,name="Polished Vermilion Onyx",ko="광택나는 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107727,name="Potent Vermilion Onyx",ko="마력이 담긴 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107728,name="Reckless Vermilion Onyx",ko="무모의 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107729,name="Resolute Vermilion Onyx",ko="결의의 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107730,name="Resplendent Vermilion Onyx",ko="반들반들한 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107731,name="Skillful Vermilion Onyx",ko="교묘한 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107732,name="Splendid Vermilion Onyx",ko="뛰어난 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107733,name="Stalwart Vermilion Onyx",ko="옹골진 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107734,name="Tenuous Vermilion Onyx",ko="얄팍한 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107735,name="Wicked Vermilion Onyx",ko="부정한 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107736,name="Willful Vermilion Onyx",ko="고의의 주홍 마노",skill=600,rank="",reagents={{76140,1}}},{id=107737,name="Energized Wild Jade",ko="활력의 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=107738,name="Forceful Wild Jade",ko="강인한 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=107739,name="Jagged Wild Jade",ko="톱니모양 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=107740,name="Nimble Wild Jade",ko="빈틈없는 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=107742,name="Puissant Wild Jade",ko="권력의 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=107743,name="Radiant Wild Jade",ko="눈부신 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=107744,name="Regal Wild Jade",ko="제왕의 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=107745,name="Shattered Wild Jade",ko="으스러진 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=107746,name="Steady Wild Jade",ko="한결같은 거친 비취",skill=600,rank="",reagents={{76139,1}}},{id=107753,name="Agile Primal Diamond",ko="민첩한 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=107754,name="Austere Primal Diamond",ko="간결한 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=107756,name="Burning Primal Diamond",ko="불타는 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=107757,name="Destructive Primal Diamond",ko="파괴의 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=107758,name="Effulgent Primal Diamond",ko="눈부시게 빛나는 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=107759,name="Ember Primal Diamond",ko="잿불의 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=107760,name="Enigmatic Primal Diamond",ko="불가사의의 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=107762,name="Eternal Primal Diamond",ko="영원의 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=107763,name="Fleet Primal Diamond",ko="광속의 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=107764,name="Forlorn Primal Diamond",ko="절망의 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=107765,name="Impassive Primal Diamond",ko="무감각의 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=107766,name="Powerful Primal Diamond",ko="강력한 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=107767,name="Reverberating Primal Diamond",ko="반향의 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=107768,name="Revitalizing Primal Diamond",ko="부흥의 원시 다이아몬드",skill=600,rank="",reagents={{76132,1}}},{id=122664,name="Heart of the Earth",ko="대지의 심장",skill=600,rank="",reagents={{52188,1},{76139,2},{76734,6}}},{id=122665,name="Roguestone Shadowband",ko="강탈석 어둠고리",skill=600,rank="",reagents={{52188,1},{76135,6},{76734,6}}},{id=122666,name="Lord's Signet",ko="군주의 인장 반지",skill=600,rank="",reagents={{52188,1},{76131,2},{76734,6}}},{id=122667,name="Lionsfall Ring",ko="사자의 몰락 반지",skill=600,rank="",reagents={{52188,1},{76142,2},{76734,6}}},{id=122668,name="Band of Blood",ko="피의 고리",skill=600,rank="",reagents={{52188,1},{76140,2},{76734,6}}},{id=122669,name="Reflection of the Sea",ko="바다의 투영",skill=600,rank="",reagents={{52188,1},{76138,2},{76734,6}}},{id=122670,name="Golembreaker Amulet",ko="골렘파괴자 아뮬렛",skill=600,rank="",reagents={{52188,1},{76136,6},{76734,6}}},{id=122671,name="Widow Chain",ko="과부의 사슬",skill=600,rank="",reagents={{52188,1},{76134,6},{76734,6}}},{id=122672,name="Skymage Circle",ko="하늘마법사 원형목걸이",skill=600,rank="",reagents={{52188,1},{76141,2},{76734,6}}},{id=122673,name="Tiger Opal Pendant",ko="호랑이 오팔 펜던트",skill=600,rank="",reagents={{52188,1},{76130,6},{76734,6}}},{id=130657,name="Assassin's Imperial Amethyst",ko="암살자의 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=130658,name="Tense Imperial Amethyst",ko="조밀한 황제의 자수정",skill=600,rank="",reagents={{76141,1}}},{id=131593,name="River's Heart",ko="강의 심장",skill=600,rank="",reagents={{76138,3}}},{id=131686,name="Primordial Ruby",ko="태고의 루비",skill=600,rank="",reagents={{76131,3}}},{id=131688,name="Wild Jade",ko="거친 비취",skill=600,rank="",reagents={{76139,3}}},{id=131690,name="Vermilion Onyx",ko="주홍 마노",skill=600,rank="",reagents={{76140,3}}},{id=131691,name="Imperial Amethyst",ko="황제의 자수정",skill=600,rank="",reagents={{76141,3}}},{id=131695,name="Sun's Radiance",ko="태양의 광휘",skill=600,rank="",reagents={{76142,3}}},{id=131897,name="Jade Owl",ko="비취 올빼미",skill=600,rank="",reagents={{76139,3},{76061,3}}},{id=131898,name="Sapphire Cub",ko="새끼 사파이어 표범",skill=600,rank="",reagents={{76138,3},{76061,3}}},{id=140050,name="Serpent's Heart",ko="운룡의 심장",skill=600,rank="",reagents={}},{id=140060,name="Primal Diamond",ko="원시 다이아몬드",skill=600,rank="",reagents={}},{id=131759,name="Secrets of the Stone",ko="돌의 비밀",skill=605,rank="",reagents={{76061,3}}},{id=120045,name="Jeweled Onyx Panther",ko="보석 박힌 흑마노 표범",skill=615,rank="",reagents={{83089,1},{83088,1},{83087,1},{83090,1}}},{id=121841,name="Ruby Panther",ko="루비 표범",skill=615,rank="",reagents={{83092,1},{76131,20},{72104,4},{76734,2}}},{id=121842,name="Sapphire Panther",ko="사파이어 표범",skill=615,rank="",reagents={{83092,1},{76138,20},{72104,4},{76734,2}}},{id=121843,name="Sunstone Panther",ko="태양석 표범",skill=615,rank="",reagents={{83092,1},{76142,20},{72104,4},{76734,2}}},{id=121844,name="Jade Panther",ko="비취 표범",skill=615,rank="",reagents={{83092,1},{76139,20},{72104,4},{76734,2}}}}},{id=773,name="Inscription",ko="주문각인",icon="INTERFACE\\ICONS\\INV_INSCRIPTION_TRADESKILL01",tiers={{id=45357,step=1,cap=75,level=0},{id=45358,step=2,cap=150,level=0},{id=45359,step=3,cap=225,level=0},{id=45360,step=4,cap=300,level=0},{id=45361,step=5,cap=375,level=0},{id=45363,step=6,cap=450,level=0},{id=86008,step=7,cap=525,level=0},{id=110417,step=8,cap=600,level=0}},recipes={{id=51005,name="Milling",ko="제분",skill=1,rank="",reagents={}},{id=52738,name="Ivory Ink",ko="Ivory Ink",skill=15,rank="",reagents={{39151,1}}},{id=45382,name="Scroll of Stamina",ko="체력의 두루마리",skill=35,rank="",reagents={{39354,1},{37101,1}}},{id=48114,name="Scroll of Intellect",ko="지능의 두루마리",skill=35,rank="",reagents={{39354,1},{37101,1}}},{id=48116,name="Scroll of Spirit",ko="Scroll of Spirit",skill=35,rank="",reagents={{39354,1},{37101,1}}},{id=58472,name="Scroll of Agility",ko="민첩성의 두루마리",skill=35,rank="",reagents={{39354,1},{37101,2}}},{id=58484,name="Scroll of Strength",ko="힘의 두루마리",skill=35,rank="",reagents={{39354,1},{37101,2}}},{id=52843,name="Moonglow Ink",ko="달빛 잉크",skill=45,rank="",reagents={{39151,2}}},{id=48248,name="Scroll of Recall",ko="귀환의 두루마리",skill=60,rank="",reagents={{39354,1},{39469,1}}},{id=50598,name="Scroll of Intellect II",ko="지능의 두루마리 II",skill=75,rank="",reagents={{39354,1},{39774,1}}},{id=50605,name="Scroll of Spirit II",ko="Scroll of Spirit II",skill=75,rank="",reagents={{39354,1},{39774,1}}},{id=50612,name="Scroll of Stamina II",ko="체력의 두루마리 II",skill=75,rank="",reagents={{39354,1},{39774,1}}},{id=52739,name="Enchanting Vellum",ko="마법부여 피지",skill=75,rank="",reagents={{39354,2},{39469,1}}},{id=53462,name="Midnight Ink",ko="한밤 잉크",skill=75,rank="",reagents={{39334,2}}},{id=58289,name="Glyph of Grace",ko="Glyph of Grace",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58296,name="Glyph of Charm Woodland Creature",ko="Glyph of Charm Woodland Creature",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58298,name="Glyph of Stampede",ko="Glyph of Stampede",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58299,name="Glyph of Revive Pet",ko="Glyph of Revive Pet",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58301,name="Glyph of Lesser Proportion",ko="문양: 몸집 줄이기",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58303,name="Glyph of the Porcupine",ko="Glyph of the Porcupine",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58306,name="Glyph of Conjure Familiar",ko="Glyph of Conjure Familiar",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58308,name="Glyph of Arcane Language",ko="Glyph of Arcane Language",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58309,name="Glyph of the Bear Cub",ko="Glyph of the Bear Cub",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58310,name="Glyph of the Penguin",ko="Glyph of the Penguin",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58312,name="Glyph of Winged Vengeance",ko="문양: 날개 돋친 복수",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58313,name="Glyph of Flash of Light",ko="Glyph of Flash of Light",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58314,name="Glyph of the Mounted King",ko="Glyph of the Mounted King",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58317,name="Glyph of Shadow Ravens",ko="Glyph of Shadow Ravens",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58318,name="Glyph of Borrowed Time",ko="Glyph of Borrowed Time",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58323,name="Glyph of Blurred Speed",ko="Glyph of Blurred Speed",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58326,name="Glyph of Pick Pocket",ko="Glyph of Pick Pocket",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58337,name="Glyph of Soul Consumption",ko="Glyph of Soul Consumption",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58342,name="Glyph of Mystic Shout",ko="Glyph of Mystic Shout",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58343,name="Glyph of Bloodcurdling Shout",ko="Glyph of Bloodcurdling Shout",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58344,name="Glyph of Long Charge",ko="Glyph of Long Charge",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58346,name="Glyph of Unending Rage",ko="Glyph of Unending Rage",skill=80,rank="",reagents={{39354,1},{39774,3}}},{id=58485,name="Scroll of Strength II",ko="힘의 두루마리 II",skill=80,rank="",reagents={{39354,1},{39774,1}}},{id=57703,name="Hunter's Ink",ko="사냥꾼의 잉크",skill=85,rank="",reagents={{43103,1}}},{id=58473,name="Scroll of Agility II",ko="민첩성의 두루마리 II",skill=85,rank="",reagents={{39354,1},{39774,1}}},{id=56955,name="Glyph of Rejuvenation",ko="Glyph of Rejuvenation",skill=90,rank="",reagents={{39354,1},{39774,3}}},{id=56976,name="Glyph of Frost Nova",ko="Glyph of Frost Nova",skill=90,rank="",reagents={{39354,1},{39774,3}}},{id=57004,name="Glyph of Misdirection",ko="Glyph of Misdirection",skill=90,rank="",reagents={{39354,1},{39774,3}}},{id=57022,name="Glyph of Divine Protection",ko="Glyph of Divine Protection",skill=90,rank="",reagents={{39354,1},{39774,3}}},{id=57114,name="Glyph of Decoy",ko="Glyph of Decoy",skill=90,rank="",reagents={{39354,1},{39774,3}}},{id=57194,name="Glyph of Power Word: Shield",ko="Glyph of Power Word: Shield",skill=90,rank="",reagents={{39354,1},{39774,3}}},{id=92026,name="Vanishing Powder",ko="사라지는 가루",skill=90,rank="",reagents={{39774,1}}},{id=56963,name="Glyph of Nature's Grasp",ko="Glyph of Nature's Grasp",skill=95,rank="",reagents={{39354,1},{39774,3}}},{id=57162,name="Glyph of Enraged Speed",ko="Glyph of Enraged Speed",skill=95,rank="",reagents={{39354,1},{39774,3}}},{id=57239,name="Glyph of Flame Shock",ko="Glyph of Flame Shock",skill=95,rank="",reagents={{39354,1},{39774,3}}},{id=57259,name="Glyph of Siphon Life",ko="Glyph of Siphon Life",skill=95,rank="",reagents={{39354,1},{39774,3}}},{id=57704,name="Lion's Ink",ko="사자의 잉크",skill=95,rank="",reagents={{39338,2}}},{id=56961,name="Glyph of Maul",ko="Glyph of Maul",skill=100,rank="",reagents={{39354,1},{39774,3}}},{id=56978,name="Glyph of Momentum",ko="Glyph of Momentum",skill=100,rank="",reagents={{39354,1},{39774,3}}},{id=57009,name="Glyph of Tame Beast",ko="Glyph of Tame Beast",skill=100,rank="",reagents={{39354,1},{39774,3}}},{id=57027,name="Glyph of Holy Wrath",ko="Glyph of Holy Wrath",skill=100,rank="",reagents={{39354,1},{39774,3}}},{id=48121,name="Glyph of Entangling Roots",ko="Glyph of Entangling Roots",skill=105,rank="",reagents={{39354,1},{43116,3}}},{id=56995,name="Glyph of Camouflage",ko="Glyph of Camouflage",skill=105,rank="",reagents={{39354,1},{43116,3}}},{id=57119,name="Glyph of Evasion",ko="Glyph of Evasion",skill=105,rank="",reagents={{39354,1},{39774,3}}},{id=57158,name="Glyph of Gag Order",ko="Glyph of Gag Order",skill=105,rank="",reagents={{39354,1},{39774,3}}},{id=57196,name="Glyph of Psychic Scream",ko="Glyph of Psychic Scream",skill=105,rank="",reagents={{39354,1},{39774,3}}},{id=57246,name="Glyph of the Lakestrider",ko="Glyph of the Lakestrider",skill=105,rank="",reagents={{39354,1},{39774,3}}},{id=57266,name="Glyph of Healthstone",ko="Glyph of Healthstone",skill=105,rank="",reagents={{39354,1},{39774,3}}},{id=58286,name="Glyph of Aquatic Form",ko="Glyph of Aquatic Form",skill=105,rank="",reagents={{39354,1},{43116,3}}},{id=58288,name="Glyph of Blooming",ko="Glyph of Blooming",skill=105,rank="",reagents={{39354,1},{43116,3}}},{id=58311,name="Glyph of Contemplation",ko="Glyph of Contemplation",skill=105,rank="",reagents={{39354,1},{43116,3}}},{id=58315,name="Glyph of Seal of Blood",ko="Glyph of Seal of Blood",skill=105,rank="",reagents={{39354,1},{43116,3}}},{id=58320,name="Glyph of Shackle Undead",ko="문양: 언데드 속박",skill=105,rank="",reagents={{39354,1},{43116,3}}},{id=58325,name="Glyph of Pick Lock",ko="Glyph of Pick Lock",skill=105,rank="",reagents={{39354,1},{43116,3}}},{id=58332,name="Glyph of the Spectral Wolf",ko="문양: 유령 늑대",skill=105,rank="",reagents={{39354,1},{43116,3}}},{id=58336,name="Glyph of Unending Breath",ko="Glyph of Unending Breath",skill=105,rank="",reagents={{39354,1},{43116,3}}},{id=58345,name="Glyph of Gushing Wound",ko="문양: 상처 출혈",skill=105,rank="",reagents={{39354,1},{43116,3}}},{id=59326,name="Glyph of Ghost Wolf",ko="Glyph of Ghost Wolf",skill=105,rank="",reagents={{39354,1},{43116,3}}},{id=67600,name="Glyph of Ferocious Bite",ko="Glyph of Ferocious Bite",skill=105,rank="",reagents={{39354,1},{39774,3}}},{id=107907,name="Glyph of Shadow",ko="문양: 어둠",skill=105,rank="",reagents={{39354,1},{43116,3}}},{id=57029,name="Glyph of Illumination",ko="Glyph of Illumination",skill=110,rank="",reagents={{39354,1},{43116,3}}},{id=57120,name="Glyph of Recovery",ko="Glyph of Recovery",skill=110,rank="",reagents={{39354,1},{43116,3}}},{id=57184,name="Glyph of Fade",ko="Glyph of Fade",skill=110,rank="",reagents={{39354,1},{43116,3}}},{id=57163,name="Glyph of Hamstring",ko="Glyph of Hamstring",skill=115,rank="",reagents={{39354,1},{43116,3}}},{id=57238,name="Glyph of Fire Nova",ko="Glyph of Fire Nova",skill=115,rank="",reagents={{39354,1},{43116,3}}},{id=57265,name="Glyph of Health Funnel",ko="Glyph of Health Funnel",skill=115,rank="",reagents={{39354,1},{43116,3}}},{id=56945,name="Glyph of Healing Touch",ko="Glyph of Healing Touch",skill=120,rank="",reagents={{39354,1},{43116,3}}},{id=56971,name="Glyph of Loose Mana",ko="Glyph of Loose Mana",skill=120,rank="",reagents={{39354,1},{43116,3}}},{id=56997,name="Glyph of Mending",ko="Glyph of Mending",skill=120,rank="",reagents={{39354,1},{43116,3}}},{id=48247,name="Mysterious Tarot",ko="무작위 카드",skill=125,rank="",reagents={{39354,1},{43115,1}}},{id=57030,name="Glyph of Double Jeopardy",ko="Glyph of Double Jeopardy",skill=125,rank="",reagents={{39354,1},{43116,3}}},{id=57121,name="Glyph of Expose Armor",ko="Glyph of Expose Armor",skill=125,rank="",reagents={{39354,1},{43116,3}}},{id=57186,name="Glyph of Inner Sanctum",ko="Glyph of Inner Sanctum",skill=125,rank="",reagents={{39354,1},{43116,3}}},{id=57706,name="Dawnstar Ink",ko="새벽별 잉크",skill=125,rank="",reagents={{43104,1}}},{id=58565,name="Mystic Tome",ko="신비한 고서",skill=125,rank="",reagents={{39354,10},{43115,5}}},{id=61288,name="Minor Inscription Research",ko="Minor Inscription Research",skill=125,rank="",reagents={{39354,2},{39469,1}}},{id=94401,name="Glyph of Cat Form",ko="Glyph of Cat Form",skill=125,rank="",reagents={{39354,1},{43116,3}}},{id=94403,name="Glyph of Faerie Fire",ko="Glyph of Faerie Fire",skill=125,rank="",reagents={{39354,1},{43116,3}}},{id=57157,name="Glyph of Rude Interruption",ko="Glyph of Rude Interruption",skill=130,rank="",reagents={{39354,1},{43116,3}}},{id=57240,name="Glyph of Wind Shear",ko="Glyph of Wind Shear",skill=130,rank="",reagents={{39354,1},{43116,3}}},{id=57262,name="Glyph of Fear",ko="Glyph of Fear",skill=130,rank="",reagents={{39354,1},{43116,3}}},{id=58307,name="Glyph of the Monkey",ko="Glyph of the Monkey",skill=130,rank="",reagents={{39354,1},{43116,3}}},{id=58324,name="Glyph of Distract",ko="Glyph of Distract",skill=130,rank="",reagents={{39354,1},{43116,3}}},{id=58328,name="Glyph of Poisons",ko="Glyph of Poisons",skill=130,rank="",reagents={{39354,1},{43116,3}}},{id=58331,name="Glyph of Healing Storm",ko="Glyph of Healing Storm",skill=130,rank="",reagents={{39354,1},{43116,3}}},{id=58340,name="Glyph of Eye of Kilrogg",ko="Glyph of Eye of Kilrogg",skill=130,rank="",reagents={{39354,1},{43116,3}}},{id=56951,name="Glyph of Savagery",ko="Glyph of Savagery",skill=135,rank="",reagents={{39354,1},{43116,3}}},{id=56973,name="Glyph of Blink",ko="Glyph of Blink",skill=135,rank="",reagents={{39354,1},{43116,3}}},{id=57005,name="Glyph of Explosive Trap",ko="Glyph of Explosive Trap",skill=135,rank="",reagents={{39354,1},{43116,3}}},{id=57031,name="Glyph of Divinity",ko="Glyph of Divinity",skill=140,rank="",reagents={{39354,1},{43116,3}}},{id=57123,name="Glyph of Garrote",ko="Glyph of Garrote",skill=140,rank="",reagents={{39354,1},{43116,3}}},{id=57188,name="Glyph of Inner Fire",ko="Glyph of Inner Fire",skill=140,rank="",reagents={{39354,1},{43116,3}}},{id=57167,name="Glyph of Hoarse Voice",ko="Glyph of Hoarse Voice",skill=145,rank="",reagents={{39354,1},{43116,3}}},{id=57245,name="Glyph of Telluric Currents",ko="Glyph of Telluric Currents",skill=145,rank="",reagents={{39354,1},{43116,3}}},{id=57269,name="Glyph of Imp Swarm",ko="Glyph of Imp Swarm",skill=145,rank="",reagents={{39354,1},{43116,3}}},{id=57707,name="Jadefire Ink",ko="비취불꽃 잉크",skill=145,rank="",reagents={{39339,2}}},{id=59475,name="Tome of the Dawn",ko="새벽의 고서",skill=150,rank="",reagents={{39354,10},{43117,5}}},{id=59478,name="Book of Survival",ko="생존의 경전",skill=150,rank="",reagents={{39354,10},{43117,5}}},{id=59480,name="Strange Tarot",ko="이상한 카드",skill=150,rank="",reagents={{39354,1},{43117,2}}},{id=56948,name="Glyph of the Orca",ko="문양: 범고래",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=57007,name="Glyph of No Escape",ko="Glyph of No Escape",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=57032,name="Glyph of the Luminous Charger",ko="문양: 영롱한 군마",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=58287,name="Glyph of the Chameleon",ko="Glyph of the Chameleon",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=58302,name="Glyph of Fireworks",ko="Glyph of Fireworks",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=58316,name="Glyph of Fire From the Heavens",ko="문양: 천공의 불길",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=58319,name="Glyph of Levitate",ko="Glyph of Levitate",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=58321,name="Glyph of Reflective Shield",ko="Glyph of Reflective Shield",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=58329,name="Glyph of Astral Recall",ko="Glyph of Astral Recall",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=58330,name="Glyph of Far Sight",ko="Glyph of Far Sight",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=58333,name="Glyph of Totemic Encirclement",ko="Glyph of Totemic Encirclement",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=58338,name="Glyph of Curse of Exhaustion",ko="Glyph of Curse of Exhaustion",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=58339,name="Glyph of Enslave Demon",ko="Glyph of Enslave Demon",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=59315,name="Glyph of Dash",ko="Glyph of Dash",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=94404,name="Glyph of the Predator",ko="Glyph of the Predator",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=94405,name="Glyph of Recklessness",ko="Glyph of Recklessness",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=95215,name="Glyph of the Treant",ko="Glyph of the Treant",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=95710,name="Glyph of Rapid Teleportation",ko="Glyph of Rapid Teleportation",skill=155,rank="",reagents={{39354,1},{43118,3}}},{id=50614,name="Scroll of Stamina III",ko="체력의 두루마리 III",skill=160,rank="",reagents={{39354,2},{43118,1}}},{id=56974,name="Glyph of Evocation",ko="Glyph of Evocation",skill=160,rank="",reagents={{39354,1},{43118,3}}},{id=112451,name="Glyph of Afterlife",ko="Glyph of Afterlife",skill=160,rank="",reagents={{39354,1},{43118,3}}},{id=50606,name="Scroll of Spirit III",ko="Scroll of Spirit III",skill=165,rank="",reagents={{39354,2},{43118,1}}},{id=57125,name="Glyph of Gouge",ko="Glyph of Gouge",skill=165,rank="",reagents={{39354,1},{43118,3}}},{id=57197,name="Glyph of Renew",ko="Glyph of Renew",skill=165,rank="",reagents={{39354,1},{43118,3}}},{id=50599,name="Scroll of Intellect III",ko="지능의 두루마리 III",skill=170,rank="",reagents={{39354,2},{43118,1}}},{id=57249,name="Glyph of Lava Lash",ko="Glyph of Lava Lash",skill=170,rank="",reagents={{39354,1},{43118,3}}},{id=57271,name="Glyph of Shadow Bolt",ko="Glyph of Shadow Bolt",skill=170,rank="",reagents={{39354,1},{43118,3}}},{id=57708,name="Royal Ink",ko="제왕의 잉크",skill=170,rank="",reagents={{43105,1}}},{id=56953,name="Glyph of Rebirth",ko="Glyph of Rebirth",skill=175,rank="",reagents={{39354,1},{43118,3}}},{id=57161,name="Glyph of Die by the Sword",ko="Glyph of Die by the Sword",skill=175,rank="",reagents={{39354,1},{43118,3}}},{id=58486,name="Scroll of Strength III",ko="힘의 두루마리 III",skill=175,rank="",reagents={{39354,2},{43118,1}}},{id=56981,name="Glyph of Cone of Cold",ko="Glyph of Cone of Cold",skill=180,rank="",reagents={{39354,1},{43118,3}}},{id=56994,name="Glyph of Aspects",ko="Glyph of Aspects",skill=180,rank="",reagents={{39354,1},{43118,3}}},{id=58476,name="Scroll of Agility III",ko="민첩성의 두루마리 III",skill=180,rank="",reagents={{39354,2},{43118,1}}},{id=57020,name="Glyph of Final Wrath",ko="Glyph of Final Wrath",skill=185,rank="",reagents={{39354,1},{43118,3}}},{id=57200,name="Glyph of Dispel Magic",ko="Glyph of Dispel Magic",skill=185,rank="",reagents={{39354,1},{43118,3}}},{id=92579,name="Glyph of Blind",ko="Glyph of Blind",skill=185,rank="",reagents={{39354,1},{43118,3}}},{id=57129,name="Glyph of Hemorraghing Veins",ko="Glyph of Hemorraghing Veins",skill=190,rank="",reagents={{39354,1},{43118,3}}},{id=57241,name="Glyph of Frost Shock",ko="Glyph of Frost Shock",skill=190,rank="",reagents={{39354,1},{43118,3}}},{id=57165,name="Glyph of Hold the Line",ko="Glyph of Hold the Line",skill=195,rank="",reagents={{39354,1},{43118,3}}},{id=57277,name="Glyph of Falling Meteor",ko="Glyph of Falling Meteor",skill=195,rank="",reagents={{39354,1},{43118,3}}},{id=57709,name="Celestial Ink",ko="하늘빛 잉크",skill=195,rank="",reagents={{39340,2}}},{id=59484,name="Tome of Kings",ko="왕의 고서",skill=200,rank="",reagents={{39354,10},{43119,5}}},{id=59486,name="Royal Guide of Escape Routes",ko="탈출의 왕도",skill=200,rank="",reagents={{39354,10},{43119,5}}},{id=59487,name="Arcane Tarot",ko="신비한 카드",skill=200,rank="",reagents={{39354,1},{43119,2}}},{id=56956,name="Glyph of Prowl",ko="Glyph of Prowl",skill=205,rank="",reagents={{39354,1},{43120,3}}},{id=57000,name="Glyph of Deterrence",ko="Glyph of Deterrence",skill=205,rank="",reagents={{39354,1},{43120,3}}},{id=58297,name="Glyph of Aspect of the Pack",ko="Glyph of Aspect of the Pack",skill=205,rank="",reagents={{39354,1},{43120,3}}},{id=58327,name="Glyph of Safe Fall",ko="Glyph of Safe Fall",skill=205,rank="",reagents={{39354,1},{43120,3}}},{id=59387,name="Certificate of Ownership",ko="소유권 증명서",skill=205,rank="",reagents={{39354,1},{43120,2}}},{id=50616,name="Scroll of Stamina IV",ko="체력의 두루마리 IV",skill=210,rank="",reagents={{39354,2},{43120,1}}},{id=57023,name="Glyph of Consecration",ko="Glyph of Consecration",skill=210,rank="",reagents={{39354,1},{43120,3}}},{id=50607,name="Scroll of Spirit IV",ko="Scroll of Spirit IV",skill=215,rank="",reagents={{39354,2},{43120,1}}},{id=57131,name="Glyph of Redirect",ko="Glyph of Redirect",skill=215,rank="",reagents={{39354,1},{43120,3}}},{id=57201,name="Glyph of Smite",ko="Glyph of Smite",skill=215,rank="",reagents={{39354,1},{43120,3}}},{id=60336,name="Scroll of Recall II",ko="귀환의 두루마리 II",skill=215,rank="",reagents={{39354,1},{43120,1}}},{id=50600,name="Scroll of Intellect IV",ko="지능의 두루마리 IV",skill=220,rank="",reagents={{39354,2},{43120,1}}},{id=57242,name="Glyph of Healing Stream Totem",ko="Glyph of Healing Stream Totem",skill=220,rank="",reagents={{39354,1},{43120,3}}},{id=57270,name="Glyph of Havoc",ko="Glyph of Havoc",skill=220,rank="",reagents={{39354,1},{43120,3}}},{id=57710,name="Fiery Ink",ko="불꽃 잉크",skill=220,rank="",reagents={{43106,1}}},{id=56959,name="Glyph of Guided Stars",ko="Glyph of Guided Stars",skill=225,rank="",reagents={{39354,1},{43120,3}}},{id=58487,name="Scroll of Strength IV",ko="힘의 두루마리 IV",skill=225,rank="",reagents={{39354,2},{43120,1}}},{id=112437,name="Glyph of Nimble Brew",ko="Glyph of Nimble Brew",skill=225,rank="",reagents={{39354,1},{43120,3}}},{id=56979,name="Glyph of Ice Block",ko="Glyph of Ice Block",skill=230,rank="",reagents={{39354,1},{43120,3}}},{id=57001,name="Glyph of Disengage",ko="Glyph of Disengage",skill=230,rank="",reagents={{39354,1},{43120,3}}},{id=58478,name="Scroll of Agility IV",ko="민첩성의 두루마리 IV",skill=230,rank="",reagents={{39354,2},{43120,1}}},{id=57024,name="Glyph of Avenging Wrath",ko="Glyph of Avenging Wrath",skill=235,rank="",reagents={{39354,1},{43120,3}}},{id=57183,name="Glyph of Purify",ko="Glyph of Purify",skill=235,rank="",reagents={{39354,1},{43120,3}}},{id=57132,name="Glyph of Shiv",ko="Glyph of Shiv",skill=240,rank="",reagents={{39354,1},{43120,3}}},{id=57244,name="Glyph of Totemic Recall",ko="Glyph of Totemic Recall",skill=240,rank="",reagents={{39354,1},{43120,3}}},{id=57154,name="Glyph of Hindering Strikes",ko="Glyph of Hindering Strikes",skill=245,rank="",reagents={{39354,1},{43120,3}}},{id=57274,name="Glyph of Soulstone",ko="Glyph of Soulstone",skill=245,rank="",reagents={{39354,1},{43120,3}}},{id=57711,name="Shimmering Ink",ko="희미하게 빛나는 잉크",skill=245,rank="",reagents={{39341,2}}},{id=59489,name="Fire Eater's Guide",ko="불꽃 마술사의 길잡이",skill=250,rank="",reagents={{39354,10},{43121,5}}},{id=59490,name="Book of Stars",ko="점술서",skill=250,rank="",reagents={{39354,10},{43121,5}}},{id=59491,name="Shadowy Tarot",ko="어둠의 카드",skill=250,rank="",reagents={{39354,1},{43121,2}}},{id=50617,name="Scroll of Stamina V",ko="체력의 두루마리 V",skill=255,rank="",reagents={{39354,2},{43122,1}}},{id=64258,name="Glyph of Cyclone",ko="Glyph of Cyclone",skill=255,rank="",reagents={{39354,1},{43122,3}}},{id=64259,name="Glyph of Binding Heal",ko="Glyph of Binding Heal",skill=255,rank="",reagents={{39354,1},{43122,3}}},{id=64260,name="Glyph of Disguise",ko="문양: 변장",skill=255,rank="",reagents={{39354,1},{43122,3}}},{id=64261,name="Glyph of Deluge",ko="문양: 물길",skill=255,rank="",reagents={{39354,1},{43122,3}}},{id=64262,name="Glyph of Shamanistic Rage",ko="Glyph of Shamanistic Rage",skill=255,rank="",reagents={{39354,1},{43122,3}}},{id=71101,name="Glyph of Counterspell",ko="Glyph of Counterspell",skill=255,rank="",reagents={{39354,1},{43122,3}}},{id=94406,name="Glyph of Bull Rush",ko="Glyph of Bull Rush",skill=255,rank="",reagents={{39354,1},{43122,3}}},{id=50608,name="Scroll of Spirit V",ko="Scroll of Spirit V",skill=260,rank="",reagents={{39354,2},{43122,1}}},{id=112457,name="Glyph of Fortifying Brew",ko="Glyph of Fortifying Brew",skill=260,rank="",reagents={{39354,1},{43122,3}}},{id=127625,name="Glyph of Lightspring",ko="Glyph of Lightspring",skill=260,rank="",reagents={{39354,1},{43122,3}}},{id=50601,name="Scroll of Intellect V",ko="지능의 두루마리 V",skill=265,rank="",reagents={{39354,2},{43122,1}}},{id=56957,name="Glyph of Shred",ko="Glyph of Shred",skill=265,rank="",reagents={{39354,1},{43122,3}}},{id=57002,name="Glyph of Freezing Trap",ko="Glyph of Freezing Trap",skill=265,rank="",reagents={{39354,1},{43122,3}}},{id=57025,name="Glyph of Blinding Light",ko="Glyph of Blinding Light",skill=270,rank="",reagents={{39354,1},{43122,3}}},{id=57210,name="Glyph of Icebound Fortitude",ko="Glyph of Icebound Fortitude",skill=270,rank="",reagents={{39354,1},{43122,3}}},{id=58488,name="Scroll of Strength V",ko="힘의 두루마리 V",skill=270,rank="",reagents={{39354,2},{43122,1}}},{id=57185,name="Glyph of Fear Ward",ko="Glyph of Fear Ward",skill=275,rank="",reagents={{39354,1},{43122,3}}},{id=57216,name="Glyph of Shifting Presences",ko="Glyph of Shifting Presences",skill=275,rank="",reagents={{39354,1},{43122,3}}},{id=58480,name="Scroll of Agility V",ko="민첩성의 두루마리 V",skill=275,rank="",reagents={{39354,2},{43122,1}}},{id=57251,name="Glyph of Water Shield",ko="Glyph of Water Shield",skill=280,rank="",reagents={{39354,1},{43122,3}}},{id=64266,name="Glyph of Death Coil",ko="Glyph of Death Coil",skill=280,rank="",reagents={{39354,1},{43122,3}}},{id=96284,name="Glyph of Dark Succor",ko="Glyph of Dark Succor",skill=280,rank="",reagents={{39354,1},{43122,3}}},{id=57219,name="Glyph of Icy Touch",ko="Glyph of Icy Touch",skill=285,rank="",reagents={{39354,1},{43122,3}}},{id=57133,name="Glyph of Sprint",ko="Glyph of Sprint",skill=290,rank="",reagents={{39354,1},{43122,3}}},{id=57156,name="Glyph of Bloodthirst",ko="Glyph of Bloodthirst",skill=290,rank="",reagents={{39354,1},{43122,3}}},{id=57213,name="Glyph of Death Grip",ko="Glyph of Death Grip",skill=290,rank="",reagents={{39354,1},{43122,3}}},{id=57712,name="Ink of the Sky",ko="하늘의 잉크",skill=290,rank="",reagents={{43107,1}}},{id=59493,name="Stormbound Tome",ko="폭풍결속의 고서",skill=290,rank="",reagents={{39354,10},{43123,8}}},{id=59494,name="Manual of Clouds",ko="구름술사의 설명서",skill=290,rank="",reagents={{39354,10},{43123,8}}},{id=59502,name="Darkmoon Card",ko="다크문 카드",skill=290,rank="",reagents={{39354,1},{43123,5}}},{id=57209,name="Glyph of the Geist",ko="문양: 외눈깨비",skill=295,rank="",reagents={{39354,1},{43124,3}}},{id=57215,name="Glyph of Death's Embrace",ko="Glyph of Death's Embrace",skill=295,rank="",reagents={{39354,1},{43124,3}}},{id=57217,name="Glyph of Horn of Winter",ko="문양: 겨울의 뿔피리",skill=295,rank="",reagents={{39354,1},{43124,3}}},{id=57228,name="Glyph of Death Gate",ko="Glyph of Death Gate",skill=295,rank="",reagents={{39354,1},{43124,3}}},{id=57229,name="Glyph of Path of Frost",ko="Glyph of Path of Frost",skill=295,rank="",reagents={{39354,1},{43124,3}}},{id=57230,name="Glyph of Resilient Grip",ko="Glyph of Resilient Grip",skill=295,rank="",reagents={{39354,1},{43124,3}}},{id=57713,name="Ethereal Ink",ko="에테르 잉크",skill=295,rank="",reagents={{39342,2}}},{id=58347,name="Glyph of Mighty Victory",ko="문양: 위대한 승리",skill=295,rank="",reagents={{39354,1},{43124,3}}},{id=50618,name="Scroll of Stamina VI",ko="체력의 두루마리 VI",skill=300,rank="",reagents={{39354,2},{43122,1}}},{id=112450,name="Glyph of Leer of the Ox",ko="Glyph of Leer of the Ox",skill=300,rank="",reagents={{39354,1},{43124,3}}},{id=50609,name="Scroll of Spirit VI",ko="Scroll of Spirit VI",skill=305,rank="",reagents={{39354,2},{43122,1}}},{id=57026,name="Glyph of Word of Glory",ko="Glyph of Word of Glory",skill=305,rank="",reagents={{39354,1},{43124,3}}},{id=57221,name="Glyph of Pestilence",ko="Glyph of Pestilence",skill=305,rank="",reagents={{39354,1},{43124,3}}},{id=57236,name="Glyph of Purge",ko="Glyph of Purge",skill=305,rank="",reagents={{39354,1},{43124,3}}},{id=50602,name="Scroll of Intellect VI",ko="지능의 두루마리 VI",skill=310,rank="",reagents={{39354,2},{43124,1}}},{id=57122,name="Glyph of Feint",ko="Glyph of Feint",skill=310,rank="",reagents={{39354,1},{43124,3}}},{id=57226,name="Glyph of Pillar of Frost",ko="Glyph of Pillar of Frost",skill=310,rank="",reagents={{39354,1},{43124,3}}},{id=56952,name="Glyph of Pounce",ko="Glyph of Pounce",skill=315,rank="",reagents={{39354,1},{43124,3}}},{id=58489,name="Scroll of Strength VI",ko="힘의 두루마리 VI",skill=315,rank="",reagents={{39354,2},{43124,1}}},{id=59338,name="Glyph of Unholy Command",ko="Glyph of Unholy Command",skill=315,rank="",reagents={{39354,1},{43124,3}}},{id=56991,name="Glyph of Arcane Power",ko="Glyph of Arcane Power",skill=320,rank="",reagents={{39354,1},{43124,3}}},{id=57008,name="Glyph of Pathfinding",ko="Glyph of Pathfinding",skill=320,rank="",reagents={{39354,1},{43124,3}}},{id=57187,name="Glyph of Holy Nova",ko="Glyph of Holy Nova",skill=320,rank="",reagents={{39354,1},{43124,3}}},{id=57714,name="Darkflame Ink",ko="어둠불꽃 잉크",skill=320,rank="",reagents={{43108,1}}},{id=58481,name="Scroll of Agility VI",ko="민첩성의 두루마리 VI",skill=320,rank="",reagents={{39354,2},{43124,1}}},{id=57168,name="Glyph of Sweeping Strikes",ko="Glyph of Sweeping Strikes",skill=325,rank="",reagents={{39354,1},{43124,3}}},{id=59339,name="Glyph of Outbreak",ko="Glyph of Outbreak",skill=325,rank="",reagents={{39354,1},{43124,3}}},{id=112442,name="Glyph of Life Cocoon",ko="Glyph of Life Cocoon",skill=325,rank="",reagents={{39354,1},{43124,3}}},{id=56984,name="Glyph of Mana Gem",ko="Glyph of Mana Gem",skill=330,rank="",reagents={{39354,1},{43124,3}}},{id=57275,name="Glyph of Carrion Swarm",ko="Glyph of Carrion Swarm",skill=330,rank="",reagents={{39354,1},{43124,3}}},{id=57224,name="Glyph of Foul Menagerie",ko="문양: 타락의 군대",skill=335,rank="",reagents={{39354,1},{43124,3}}},{id=57252,name="Glyph of Cleansing Waters",ko="Glyph of Cleansing Waters",skill=335,rank="",reagents={{39354,1},{43124,3}}},{id=94402,name="Glyph of Fae Silence",ko="Glyph of Fae Silence",skill=335,rank="",reagents={{39354,1},{43124,3}}},{id=56972,name="Glyph of Arcane Explosion",ko="Glyph of Arcane Explosion",skill=340,rank="",reagents={{39354,1},{43124,3}}},{id=57033,name="Glyph of Devotion Aura",ko="Glyph of Devotion Aura",skill=340,rank="",reagents={{39354,1},{43124,3}}},{id=59495,name="Hellfire Tome",ko="지옥불 고서",skill=340,rank="",reagents={{39354,10},{43125,6}}},{id=59496,name="Book of Clever Tricks",ko="지혜로운 속임수의 경전",skill=340,rank="",reagents={{39354,10},{43125,6}}},{id=57113,name="Glyph of Ambush",ko="Glyph of Ambush",skill=345,rank="",reagents={{39354,1},{43124,3}}},{id=57715,name="Ink of the Sea",ko="바다의 잉크",skill=345,rank="",reagents={{39343,2}}},{id=59340,name="Glyph of Corpse Explosion",ko="Glyph of Corpse Explosion",skill=345,rank="",reagents={{39354,1},{43124,3}}},{id=57172,name="Glyph of Raging Wind",ko="Glyph of Raging Wind",skill=350,rank="",reagents={{39354,1},{43124,3}}},{id=57227,name="Glyph of Vampiric Blood",ko="Glyph of Vampiric Blood",skill=350,rank="",reagents={{39354,1},{43124,3}}},{id=59503,name="Greater Darkmoon Card",ko="상급 다크문 카드",skill=350,rank="",reagents={{39354,1},{43125,3},{21886,3}}},{id=50619,name="Scroll of Stamina VII",ko="체력의 두루마리 VII",skill=355,rank="",reagents={{39354,2},{43126,1}}},{id=56943,name="Glyph of Frenzied Regeneration",ko="Glyph of Frenzied Regeneration",skill=355,rank="",reagents={{39354,1},{43124,3}}},{id=56965,name="Glyph of Stars",ko="문양: 별",skill=355,rank="",reagents={{39354,1},{43126,3}}},{id=56990,name="Glyph of Remove Curse",ko="Glyph of Remove Curse",skill=355,rank="",reagents={{39354,1},{43126,3}}},{id=57003,name="Glyph of Ice Trap",ko="Glyph of Ice Trap",skill=355,rank="",reagents={{39354,1},{43124,3}}},{id=57153,name="Glyph of Bloody Healing",ko="Glyph of Bloody Healing",skill=355,rank="",reagents={{39354,1},{43126,3}}},{id=57192,name="Glyph of Holy Fire",ko="Glyph of Holy Fire",skill=355,rank="",reagents={{39354,1},{43124,3}}},{id=57222,name="Glyph of Mind Freeze",ko="Glyph of Mind Freeze",skill=355,rank="",reagents={{39354,1},{43124,3}}},{id=57253,name="Glyph of Thunderstorm",ko="Glyph of Thunderstorm",skill=355,rank="",reagents={{39354,1},{43126,3}}},{id=57257,name="Glyph of Hand of Gul'dan",ko="Glyph of Hand of Gul'dan",skill=355,rank="",reagents={{39354,1},{43124,3}}},{id=58322,name="Glyph of Dark Archangel",ko="Glyph of Dark Archangel",skill=355,rank="",reagents={{39354,1},{43126,3}}},{id=58341,name="Glyph of Soulwell",ko="문양: 영혼의 샘",skill=355,rank="",reagents={{39354,1},{43126,3}}},{id=60337,name="Scroll of Recall III",ko="귀환의 두루마리 III",skill=355,rank="",reagents={{39354,1},{43126,1}}},{id=64255,name="Glyph of Victorious Throw",ko="Glyph of Victorious Throw",skill=355,rank="",reagents={{39354,1},{43126,3}}},{id=64312,name="Glyph of Intimidating Shout",ko="Glyph of Intimidating Shout",skill=355,rank="",reagents={{39354,1},{43126,3}}},{id=68166,name="Glyph of Thunder Strike",ko="문양: 천둥번개",skill=355,rank="",reagents={{39354,1},{43126,3}}},{id=50610,name="Scroll of Spirit VII",ko="Scroll of Spirit VII",skill=360,rank="",reagents={{39354,2},{43126,1}}},{id=112440,name="Glyph of Paralysis",ko="Glyph of Paralysis",skill=360,rank="",reagents={{39354,1},{43126,3}}},{id=50603,name="Scroll of Intellect VII",ko="지능의 두루마리 VII",skill=365,rank="",reagents={{39354,2},{43126,1}}},{id=112452,name="Glyph of Sparring",ko="Glyph of Sparring",skill=365,rank="",reagents={{39354,1},{43126,3}}},{id=57716,name="Snowfall Ink",ko="눈사태 잉크",skill=370,rank="",reagents={{43109,2}}},{id=58490,name="Scroll of Strength VII",ko="힘의 두루마리 VII",skill=370,rank="",reagents={{39354,2},{43126,1}}},{id=112454,name="Glyph of Detox",ko="Glyph of Detox",skill=370,rank="",reagents={{39354,1},{43126,3}}},{id=58482,name="Scroll of Agility VII",ko="민첩성의 두루마리 VII",skill=375,rank="",reagents={{39354,2},{43126,1}}},{id=64051,name="Rituals of the New Moon",ko="Rituals of the New Moon",skill=375,rank="",reagents={{39354,10},{43126,5},{35627,3}}},{id=64053,name="Twilight Tome",ko="황혼의 마법서",skill=375,rank="",reagents={{39354,10},{43126,5},{35625,2}}},{id=112444,name="Glyph of Touch of Karma",ko="Glyph of Touch of Karma",skill=375,rank="",reagents={{39354,1},{43126,3}}},{id=56980,name="Glyph of Splitting Ice",ko="Glyph of Splitting Ice",skill=380,rank="",reagents={{39354,1},{43126,3}}},{id=57006,name="Glyph of Animal Bond",ko="Glyph of Animal Bond",skill=380,rank="",reagents={{39354,1},{43126,3}}},{id=57036,name="Glyph of Turn Evil",ko="Glyph of Turn Evil",skill=380,rank="",reagents={{39354,1},{43126,3}}},{id=57198,name="Glyph of Scourge Imprisonment",ko="Glyph of Scourge Imprisonment",skill=380,rank="",reagents={{39354,1},{43126,3}}},{id=57225,name="Glyph of Strangulate",ko="Glyph of Strangulate",skill=380,rank="",reagents={{39354,1},{43126,3}}},{id=57248,name="Glyph of Spiritwalker's Grace",ko="Glyph of Spiritwalker's Grace",skill=380,rank="",reagents={{39354,1},{43126,3}}},{id=62162,name="Glyph of the Master Shapeshifter",ko="Glyph of the Master Shapeshifter",skill=380,rank="",reagents={{39354,1},{43126,3}}},{id=71102,name="Glyph of Eternal Resolve",ko="Glyph of Eternal Resolve",skill=380,rank="",reagents={{39354,1},{43126,3}}},{id=112458,name="Glyph of Targeted Expulsion",ko="Glyph of Targeted Expulsion",skill=385,rank="",reagents={{39354,1},{43126,3}}},{id=124451,name="Glyph of Zen Meditation",ko="Glyph of Zen Meditation",skill=385,rank="",reagents={{39354,1},{43126,3}}},{id=124463,name="Glyph of Fortuitous Spheres",ko="Glyph of Fortuitous Spheres",skill=385,rank="",reagents={{39354,1},{43126,3}}},{id=56944,name="Glyph of Omens",ko="Glyph of Omens",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56946,name="Glyph of Hurricane",ko="Glyph of Hurricane",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56947,name="Glyph of Innervate",ko="Glyph of Innervate",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56949,name="Glyph of Efflorescence",ko="Glyph of Efflorescence",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56950,name="Glyph of the Stag",ko="Glyph of the Stag",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56954,name="Glyph of Regrowth",ko="문양: 재생",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56958,name="Glyph of Skull Bash",ko="Glyph of Skull Bash",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56960,name="Glyph of Stampede",ko="Glyph of Stampede",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56975,name="Glyph of Combustion",ko="Glyph of Combustion",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56983,name="Glyph of Rapid Displacement",ko="Glyph of Rapid Displacement",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56986,name="Glyph of Crittermorph",ko="문양: 동물변이",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56987,name="Glyph of Polymorph",ko="Glyph of Polymorph",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56988,name="Glyph of Icy Veins",ko="Glyph of Icy Veins",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56989,name="Glyph of Spellsteal",ko="Glyph of Spellsteal",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56996,name="Glyph of Liberation",ko="Glyph of Liberation",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56998,name="Glyph of Distracting Shot",ko="Glyph of Distracting Shot",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=56999,name="Glyph of Endless Wrath",ko="Glyph of Endless Wrath",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57010,name="Glyph of Snake Trap",ko="Glyph of Snake Trap",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57011,name="Glyph of Aimed Shot",ko="Glyph of Aimed Shot",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57012,name="Glyph of Mend Pet",ko="Glyph of Mend Pet",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57014,name="Glyph of Solace",ko="Glyph of Solace",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57019,name="Glyph of Focused Shield",ko="Glyph of Focused Shield",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57021,name="Glyph of the Harsh Word",ko="Glyph of the Harsh Word",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57028,name="Glyph of Templar's Verdict",ko="Glyph of Templar's Verdict",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57034,name="Glyph of Blessed Life",ko="Glyph of Blessed Life",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57035,name="Glyph of Light of Dawn",ko="Glyph of Light of Dawn",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57112,name="Glyph of Shadow Walk",ko="Glyph of Shadow Walk",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57115,name="Glyph of Blade Flurry",ko="Glyph of Blade Flurry",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57116,name="Glyph of Sharp Knives",ko="Glyph of Sharp Knives",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57117,name="Glyph of Recuperate",ko="Glyph of Recuperate",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57124,name="Glyph of Detection",ko="Glyph of Detection",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57126,name="Glyph of Hemorrhage",ko="Glyph of Hemorrhage",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57127,name="Glyph of Smoke Bomb",ko="Glyph of Smoke Bomb",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57128,name="Glyph of Cheap Shot",ko="Glyph of Cheap Shot",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57130,name="Glyph of Kick",ko="Glyph of Kick",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57152,name="Glyph of Shield Slam",ko="Glyph of Shield Slam",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57155,name="Glyph of Heavy Repercussions",ko="Glyph of Heavy Repercussions",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57159,name="Glyph of Blitz",ko="Glyph of Blitz",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57160,name="Glyph of Mortal Strike",ko="Glyph of Mortal Strike",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57164,name="Glyph of Resonating Power",ko="Glyph of Resonating Power",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57170,name="Glyph of Victory Rush",ko="Glyph of Victory Rush",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57181,name="Glyph of Circle of Healing",ko="Glyph of Circle of Healing",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57189,name="Glyph of Lightwell",ko="Glyph of Lightwell",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57190,name="Glyph of Mass Dispel",ko="Glyph of Mass Dispel",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57191,name="Glyph of Psychic Horror",ko="Glyph of Psychic Horror",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57193,name="Glyph of Weakened Soul",ko="Glyph of Weakened Soul",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57195,name="Glyph of Spirit of Redemption",ko="Glyph of Spirit of Redemption",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57199,name="Glyph of Mind Blast",ko="Glyph of Mind Blast",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57202,name="Glyph of Prayer of Mending",ko="Glyph of Prayer of Mending",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57207,name="Glyph of Anti-Magic Shell",ko="Glyph of Anti-Magic Shell",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57208,name="Glyph of Unholy Frenzy",ko="Glyph of Unholy Frenzy",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57211,name="Glyph of Chains of Ice",ko="문양: 얼음 결계",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57214,name="Glyph of Death and Decay",ko="Glyph of Death and Decay",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57220,name="Glyph of Enduring Infection",ko="Glyph of Enduring Infection",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57223,name="Glyph of Army of the Dead",ko="Glyph of Army of the Dead",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57232,name="Glyph of Unstable Earth",ko="Glyph of Unstable Earth",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57233,name="Glyph of Chain Lightning",ko="Glyph of Chain Lightning",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57234,name="Glyph of Spirit Walk",ko="Glyph of Spirit Walk",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57235,name="Glyph of Capacitor Totem",ko="Glyph of Capacitor Totem",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57237,name="Glyph of Fire Elemental Totem",ko="Glyph of Fire Elemental Totem",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57243,name="Glyph of Healing Wave",ko="Glyph of Healing Wave",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57247,name="Glyph of Grounding Totem",ko="Glyph of Grounding Totem",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57250,name="Glyph of Chaining",ko="Glyph of Chaining",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57258,name="Glyph of Conflagrate",ko="Glyph of Conflagrate",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57260,name="Glyph of Verdant Spheres",ko="Glyph of Verdant Spheres",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57261,name="Glyph of Nightmares",ko="Glyph of Nightmares",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57263,name="Glyph of Felguard",ko="문양: 지옥수호병",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57264,name="Glyph of Demon Training",ko="Glyph of Demon Training",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57267,name="Glyph of Subtlety",ko="Glyph of Subtlety",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57268,name="Glyph of Curse of the Elements",ko="Glyph of Curse of the Elements",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=57276,name="Glyph of Unstable Affliction",ko="Glyph of Unstable Affliction",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=59559,name="Glyph of Denounce",ko="Glyph of Denounce",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=59560,name="Glyph of Dazing Shield",ko="Glyph of Dazing Shield",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=59561,name="Glyph of Immediate Truth",ko="Glyph of Immediate Truth",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=61677,name="Glyph of Frostfire Bolt",ko="Glyph of Frostfire Bolt",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=94000,name="Glyph of Inferno Blast",ko="Glyph of Inferno Blast",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=95825,name="Glyph of Protector of the Innocent",ko="Glyph of Protector of the Innocent",skill=390,rank="",reagents={{39354,1},{43126,3}}},{id=61117,name="Master's Inscription of the Axe",ko="지배자의 도끼의 새김무늬",skill=395,rank="",reagents={{43127,1}}},{id=61118,name="Master's Inscription of the Crag",ko="지배자의 바위의 새김무늬",skill=395,rank="",reagents={{43127,1}}},{id=61119,name="Master's Inscription of the Pinnacle",ko="지배자의 봉우리의 새김무늬",skill=395,rank="",reagents={{43127,1}}},{id=61120,name="Master's Inscription of the Storm",ko="지배자의 폭풍의 새김무늬",skill=395,rank="",reagents={{43127,1}}},{id=50620,name="Scroll of Stamina VIII",ko="체력의 두루마리 VIII",skill=405,rank="",reagents={{39354,2},{43126,1}}},{id=50611,name="Scroll of Spirit VIII",ko="Scroll of Spirit VIII",skill=410,rank="",reagents={{39354,2},{43126,1}}},{id=50604,name="Scroll of Intellect VIII",ko="지능의 두루마리 VIII",skill=415,rank="",reagents={{39354,2},{43126,1}}},{id=58491,name="Scroll of Strength VIII",ko="힘의 두루마리 VIII",skill=420,rank="",reagents={{39354,2},{43126,1}}},{id=58483,name="Scroll of Agility VIII",ko="민첩성의 두루마리 VIII",skill=425,rank="",reagents={{39354,2},{43126,1}}},{id=59497,name="Iron-bound Tome",ko="무쇠 결속의 고서",skill=425,rank="",reagents={{39354,10},{43127,5},{43102,1}}},{id=59498,name="Faces of Doom",ko="운명의 얼굴",skill=425,rank="",reagents={{39354,10},{43127,5},{43102,1}}},{id=61177,name="Northrend Inscription Research",ko="Northrend Inscription Research",skill=425,rank="",reagents={{39354,5},{43126,3},{43127,1}}},{id=69385,name="Runescroll of Fortitude",ko="인내의 룬두루마리",skill=425,rank="",reagents={{39354,5},{43127,1}}},{id=64246,name="Glyph of Mirrored Blades",ko="Glyph of Mirrored Blades",skill=430,rank="",reagents={{39354,1},{39774,3}}},{id=64247,name="Glyph of Totemic Vigor",ko="Glyph of Totemic Vigor",skill=430,rank="",reagents={{39354,1},{39774,3}}},{id=64248,name="Glyph of Life Tap",ko="Glyph of Life Tap",skill=430,rank="",reagents={{39354,1},{39774,3}}},{id=64249,name="Glyph of Scatter Shot",ko="Glyph of Scatter Shot",skill=430,rank="",reagents={{39354,1},{43116,3}}},{id=64250,name="Glyph of Crimson Banish",ko="문양: 진홍빛 추방",skill=430,rank="",reagents={{39354,1},{43116,3}}},{id=64251,name="Glyph of Inquisition",ko="Glyph of Inquisition",skill=430,rank="",reagents={{39354,1},{43116,3}}},{id=64252,name="Glyph of Shield Wall",ko="Glyph of Shield Wall",skill=430,rank="",reagents={{39354,1},{43116,3}}},{id=64253,name="Glyph of Master's Call",ko="Glyph of Master's Call",skill=430,rank="",reagents={{39354,1},{43118,3}}},{id=64254,name="Glyph of Holy Shock",ko="Glyph of Holy Shock",skill=430,rank="",reagents={{39354,1},{43120,3}}},{id=64256,name="Glyph of Barkskin",ko="Glyph of Barkskin",skill=430,rank="",reagents={{39354,1},{43120,3}}},{id=64257,name="Glyph of Deep Freeze",ko="Glyph of Deep Freeze",skill=430,rank="",reagents={{39354,1},{43120,3}}},{id=64268,name="Glyph of Survival Instincts",ko="Glyph of Survival Instincts",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64270,name="Glyph of Wild Growth",ko="Glyph of Wild Growth",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64271,name="Glyph of Chimera Shot",ko="Glyph of Chimera Shot",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64273,name="Glyph of Tranquilizing Shot",ko="Glyph of Tranquilizing Shot",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64274,name="Glyph of Water Elemental",ko="Glyph of Water Elemental",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64275,name="Glyph of Slow",ko="Glyph of Slow",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64276,name="Glyph of Illusion",ko="Glyph of Illusion",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64277,name="Glyph of Beacon of Light",ko="Glyph of Beacon of Light",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64278,name="Glyph of Hammer of the Righteous",ko="Glyph of Hammer of the Righteous",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64279,name="Glyph of Divine Storm",ko="Glyph of Divine Storm",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64280,name="Glyph of Dispersion",ko="Glyph of Dispersion",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64281,name="Glyph of Leap of Faith",ko="Glyph of Leap of Faith",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64282,name="Glyph of Penance",ko="Glyph of Penance",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64283,name="Glyph of Mind Spike",ko="Glyph of Mind Spike",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64284,name="Glyph of Vendetta",ko="Glyph of Vendetta",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64285,name="Glyph of Killing Spree",ko="Glyph of Killing Spree",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64286,name="Glyph of Stealth",ko="Glyph of Stealth",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64287,name="Glyph of Thunder",ko="Glyph of Thunder",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64288,name="Glyph of Feral Spirit",ko="Glyph of Feral Spirit",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64289,name="Glyph of Riptide",ko="Glyph of Riptide",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64291,name="Glyph of Drain Life",ko="Glyph of Drain Life",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64294,name="Glyph of Ember Tap",ko="Glyph of Ember Tap",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64295,name="Glyph of Whirlwind",ko="Glyph of Whirlwind",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64296,name="Glyph of Death From Above",ko="Glyph of Death From Above",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64297,name="Glyph of Dancing Rune Weapon",ko="Glyph of Dancing Rune Weapon",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64298,name="Glyph of Dark Simulacrum",ko="Glyph of Dark Simulacrum",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64300,name="Glyph of Tranquil Grip",ko="Glyph of Tranquil Grip",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64302,name="Glyph of Spell Reflection",ko="Glyph of Spell Reflection",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64303,name="Glyph of Cloak of Shadows",ko="Glyph of Cloak of Shadows",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=64304,name="Glyph of Aspect of the Cheetah",ko="Glyph of Aspect of the Cheetah",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=64305,name="Glyph of Divine Plea",ko="Glyph of Divine Plea",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=64307,name="Glyph of Stampeding Roar",ko="Glyph of Stampeding Roar",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=64308,name="Glyph of the Alabaster Shield",ko="Glyph of the Alabaster Shield",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=64309,name="Glyph of Focused Mending",ko="Glyph of Focused Mending",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=64310,name="Glyph of Tricks of the Trade",ko="Glyph of Tricks of the Trade",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=64311,name="Glyph of Unending Resolve",ko="Glyph of Unending Resolve",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=64313,name="Glyph of Might of Ursoc",ko="Glyph of Might of Ursoc",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=64314,name="Glyph of Mirror Image",ko="Glyph of Mirror Image",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=64315,name="Glyph of Deadly Momentum",ko="Glyph of Deadly Momentum",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=64316,name="Glyph of Hex",ko="Glyph of Hex",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=64317,name="Glyph of Demonic Circle",ko="Glyph of Demonic Circle",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=64318,name="Glyph of Demon Hunting",ko="Glyph of Demon Hunting",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=94711,name="Glyph of Vanish",ko="Glyph of Vanish",skill=430,rank="",reagents={{39354,1},{43124,3}}},{id=98398,name="Glyph of Armors",ko="Glyph of Armors",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=101057,name="Glyph of Lightning Shield",ko="Glyph of Lightning Shield",skill=430,rank="",reagents={{39354,1},{43126,3}}},{id=86004,name="Blackfallow Ink",ko="흑갈색 잉크",skill=440,rank="",reagents={{61979,2}}},{id=124452,name="Glyph of Renewing Mists",ko="Glyph of Renewing Mists",skill=445,rank="",reagents={{39354,1},{43126,3}}},{id=126801,name="Glyph of Fetch",ko="Glyph of Fetch",skill=445,rank="",reagents={{39354,1},{43116,3}}},{id=59504,name="Darkmoon Card of the North",ko="극지의 다크문 카드",skill=450,rank="",reagents={{39354,1},{43127,6},{35625,1}}},{id=89368,name="Scroll of Intellect IX",ko="지능의 두루마리 IX",skill=450,rank="",reagents={{39354,2},{61978,1}}},{id=124453,name="Glyph of Spinning Crane Kick",ko="Glyph of Spinning Crane Kick",skill=450,rank="",reagents={{39354,1},{43126,3}}},{id=89373,name="Scroll of Protection IX",ko="보호의 두루마리 IX",skill=455,rank="",reagents={{39354,2},{61978,1}}},{id=124442,name="Glyph of Aspect of the Beast",ko="Glyph of Aspect of the Beast",skill=455,rank="",reagents={{39354,1},{43126,3}}},{id=86609,name="Mysterious Fortune Card",ko="수수께끼의 행운 카드",skill=460,rank="",reagents={{39354,1},{61978,1}}},{id=89371,name="Scroll of Spirit IX",ko="Scroll of Spirit IX",skill=460,rank="",reagents={{39354,2},{61978,1}}},{id=124459,name="Glyph of Mind Flay",ko="Glyph of Mind Flay",skill=460,rank="",reagents={{39354,1},{43120,3}}},{id=89372,name="Scroll of Stamina IX",ko="체력의 두루마리 IX",skill=465,rank="",reagents={{39354,2},{61978,1}}},{id=124445,name="Glyph of Fists of Fury",ko="Glyph of Fists of Fury",skill=465,rank="",reagents={{39354,1},{43126,3}}},{id=86644,name="Origami Slime",ko="수액 종이접기",skill=470,rank="",reagents={{39354,3}}},{id=89369,name="Scroll of Strength IX",ko="힘의 두루마리 IX",skill=470,rank="",reagents={{39354,2},{61978,1}}},{id=89815,name="Glyph of Colossus Smash",ko="Glyph of Colossus Smash",skill=470,rank="",reagents={{39354,1},{61978,3}}},{id=124455,name="Glyph of Surging Mist",ko="Glyph of Surging Mist",skill=470,rank="",reagents={{39354,1},{43126,3}}},{id=89370,name="Scroll of Agility IX",ko="민첩성의 두루마리 IX",skill=475,rank="",reagents={{39354,2},{61978,1}}},{id=92027,name="Dust of Disappearance",ko="Dust of Disappearance",skill=475,rank="",reagents={{61978,1}}},{id=124456,name="Glyph of Touch of Death",ko="Glyph of Touch of Death",skill=475,rank="",reagents={{39354,1},{43126,3}}},{id=86005,name="Inferno Ink",ko="지옥불 잉크",skill=480,rank="",reagents={{61980,2}}},{id=86645,name="Origami Rock",ko="돌 종이접기",skill=480,rank="",reagents={{39354,3}}},{id=86616,name="Book of Blood",ko="피의 책",skill=485,rank="",reagents={{39354,10},{61981,3},{52329,6}}},{id=86640,name="Lord Rottington's Pressed Wisp Book",ko="로팅턴 경의 압착된 위습 책",skill=485,rank="",reagents={{39354,10},{52329,20}}},{id=86375,name="Swiftsteel Inscription",ko="신속의 강철 새김무늬",skill=490,rank="",reagents={{61978,4}}},{id=86401,name="Lionsmane Inscription",ko="사자갈기 새김무늬",skill=490,rank="",reagents={{61978,4}}},{id=86402,name="Inscription of the Earth Prince",ko="대지 왕자의 새김무늬",skill=490,rank="",reagents={{61978,4}}},{id=86403,name="Felfire Inscription",ko="지옥불 새김무늬",skill=490,rank="",reagents={{61978,4}}},{id=86646,name="Origami Beetle",ko="딱정벌레 종이접기",skill=490,rank="",reagents={{39354,3}}},{id=112462,name="Glyph of Crackling Tiger Lightning",ko="문양: 짜릿한 호랑이 번개",skill=490,rank="",reagents={{39354,1},{43126,3}}},{id=112469,name="Glyph of Fighting Pose",ko="문양: 전투 자세",skill=495,rank="",reagents={{39354,1},{43126,3}}},{id=86648,name="Key to the Planes",ko="차원의 열쇠",skill=500,rank="",reagents={{39354,10},{61981,2},{52326,2},{52328,2},{52327,2}}},{id=112463,name="Glyph of Flying Serpent Kick",ko="Glyph of Flying Serpent Kick",skill=500,rank="",reagents={{39354,1},{43126,3}}},{id=85785,name="Runescroll of Fortitude II",ko="인내의 룬두루마리 II",skill=505,rank="",reagents={{39354,5},{61981,5}}},{id=86649,name="Runed Staff",ko="룬새김 지팡이",skill=515,rank="",reagents={{79740,1},{61981,8},{52329,24},{52325,6},{62323,1}}},{id=86641,name="Dungeoneering Guide",ko="던전공학 안내서",skill=520,rank="",reagents={{39354,10},{61981,8},{52329,24},{52326,6}}},{id=86642,name="Divine Companion",ko="성스러운 지침서",skill=520,rank="",reagents={{39354,10},{61981,8},{52329,24},{52328,6}}},{id=86643,name="Battle Tome",ko="전투 마법서",skill=520,rank="",reagents={{39354,10},{61981,8},{52329,24},{52325,6}}},{id=86615,name="Darkmoon Card of Destruction",ko="파괴의 다크문 카드",skill=525,rank="",reagents={{39354,1},{61981,10},{52329,30}}},{id=86652,name="Rosethorn Staff",ko="장미 가시 지팡이",skill=525,rank="",reagents={{79740,1},{61981,12},{52329,36},{52326,12},{67319,1}}},{id=86653,name="Silver Inlaid Staff",ko="은세공 지팡이",skill=525,rank="",reagents={{79740,1},{61981,12},{52329,36},{52328,12},{67335,1}}},{id=86654,name="Forged Documents",ko="위조한 서류",skill=525,rank="",reagents={{39354,1},{61978,1}}},{id=89244,name="Forged Documents",ko="위조한 서류",skill=525,rank="",reagents={{39354,1},{61978,1}}},{id=111645,name="Ink of Dreams",ko="꿈의 잉크",skill=535,rank="",reagents={{79251,2}}},{id=111646,name="Starlight Ink",ko="별빛 잉크",skill=535,rank="",reagents={{79253,2}}},{id=112883,name="Tome of the Clear Mind",ko="맑은 정신의 마법서",skill=540,rank="",reagents={{39354,1},{79254,1}}},{id=127016,name="Tiger Fang Inscription",ko="호랑이 송곳니 새김무늬",skill=550,rank="",reagents={{39354,1},{79254,3}}},{id=127017,name="Tiger Claw Inscription",ko="호랑이 발톱 새김무늬",skill=550,rank="",reagents={{39354,1},{79254,3}}},{id=127018,name="Crane Wing Inscription",ko="학날개 새김무늬",skill=550,rank="",reagents={{39354,1},{79254,3}}},{id=127019,name="Ox Horn Inscription",ko="소뿔 새김무늬",skill=550,rank="",reagents={{39354,1},{79254,3}}},{id=111908,name="Inscribed Fan",ko="문자가 새겨진 부채",skill=570,rank="",reagents={{39354,1},{79254,5},{76061,1}}},{id=111917,name="Rain Poppy Staff",ko="빗방울 백일홍 지팡이",skill=570,rank="",reagents={{79740,1},{79254,8},{76061,2},{72237,3}}},{id=111920,name="Ghost Iron Staff",ko="유령무쇠 지팡이",skill=570,rank="",reagents={{79740,1},{79254,8},{76061,2},{72096,3}}},{id=57037,name="Glyph of Focused Wrath",ko="Glyph of Focused Wrath",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=112264,name="Glyph of the Falling Avenger",ko="Glyph of the Falling Avenger",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=112265,name="Glyph of Righteous Retreat",ko="Glyph of Righteous Retreat",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=112266,name="Glyph of Bladed Judgment",ko="Glyph of Bladed Judgment",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=112429,name="Glyph of Crow Feast",ko="Glyph of Crow Feast",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=112430,name="Glyph of Burning Anger",ko="문양: 불타는 분노",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=112460,name="Glyph of Zen Flight",ko="Glyph of Zen Flight",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=112461,name="Glyph of Water Roll",ko="Glyph of Water Roll",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=112464,name="Glyph of Honor",ko="문양: 예",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=112465,name="Glyph of Jab",ko="Glyph of Jab",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=112466,name="Glyph of Rising Tiger Kick",ko="문양: 호랑이차기",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=112468,name="Glyph of Spirit Roll",ko="Glyph of Spirit Roll",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=119481,name="Glyph of the Battle Healer",ko="Glyph of the Battle Healer",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=122015,name="Glyph of Incite",ko="Glyph of Incite",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=122030,name="Glyph of Mass Exorcism",ko="Glyph of Mass Exorcism",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=123781,name="Glyph of the Blazing Trail",ko="문양: 불길의 흔적",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=124443,name="Glyph of Black Ice",ko="Glyph of Black Ice",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=124444,name="Glyph of Breath of Fire",ko="Glyph of Breath of Fire",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=124446,name="Glyph of Clash",ko="Glyph of Clash",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=124447,name="Glyph of Enduring Healing Sphere",ko="Glyph of Enduring Healing Sphere",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=124448,name="Glyph of Rapid Rolling",ko="Glyph of Rapid Rolling",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=124449,name="Glyph of Guard",ko="Glyph of Guard",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=124450,name="Glyph of Mana Tea",ko="Glyph of Mana Tea",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=124454,name="Glyph of Spinning Fire Blossom",ko="Glyph of Spinning Fire Blossom",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=124457,name="Glyph of Transcendence",ko="Glyph of Transcendence",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=124460,name="Glyph of Vampiric Embrace",ko="Glyph of Vampiric Embrace",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=124461,name="Glyph of Shadow Word: Death",ko="Glyph of Shadow Word: Death",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=124466,name="Glyph of the Heavens",ko="문양: 천상 거닐기",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=126153,name="Glyph of Confession",ko="Glyph of Confession",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=126687,name="Glyph of Holy Resurrection",ko="Glyph of Holy Resurrection",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=126696,name="Glyph of the Val'kyr",ko="문양: 발키르",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=126701,name="Glyph of Direction",ko="Glyph of Direction",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=126704,name="Glyph of Marking",ko="Glyph of Marking",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=126800,name="Glyph of Shadowy Friends",ko="문양: 어둠의 동료",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=131152,name="Glyph of the Cheetah",ko="문양: 치타",skill=595,rank="",reagents={{39354,1},{43118,3}}},{id=132167,name="Glyph of Blackout Kick",ko="Glyph of Blackout Kick",skill=595,rank="",reagents={{39354,1},{43126,3}}},{id=135535,name="Glyph of Supernova",ko="Glyph of Supernova",skill=595,rank="",reagents={{39354,1},{79254,3}}},{id=135561,name="Glyph of Gateway Attunement",ko="Glyph of Gateway Attunement",skill=595,rank="",reagents={{39354,1},{43116,3}}},{id=146638,name="Crafted Malevolent Gladiator's Medallion of Tenacity",ko="제작된 극악무도한 검투사의 불굴 메달",skill=595,rank="",reagents={}},{id=148266,name="Glyph of the Skeleton",ko="문양: 해골",skill=595,rank="",reagents={}},{id=148270,name="Glyph of the Unbound Elemental",ko="문양: 속박 풀린 정령",skill=595,rank="",reagents={}},{id=148271,name="Glyph of Evaporation",ko="문양: 증발",skill=595,rank="",reagents={}},{id=148274,name="Glyph of Pillar of Light",ko="문양: 빛의 기둥",skill=595,rank="",reagents={}},{id=148275,name="Glyph of Angels",ko="문양: 천사",skill=595,rank="",reagents={}},{id=148276,name="Glyph of the Sha",ko="문양: 샤",skill=595,rank="",reagents={}},{id=148278,name="Glyph of Inspired Hymns",ko="문양: 격려의 찬가",skill=595,rank="",reagents={}},{id=148281,name="Glyph of Spirit Raptors",ko="문양: 랩터 정령",skill=595,rank="",reagents={}},{id=148282,name="Glyph of Lingering Ancestors",ko="문양: 머무는 고대의 영혼",skill=595,rank="",reagents={}},{id=148292,name="Glyph of the Weaponmaster",ko="문양: 무기의 달인",skill=595,rank="",reagents={}},{id=111909,name="Inscribed Jade Fan",ko="문자가 새겨진 비취빛 부채",skill=600,rank="",reagents={{79333,1},{79255,3},{79731,5}}},{id=111910,name="Inscribed Red Fan",ko="문자가 새겨진 붉은색 부채",skill=600,rank="",reagents={{79333,1},{79255,3},{79731,5}}},{id=111918,name="Inscribed Crane Staff",ko="문자가 새겨진 학의 지팡이",skill=600,rank="",reagents={{79339,1},{79255,20},{79731,20},{76061,5}}},{id=111919,name="Inscribed Serpent Staff",ko="문자가 새겨진 용의 지팡이",skill=600,rank="",reagents={{79339,1},{79255,20},{79731,20},{76061,5}}},{id=111921,name="Inscribed Tiger Staff",ko="문자가 새겨진 호랑이의 지팡이",skill=600,rank="",reagents={{79342,1},{79255,20},{79731,20},{76061,5}}},{id=112045,name="Runescroll of Fortitude III",ko="인내의 룬두루마리 III",skill=600,rank="",reagents={{39354,5},{79254,10}}},{id=126994,name="Greater Ox Horn Inscription",ko="상급 소뿔 새김무늬",skill=600,rank="",reagents={{39354,1},{79255,3}}},{id=126995,name="Greater Crane Wing Inscription",ko="상급 학날개 새김무늬",skill=600,rank="",reagents={{39354,1},{79255,3}}},{id=126996,name="Greater Tiger Claw Inscription",ko="상급 호랑이 발톱 새김무늬",skill=600,rank="",reagents={{39354,1},{79255,3}}},{id=126997,name="Greater Tiger Fang Inscription",ko="상급 호랑이 송곳니 새김무늬",skill=600,rank="",reagents={{39354,1},{79255,3}}},{id=127020,name="Secret Tiger Fang Inscription",ko="비밀 호랑이 송곳니 새김무늬",skill=600,rank="",reagents={{39354,1},{79254,3}}},{id=127021,name="Secret Tiger Claw Inscription",ko="비밀 호랑이 발톱 새김무늬",skill=600,rank="",reagents={{39354,1},{79254,3}}},{id=127023,name="Secret Crane Wing Inscription",ko="비밀 학날개 새김무늬",skill=600,rank="",reagents={{39354,1},{79254,3}}},{id=127024,name="Secret Ox Horn Inscription",ko="비밀 소뿔 새김무늬",skill=600,rank="",reagents={{39354,1},{79254,3}}},{id=127378,name="Commissioned Painting",ko="주문받은 그림",skill=600,rank="",reagents={{87812,1},{39354,10},{76061,5},{79255,5}}},{id=127391,name="Engraved Jade Disk",ko="글이 새겨진 비취 원반",skill=600,rank="",reagents={{87815,1},{76061,4},{79255,10}}},{id=127475,name="Incarnadine Ink",ko="진홍빛 잉크",skill=600,rank="",reagents={{87828,2},{76061,1},{79255,1}}},{id=127481,name="Inscribed Monument",ko="글이 새겨진 기념석",skill=600,rank="",reagents={{88807,1},{76061,6},{79255,1}}},{id=128922,name="Portrait of Madam Goya",ko="마님 고야의 초상화",skill=600,rank="",reagents={{88808,1},{76061,5},{79255,6}}},{id=111830,name="Darkmoon Card of Mists",ko="안개의 다크문 카드",skill=605,rank="",reagents={{39354,1},{79255,10},{79731,1}}},{id=112996,name="Scroll of Wisdom",ko="지혜의 두루마리",skill=605,rank="",reagents={{39354,1},{79254,3}}},{id=126988,name="Origami Crane",ko="학 종이접기",skill=605,rank="",reagents={{39354,1},{79254,4}}},{id=126989,name="Origami Frog",ko="개구리 종이접기",skill=605,rank="",reagents={{39354,1},{79254,4}}},{id=127007,name="Yu'lon Kite",ko="위론 연",skill=605,rank="",reagents={{39354,1},{79254,4}}},{id=127009,name="Chi-ji Kite",ko="츠지 연",skill=605,rank="",reagents={{39354,1},{79254,4}}},{id=130407,name="Mystery of the Mists",ko="안개의 신비",skill=605,rank="",reagents={{39354,1},{79255,10},{76061,10}}}}},{id=356,name="Fishing",ko="낚시",icon="INTERFACE\\ICONS\\TRADE_FISHING",tiers={{id=7620,step=1,cap=75,level=1},{id=7731,step=2,cap=150,level=1},{id=7732,step=3,cap=225,level=1},{id=18248,step=4,cap=300,level=1},{id=33095,step=5,cap=375,level=1},{id=51294,step=6,cap=450,level=1},{id=88868,step=7,cap=525,level=1},{id=110410,step=8,cap=600,level=1}},recipes={{id=7738,name="Fishing Poles",ko="낚싯대",skill=1,rank="",reagents={}},{id=43308,name="Find Fish",ko="물고기 찾기",skill=1,rank="",reagents={}},{id=131474,name="Fishing",ko="낚시",skill=1,rank="",reagents={}},{id=131476,name="Fishing",ko="낚시",skill=1,rank="",reagents={}},{id=131490,name="Fishing",ko="낚시",skill=1,rank="",reagents={}}}},{id=794,name="Archaeology",ko="고고학",icon="INTERFACE\\ICONS\\TRADE_ARCHAEOLOGY",tiers={{id=78670,step=1,cap=75,level=0},{id=88961,step=2,cap=150,level=0},{id=89718,step=3,cap=225,level=0},{id=89719,step=4,cap=300,level=0},{id=89720,step=5,cap=375,level=0},{id=89721,step=6,cap=450,level=0},{id=89722,step=7,cap=525,level=0},{id=110393,step=8,cap=600,level=0}},recipes={{id=74268,name="Track Archaeology Chests",ko="고고학 궤짝 추적",skill=1,rank="",reagents={}},{id=80451,name="Survey",ko="조사",skill=1,rank="",reagents={}},{id=92806,name="Survey Mastery",ko="조사 숙련",skill=1,rank="",reagents={}},{id=92807,name="Survey Mastery",ko="조사 숙련",skill=1,rank="",reagents={}},{id=92808,name="Survey Mastery",ko="조사 숙련",skill=1,rank="",reagents={}},{id=92809,name="Survey Mastery",ko="조사 숙련",skill=1,rank="",reagents={}},{id=92810,name="Survey Mastery",ko="조사 숙련",skill=1,rank="",reagents={}},{id=92811,name="Survey Mastery",ko="조사 숙련",skill=1,rank="",reagents={}},{id=92812,name="Survey Mastery",ko="조사 숙련",skill=1,rank="",reagents={}},{id=86857,name="Pewter Drinking Cup",ko="땜납 잔",skill=525,rank="",reagents={}},{id=86864,name="Ceramic Funeral Urn",ko="도자기 유골단지",skill=525,rank="",reagents={}},{id=86865,name="Worn Hunting Knife",ko="낡은 사냥용 손칼",skill=525,rank="",reagents={}},{id=86866,name="Bone Gaming Dice",ko="놀이용 뼈 주사위",skill=525,rank="",reagents={}},{id=88180,name="Stone Gryphon",ko="돌 그리핀",skill=525,rank="",reagents={}},{id=88181,name="Silver Neck Torc",ko="은 목걸이",skill=525,rank="",reagents={}},{id=88262,name="Zandalari Voodoo Doll",ko="잔달라 부두 인형",skill=525,rank="",reagents={}},{id=88907,name="Fetish of Hir'eek",ko="히르이크의 우상",skill=525,rank="",reagents={}},{id=88908,name="Lizard Foot Charm",ko="도마뱀 발 부적",skill=525,rank="",reagents={}},{id=88909,name="Wooden Whistle",ko="나무 호루라기",skill=525,rank="",reagents={}},{id=88910,name="Belt Buckle with Anvilmar Crest",ko="앤빌마 문장이 달린 허리띠 죔쇠",skill=525,rank="",reagents={}},{id=88929,name="Black Trilobite",ko="검은 삼엽충",skill=525,rank="",reagents={}},{id=88930,name="Beautiful Preserved Fern",ko="아름답게 보존된 고사리",skill=525,rank="",reagents={}},{id=89009,name="Highborne Pyxis",ko="명가 보석함",skill=525,rank="",reagents={}},{id=89012,name="Inlaid Ivory Comb",ko="세공된 상아 빗",skill=525,rank="",reagents={}},{id=89014,name="Scandalous Silk Nightgown",ko="불미스러운 비단 잠옷",skill=525,rank="",reagents={}},{id=89693,name="Fossilized Hatchling",ko="새끼 화석 랩터",skill=525,rank="",reagents={}},{id=89696,name="Cloak Clasp with Antlers",ko="사슴뿔 달린 망토걸이",skill=525,rank="",reagents={}},{id=89701,name="Jade Asp with Ruby Eyes",ko="루비 눈 박힌 비취 독사",skill=525,rank="",reagents={}},{id=89711,name="Feathered Gold Earring",ko="깃털 달린 금귀걸이",skill=525,rank="",reagents={}},{id=89717,name="Moltenfist's Jeweled Goblet",ko="몰튼피스트의 보석박힌 술잔",skill=525,rank="",reagents={}},{id=89890,name="Eerie Smolderthorn Idol",ko="으스스한 가시불꽃 우상",skill=525,rank="",reagents={}},{id=89891,name="Cinnabar Bijou",ko="진사 장신구",skill=525,rank="",reagents={}},{id=89893,name="Coin from Eldre'Thalas",ko="엘드레탈라스 동전",skill=525,rank="",reagents={}},{id=89894,name="Shattered Glaive",ko="부서진 넓은날창",skill=525,rank="",reagents={}},{id=89895,name="Twisted Ammonite Shell",ko="뒤틀린 국석 껍질",skill=525,rank="",reagents={}},{id=89896,name="Green Dragon Ring",ko="녹색용 반지",skill=525,rank="",reagents={}},{id=90410,name="Notched Sword of Tunadil the Redeemer",ko="구원자 투나딜의 새김검",skill=525,rank="",reagents={}},{id=90411,name="Bodacious Door Knocker",ko="과감한 문고리",skill=525,rank="",reagents={}},{id=90412,name="Boot Heel with Scrollwork",ko="소용돌이 장식 신발굽",skill=525,rank="",reagents={}},{id=90413,name="Golden Chamber Pot",ko="황금 요강",skill=525,rank="",reagents={}},{id=90415,name="Winged Helm of Corehammer",ko="코어해머의 날개 투구",skill=525,rank="",reagents={}},{id=90419,name="Ironstar's Petrified Shield",ko="아이언스타의 석화 방패",skill=525,rank="",reagents={}},{id=90420,name="Skull-Shaped Planter",ko="해골모양 화분",skill=525,rank="",reagents={}},{id=90421,name="Bracelet of Jade and Coins",ko="비취 장식 팔찌",skill=525,rank="",reagents={}},{id=90423,name="Gahz'rilla Figurine",ko="가즈릴라 조각상",skill=525,rank="",reagents={}},{id=90429,name="Atal'ai Scepter",ko="아탈라이 홀",skill=525,rank="",reagents={}},{id=90432,name="Devilsaur Tooth",ko="데빌사우루스 이빨",skill=525,rank="",reagents={}},{id=90433,name="Insect in Amber",ko="벌레 박힌 호박석",skill=525,rank="",reagents={}},{id=90451,name="Kaldorei Amphora",ko="칼도레이 항아리",skill=525,rank="",reagents={}},{id=90452,name="Ancient Shark Jaws",ko="고대 상어 턱뼈",skill=525,rank="",reagents={}},{id=90453,name="Hairpin of Silver and Malachite",ko="은과 공작석 머리핀",skill=525,rank="",reagents={}},{id=90458,name="Delicate Music Box",ko="정밀한 음악 상자",skill=525,rank="",reagents={}},{id=90464,name="Highborne Soul Mirror",ko="명가의 영혼 거울",skill=525,rank="",reagents={}},{id=90493,name="Druid and Priest Statue Set",ko="드루이드와 사제 조각상",skill=525,rank="",reagents={}},{id=90504,name="Dented Shield of Horuz Killcrow",ko="호루즈 킬크로우의 긁힌 방패",skill=525,rank="",reagents={}},{id=90506,name="Scorched Staff of Shadow Priest Anund",ko="어둠 사제 아눈드의 그을린 지팡이",skill=525,rank="",reagents={}},{id=90509,name="Scepter of Charlga Razorflank",ko="서슬깃 차를가의 홀",skill=525,rank="",reagents={}},{id=90518,name="Mithril Chain of Angerforge",ko="앵거포지의 미스릴 목걸이",skill=525,rank="",reagents={}},{id=90519,name="Skull Staff of Shadowforge",ko="섀도포지의 해골 지팡이",skill=525,rank="",reagents={}},{id=90521,name="Clockwork Gnome",ko="노움 태엽돌이",skill=525,rank="",reagents={}},{id=90553,name="Chalice of the Mountain Kings",ko="산왕의 성배",skill=525,rank="",reagents={}},{id=90558,name="Tooth with Gold Filling",ko="금 씌운 이빨",skill=525,rank="",reagents={}},{id=90581,name="Drakkari Sacrificial Knife",ko="드라카리 제물용 손칼",skill=525,rank="",reagents={}},{id=90608,name="Zin'rokh, Destroyer of Worlds",ko="진로크 - 세상의 파괴자",skill=525,rank="",reagents={}},{id=90609,name="String of Small Pink Pearls",ko="작은 분홍 진주 목띠",skill=525,rank="",reagents={}},{id=90610,name="Chest of Tiny Glass Animals",ko="소형 유리 동물이 담긴 상자",skill=525,rank="",reagents={}},{id=90611,name="Cracked Crystal Vial",ko="금이 간 수정 약병",skill=525,rank="",reagents={}},{id=90612,name="Scepter of Xavius",ko="자비우스의 홀",skill=525,rank="",reagents={}},{id=90614,name="Kaldorei Wind Chimes",ko="칼도레이 풍경",skill=525,rank="",reagents={}},{id=90616,name="Queen Azshara's Dressing Gown",ko="아즈샤라 여왕의 화장복",skill=525,rank="",reagents={}},{id=90617,name="Feathered Raptor Arm",ko="깃털 달린 랩터 팔",skill=525,rank="",reagents={}},{id=90618,name="Vicious Ancient Fish",ko="흉포한 고대 물고기",skill=525,rank="",reagents={}},{id=90619,name="Fossilized Raptor",ko="화석 랩터",skill=525,rank="",reagents={}},{id=90622,name="Tiny Bronze Scorpion",ko="소형 청동 전갈",skill=525,rank="",reagents={}},{id=90720,name="Maul of Stone Guard Mur'og",ko="투사 멀오그의 쇠망치",skill=525,rank="",reagents={}},{id=90728,name="Gray Candle Stub",ko="회색 양초 토막",skill=525,rank="",reagents={}},{id=90730,name="Rusted Steak Knife",ko="녹슨 스테이크 칼",skill=525,rank="",reagents={}},{id=90732,name="Scepter of Nekros Skullcrusher",ko="네크로스 스컬크러셔의 홀",skill=525,rank="",reagents={}},{id=90734,name="Fierce Wolf Figurine",ko="섬뜩한 늑대 입상",skill=525,rank="",reagents={}},{id=90831,name="Fiendish Whip",ko="기괴한 채찍",skill=525,rank="",reagents={}},{id=90832,name="Tile of Glazed Clay",ko="유약 기와",skill=525,rank="",reagents={}},{id=90833,name="Skull Drinking Cup",ko="해골 잔",skill=525,rank="",reagents={}},{id=90843,name="Headdress of the First Shaman",ko="최초 주술사의 머리장식",skill=525,rank="",reagents={}},{id=90853,name="Anklet with Golden Bells",ko="황금 종 발찌",skill=525,rank="",reagents={}},{id=90860,name="Carved Harp of Exotic Wood",ko="진귀한 나무로 조각한 하프",skill=525,rank="",reagents={}},{id=90861,name="Strange Silver Paperweight",ko="이상한 은 문진",skill=525,rank="",reagents={}},{id=90864,name="Scepter of the Nathrezim",ko="나스레짐의 홀",skill=525,rank="",reagents={}},{id=90968,name="Baroque Sword Scabbard",ko="바로크식 칼집",skill=525,rank="",reagents={}},{id=90974,name="Fine Crystal Candelabra",ko="고급 수정 가지촛대",skill=525,rank="",reagents={}},{id=90975,name="Dignified Portrait",ko="위엄 깃든 초상화",skill=525,rank="",reagents={}},{id=90983,name="Arrival of the Naaru",ko="나루의 도착",skill=525,rank="",reagents={}},{id=90984,name="The Last Relic of Argus",ko="마지막 아르거스 유물",skill=525,rank="",reagents={}},{id=90987,name="Plated Elekk Goad",ko="도금된 엘레크 몰이막대",skill=525,rank="",reagents={}},{id=90988,name="Intricate Treasure Chest Key",ko="복잡한 보물 상자 열쇠",skill=525,rank="",reagents={}},{id=90997,name="Nifflevar Bearded Axe",ko="니플바르 미늘 도끼",skill=525,rank="",reagents={}},{id=91008,name="Scramseax",ko="예검",skill=525,rank="",reagents={}},{id=91012,name="Flint Striker",ko="부싯돌",skill=525,rank="",reagents={}},{id=91014,name="Fanged Cloak Pin",ko="송곳니 망토 핀",skill=525,rank="",reagents={}},{id=91084,name="Thorned Necklace",ko="가시 목걸이",skill=525,rank="",reagents={}},{id=91089,name="Proto-Drake Skeleton",ko="원시비룡 뼈",skill=525,rank="",reagents={}},{id=91132,name="Imprint of a Kraken Tentacle",ko="크라켄 촉수 탁본",skill=525,rank="",reagents={}},{id=91133,name="Spidery Sundial",ko="거미 해시계",skill=525,rank="",reagents={}},{id=91170,name="Scepter of Nezar'Azret",ko="네자르아즈렛의 홀",skill=525,rank="",reagents={}},{id=91188,name="Infested Ruby Ring",ko="들끓는 루비 반지",skill=525,rank="",reagents={}},{id=91191,name="Gruesome Heart Box",ko="섬뜩한 심장 상자",skill=525,rank="",reagents={}},{id=91197,name="Six-Clawed Cornice",ko="여섯 발톱 돌림띠",skill=525,rank="",reagents={}},{id=91209,name="Ewer of Jormungar Blood",ko="요르문가르 피 단지",skill=525,rank="",reagents={}},{id=91211,name="Vizier's Scrawled Streamer",ko="고위관료가 휘갈겨 쓴 띠",skill=525,rank="",reagents={}},{id=91214,name="Blessing of the Old God",ko="고대 신의 축복",skill=525,rank="",reagents={}},{id=91215,name="Puzzle Box of Yogg-Saron",ko="요그사론의 수수께끼 상자",skill=525,rank="",reagents={}},{id=91219,name="Silver Kris of Korl",ko="코를의 은크리스",skill=525,rank="",reagents={}},{id=91221,name="Warmaul of Burningeye",ko="버닝아이의 전쟁망치",skill=525,rank="",reagents={}},{id=91223,name="Spiked Gauntlets of Anvilrage",ko="앤빌레이지의 가시 건틀릿",skill=525,rank="",reagents={}},{id=91224,name="Word of Empress Zoe",ko="여제 조이의 전언",skill=525,rank="",reagents={}},{id=91225,name="Scepter of Bronzebeard",ko="브론즈비어드의 홀",skill=525,rank="",reagents={}},{id=91226,name="The Innkeeper's Daughter",ko="여관주인의 딸",skill=525,rank="",reagents={}},{id=91227,name="Staff of Sorcerer-Thane Thaurissan",ko="마술사 영주 타우릿산의 지팡이",skill=525,rank="",reagents={}},{id=91757,name="Tyrande's Favorite Doll",ko="티란데가 아끼던 인형",skill=525,rank="",reagents={}},{id=91761,name="Bones of Transformation",ko="변신의 뼈",skill=525,rank="",reagents={}},{id=91762,name="Carcanet of the Hundred Magi",ko="마도사 백 인의 목걸이",skill=525,rank="",reagents={}},{id=91766,name="Silver Scroll Case",ko="은 두루마리 함",skill=525,rank="",reagents={}},{id=91769,name="Umbra Crescent",ko="초승달 본그림자",skill=525,rank="",reagents={}},{id=91773,name="Wisp Amulet",ko="위습 아뮬렛",skill=525,rank="",reagents={}},{id=91775,name="Castle of Sand",ko="모래성",skill=525,rank="",reagents={}},{id=91779,name="Cat Statue with Emerald Eyes",ko="에메랄드 눈이 달린 고양이 조각상",skill=525,rank="",reagents={}},{id=91780,name="Soapstone Scarab Necklace",ko="비누돌 스카라베 목걸이",skill=525,rank="",reagents={}},{id=91782,name="Tiny Oasis Mosaic",ko="아주 작은 오아시스 모자이크",skill=525,rank="",reagents={}},{id=91785,name="Engraved Scimitar Hilt",ko="글이 새겨진 시미터 칼자루",skill=525,rank="",reagents={}},{id=91790,name="Canopic Jar",ko="유골 단지",skill=525,rank="",reagents={}},{id=91792,name="Sketch of a Desert Palace",ko="사막 궁전의 밑그림",skill=525,rank="",reagents={}},{id=91793,name="Pipe of Franclorn Forgewright",ko="프랑클론 포지라이트의 담뱃대",skill=525,rank="",reagents={}},{id=92137,name="Crawling Claw",ko="기어가는 손",skill=525,rank="",reagents={}},{id=92139,name="Staff of Ammunae",ko="아뮤내의 지팡이",skill=525,rank="",reagents={}},{id=92145,name="Pendant of the Scarab Storm",ko="딱정벌레 폭풍 펜던트",skill=525,rank="",reagents={}},{id=92148,name="Scepter of Azj'Aqir",ko="아즈아퀴르의 홀",skill=525,rank="",reagents={}},{id=92163,name="Scimitar of the Sirocco",ko="열풍의 시미터",skill=525,rank="",reagents={}},{id=92168,name="Ring of the Boy Emperor",ko="소년 황제의 반지",skill=525,rank="",reagents={}},{id=93440,name="Dwarven Baby Socks",ko="드워프 아기 양말",skill=525,rank="",reagents={}},{id=93441,name="Necklace with Elune Pendant",ko="엘룬 그림이 달린 목걸이",skill=525,rank="",reagents={}},{id=93442,name="Shard of Petrified Wood",ko="석화된 나무 조각",skill=525,rank="",reagents={}},{id=93443,name="Strange Velvet Worm",ko="이상하게 보들보들한 벌레",skill=525,rank="",reagents={}},{id=93444,name="Fine Bloodscalp Dinnerware",ko="고급 붉은머리 식기",skill=525,rank="",reagents={}},{id=98533,name="Extinct Turtle Shell",ko="멸종된 거북 등딱지",skill=525,rank="",reagents={}},{id=98556,name="Haunted War Drum",ko="귀신 들린 전쟁 북",skill=525,rank="",reagents={}},{id=98560,name="Ancient Amber",ko="고대 호박석",skill=525,rank="",reagents={}},{id=98569,name="Vrykyl Drinking Horn",ko="브리쿨 뿔잔",skill=525,rank="",reagents={}},{id=98582,name="Pterrordax Hatchling",ko="새끼 테러닥스",skill=525,rank="",reagents={}},{id=98588,name="Voodoo Figurine",ko="부두교 조각상",skill=525,rank="",reagents={}},{id=73979,name="Searching for Artifacts",ko="유물 수색",skill=5000,rank="",reagents={}},{id=113968,name="Pandaren Tea Set",ko="판다렌 다기 세트",skill=5000,rank="",reagents={}},{id=113971,name="Pandaren Game Board",ko="판다렌 놀이판",skill=5000,rank="",reagents={}},{id=113972,name="Twin Stein Set of Brewfather Quan Tou Kuo",ko="양조대부 취앤 토우 쿠오의 쌍둥이 잔",skill=5000,rank="",reagents={}},{id=113973,name="Walking Cane of Brewfather Ren Yun",ko="양조대부 런 윈의 보행 지팡이",skill=5000,rank="",reagents={}},{id=113974,name="Empty Keg of Brewfather Xin Wo Yin",ko="양조대부 신 워 인의 빈 맥주통",skill=5000,rank="",reagents={}},{id=113975,name="Carved Bronze Mirror",ko="조각된 청동 거울",skill=5000,rank="",reagents={}},{id=113976,name="Gold-Inlaid Porcelain Funerary Figurine",ko="금으로 세공된 장례의식용 도자기 조각상",skill=5000,rank="",reagents={}},{id=113977,name="Apothecary Tins",ko="연금술 그릇",skill=5000,rank="",reagents={}},{id=113978,name="Pearl of Yu'lon",ko="위론의 진주",skill=5000,rank="",reagents={}},{id=113979,name="Standard of Niuzao",ko="니우짜오의 깃발",skill=5000,rank="",reagents={}},{id=113980,name="Umbrella of Chi-Ji",ko="츠지의 우산",skill=5000,rank="",reagents={}},{id=113981,name="Spear of Xuen",ko="쉬엔의 창",skill=5000,rank="",reagents={}},{id=113982,name="Manacles of Rebellion",ko="반란의 수갑",skill=5000,rank="",reagents={}},{id=113983,name="Cracked Mogu Runestone",ko="금이 간 모구 마법석",skill=5000,rank="",reagents={}},{id=113984,name="Terracotta Arm",ko="토우 팔",skill=5000,rank="",reagents={}},{id=113985,name="Petrified Bone Whip",ko="석화된 뼈 채찍",skill=5000,rank="",reagents={}},{id=113986,name="Thunder King Insignia",ko="천둥왕 휘장",skill=5000,rank="",reagents={}},{id=113987,name="Edicts of the Thunder King",ko="천둥왕의 칙령",skill=5000,rank="",reagents={}},{id=113988,name="Iron Amulet",ko="강철 아뮬렛",skill=5000,rank="",reagents={}},{id=113989,name="Warlord's Branding Iron",ko="장군의 낙인",skill=5000,rank="",reagents={}},{id=113990,name="Mogu Coin",ko="모구 동전",skill=5000,rank="",reagents={}},{id=113991,name="Worn Monument Ledger",ko="낡은 기념물 장부",skill=5000,rank="",reagents={}},{id=113992,name="Quilen Statuette",ko="기렌 조각상",skill=5000,rank="",reagents={}},{id=113993,name="Anatomical Dummy",ko="인체 표본",skill=5000,rank="",reagents={}}}}}
+GMMPanda.catalogs.Professions=function()
+GMMPanda.data.professions={
+{id=129,name="First Aid",ko="응급치료",icon="INTERFACE\\ICONS\\SPELL_HOLY_SEALOFSACRIFICE",tiers={{id=3273,step=1,cap=75,level=0},{id=3274,step=2,cap=150,level=0},{id=7924,step=3,cap=225,level=0},{id=10846,step=4,cap=300,level=0},{id=27028,step=5,cap=375,level=0},{id=45542,step=6,cap=450,level=0},{id=74559,step=7,cap=525,level=0},{id=110406,step=8,cap=600,level=0}},recipes=[==[
+3275	Linen Bandage	리넨 붕대	40		2589:1
+3276	Heavy Linen Bandage	두꺼운 리넨 붕대	80		2589:2
+7934	Anti-Venom	해독제	80		1475:1
+3277	Wool Bandage	양모 붕대	115		2592:1
+7935	Strong Anti-Venom	강한 해독제	130		1288:1
+3278	Heavy Wool Bandage	두꺼운 양모 붕대	150		2592:2
+7928	Silk Bandage	비단 붕대	180		4306:1
+7929	Heavy Silk Bandage	두꺼운 비단 붕대	210		4306:2
+10840	Mageweave Bandage	마법 붕대	240		4338:1
+10841	Heavy Mageweave Bandage	두꺼운 마법 붕대	260		4338:2
+18629	Runecloth Bandage	룬무늬 붕대	290		14047:1
+18630	Heavy Runecloth Bandage	두꺼운 룬무늬 붕대	300		14047:2
+23787	Powerful Anti-Venom	강력한 해독제	300		19441:1
+27032	Netherweave Bandage	황천매듭 붕대	330		21877:1
+27033	Heavy Netherweave Bandage	두꺼운 황천매듭 붕대	350		21877:2
+45545	Frostweave Bandage	서리매듭 붕대	390		33470:1
+45546	Heavy Frostweave Bandage	두꺼운 서리매듭 붕대	425		33470:2
+74556	Embersilk Bandage	잿불비단 붕대	475		53010:1
+74557	Heavy Embersilk Bandage	두꺼운 잿불비단 붕대	500		53010:2
+74558	Field Bandage: Dense Embersilk	야전 붕대: 촘촘한 잿불비단	525		53050:2
+88893	Dense Embersilk Bandage	촘촘한 잿불비단 붕대	525		53010:3
+102697	Windwool Bandage	바람양모 붕대	550		72988:1
+102698	Heavy Windwool Bandage	두꺼운 바람양모 붕대	600		72988:3
+102699	Heavy Windwool Bandage	두꺼운 바람양모 붕대	605		72988:2
+]==]},
+{id=164,name="Blacksmithing",ko="대장기술",icon="INTERFACE\\ICONS\\TRADE_BLACKSMITHING",tiers={{id=2018,step=1,cap=75,level=0},{id=3100,step=2,cap=150,level=0},{id=3538,step=3,cap=225,level=0},{id=9785,step=4,cap=300,level=0},{id=29844,step=5,cap=375,level=0},{id=51300,step=6,cap=450,level=0},{id=76666,step=7,cap=525,level=0},{id=110396,step=8,cap=600,level=0}},recipes=[==[
+55628	Socket Bracer	Socket Bracer	1		3466:4
+55641	Socket Gloves	Socket Gloves	1		3466:4
+113263	Socket Bracer	Socket Bracer	1		3466:4
+114112	Socket Gloves	Socket Gloves	1		3466:4
+2660	Rough Sharpening Stone	조잡한 숫돌	15		2835:1
+3115	Rough Weightstone	가벼운 무게추	15		2835:1,2589:1
+12260	Rough Copper Vest	조잡한 구리 조끼	15		2840:4
+2663	Copper Bracers	구리 팔보호구	20		2840:2
+139745	Training Project: Ghost Iron Pins	훈련 과제: 유령무쇠 핀	21		
+3320	Rough Grinding Stone	조잡한 연마석	45		2835:2
+2662	Copper Chain Pants	구리 사슬 바지	50		2840:4
+2737	Copper Mace	구리 철퇴	55		2840:6,2880:1,2589:2
+139746	Training Project: Simple Eating Utensils	훈련 과제: 소박한 식기구	59		
+2738	Copper Axe	구리 도끼	60		2840:6,2880:1,2589:2
+3319	Copper Chain Boots	구리 사슬 장화	60		2840:8
+2665	Coarse Sharpening Stone	일반 숫돌	65		2836:1
+2739	Copper Shortsword	구리 쇼트소드	65		2840:6,2880:1,2589:2
+3116	Coarse Weightstone	일반 무게추	65		2836:1,2592:1
+8880	Copper Dagger	구리 단검	70		2840:6,2880:1,3470:1,2318:1
+9983	Copper Claymore	구리 클레이모어	70		2840:10,2880:2,3470:1,2318:1
+139747	Training Project: Ghost Iron Wok	훈련 과제: 유령무쇠 번철	71		
+2661	Copper Chain Belt	구리 사슬 허리띠	75		2840:6
+3293	Copper Battle Axe	구리 전투 도끼	75		2840:12,2880:2,774:2,3470:2,2318:2
+3321	Copper Chain Vest	구리 사슬 조끼	75		2840:8,3470:2
+3326	Coarse Grinding Stone	일반 연마석	75		2836:2
+43549	Heavy Copper Longsword	단단한 구리 장검	75		2840:10,818:1,3470:2
+3323	Runed Copper Gauntlets	구리 룬새김 건틀릿	80		2840:8,3470:2
+3324	Runed Copper Pants	구리 룬새김 바지	85		2840:8,2321:2,3470:3
+139748	Training Project: Ghost Iron Ladle	훈련 과제: 유령무쇠 국자	86		
+3325	Gemmed Copper Gauntlets	보석 박힌 구리 건틀릿	100		2840:8,818:1,774:1
+19666	Silver Skeleton Key	은 해골 열쇠	100		2842:1,3470:1
+7408	Heavy Copper Maul	무거운 구리 마울	105		2840:12,2880:2,2318:2
+2666	Runed Copper Belt	구리 룬새김 허리띠	110		2840:10
+3294	Thick War Axe	두꺼운 전쟁 도끼	110		2840:10,2880:2,2842:2,3470:2,2318:2
+8366	Ironforge Chain	아이언포지 사슬 갑옷	110		2840:12,774:2,3470:2
+2664	Runed Copper Bracers	구리 룬새김 팔보호구	115		2840:10,3470:3
+2667	Runed Copper Breastplate	구리 룬새김 가슴보호갑	120		2840:12,1210:1,3470:2
+139749	Training Project: Ghost Iron Poker	훈련 과제: 유령무쇠 부지깽이	121		
+2674	Heavy Sharpening Stone	단단한 숫돌	125		2838:1
+3117	Heavy Weightstone	무거운 무게추	125		2838:1,2592:1
+3337	Heavy Grinding Stone	단단한 연마석	125		2838:3
+7817	Rough Bronze Boots	조잡한 청동 장화	125		2841:6,3470:6
+3292	Heavy Copper Broadsword	단단한 구리 넓적검	135		2840:14,2880:2,818:2,2319:2
+3491	Big Bronze Knife	큰 청동 나이프	135		2841:6,2880:4,3470:2,818:1,2319:1
+139750	Training Project: Ghost Iron Hook	훈련 과제: 유령무쇠 갈고리	136		
+2740	Bronze Mace	청동 철퇴	140		2841:6,2880:4,2319:1
+3328	Rough Bronze Shoulders	조잡한 청동 어깨보호구	140		2841:5,3478:1
+6517	Pearl-handled Dagger	진주장식 단검	140		2841:6,3466:1,5498:2,3478:2
+8367	Ironforge Breastplate	아이언포지 가슴보호갑	140		2840:16,818:2,3470:3
+2668	Rough Bronze Leggings	조잡한 청동 다리보호구	145		2841:6
+2670	Rough Bronze Cuirass	조잡한 청동 흉갑	145		2841:7
+2671	Rough Bronze Bracers	조잡한 청동 팔보호구	145		2841:4
+2741	Bronze Axe	청동 도끼	145		2841:7,2880:4,2319:1
+2672	Patterned Bronze Bracers	청동 무늬 팔보호구	150		2841:5,3478:2
+2742	Bronze Shortsword	청동 쇼트소드	150		2841:5,2880:4,2319:2
+8768	Iron Buckle	철제 죔쇠	150		3575:1
+19667	Golden Skeleton Key	황금 해골 열쇠	150		3577:1,3486:1
+139751	Training Project: Ghost Iron Spatulas	훈련 과제: 유령무쇠 주걱	151		
+3295	Deadly Bronze Poniard	예리한 청동 단검	155		2841:4,3466:1,2459:1,1210:2,3478:2,2319:2
+3330	Silvered Bronze Shoulders	은도금한 청동 어깨보호구	155		2841:8,2842:2,3478:2
+9985	Bronze Warhammer	청동 전쟁망치	155		2841:8,3466:1,2319:1
+2673	Silvered Bronze Breastplate	은도금한 청동 가슴보호갑	160		2841:10,2842:2,3478:2
+3296	Heavy Bronze Mace	무거운 청동 철퇴	160		2841:8,3466:1,1206:1,1210:1,3478:2,2319:2
+3331	Silvered Bronze Boots	은도금한 청동 장화	160		2841:6,2842:1,3478:2
+9986	Bronze Greatsword	청동 대검	160		2841:12,3466:2,2319:2
+3333	Silvered Bronze Gauntlets	은도금한 청동 건틀릿	165		2841:8,2842:1,3478:2
+9987	Bronze Battle Axe	청동 전투도끼	165		2841:14,3466:1,2319:2
+6518	Iridescent Hammer	오색 망치	170		2841:10,3466:1,5500:1,3478:2,2319:2
+8368	Ironforge Gauntlets	아이언포지 건틀릿	170		2841:8,1210:3,3478:4
+2675	Shining Silver Breastplate	빛나는 은미늘 가슴보호갑	175		2841:20,1206:2,1705:2,5500:2,2842:4
+3297	Mighty Iron Hammer	거대한 철제 해머	175		3575:6,3466:2,3391:1,1705:2,3478:2,2319:2
+3334	Green Iron Boots	녹색 철제 장화	175		3575:6,3478:2,2605:1
+3336	Green Iron Gauntlets	녹색 철제 건틀릿	180		3575:4,5498:2,3478:2,2605:1
+3494	Solid Iron Maul	튼튼한 철제 마울	180		3575:8,3466:2,3486:1,2842:4,4234:2
+3506	Green Iron Leggings	녹색 철제 다리보호구	180		3575:8,3486:1,2605:1
+7221	Iron Shield Spike	철제 방패 쐐기	180		3575:6,3478:4
+12259	Silvered Bronze Leggings	은도금한 청동 다리보호구	180		2841:12,2842:4,3478:2
+3492	Hardened Iron Shortsword	단단한 철제 쇼트소드	185		3575:6,3466:2,3486:1,1705:2,4234:3
+3504	Green Iron Shoulders	녹색 철제 어깨보호구	185		3575:7,3486:1,2605:1
+9811	Barbaric Iron Shoulders	야만전사의 철제 어깨보호구	185		3575:8,5635:4,3486:2
+9813	Barbaric Iron Breastplate	야만전사의 철제 가슴보호갑	185		3575:20,3486:4
+139753	Training Project: Decorative Spoons	훈련 과제: 장식용 숟가락	186		
+3501	Green Iron Bracers	녹색 철제 팔보호구	190		3575:6,2605:1
+7222	Iron Counterweight	철제 평형추	190		3575:4,3478:2,1705:1
+3495	Golden Iron Destroyer	황금 철제 해머	195		3575:10,3577:4,1705:2,3466:2,4234:2,3486:2
+3502	Green Iron Helm	녹색 철제 투구	195		3575:12,3864:1,2605:1
+3507	Golden Scale Leggings	황금 미늘 다리보호구	195		3575:10,3577:2,3486:1
+139754	Training Project: Ghost Iron Spade	훈련 과제: 유령무쇠 삽	199		
+3493	Jade Serpentblade	비취 비늘검	200		3575:8,3466:2,3486:2,1529:2,4234:3
+3505	Golden Scale Shoulders	황금 미늘 어깨보호구	200		3859:6,3577:2,3486:1
+9814	Barbaric Iron Helm	야만전사의 철제 투구	200		3575:10,5637:2,5635:2
+9918	Solid Sharpening Stone	견고한 숫돌	200		7912:1
+9920	Solid Grinding Stone	견고한 연마석	200		7912:4
+9921	Solid Weightstone	견고한 무게추	200		7912:1,4306:1
+19668	Truesilver Skeleton Key	진은 해골 열쇠	200		6037:1,7966:1
+3496	Moonsteel Broadsword	달빛강철 넓적검	205		3859:8,3466:2,3486:2,1705:3,4234:3
+3508	Green Iron Hauberk	녹색 철제 갑옷	205		3575:20,3486:4,1529:2,1206:2,4255:1
+9818	Barbaric Iron Boots	야만전사의 철제 장화	205		3575:12,5637:4,3486:2
+15972	Glinting Steel Dagger	반짝이는 강철 단검	205		3859:10,3466:2,1206:1,7067:1,4234:1
+139755	Training Project: Ghost Iron Needles	훈련 과제: 유령무쇠 바늘	206		
+3498	Massive Iron Axe	큰 철제 도끼	210		3575:14,3466:2,3486:2,3577:4,4234:2
+3513	Polished Steel Boots	빛나는 강철 장화	210		3859:8,3864:1,1705:1,3486:2
+7223	Golden Scale Bracers	황금 미늘 팔보호구	210		3859:5,3486:2
+9820	Barbaric Iron Gloves	야만전사의 철제 장갑	210		3575:14,3486:3,5637:2
+3503	Golden Scale Coif	황금 미늘 코이프	215		3859:8,3577:2,3486:2
+7224	Steel Weapon Chain	강철 무기 사슬	215		3859:8,3486:2,4234:4
+15973	Searing Golden Blade	이글거리는 황금 단도	215		3859:10,3577:4,7068:2,4234:2
+21913	Edge of Winter	겨울의 서슬도끼	215		3859:10,3829:1,7070:2,7069:2,4234:2
+3511	Golden Scale Cuirass	황금 미늘 흉갑	220		3859:12,3577:2,3486:4
+3497	Frost Tiger Blade	빙호검	225		3859:12,1529:2,3829:2
+3500	Shadow Crescent Axe	암흑 초승달 도끼	225		3859:10,3864:2,3824:2
+3515	Golden Scale Boots	황금 미늘 장화	225		3859:10,3577:4,3486:4
+9916	Steel Breastplate	강철 가슴보호갑	225		3859:16,3486:3
+9926	Heavy Mithril Shoulder	견고한 미스릴 어깨보호구	225		3860:8,4234:6
+9928	Heavy Mithril Gauntlet	견고한 미스릴 건틀릿	225		3860:6,4338:4
+11454	Inlaid Mithril Cylinder	세공된 미스릴 실린더	225		3860:5,3577:1,6037:1
+11643	Golden Scale Gauntlets	황금 미늘 건틀릿	225		3859:10,3577:4,3486:4
+9931	Mithril Scale Pants	미스릴 미늘 바지	230		3860:12
+9933	Heavy Mithril Pants	견고한 미스릴 바지	230		3860:10
+139756	Training Project: Ghost Iron Barrel	훈련 과제: 유령무쇠 통	231		
+9935	Steel Plate Helm	강철 판금 투구	235		3859:14,3864:1,7966:1
+9937	Mithril Scale Bracers	미스릴 미늘 팔보호구	235		3860:8
+9939	Mithril Shield Spike	미스릴 방패 쐐기	235		3860:4,6037:2,7966:4
+9993	Heavy Mithril Axe	견고한 미스릴 도끼	235		3860:12,3864:2,7966:1,4234:4
+9942	Mithril Scale Gloves	미스릴 미늘 장갑	240		3860:8,4234:6,4338:4
+9945	Ornate Mithril Pants	화려한 미스릴 바지	240		3860:12,6037:1,7966:1
+9950	Ornate Mithril Gloves	화려한 미스릴 장갑	240		3860:10,4338:6,6037:1,7966:1
+9952	Ornate Mithril Shoulder	화려한 미스릴 어깨보호구	245		3860:12,6037:1,4304:6
+9954	Truesilver Gauntlets	진은 건틀릿	245		3860:10,6037:8,7909:3,3864:3,5966:1,7966:2
+9995	Blue Glittering Axe	화려한 푸른 도끼	245		3860:16,7909:2,7966:1,4304:4
+139757	Training Project: Ghost Iron Saw	훈련 과제: 유령무쇠 톱	248		
+9957	Orcish War Leggings	오크족 전투 다리보호구	250		3860:12,7067:1
+9959	Heavy Mithril Breastplate	견고한 미스릴 가슴보호갑	250		3860:16
+9961	Mithril Coif	미스릴 코이프	250		3860:10,4338:6
+9997	Wicked Mithril Blade	날카로운 미스릴 검	250		3860:14,6037:4,7966:1,4304:2
+9964	Mithril Spurs	미스릴 박차	255		3860:4,7966:3
+9966	Mithril Scale Shoulders	미스릴 미늘 어깨보호구	255		3860:14,4304:4
+9968	Heavy Mithril Boots	견고한 미스릴 장화	255		3860:14,4304:4
+9970	Heavy Mithril Helm	견고한 미스릴 투구	255		3860:14,7909:1
+10001	Big Black Mace	검은 대형 철퇴	255		3860:16,7971:1,1210:4,7966:1,4304:2
+16639	Dense Grinding Stone	강도 높은 연마석	255		12365:4
+16640	Dense Weightstone	강도 높은 무게추	255		12365:1,14047:1
+16641	Dense Sharpening Stone	강도 높은 숫돌	255		12365:1
+139759	Training Project: Ghost Iron Wire	훈련 과제: 유령무쇠 철사	256		
+9972	Ornate Mithril Breastplate	화려한 미스릴 가슴보호갑	260		3860:16,6037:6,7077:1,7966:1
+10003	The Shatterer	산산조각 망치	260		3860:24,7075:4,6037:6,3864:5,1529:5,7966:4,4304:4
+9974	Truesilver Breastplate	진은 가슴보호갑	265		3860:12,6037:12,7910:2,7971:2,7966:2
+9979	Ornate Mithril Boots	화려한 미스릴 장화	265		3860:14,6037:2,4304:4,7966:1,7909:1
+9980	Ornate Mithril Helm	화려한 미스릴 투구	265		3860:16,6037:2,7966:1
+10005	Dazzling Mithril Rapier	눈부신 미스릴 레이피어	265		3860:14,7909:1,1705:2,1206:2,7966:1,4338:2
+10007	Phantom Blade	환영검	270		3860:28,7081:6,6037:8,3823:2,7909:6,7966:4,4304:2
+10009	Runed Mithril Hammer	룬새김 미스릴 해머	270		3860:18,7075:2,7966:1,4304:4
+16642	Thorium Armor	토륨 갑옷	270		12359:16,12361:1
+16643	Thorium Belt	토륨 허리띠	270		12359:8
+10011	Blight	황폐의 그림자	275		3860:28,7972:10,6037:10,7966:6,4304:6
+16644	Thorium Bracers	토륨 팔보호구	275		12359:8
+19669	Arcanite Skeleton Key	아케이나이트 해골 열쇠	275		12360:1,12644:1
+10013	Ebon Shiv	흑단 비수	280		3860:12,6037:6,7910:2,7966:1,4304:2
+16645	Radiant Belt	찬란하게 빛나는 허리띠	280		12359:10,7077:2
+36122	Earthforged Leggings	대지로 벼려낸 다리보호구	280		3860:16,7075:2
+36124	Windforged Leggings	바람으로 벼려낸 다리보호구	280		3860:16,7081:2
+36125	Light Earthforged Blade	대지로 벼려낸 가벼운 검	280		3860:12,7075:4
+36126	Light Skyforged Axe	하늘로 벼려낸 도끼	280		3860:12,7081:4
+36128	Light Emberforged Hammer	작은 잿불로 벼려낸 망치	280		3860:12,7077:4
+10015	Truesilver Champion	용사의 진은검	285		3860:30,6037:16,7910:6,7081:4,7966:8,4304:6
+15292	Dark Iron Pulverizer	검은무쇠 분쇄기	285		11371:18,7077:4
+16646	Imperial Plate Shoulders	황제의 판금 어깨보호구	285		12359:12,8170:6
+16647	Imperial Plate Belt	황제의 판금 허리띠	285		12359:10,8170:6
+16960	Thorium Greatsword	토륨 대검	285		12359:10,12644:2,8170:4
+139760	Training Project: Ghost Iron Pot	훈련 과제: 유령무쇠 솥	289		
+15293	Dark Iron Mail	검은무쇠 사슬 갑옷	290		11371:10,7077:2
+16648	Radiant Breastplate	찬란하게 빛나는 가슴보호갑	290		12359:18,7077:2,7910:1
+16649	Imperial Plate Bracers	황제의 판금 팔보호구	290		12359:12
+16650	Wildthorn Mail	찔레가시 사슬갑옷	290		12359:40,12655:2,12803:4,8153:4,12364:1
+15294	Dark Iron Sunderer	검은무쇠 분리자	295		11371:26,7077:4
+16651	Thorium Shield Spike	토륨 방패 쐐기	295		12359:4,12644:4,7076:2
+16965	Bleakwood Hew	귀신나무 도끼	295		12359:30,12803:6,8153:6,12799:6,12644:2,8170:8
+16967	Inlaid Thorium Hammer	세공된 토륨 망치	295		12359:30,3577:4,6037:2,12361:2,8170:4
+139761	Training Project: Ghost Iron Cups	훈련 과제: 유령무쇠 잔	299		
+15295	Dark Iron Shoulders	검은무쇠 어깨보호구	300		11371:6,7077:1
+16652	Thorium Boots	토륨 장화	300		12359:12,8170:8
+16653	Thorium Helm	토륨 투구	300		12359:12,7910:1
+16969	Ornate Thorium Handaxe	화려한 토륨 손도끼	300		12359:10,12799:2,12644:2,8170:4
+16970	Dawn's Edge	여명의 서슬도끼	300		12359:30,12655:4,7910:4,12361:4,12644:2,8170:4
+22757	Elemental Sharpening Stone	원소 숫돌	300		7067:2,12365:3
+29654	Fel Sharpening Stone	지옥의 숫돌	300		23445:1,22573:1
+34607	Fel Weightstone	지옥 무게추	300		23445:1,21877:1
+15296	Dark Iron Plate	검은무쇠 판금 갑옷	305		11371:20,7077:8
+16654	Radiant Gloves	찬란하게 빛나는 장갑	305		12359:18,7077:4
+16667	Demon Forged Breastplate	악마가 벼려낸 가슴보호갑	305		12359:40,12662:10,12361:4,7910:4
+16971	Huge Thorium Battleaxe	거대한 토륨 전투도끼	305		12359:12,12644:6,8170:6
+16973	Enchanted Battlehammer	마력 깃든 전투망치	305		12359:20,12655:6,12364:2,12804:4,8170:4
+16978	Blazing Rapier	불타는 레이피어	305		12655:10,7078:4,7077:4,12800:2,12644:2
+16655	Fiery Plate Gauntlets	불꽃의 판금 건틀릿	310		12359:20,12655:6,7078:2,7910:4
+16656	Radiant Boots	찬란하게 빛나는 장화	310		12359:14,7077:4
+16660	Dawnbringer Shoulders	새벽지기의 어깨보호구	310		12359:20,12360:4,12364:2,7080:2
+16980	Rune Edge	룬 서슬도끼	310		12359:30,12799:2,12644:2,8170:4
+16983	Serenity	평온의 곤봉	310		12655:6,12360:2,12804:4,12799:2,12361:2,12364:1
+23628	Heavy Timbermaw Belt	튼튼한 나무구렁 허리띠	310		12359:12,7076:3,12803:3
+23632	Girdle of the Dawn	여명의 요대	310		12359:8,6037:6,12811:1
+29545	Fel Iron Plate Gloves	지옥무쇠 장갑	310		23445:4
+29551	Fel Iron Chain Coif	지옥무쇠 사슬 코이프	310		23445:4
+16657	Imperial Plate Boots	황제의 판금 장화	315		12359:18
+16658	Imperial Plate Helm	황제의 판금 투구	315		12359:18,7910:1
+16659	Radiant Circlet	찬란하게 빛나는 머리장식	315		12359:18,7077:4
+16661	Storm Gauntlets	폭풍 건틀릿	315		12359:20,12655:4,7080:4,12361:4
+16984	Volcanic Hammer	화산 망치	315		12359:30,7077:4,7910:4,8170:4
+16985	Corruption	부패의 검	315		12359:40,12360:2,12662:16,12808:8,12361:2,12644:2,8170:4
+20872	Fiery Chain Girdle	불타는 사슬 요대	315		11371:6,17010:3,17011:3
+20874	Dark Iron Bracers	검은무쇠 팔보호구	315		11371:4,17010:2,17011:2
+29547	Fel Iron Plate Belt	지옥무쇠 허리띠	315		23445:4
+16662	Thorium Leggings	토륨 다리보호구	320		12359:12
+16663	Imperial Plate Chest	황제의 판금 흉갑	320		12359:20
+16664	Runic Plate Shoulders	룬문자 판금 어깨보호구	320		12359:20,12360:2,3577:6
+16665	Runic Plate Boots	룬문자 판금 장화	320		12359:20,12360:2,2842:10
+16724	Whitesoul Helm	순백의 투구	320		12359:20,12655:4,6037:6,3577:6,12800:2
+16725	Radiant Leggings	찬란하게 빛나는 다리보호구	320		12359:20,7077:4
+16726	Runic Plate Helm	룬문자 판금 투구	320		12359:30,12360:2,6037:2,12364:1
+16728	Helm of the Great Chief	대족장의 투구	320		12359:40,12655:4,12799:6,12364:2
+16729	Lionheart Helm	사자심장 투구	320		12359:80,12360:12,12361:10,12800:4
+16730	Imperial Plate Leggings	황제의 판금 다리보호구	320		12359:24
+16731	Runic Breastplate	룬문자 가슴보호갑	320		12359:40,12360:2,7910:1
+16732	Runic Plate Leggings	룬문자 판금 다리보호구	320		12359:40,12360:2,7910:1
+16741	Stronghold Gauntlets	아성의 건틀릿	320		12360:15,12655:20,7076:10,12361:4,12799:4
+16742	Enchanted Thorium Helm	마력 깃든 토륨 투구	320		12360:6,12655:16,7076:6,12799:2,12800:1
+16744	Enchanted Thorium Leggings	마력 깃든 토륨 다리보호구	320		12360:10,12655:20,7080:6,12361:2,12364:1
+16745	Enchanted Thorium Breastplate	마력 깃든 토륨 가슴보호갑	320		12360:8,12655:24,7076:4,7080:4,12364:2,12800:2
+16746	Invulnerable Mail	무적의 사슬갑옷	320		12360:30,12655:30,12364:6,12800:6
+16988	Hammer of the Titans	티탄의 망치	320		12359:50,12360:15,12809:4,12810:6,7076:10
+16990	Arcanite Champion	용사의 아케이나이트검	320		12360:15,12800:8,12811:1,12799:4,12810:8,12644:2
+16991	Annihilator	파괴의 도끼	320		12359:40,12360:12,12808:10,12364:8,12644:2,12810:4
+16992	Frostguard	서리수호검	320		12360:18,12361:8,12800:8,7080:4,12644:2,12810:4
+16993	Masterwork Stormhammer	명인의 폭풍망치	320		12655:20,12364:8,12799:8,7076:6,12810:4
+16994	Arcanite Reaper	아케이나이트 도끼	320		12360:20,12810:6,12644:2
+16995	Heartseeker	심장추적자	320		12360:10,12655:10,12810:2,7910:6,12800:6,12799:6,12644:4
+20873	Fiery Chain Shoulders	불타는 사슬 어깨보호구	320		11371:16,17010:4,17011:5
+20876	Dark Iron Leggings	검은무쇠 다리보호구	320		11371:16,17010:4,17011:6
+20890	Dark Iron Reaver	검은무쇠 학살자	320		11371:16,17010:12,11382:2,12810:2
+20897	Dark Iron Destroyer	검은무쇠 파괴자	320		11371:18,17011:12,11382:2,12810:2
+23629	Heavy Timbermaw Boots	튼튼한 나무구렁 장화	320		12360:4,7076:6,12803:6
+23633	Gloves of the Dawn	여명의 장갑	320		12360:2,6037:10,12811:1
+23636	Dark Iron Helm	검은무쇠 투구	320		17011:4,17010:2,11371:4
+23637	Dark Iron Gauntlets	검은무쇠 건틀릿	320		17011:3,17010:5,17012:4,11371:4,11382:2
+23638	Black Amnesty	어둠의 사절	320		17011:3,17010:6,12360:12,11382:1,11371:4
+23639	Blackfury	검은분노	320		17011:5,17010:2,12360:16,11371:6
+23650	Ebon Hand	칠흑의 손	320		17011:4,17010:7,12360:12,11371:8,12800:4
+23652	Blackguard	검은 수호자	320		17011:6,17010:6,12360:10,11371:6,12809:12
+23653	Nightfall	일몰	320		17011:8,17010:5,12360:10,11371:12,12364:4
+24136	Bloodsoul Breastplate	붉은영혼의 가슴보호갑	320		12359:20,7910:2
+24137	Bloodsoul Shoulders	붉은영혼의 어깨보호구	320		12359:16,7910:1
+24138	Bloodsoul Gauntlets	붉은영혼의 건틀릿	320		12359:12,12810:4
+24139	Darksoul Breastplate	검은영혼의 가슴보호갑	320		12359:20,12799:2
+24140	Darksoul Leggings	검은영혼의 다리보호구	320		12359:18,12799:2
+24141	Darksoul Shoulders	검은영혼의 어깨보호구	320		12359:16,12799:2
+24399	Dark Iron Boots	검은무쇠 장화	320		17011:3,17010:3,17012:4,11371:6
+24912	Darkrune Gauntlets	암흑룬 건틀릿	320		12359:12,20520:6,6037:6,12810:2
+24913	Darkrune Helm	암흑룬 투구	320		12359:16,20520:8,6037:8,11754:1
+24914	Darkrune Breastplate	암흑룬 가슴보호갑	320		12359:20,20520:10,6037:10
+27585	Heavy Obsidian Belt	견고한 흑요석 허리띠	320		22202:14,12655:4,7076:2
+27586	Jagged Obsidian Shield	뾰족한 흑요석 방패	320		22203:8,22202:24,12655:8,7076:4
+27587	Thick Obsidian Breastplate	견고한 흑요석 가슴보호갑	320		22203:18,22202:40,12655:12,7076:10,12364:4
+27588	Light Obsidian Belt	가벼운 흑요석 허리띠	320		22202:14,12810:4
+27589	Black Grasp of the Destroyer	파괴자의 검은 손아귀	320		22203:8,22202:24,12810:8,13512:1
+27590	Obsidian Mail Tunic	흑요석 사슬 튜닉	320		22203:15,22202:36,12810:12,12809:10,12800:4
+27829	Titanic Leggings	티탄의 다리보호구	320		12360:12,12655:20,7076:10,13510:2
+27830	Persuader	강권의 망치	320		12360:15,11371:10,12808:20,20520:20,15417:10
+27832	Sageblade	현자의 검	320		12360:12,20725:2,13512:2,12810:4
+28242	Icebane Breastplate	얼음파멸 가슴보호갑	320		22682:7,12359:16,12360:2,7080:4
+28243	Icebane Gauntlets	얼음파멸 건틀릿	320		22682:5,12359:12,12360:2,7080:2
+28244	Icebane Bracers	얼음파멸 팔보호구	320		22682:4,12359:12,12360:2,7080:2
+28461	Ironvine Breastplate	무쇠덩굴 가슴보호갑	320		12655:6,12360:2,12803:2
+28462	Ironvine Gloves	무쇠덩굴 장갑	320		12655:8,12803:2
+28463	Ironvine Belt	무쇠덩굴 허리띠	320		12655:6,12803:2
+29552	Fel Iron Chain Gloves	지옥무쇠 사슬 장갑	320		23445:5
+29557	Fel Iron Hatchet	지옥무쇠 손도끼	320		23445:9
+16986	Blood Talon	피의 갈퀴발톱	325		12655:10,12360:10,12662:8,7910:10,12644:2
+16987	Darkspear	검은창	325		12655:20,12804:20,12364:2,12800:2,12644:2
+21161	Sulfuron Hammer	설퍼론 망치	325		17203:8,11371:20,12360:50,7078:25,11382:10,17011:10,17010:10
+29548	Fel Iron Plate Boots	지옥무쇠 장화	325		23445:6
+29549	Fel Iron Plate Pants	지옥무쇠 바지	325		23445:8
+29553	Fel Iron Chain Bracers	지옥무쇠 사슬 팔보호구	325		23445:6
+29558	Fel Iron Hammer	지옥무쇠 망치	325		23445:10
+32284	Lesser Rune of Warding	하급 수호의 룬	325		23446:1
+139762	Training Project: Ghost Iron Bowls	훈련 과제: 유령무쇠 사발	326		
+29556	Fel Iron Chain Tunic	지옥무쇠 사슬 조끼	330		23445:9
+29565	Fel Iron Greatsword	지옥무쇠 대검	330		23445:12
+29550	Fel Iron Breastplate	지옥무쇠 가슴보호갑	335		23445:10
+29566	Adamantite Maul	아다만타이트 마울	335		23446:8
+29568	Adamantite Cleaver	아다만타이트 가로날도끼	340		23446:8
+29569	Adamantite Dagger	아다만타이트 단검	340		23446:7,21887:2
+29728	Lesser Ward of Shielding	하급 수호의 보호막	340		23446:1
+36129	Heavy Earthforged Breastplate	대지로 벼려낸 강화 가슴보호갑	340		23446:8,22452:4
+36130	Stormforged Hauberk	폭풍으로 벼려낸 흉갑	340		23446:8,21885:2,22451:2
+36131	Windforged Rapier	바람으로 벼려낸 레이피어	340		23446:6,22451:6
+36133	Stoneforged Claymore	돌로 벼려낸 클레이모어	340		23446:10,22452:6
+36134	Stormforged Axe	폭풍으로 벼려낸 도끼	340		23446:8,21885:3,22451:3
+36135	Skyforged Great Axe	하늘로 벼려낸 거대 도끼	340		23446:10,22451:6
+36136	Lavaforged Warhammer	용암으로 벼려낸 전쟁망치	340		23446:8,21884:6
+36137	Great Earthforged Hammer	대지로 벼려낸 거대한 망치	340		23446:12,22452:6
+29571	Adamantite Rapier	아다만타이트 레이피어	345		23446:12
+29603	Adamantite Plate Bracers	아다만타이트 판금 팔보호구	345		23446:6,22452:2,21884:2
+29605	Adamantite Plate Gloves	아다만타이트 판금 장갑	345		23446:8,21887:2,22452:3,21884:2
+42688	Adamantite Weapon Chain	아다만타이트 무기 사슬	345		23573:2,23449:1
+139763	Training Project: Ghost Iron Bells	훈련 과제: 유령무쇠 종	347		
+29606	Adamantite Breastplate	아다만타이트 가슴보호갑	350		23446:12,22452:4,21884:2
+29656	Adamantite Sharpening Stone	아다만타이트 숫돌	350		23446:1,22573:2
+32285	Greater Rune of Warding	상급 수호의 룬	350		23449:1
+34608	Adamantite Weightstone	아다만타이트 무게추	350		23446:1,21877:2
+29614	Flamebane Bracers	화염파멸 팔보호구	360		23445:6,21885:3,21884:2
+34529	Nether Chain Shirt	황천의 사슬 조끼	360		22456:20,22451:20,23573:6,23448:4,23449:8
+34533	Breastplate of Kings	왕의 가슴보호갑	360		23571:8,23573:6,23447:6,23449:8
+34535	Fireguard	불꽃의 수호검	360		22456:20,22457:20,23448:14
+34538	Lionheart Blade	사자심장 검	360		23571:10,23449:14,23573:6
+34541	The Planar Edge	차원의 서슬도끼	360		23571:5,22456:20,23573:2,23448:12
+34543	Lunar Crescent	초승달 도끼	360		22451:12,22452:12,23571:4,23447:22
+34545	Drakefist Hammer	비룡갈퀴 망치	360		21884:20,22452:20,23447:12,23449:8
+34547	Thunder	천둥 망치	360		22451:20,21885:20,23573:6,23449:12
+52568	Cobalt Belt	코발트 허리띠	360		36916:4
+52569	Cobalt Boots	코발트 장화	360		36916:4
+59405	Cobalt Skeleton Key	코발트 해골 열쇠	360		36916:4
+29608	Enchanted Adamantite Belt	마력 깃든 아다만타이트 허리띠	365		23573:2,22445:8,22449:2
+29611	Enchanted Adamantite Boots	마력 깃든 아다만타이트 장화	365		23573:3,22445:12,22449:2
+29615	Flamebane Helm	화염파멸 투구	365		23445:12,21885:5,21884:3
+29610	Enchanted Adamantite Breastplate	마력 깃든 아다만타이트 가슴보호갑	370		23573:4,22445:20,22449:4
+29616	Flamebane Gloves	화염파멸 장갑	370		23445:8,21885:4,21884:4
+29619	Felsteel Gloves	지옥강철 장갑	370		23448:6
+29620	Felsteel Leggings	지옥강철 다리보호구	370		23448:8
+29628	Khorium Belt	코륨 허리띠	370		23449:3,21885:2,22457:2
+29629	Khorium Pants	코륨 바지	370		23449:6,21885:4,22457:4
+29657	Felsteel Shield Spike	지옥강철 방패 쐐기	370		23448:4,21884:4,22452:4
+52572	Cobalt Shoulders	코발트 어깨보호구	370		36916:4
+54550	Cobalt Triangle Shield	삼각 코발트 방패	370		36916:4
+55834	Cobalt Bracers	코발트 팔보호구	370		36916:4
+29613	Enchanted Adamantite Leggings	마력 깃든 아다만타이트 다리보호구	375		23573:4,22445:24,22449:4
+29617	Flamebane Breastplate	화염파멸 가슴보호갑	375		23445:16,21885:6,21884:4
+29621	Felsteel Helm	지옥강철 투구	375		23448:8
+29622	Gauntlets of the Iron Tower	철탑의 건틀릿	375		23573:10,23571:2,22452:15,23572:1
+29630	Khorium Boots	코륨 장화	375		23449:4,21885:3,22457:3
+29642	Ragesteel Gloves	분노의 강철 장갑	375		23445:8,21884:6,23449:3,22824:2
+29643	Ragesteel Helm	분노의 강철 투구	375		23445:10,21884:10,23449:4,22824:4
+29658	Felfury Gauntlets	격노의 지옥 건틀릿	375		23448:10,23571:3,23572:1
+29662	Steelgrip Gauntlets	강철죔쇠 건틀릿	375		23448:10,23571:5,23572:1
+29663	Storm Helm	폭풍 투구	375		23573:8,22451:16,21885:16,23572:1
+29664	Helm of the Stalwart Defender	강인한 수호자의 투구	375		23573:8,22452:22,22457:12,23572:1
+29668	Oathkeeper's Helm	굳은 신념의 투구	375		23573:8,23571:3,21886:18,23572:1
+29669	Black Felsteel Bracers	검은 지옥강철 팔보호구	375		23448:6,22456:15,23572:1
+29671	Bracers of the Green Fortress	푸른 요새의 팔보호구	375		23573:6,21886:20,23572:1
+29672	Blessed Bracers	축복받은 팔보호구	375		23573:6,23571:2,21885:15,23572:1
+29692	Felsteel Longblade	지옥강철 장검	375		23449:10,23448:10,23571:6,23572:2
+29693	Khorium Champion	용사의 코륨검	375		23449:20,23573:2,23571:6,23572:2
+29694	Fel Edged Battleaxe	지옥날 전투도끼	375		23449:10,23448:10,23571:8,23572:2
+29695	Felsteel Reaper	지옥강철 도끼	375		23449:10,23448:10,23571:8,23572:2
+29696	Runic Hammer	룬문자 망치	375		23449:10,23448:10,23571:8,23572:2
+29697	Fel Hardened Maul	지옥 경화 마울	375		23449:10,23448:10,23571:8,23572:2
+29698	Eternium Runed Blade	이터늄 룬새김 검	375		23449:10,23573:4,23447:10,23571:8,23572:2
+29699	Dirge	진혼곡	375		23449:10,23448:10,23571:8,23572:2
+29700	Hand of Eternity	영원의 손길	375		23449:10,23573:4,23447:10,23571:8,23572:4
+29729	Greater Ward of Shielding	상급 수호의 보호막	375		23447:1
+42662	Ragesteel Shoulders	분노의 강철 어깨보호구	375		23445:12,21884:2,23449:8,27503:2
+43846	Hammer of Righteous Might	정의로운 힘의 망치	375		23449:16,23448:12,23571:6,23572:2
+46140	Sunblessed Gauntlets	태양의 축복 건틀릿	375		35128:8,21886:20,23571:6,34664:6
+46141	Hard Khorium Battlefists	단단한 코륨 전투판금 건틀릿	375		35128:10,21884:12,22456:12,22451:12,34664:6
+46142	Sunblessed Breastplate	태양의 축복 가슴보호갑	375		23449:20,23573:4,21886:15,21885:15,23572:6
+46144	Hard Khorium Battleplate	단단한 코륨 전투판금 흉갑	375		23449:20,23573:4,21884:10,22456:10,23572:6
+52567	Cobalt Legplates	코발트 다리갑옷	375		36916:5
+52571	Cobalt Helm	코발트 투구	375		36916:5
+139764	Training Project: Ghost Iron Crate	훈련 과제: 유령무쇠 상자	376		
+29645	Ragesteel Breastplate	분노의 강철 가슴보호갑	380		23445:12,21884:10,23449:6,22824:4
+29648	Swiftsteel Gloves	신속의 강철 장갑	380		23448:6,22449:2,22831:4,22451:4
+29649	Earthpeace Breastplate	평온한 대지의 가슴보호갑	380		23573:4,21886:6,22452:4
+52570	Cobalt Chestpiece	코발트 가슴보호구	380		36916:6
+54917	Spiked Cobalt Helm	가시 박힌 코발트 투구	380		36916:7
+55835	Cobalt Gauntlets	코발트 건틀릿	380		36916:5
+34530	Twisting Nether Chain Shirt	뒤틀린 황천의 사슬 조끼	385		23563:1,23572:10,22457:10
+34534	Bulwark of Kings	왕의 보루흉갑	385		28483:1,23572:10,22457:10
+34537	Blazeguard	타오르는 수호검	385		28425:1,23572:8,22451:10
+34540	Lionheart Champion	용사의 사자심장 검	385		28428:1,23572:8,23571:2
+34542	Black Planar Edge	검은 차원의 서슬도끼	385		28431:1,23572:8,23448:6
+34544	Mooncleaver	달빛가로날도끼	385		28434:1,23572:8,22457:10
+34546	Dragonmaw	용아귀	385		28437:1,23572:8,23571:2
+34548	Deep Thunder	천둥번개 망치	385		28440:1,23572:8,22457:10
+36256	Embrace of the Twisting Nether	뒤틀린 황천의 선물	385		23564:1,30183:2
+36257	Bulwark of the Ancient Kings	고대 왕의 보루흉갑	385		28484:1,30183:2
+36258	Blazefury	성난불꽃	385		28426:1,30183:5
+36259	Lionheart Executioner	집행의 사자심장 검	385		28429:1,30183:5
+36260	Wicked Edge of the Planes	사악한 차원의 서슬도끼	385		28432:1,30183:5
+36261	Bloodmoon	피의 달	385		28435:1,30183:5
+36262	Dragonstrike	용의 일격	385		28438:1,30183:5
+36263	Stormherald	폭풍의 전령	385		28441:1,30183:5
+36389	Belt of the Guardian	수호병의 허리띠	385		30183:2,23573:5,21885:10,22452:5
+36390	Red Belt of Battle	전투의 붉은 허리띠	385		30183:2,23573:5,21884:10
+36391	Boots of the Protector	파수병의 장화	385		23572:2,23573:4,21885:12
+36392	Red Havoc Boots	붉은 파괴의 장화	385		23572:2,23573:4,21884:12
+38473	Wildguard Breastplate	야생수호 가슴보호갑	385		23448:8,21886:12,22456:12,23572:1
+38475	Wildguard Leggings	야생수호 다리보호구	385		23448:8,21886:12,22456:12,23572:1
+38476	Wildguard Helm	야생수호 투구	385		23448:8,21886:12,22456:12,23572:1
+38477	Iceguard Breastplate	얼음수호 가슴보호갑	385		23449:8,21885:12,21884:12,23572:1
+38478	Iceguard Leggings	얼음수호 다리보호구	385		23449:8,21885:12,21884:12,23572:1
+38479	Iceguard Helm	얼음수호 투구	385		23449:8,21885:12,21884:12,23572:1
+40033	Shadesteel Sabots	어둠강철 장화	385		32428:2,22450:1,21886:2,22456:4,23446:4
+40034	Shadesteel Bracers	어둠강철 팔보호구	385		32428:1,22450:1,21886:2,22456:2,23446:4
+40035	Shadesteel Greaves	어둠강철 경갑	385		32428:3,22450:1,21886:4,22456:6,23446:12
+40036	Shadesteel Girdle	어둠강철 요대	385		32428:2,22450:1,21886:3,22456:4,23446:8
+41132	Swiftsteel Bracers	신속의 강철 팔보호구	385		23448:14,23573:2,22451:6,32428:4
+41133	Swiftsteel Shoulders	신속의 강철 어깨보호구	385		23448:18,23573:2,22451:8,32428:2
+41134	Dawnsteel Bracers	여명의 강철 팔보호구	385		23449:14,23573:2,21884:6,32428:4
+41135	Dawnsteel Shoulders	여명의 강철 어깨보호구	385		23449:18,23573:2,21884:8,32428:2
+54918	Spiked Cobalt Boots	가시 박힌 코발트 장화	385		36916:7
+55200	Sturdy Cobalt Quickblade	튼튼한 코발트 쾌검	385		36916:8
+55201	Cobalt Tenderizer	코발트 방망이	385		36916:8
+54941	Spiked Cobalt Shoulders	가시 박힌 코발트 어깨보호구	390		36916:7
+54944	Spiked Cobalt Chestpiece	가시 박힌 코발트 가슴보호구	390		36916:8
+55203	Forged Cobalt Claymore	벼려낸 코발트 클레이모어	390		36916:10
+54557	Saronite Defender	사로나이트 파수 방패	395		36916:6,36913:4
+54945	Spiked Cobalt Gauntlets	가시 박힌 코발트 건틀릿	395		36916:12
+54978	Reinforced Cobalt Shoulders	강화된 코발트 어깨보호구	395		36916:8,37705:2
+55013	Saronite Protector	사로나이트 수호 방패	395		36916:6,36913:4
+55174	Honed Cobalt Cleaver	날카로운 코발트 가로날도끼	395		36916:12,36913:4,37702:2
+55204	Notched Cobalt War Axe	톱니모양 코발트 전쟁 도끼	395		36916:10
+54551	Tempered Saronite Belt	달궈진 사로나이트 허리띠	400		36916:6,36913:5
+54554	Tempered Saronite Legplates	달궈진 사로나이트 다리갑옷	400		36916:5,36913:5,37701:1
+54946	Spiked Cobalt Belt	가시 박힌 코발트 허리띠	400		36916:12
+54947	Spiked Cobalt Legplates	가시 박힌 코발트 다리갑옷	400		36916:12
+55055	Brilliant Saronite Legplates	번쩍이는 사로나이트 다리갑옷	400		36916:5,36913:5,37705:1
+55177	Savage Cobalt Slicer	야만의 코발트 절단검	400		36916:8,36913:6,37702:2
+59436	Brilliant Saronite Belt	번쩍이는 사로나이트 허리띠	400		36916:6,36913:5
+54552	Tempered Saronite Boots	달궈진 사로나이트 장화	405		36916:3,36913:8
+54553	Tempered Saronite Breastplate	달궈진 사로나이트 가슴보호갑	405		36916:6,36913:5,37701:1
+54948	Spiked Cobalt Bracers	가시 박힌 코발트 팔보호구	405		36916:12
+54949	Horned Cobalt Helm	코발트 뿔투구	405		36916:8
+54979	Reinforced Cobalt Helm	강화된 코발트 투구	405		36916:8,37705:2
+55056	Brilliant Saronite Gauntlets	번쩍이는 사로나이트 건틀릿	405		36916:3,36913:8
+55179	Saronite Ambusher	사로나이트 잠복단검	405		36916:12,36913:4,37703:1
+59438	Brilliant Saronite Bracers	번쩍이는 사로나이트 팔보호구	405		36916:3,36913:8
+54555	Tempered Saronite Helm	달궈진 사로나이트 투구	410		36913:12,37701:1
+54556	Tempered Saronite Shoulders	달궈진 사로나이트 어깨보호구	410		36913:12
+54980	Reinforced Cobalt Legplates	강화된 코발트 다리갑옷	410		36916:8,37705:2
+55057	Brilliant Saronite Boots	번쩍이는 사로나이트 장화	410		36913:12
+55181	Saronite Shiv	사로나이트 비수	410		36913:12,37703:2
+59440	Brilliant Saronite Pauldrons	번쩍이는 사로나이트 견갑	410		36913:12
+54981	Reinforced Cobalt Chestpiece	강화된 코발트 가슴보호구	415		36916:8,37705:2
+55014	Saronite Bulwark	사로나이트 보루 방패	415		36913:14
+55017	Tempered Saronite Bracers	달궈진 사로나이트 팔보호구	415		36913:13
+55182	Furious Saronite Beatstick	섬뜩한 사로나이트 타구봉	415		36913:15,37701:2
+55206	Deadly Saronite Dirk	날카로운 사로나이트 더크	415		36913:7,37700:2
+56280	Cudgel of Saronite Justice	정의의 사로나이트 곤봉	415		36913:15,37705:2
+59442	Saronite Spellblade	사로나이트 마법검	415		36913:15,37702:2
+55015	Tempered Saronite Gauntlets	달궈진 사로나이트 건틀릿	420		36913:14
+55058	Brilliant Saronite Breastplate	번쩍이는 사로나이트 가슴보호갑	420		36913:14,37705:1
+55183	Corroded Saronite Edge	부식된 사로나이트 검	420		36913:16,37702:1
+55184	Corroded Saronite Woundbringer	부식된 사로나이트 상처전도검	420		36913:14,37702:1
+55185	Saronite Mindcrusher	사로나이트 정신분쇄기	420		36913:20,37702:2
+55186	Chestplate of Conquest	정복의 가슴갑옷	420		36913:14,37701:2
+55187	Legplates of Conquest	정복의 다리갑옷	420		36913:13,37701:2
+55656	Eternal Belt Buckle	영원의 허리 죔쇠	420		36913:4,35624:1,35622:1,35627:1
+59441	Brilliant Saronite Helm	번쩍이는 사로나이트 투구	420		36913:14,37705:1
+140165	Training Project: Ghost Iron Picks	훈련 과제: 유령무쇠 곡괭이	421		
+55298	Vengeance Bindings	복수의 손목띠	425		36913:12,36860:1
+55305	Savage Saronite Bracers	야만의 사로나이트 팔보호구	425		36913:12,35623:1
+55839	Titanium Weapon Chain	티타늄 무기 사슬	425		36913:2,41163:1
+56357	Titanium Shield Spike	티타늄 방패 쐐기	425		36913:2,41163:1
+56549	Ornate Saronite Bracers	화려한 사로나이트 팔보호구	425		36913:12,35623:1
+55300	Righteous Gauntlets	정의의 판금 건틀릿	430		36913:12,35622:1
+55301	Daunting Handguards	위압의 손보호대	430		36913:12,35624:1
+55306	Savage Saronite Pauldrons	야만의 사로나이트 견갑	430		36913:12,35622:1
+55307	Savage Saronite Waistguard	야만의 사로나이트 허리보호대	430		36913:12,35622:1
+55308	Savage Saronite Walkers	야만의 사로나이트 장화	430		36913:12,35627:1
+55309	Savage Saronite Gauntlets	야만의 사로나이트 건틀릿	430		36913:12,36860:1
+56550	Ornate Saronite Pauldrons	화려한 사로나이트 견갑	430		36913:12,35622:1
+56551	Ornate Saronite Waistguard	화려한 사로나이트 허리보호대	430		36913:12,35622:1
+56552	Ornate Saronite Walkers	화려한 사로나이트 장화	430		36913:12,35627:1
+56553	Ornate Saronite Gauntlets	화려한 사로나이트 건틀릿	430		36913:12,36860:1
+61009	Icebane Girdle	얼음파멸 요대	430		36913:12,36860:2,35622:2,43102:1
+61010	Icebane Treads	얼음파멸 발보호대	430		36913:12,36860:2,35622:2,43102:1
+55302	Helm of Command	지휘의 투구	435		36913:14,36860:1
+55303	Daunting Legplates	위압의 다리보호구	435		36913:14,35624:1
+55304	Righteous Greaves	정의의 경갑	435		36913:14,35622:1
+55310	Savage Saronite Legplates	야만의 사로나이트 다리갑옷	435		36913:14,35623:1
+55311	Savage Saronite Hauberk	야만의 사로나이트 갑옷	435		36913:14,35624:1
+55312	Savage Saronite Skullshield	야만의 사로나이트 해골투구	435		36913:14,35627:1
+56554	Ornate Saronite Legplates	화려한 사로나이트 다리갑옷	435		36913:14,35623:1
+56555	Ornate Saronite Hauberk	화려한 사로나이트 갑옷	435		36913:14,35624:1
+56556	Ornate Saronite Skullshield	화려한 사로나이트 해골투구	435		36913:14,35627:1
+59406	Titanium Skeleton Key	티타늄 해골 열쇠	435		36913:4,41163:1
+61008	Icebane Chestguard	얼음파멸 가슴보호대	435		36913:16,36860:3,35622:3,43102:1
+55369	Titansteel Destroyer	티탄강철 파괴자	450		36913:8,37663:8,43102:2
+55370	Titansteel Bonecrusher	티탄강철 뼈분쇄기	450		36913:6,37663:6,43102:2
+55371	Titansteel Guardian	티탄강철 수호자	450		36913:6,37663:6,43102:2
+55372	Spiked Titansteel Helm	가시 박힌 티탄강철 투구	450		36913:4,37663:4,43102:1
+55373	Tempered Titansteel Helm	달궈진 티탄강철 투구	450		36913:4,37663:4,43102:1
+55374	Brilliant Titansteel Helm	번쩍이는 티탄강철 투구	450		36913:4,37663:4,43102:1
+55375	Spiked Titansteel Treads	가시 박힌 티탄강철 발보호대	450		36913:4,37663:3,43102:1
+55376	Tempered Titansteel Treads	달궈진 티탄강철 발보호대	450		36913:4,37663:3,43102:1
+55377	Brilliant Titansteel Treads	번쩍이는 티탄강철 발보호대	450		36913:4,37663:3,43102:1
+56234	Titansteel Shanker	티탄강철 단도	450		36913:6,37663:6,43102:2
+56400	Titansteel Shield Wall	티탄강철 철벽 방패	450		36913:4,37663:3,43102:1
+63182	Titansteel Spellblade	티탄강철 마법단검	450		37663:6,34054:6,43102:2
+76178	Folded Obsidium	구부러진 흑요암	450		54849:2
+62202	Titanium Plating	티타늄 도금	455		41163:4,35627:4
+63187	Belt of the Titans	티탄의 허리띠	455		37663:5,45087:6
+63188	Battlelord's Plate Boots	전투군주의 판금 장화	455		37663:5,45087:6
+63189	Plate Girdle of Righteousness	정의의 판금 요대	455		37663:5,45087:6
+63190	Treads of Destiny	운명의 발보호대	455		37663:5,45087:6
+63191	Indestructible Plate Girdle	파괴 불가능의 판금 요대	455		37663:5,45087:6
+63192	Spiked Deathdealers	가시 박힌 죽음의 선고자	455		37663:5,45087:6
+140166	Training Project: Ghost Iron Frames	훈련 과제: 유령무쇠 형틀	456		
+67091	Breastplate of the White Knight	백기사의 가슴보호갑	460		37663:12,35625:8,36925:2,47556:8
+67092	Saronite Swordbreakers	사로나이트 파쇄손목대	460		37663:8,36913:20,47556:4
+67093	Titanium Razorplate	티타늄 칼날흉갑	460		37663:10,41245:4,47556:8
+67094	Titanium Spikeguards	티타늄 가시손목띠	460		37663:8,41355:1,47556:4
+67095	Sunforged Breastplate	태양으로 벼려낸 가슴보호갑	460		37663:10,35625:20,47556:8
+67096	Sunforged Bracers	태양으로 벼려낸 팔보호구	460		37663:8,35625:12,47556:4
+67130	Breastplate of the White Knight	백기사의 가슴보호갑	460		37663:12,35625:8,36925:2,47556:8
+67131	Saronite Swordbreakers	사로나이트 파쇄손목대	460		37663:8,36913:20,47556:4
+67132	Titanium Razorplate	티타늄 칼날흉갑	460		37663:10,41245:4,47556:8
+67133	Titanium Spikeguards	티타늄 가시손목띠	460		37663:8,41355:1,47556:4
+67134	Sunforged Breastplate	태양으로 벼려낸 가슴보호갑	460		37663:10,35625:20,47556:8
+67135	Sunforged Bracers	태양으로 벼려낸 팔보호구	460		37663:8,35625:12,47556:4
+76179	Hardened Obsidium Bracers	강화 흑요암 팔보호구	460		65365:3,18567:1
+76180	Hardened Obsidium Gauntlets	강화 흑요암 건틀릿	460		65365:3
+76262	Redsteel Bracers	붉은강철 팔보호구	460		65365:3
+76263	Redsteel Gauntlets	붉은강철 건틀릿	460		65365:3
+76280	Stormforged Bracers	폭풍으로 벼려낸 팔보호구	460		65365:3
+76281	Stormforged Gauntlets	폭풍으로 벼려낸 건틀릿	460		65365:6,52327:8
+76291	Hardened Obsidium Shield	강화 흑요암 방패	460		65365:3
+76181	Hardened Obsidium Belt	강화 흑요암 허리띠	470		65365:4,52327:1
+76264	Redsteel Belt	붉은강철 허리띠	470		65365:4,52327:1
+76283	Stormforged Belt	폭풍으로 벼려낸 허리띠	470		65365:4,52327:1
+70562	Puresteel Legplates	완전강철 다리갑옷	475		37663:12,35623:20,49908:8
+70563	Protectors of Life	생명의 보호자 장화	475		37663:8,35624:12,49908:5
+70565	Legplates of Painful Death	고통스러운 죽음의 다리갑옷	475		37663:12,35627:20,49908:8
+70566	Hellfrozen Bonegrinders	지옥빙결 해골분쇄장화	475		37663:8,35622:6,36860:6,49908:5
+70567	Pillars of Might	힘의 기둥바지	475		37663:12,35624:20,49908:8
+70568	Boots of Kingly Upheaval	위엄있는 격변의 장화	475		37663:8,35624:12,49908:5
+76433	Decapitator's Razor	참수자의 서슬도끼	475		65365:20,52327:8
+76182	Hardened Obsidium Boots	강화 흑요암 장화	480		65365:5
+76265	Redsteel Boots	붉은강철 장화	480		65365:5
+76285	Stormforged Boots	폭풍으로 벼려낸 장화	480		65365:5
+76293	Stormforged Shield	폭풍으로 벼려낸 방패	480		65365:10,52327:4
+76434	Cold-Forged Shank	냉기로 벼려낸 단도	480		65365:15,52327:6,52326:4
+76438	Obsidium Skeleton Key	흑요암 해골 열쇠	480		65365:2
+76474	Obsidium Bladespear	흑요암 긴날창	480		65365:12,52327:10,52325:4
+140167	Training Project: Ghost Iron Pans	훈련 과제: 유령무쇠 팬	486		
+76258	Hardened Obsidium Shoulders	강화 흑요암 어깨보호구	490		65365:5,52186:15,52327:10
+76266	Redsteel Shoulders	붉은강철 어깨보호구	490		65365:3,52186:6
+76286	Stormforged Shoulders	폭풍으로 벼려낸 어깨보호구	490		65365:2,52186:8
+76287	Stormforged Legguards	폭풍으로 벼려낸 다리보호대	490		65365:2,52186:8
+76435	Fire-Etched Dagger	불로 새긴 단검	490		52186:20,52327:12,52325:4
+76436	Lifeforce Hammer	생명력 망치	490		65365:4,52186:12,52327:10,52326:6
+76437	Obsidium Executioner	흑요암 집행검	490		65365:10,52186:10,52327:6
+76259	Hardened Obsidium Legguards	강화 흑요암 다리보호대	500		65365:2,52186:10
+76260	Hardened Obsidium Helm	강화 흑요암 투구	500		65365:4,52186:15,52327:6
+76267	Redsteel Legguards	붉은강철 다리보호대	500		65365:4,52186:7
+76288	Stormforged Helm	폭풍으로 벼려낸 투구	500		52186:20,52327:8
+76441	Elementium Shield Spike	엘레멘티움 방패 쐐기	500		52186:15
+140168	Training Project: Ghost Iron Statue	훈련 과제: 유령무쇠 조각상	500		
+76442	Pyrium Weapon Chain	황철 무기 사슬	505		51950:1
+76261	Hardened Obsidium Breastplate	강화 흑요암 가슴보호갑	510		65365:4,52186:6
+76269	Redsteel Helm	붉은강철 투구	510		52186:15
+76270	Redsteel Breastplate	붉은강철 가슴보호갑	510		52186:15,52327:15
+76289	Stormforged Breastplate	폭풍으로 벼려낸 가슴보호갑	510		52186:15
+76456	Vicious Pyrium Bracers	흉포한 황철 팔보호구	510		52186:8,52325:10
+76465	Vicious Ornate Pyrium Bracers	흉포한 화려한 황철 팔보호구	510		52186:8,52326:10
+76457	Vicious Pyrium Gauntlets	흉포한 황철 건틀릿	515		52186:10,52325:10
+76466	Vicious Ornate Pyrium Gauntlets	흉포한 화려한 황철 건틀릿	515		52186:10,52326:10
+122633	Ghostly Skeleton Key	유령 들린 해골 열쇠	515		72096:1
+76444	Hardened Elementium Girdle	강화 엘레멘티움 요대	520		53039:4,58480:3,52078:2
+76446	Elementium Girdle of Pain	고통의 엘레멘티움 요대	520		53039:4,58480:3,52078:2
+76448	Light Elementium Belt	가벼운 엘레멘티움 허리띠	520		53039:4,58480:3,52078:2
+76458	Vicious Pyrium Belt	흉포한 황철 허리띠	520		52186:10,52325:10
+76467	Vicious Ornate Pyrium Belt	흉포한 화려한 황철 허리띠	520		52186:10,52326:10
+76439	Ebonsteel Belt Buckle	흑단강철 허리 죔쇠	525		52327:4,52186:4,51950:4
+76443	Hardened Elementium Hauberk	강화 엘레멘티움 갑옷	525		53039:5,58480:6,52078:3
+76445	Elementium Deathplate	엘레멘티움 죽음판금 갑옷	525		53039:5,58480:6,52078:3
+76447	Light Elementium Chestguard	가벼운 엘레멘티움 가슴보호대	525		53039:5,58480:6,52078:3
+76449	Elementium Spellblade	엘레멘티움 마법단검	525		53039:4,58480:6,52078:3
+76450	Elementium Hammer	엘레멘티움 망치	525		53039:4,58480:6,52078:3
+76451	Elementium Poleaxe	엘레멘티움 도끼장창	525		53039:5,58480:6,52078:3
+76452	Elementium Bonesplitter	엘레멘티움 뼈분리기	525		53039:4,58480:6,52078:3
+76453	Elementium Shank	엘레멘티움 단도	525		53039:4,58480:6,52078:3
+76454	Elementium Earthguard	엘레멘티움 대지수호 방패	525		53039:3,58480:3,52078:1
+76455	Elementium Stormshield	엘레멘티움 폭풍 방패	525		53039:3,58480:3,52078:1
+76459	Vicious Pyrium Boots	흉포한 황철 장화	525		52186:12,52325:10
+76468	Vicious Ornate Pyrium Boots	흉포한 화려한 황철 장화	525		52186:12,52326:10
+94718	Elementium Gutslicer	엘레멘티움 내장절단기	525		53039:4,58480:5,52078:3
+94732	Forged Elementium Mindcrusher	벼려낸 엘레멘티움 정신분쇄기	525		53039:5,58480:6,52078:3
+99439	Fists of Fury	격노의 철권	525		53039:10,52325:40,69237:4,52078:3
+99440	Eternal Elementium Handguards	영원한 엘레멘티움 손보호대	525		53039:10,52325:40,69237:4,52078:3
+99441	Holy Flame Gauntlets	신성한 불길 건틀릿	525		53039:10,52325:40,69237:4,52078:3
+99452	Warboots of Mighty Lords	강력한 군주의 전쟁장화	525		53039:10,52325:40,69237:4,52078:3
+99453	Mirrored Boots	거울 같은 장화	525		53039:10,52325:40,69237:4,52078:3
+99454	Emberforged Elementium Boots	잿불로 벼려낸 엘레멘티움 장화	525		53039:10,52325:40,69237:4,52078:3
+99652	Brainsplinter	두뇌분열기	525		58480:8,52190:2,53039:3,52078:5
+99653	Masterwork Elementium Spellblade	명인 엘레멘티움 마법단검	525		58480:8,52191:1,52182:2,53039:1,52078:5
+99654	Lightforged Elementium Hammer	빛으로 벼려낸 엘레멘티움 망치	525		58480:8,52326:30,52078:5
+99655	Elementium-Edged Scalper	엘레멘티움 날의 무두도끼	525		58480:8,52325:8,53039:4,52078:5
+99656	Pyrium Spellward	황철 주문수호검	525		58480:8,52193:1,53039:3,52078:5
+99657	Unbreakable Guardian	깨지지 않는 수호자	525		58480:8,52178:8,56516:2,52078:5
+99658	Masterwork Elementium Deathblade	명인 엘레멘티움 죽음칼날	525		58480:8,52191:2,53039:4,52078:5
+99660	Witch-Hunter's Harvester	마녀 사냥꾼의 수확기	525		58480:8,56516:6,53039:4,52078:5
+101924	Pyrium Legplates of Purified Evil	정화된 악의 황철 다리갑옷	525		58480:8,52329:40,52078:4,71998:8
+101925	Unstoppable Destroyer's Legplates	막을 수 없는 파괴자의 다리갑옷	525		58480:8,52325:40,52078:4,71998:8
+101928	Foundations of Courage	용기의 초석	525		58480:8,53039:10,52078:4,71998:8
+101929	Soul Redeemer Bracers	영혼 복원자 팔보호구	525		58480:4,52329:30,52078:2,71998:4
+101931	Bracers of Destructive Strength	파괴적인 힘의 팔보호구	525		58480:4,52325:30,52078:2,71998:4
+101932	Titanguard Wristplates	티탄의 수호 판금손목	525		58480:4,53039:10,52078:2,71998:4
+122573	Spiritguard Bracers	영혼수호 팔보호구	525		72096:5
+122581	Ghost-Forged Bracers	유령이 벼려낸 팔보호구	525		72096:5
+122589	Lightsteel Bracers	빛강철 팔보호구	525		72096:5
+126869	Folded Ghost Iron	유령무쇠 접쇠	525		72096:1
+76440	Pyrium Shield Spike	황철 방패 쐐기	530		51950:5
+76461	Vicious Pyrium Shoulders	흉포한 황철 어깨보호구	530		52186:12,52325:10
+76469	Vicious Ornate Pyrium Shoulders	흉포한 화려한 황철 어깨보호구	530		52186:12,52326:10
+76462	Vicious Pyrium Legguards	흉포한 황철 다리보호대	535		52186:15,52325:10
+76463	Vicious Pyrium Helm	흉포한 황철 투구	535		52186:15,52325:10
+76464	Vicious Pyrium Breastplate	흉포한 황철 가슴보호갑	535		52186:15,52325:10
+76470	Vicious Ornate Pyrium Legguards	흉포한 화려한 황철 다리보호대	535		52186:15,52326:10
+76471	Vicious Ornate Pyrium Helm	흉포한 화려한 황철 투구	535		52186:15,52326:10
+76472	Vicious Ornate Pyrium Breastplate	흉포한 화려한 황철 가슴보호갑	535		52186:15,52326:10
+122571	Spiritguard Gauntlets	영혼수호 건틀릿	540		72096:7
+122575	Spiritguard Belt	영혼수호 허리띠	540		72096:7
+122579	Ghost-Forged Gauntlets	유령이 벼려낸 건틀릿	540		72096:7
+122583	Ghost-Forged Belt	유령이 벼려낸 허리띠	540		72096:7
+122587	Lightsteel Gauntlets	빛강철 건틀릿	540		72096:7
+122591	Lightsteel Belt	빛강철 허리띠	540		72096:7
+122572	Spiritguard Legplates	영혼수호 다리갑옷	545		72096:12
+122574	Spiritguard Boots	영혼수호 장화	545		72096:7
+122580	Ghost-Forged Legplates	유령이 벼려낸 다리갑옷	545		72096:12
+122582	Ghost-Forged Boots	유령이 벼려낸 장화	545		72096:7
+122588	Lightsteel Legplates	빛강철 다리갑옷	545		72096:12
+122590	Lightsteel Boots	빛강철 장화	545		72096:7
+122569	Spiritguard Shoulders	영혼수호 어깨보호구	550		72096:7
+122577	Ghost-Forged Shoulders	유령이 벼려낸 어깨보호구	550		72096:7
+122585	Lightsteel Shoulders	빛강철 어깨보호구	550		72096:7
+122635	Lightsteel Shield	빛강철 방패	550		72096:9
+131928	Ghost Iron Shield Spike	유령무쇠 방패 쐐기	550		72096:12
+122605	Masterwork Ghost-Forged Bracers	명인 유령이 벼려낸 팔보호구	555		72096:5
+122613	Masterwork Lightsteel Bracers	명인 빛강철 팔보호구	555		72096:5
+122636	Spiritguard Shield	영혼수호 방패	555		72096:9
+122637	Forgewire Axe	단조철선 도끼	560		72096:4,77467:2,77468:2,76061:2
+122568	Spiritguard Helm	영혼수호 투구	565		72096:12
+122570	Spiritguard Breastplate	영혼수호 가슴보호갑	565		72096:12
+122576	Ghost-Forged Helm	유령이 벼려낸 투구	565		72096:12
+122578	Ghost-Forged Breastplate	유령이 벼려낸 가슴보호갑	565		72096:12
+122584	Lightsteel Helm	빛강철 투구	565		72096:12
+122586	Lightsteel Breastplate	빛강철 가슴보호갑	565		72096:12
+122603	Masterwork Ghost-Forged Gauntlets	명인 유령이 벼려낸 건틀릿	565		72096:7
+122604	Masterwork Ghost-Forged Legplates	명인 유령이 벼려낸 다리갑옷	565		72096:12
+122606	Masterwork Ghost-Forged Boots	명인 유령이 벼려낸 장화	565		72096:7
+122607	Masterwork Ghost-Forged Belt	명인 유령이 벼려낸 허리띠	565		72096:7
+122611	Masterwork Lightsteel Gauntlets	명인 빛강철 건틀릿	565		72096:7
+122612	Masterwork Lightsteel Legplates	명인 빛강철 다리갑옷	565		72096:12
+122614	Masterwork Lightsteel Boots	명인 빛강철 장화	565		72096:7
+122615	Masterwork Lightsteel Belt	명인 빛강철 허리띠	565		72096:7
+122638	Ghost-Forged Blade	유령이 벼려낸 검	565		72096:8,76061:2
+122639	Phantasmal Hammer	환영의 망치	570		72096:8,76061:2
+122601	Masterwork Ghost-Forged Shoulders	명인 유령이 벼려낸 어깨보호구	575		72096:7
+122609	Masterwork Lightsteel Shoulders	명인 빛강철 어깨보호구	575		72096:7
+122640	Spiritblade Decimator	영혼검 척살자	575		72096:10,76061:2
+122641	Ghost Shard	유령 수정	575		72096:7,76061:2
+122600	Masterwork Ghost-Forged Helm	명인 유령이 벼려낸 투구	590		72096:12
+122602	Masterwork Ghost-Forged Breastplate	명인 유령이 벼려낸 가슴보호갑	590		72096:12
+122608	Masterwork Lightsteel Helm	명인 빛강철 투구	590		72096:12
+122610	Masterwork Lightsteel Breastplate	명인 빛강철 가슴보호갑	590		72096:12
+122592	Masterwork Spiritguard Helm	명인 영혼수호 투구	600		72096:12,72095:1
+122593	Masterwork Spiritguard Shoulders	명인 영혼수호 어깨보호구	600		72096:7,72095:1
+122594	Masterwork Spiritguard Breastplate	명인 영혼수호 가슴보호갑	600		72096:12,72095:1
+122595	Masterwork Spiritguard Gauntlets	명인 영혼수호 건틀릿	600		72096:7,72095:1
+122596	Masterwork Spiritguard Legplates	명인 영혼수호 다리갑옷	600		72096:12,72095:1
+122597	Masterwork Spiritguard Bracers	명인 영혼수호 팔보호구	600		72096:5,72095:1
+122598	Masterwork Spiritguard Boots	명인 영혼수호 장화	600		72096:7,72095:1
+122599	Masterwork Spiritguard Belt	명인 영혼수호 허리띠	600		72096:7,72095:1
+122616	Contender's Revenant Helm	경쟁자의 망령 투구	600		72096:12
+122617	Contender's Revenant Shoulders	경쟁자의 망령 어깨보호구	600		72096:7
+122618	Contender's Revenant Breastplate	경쟁자의 망령 가슴보호갑	600		72096:12
+122619	Contender's Revenant Gauntlets	경쟁자의 망령 건틀릿	600		72096:7
+122620	Contender's Revenant Legplates	경쟁자의 망령 다리갑옷	600		72096:12
+122621	Contender's Revenant Bracers	경쟁자의 망령 팔보호구	600		72096:5
+122622	Contender's Revenant Boots	경쟁자의 망령 장화	600		72096:7
+122623	Contender's Revenant Belt	경쟁자의 망령 허리띠	600		72096:7
+122624	Contender's Spirit Helm	경쟁자의 영혼 투구	600		72096:12
+122625	Contender's Spirit Shoulders	경쟁자의 영혼 어깨보호구	600		72096:7
+122626	Contender's Spirit Breastplate	경쟁자의 영혼 가슴보호갑	600		72096:12
+122627	Contender's Spirit Gauntlets	경쟁자의 영혼 건틀릿	600		72096:7
+122628	Contender's Spirit Legplates	경쟁자의 영혼 다리갑옷	600		72096:12
+122629	Contender's Spirit Bracers	경쟁자의 영혼 팔보호구	600		72096:5
+122630	Contender's Spirit Boots	경쟁자의 영혼 장화	600		72096:7
+122631	Contender's Spirit Belt	경쟁자의 영혼 허리띠	600		72096:7
+122632	Living Steel Belt Buckle	살아있는 강철 허리 죔쇠	600		72104:1
+122642	Masterwork Lightsteel Shield	명인 빛강철 방패	600		72096:12,72095:2
+122643	Masterwork Spiritguard Shield	명인 영혼수호 방패	600		72096:12,72095:2
+122644	Masterwork Forgewire Axe	명인 단조철선 도끼	600		72096:12,76061:5,72093:30
+122645	Masterwork Ghost-Forged Blade	명인 유령이 벼려낸 검	600		72096:12,76061:5,72093:30
+122646	Masterwork Phantasmal Hammer	명인 환영의 망치	600		72096:12,76061:5,72093:30
+122647	Masterwork Spiritblade Decimator	명인 영혼검 척살자	600		72096:15,76061:5,72093:40
+122648	Masterwork Ghost Shard	명인 유령 수정	600		72096:15,76061:5,72093:40
+122649	Ghost Reaver's Breastplate	유령약탈자의 가슴보호갑	600		72104:8,76061:8
+122650	Ghost Reaver's Gauntlets	유령약탈자의 건틀릿	600		72104:5,76061:8
+122651	Living Steel Breastplate	살아있는 강철 가슴보호갑	600		72104:8,76061:8
+122652	Living Steel Gauntlets	살아있는 강철 건틀릿	600		72104:5,76061:8
+122653	Breastplate of Ancient Steel	고대 강철의 가슴보호갑	600		72104:8,76061:8
+122654	Gauntlets of Ancient Steel	고대 강철의 건틀릿	600		72104:5,76061:8
+131929	Living Steel Weapon Chain	살아있는 강철 무기 사슬	600		72104:1
+137772	Crafted Dreadful Gladiator's Scaled Gauntlets	제작된 가혹한 검투사의 미늘 건틀릿	600		
+137773	Crafted Dreadful Gladiator's Scaled Helm	제작된 가혹한 검투사의 미늘 투구	600		
+137774	Crafted Dreadful Gladiator's Scaled Legguards	제작된 가혹한 검투사의 미늘 다리보호대	600		
+137775	Crafted Dreadful Gladiator's Scaled Shoulders	제작된 가혹한 검투사의 미늘 어깨보호구	600		
+137776	Crafted Dreadful Gladiator's Clasp of Cruelty	제작된 가혹한 검투사의 잔혹 죔쇠띠	600		
+137777	Crafted Dreadful Gladiator's Clasp of Meditation	제작된 가혹한 검투사의 명상 죔쇠띠	600		
+137778	Crafted Dreadful Gladiator's Greaves of Alacrity	제작된 가혹한 검투사의 날렵함 경갑	600		
+137779	Crafted Dreadful Gladiator's Greaves of Meditation	제작된 가혹한 검투사의 명상 경갑	600		
+137780	Crafted Dreadful Gladiator's Bracers of Prowess	제작된 가혹한 검투사의 용감 팔보호구	600		
+137781	Crafted Dreadful Gladiator's Bracers of Meditation	제작된 가혹한 검투사의 명상 팔보호구	600		
+137782	Crafted Dreadful Gladiator's Ornamented Chestguard	제작된 가혹한 검투사의 문장 가슴보호대	600		
+137783	Crafted Dreadful Gladiator's Ornamented Gloves	제작된 가혹한 검투사의 문장 장갑	600		
+137784	Crafted Dreadful Gladiator's Ornamented Headcover	제작된 가혹한 검투사의 문장 면갑	600		
+137785	Crafted Dreadful Gladiator's Ornamented Legplates	제작된 가혹한 검투사의 문장 다리갑옷	600		
+137786	Crafted Dreadful Gladiator's Ornamented Spaulders	제작된 가혹한 검투사의 문장 어깨덮개	600		
+137787	Crafted Dreadful Gladiator's Girdle of Accuracy	제작된 가혹한 검투사의 적중 요대	600		
+137788	Crafted Dreadful Gladiator's Girdle of Prowess	제작된 가혹한 검투사의 용감 요대	600		
+137789	Crafted Dreadful Gladiator's Warboots of Cruelty	제작된 가혹한 검투사의 잔혹 전쟁장화	600		
+137790	Crafted Dreadful Gladiator's Warboots of Alacrity	제작된 가혹한 검투사의 날렵함 전쟁장화	600		
+137791	Crafted Dreadful Gladiator's Armplates of Proficiency	제작된 가혹한 검투사의 숙달 판금소매	600		
+137792	Crafted Dreadful Gladiator's Armplates of Alacrity	제작된 가혹한 검투사의 날렵함 판금소매	600		
+137793	Crafted Dreadful Gladiator's Plate Chestpiece	제작된 가혹한 검투사의 판금 가슴보호구	600		
+137794	Crafted Dreadful Gladiator's Plate Gauntlets	제작된 가혹한 검투사의 판금 건틀릿	600		
+137795	Crafted Dreadful Gladiator's Plate Helm	제작된 가혹한 검투사의 판금 투구	600		
+137796	Crafted Dreadful Gladiator's Plate Legguards	제작된 가혹한 검투사의 판금 다리보호대	600		
+137797	Crafted Dreadful Gladiator's Plate Shoulders	제작된 가혹한 검투사의 판금 어깨보호구	600		
+140841	Crafted Dreadful Gladiator's Scaled Chestpiece	제작된 가혹한 검투사의 미늘 가슴보호구	600		
+140842	Crafted Dreadful Gladiator's Dreadplate Shoulders	제작된 가혹한 검투사의 공포판금 어깨보호구	600		
+140843	Crafted Dreadful Gladiator's Dreadplate Legguards	제작된 가혹한 검투사의 공포판금 다리보호대	600		
+140844	Crafted Dreadful Gladiator's Dreadplate Helm	제작된 가혹한 검투사의 공포판금 투구	600		
+140845	Crafted Dreadful Gladiator's Dreadplate Gauntlets	제작된 가혹한 검투사의 공포판금 건틀릿	600		
+140846	Crafted Dreadful Gladiator's Dreadplate Chestpiece	제작된 가혹한 검투사의 공포판금 가슴보호구	600		
+143163	Crafted Malevolent Gladiator's Dreadplate Chestpiece	제작된 극악무도한 검투사의 공포판금 가슴보호구	600		
+143164	Crafted Malevolent Gladiator's Dreadplate Gauntlets	제작된 극악무도한 검투사의 공포판금 건틀릿	600		
+143165	Crafted Malevolent Gladiator's Dreadplate Helm	제작된 극악무도한 검투사의 공포판금 투구	600		
+143166	Crafted Malevolent Gladiator's Dreadplate Legguards	제작된 극악무도한 검투사의 공포판금 다리보호대	600		
+143167	Crafted Malevolent Gladiator's Dreadplate Shoulders	제작된 극악무도한 검투사의 공포판금 어깨보호구	600		
+143168	Crafted Malevolent Gladiator's Scaled Chestpiece	제작된 극악무도한 검투사의 미늘 가슴보호구	600		
+143169	Crafted Malevolent Gladiator's Scaled Gauntlets	제작된 극악무도한 검투사의 미늘 건틀릿	600		
+143170	Crafted Malevolent Gladiator's Scaled Helm	제작된 극악무도한 검투사의 미늘 투구	600		
+143171	Crafted Malevolent Gladiator's Scaled Legguards	제작된 극악무도한 검투사의 미늘 다리보호대	600		
+143172	Crafted Malevolent Gladiator's Scaled Shoulders	제작된 극악무도한 검투사의 미늘 어깨보호구	600		
+143173	Crafted Malevolent Gladiator's Clasp of Cruelty	제작된 극악무도한 검투사의 잔혹 죔쇠띠	600		
+143174	Crafted Malevolent Gladiator's Clasp of Meditation	제작된 극악무도한 검투사의 명상 죔쇠띠	600		
+143175	Crafted Malevolent Gladiator's Greaves of Alacrity	제작된 극악무도한 검투사의 날렵함 경갑	600		
+143176	Crafted Malevolent Gladiator's Greaves of Meditation	제작된 극악무도한 검투사의 명상 경갑	600		
+143177	Crafted Malevolent Gladiator's Bracers of Prowess	제작된 극악무도한 검투사의 용감 팔보호구	600		
+143178	Crafted Malevolent Gladiator's Bracers of Meditation	제작된 극악무도한 검투사의 명상 팔보호구	600		
+143179	Crafted Malevolent Gladiator's Ornamented Chestguard	제작된 극악무도한 검투사의 문장 가슴보호대	600		
+143180	Crafted Malevolent Gladiator's Ornamented Gloves	제작된 극악무도한 검투사의 문장 장갑	600		
+143181	Crafted Malevolent Gladiator's Ornamented Headcover	제작된 극악무도한 검투사의 문장 면갑	600		
+143182	Crafted Malevolent Gladiator's Ornamented Legplates	제작된 극악무도한 검투사의 문장 다리갑옷	600		
+143183	Crafted Malevolent Gladiator's Ornamented Spaulders	제작된 극악무도한 검투사의 문장 어깨덮개	600		
+143184	Crafted Malevolent Gladiator's Girdle of Accuracy	제작된 극악무도한 검투사의 적중 요대	600		
+143185	Crafted Malevolent Gladiator's Girdle of Prowess	제작된 극악무도한 검투사의 용감 요대	600		
+143186	Crafted Malevolent Gladiator's Warboots of Cruelty	제작된 극악무도한 검투사의 잔혹 전쟁장화	600		
+143187	Crafted Malevolent Gladiator's Warboots of Alacrity	제작된 극악무도한 검투사의 날렵함 전쟁장화	600		
+143188	Crafted Malevolent Gladiator's Armplates of Proficiency	제작된 극악무도한 검투사의 숙달 판금소매	600		
+143189	Crafted Malevolent Gladiator's Armplates of Alacrity	제작된 극악무도한 검투사의 날렵함 판금소매	600		
+143190	Crafted Malevolent Gladiator's Plate Chestpiece	제작된 극악무도한 검투사의 판금 가슴보호구	600		
+143191	Crafted Malevolent Gladiator's Plate Gauntlets	제작된 극악무도한 검투사의 판금 건틀릿	600		
+143192	Crafted Malevolent Gladiator's Plate Helm	제작된 극악무도한 검투사의 판금 투구	600		
+143193	Crafted Malevolent Gladiator's Plate Legguards	제작된 극악무도한 검투사의 판금 다리보호대	600		
+143194	Crafted Malevolent Gladiator's Plate Shoulders	제작된 극악무도한 검투사의 판금 어깨보호구	600		
+143195	Crafted Malevolent Gladiator's Barrier	제작된 극악무도한 검투사의 방벽 방패	600		
+143196	Crafted Malevolent Gladiator's Redoubt	제작된 극악무도한 검투사의 보루 방패	600		
+143197	Crafted Malevolent Gladiator's Shield Wall	제작된 극악무도한 검투사의 철벽 방패	600		
+126850	Unyielding Bloodplate	불굴의 혈판금 흉갑	605		72104:8,80433:8,76061:3
+126851	Gauntlets of Battle Command	전투 지휘의 건틀릿	605		72104:6,80433:6,76061:2
+126852	Ornate Battleplate of the Master	사부의 화려한 전투판금 흉갑	605		72104:8,80433:8,76061:3
+126853	Bloodforged Warfists	피로 벼려낸 전쟁철권	605		72104:6,80433:6,76061:2
+126854	Chestplate of Limitless Faith	무한한 신념의 가슴갑옷	605		72104:8,80433:8,76061:3
+126855	Gauntlets of Unbound Devotion	한없는 헌신의 건틀릿	605		72104:6,80433:6,76061:2
+137766	Haunted Steel Greaves	귀신 들린 강철 경갑	605		
+137767	Haunted Steel Headcover	귀신 들린 강철 면갑	605		
+137768	Haunted Steel Treads	귀신 들린 강철 발보호대	605		
+137769	Haunted Steel Greathelm	귀신 들린 강철 철갑투구	605		
+137770	Haunted Steel Warboots	귀신 들린 강철 전쟁장화	605		
+137771	Haunted Steel Headguard	귀신 들린 강철 머리보호대	605		
+138646	Lightning Steel Ingot	번개 강철 주괴	605		
+138876	The Planar Edge, Reborn	다시 태어난 차원의 서슬도끼	605		
+138877	Lunar Crescent, Reborn	다시 태어난 초승달 도끼	605		
+138878	Black Planar Edge, Reborn	다시 태어난 검은 차원의 서슬도끼	605		
+138879	Mooncleaver, Reborn	다시 태어난 달빛가로날도끼	605		
+138880	Wicked Edge of the Planes, Reborn	다시 태어난 사악한 차원의 서슬도끼	605		
+138881	Bloodmoon, Reborn	다시 태어난 피의 달	605		
+138882	Drakefist Hammer, Reborn	다시 태어난 비룡갈퀴 망치	605		
+138883	Thunder, Reborn	다시 태어난 천둥 망치	605		
+138884	Deep Thunder, Reborn	다시 태어난 천둥번개 망치	605		
+138885	Dragonmaw, Reborn	다시 태어난 용아귀	605		
+138886	Dragonstrike, Reborn	다시 태어난 용의 일격	605		
+138887	Stormherald, Reborn	다시 태어난 폭풍의 전령	605		
+138888	Fireguard, Reborn	다시 태어난 불꽃의 수호검	605		
+138889	Lionheart Blade, Reborn	다시 태어난 사자심장 검	605		
+138890	Blazeguard, Reborn	다시 태어난 타오르는 수호검	605		
+138891	Lionheart Champion, Reborn	다시 태어난 용사의 사자심장 검	605		
+138892	Blazefury, Reborn	다시 태어난 성난불꽃	605		
+138893	Lionheart Executioner, Reborn	다시 태어난 집행의 사자심장 검	605		
+142954	Blessed Trillium Greaves	축복받은 트릴리움 경갑	605		
+142958	Protector's Trillium Legguards	수호자의 트릴리움 다리보호대	605		
+142959	Avenger's Trillium Legplates	복수자의 트릴리움 다리보호구	605		
+142963	Blessed Trillium Belt	축복받은 트릴리움 허리띠	605		
+142967	Protector's Trillium Waistguard	수호자의 트릴리움 허리보호대	605		
+142968	Avenger's Trillium Waistplate	복수자의 트릴리움 판금허리띠	605		
+143255	Balanced Trillium Ingot	균형 잡힌 트릴리움 주괴	605		
+146921	Accelerated Balanced Trillium Ingot	균형 잡힌 트릴리움 주괴 단축 생산	605		
+]==]},
+{id=165,name="Leatherworking",ko="가죽세공",icon="INTERFACE\\ICONS\\TRADE_LEATHERWORKING",tiers={{id=2108,step=1,cap=75,level=0},{id=3104,step=2,cap=150,level=0},{id=3811,step=3,cap=225,level=0},{id=10662,step=4,cap=300,level=0},{id=32549,step=5,cap=375,level=0},{id=51302,step=6,cap=450,level=0},{id=81199,step=7,cap=525,level=0},{id=110423,step=8,cap=600,level=0}},recipes=[==[
+124551	Fur Lining - Agility	Fur Lining - Agility	1		38426:1
+124552	Fur Lining - Intellect	Fur Lining - Intellect	1		38426:1
+124553	Fur Lining - Stamina	Fur Lining - Stamina	1		38426:1
+124554	Fur Lining - Strength	Fur Lining - Strength	1		38426:1
+124559	Primal Leg Reinforcements	태고의 다리방어구 강화가죽	1		38426:1
+124561	Draconic Leg Reinforcements	용력의 다리방어구 강화가죽	1		38426:1
+124563	Heavy Leg Reinforcements	묵직한 다리방어구 강화가죽	1		38426:1
+124564	Primal Leg Reinforcements	태고의 다리방어구 강화가죽	1		38426:1
+124565	Heavy Leg Reinforcements	묵직한 다리방어구 강화가죽	1		38426:1
+124566	Draconic Leg Reinforcements	용력의 다리방어구 강화가죽	1		38426:1
+124567	Primal Leg Reinforcements	태고의 다리방어구 강화가죽	1		38426:1
+124568	Heavy Leg Reinforcements	묵직한 다리방어구 강화가죽	1		38426:1
+124569	Draconic Leg Reinforcements	용력의 다리방어구 강화가죽	1		38426:1
+2881	Light Leather	얇은 가죽	20		2934:3
+2152	Light Armor Kit	작은 방어구 강화도구	30		2318:1
+2149	Handstitched Leather Boots	손바느질한 가죽 장화	40		2318:2,2320:1
+7126	Handstitched Leather Vest	손바느질한 가죽 조끼	40		2318:3,2320:1
+9058	Handstitched Leather Cloak	손바느질한 가죽 망토	40		2318:2,2320:1
+9059	Handstitched Leather Bracers	손바느질한 가죽 팔보호구	40		2318:2,2320:3
+2153	Handstitched Leather Pants	손바느질한 가죽 바지	45		2318:4,2320:1
+3753	Handstitched Leather Belt	손바느질한 가죽 허리띠	55		2318:6,2320:1
+3816	Cured Light Hide	얇은 경화 가죽	55		783:1,4289:1
+9064	Rugged Leather Pants	튼튼한 가죽 바지	65		2318:5,2320:5
+2160	Embossed Leather Vest	새김무늬 가죽 조끼	70		2318:8,2320:4
+5244	Kodo Hide Bag	코도 가죽 가방	70		5082:3,2318:4,2320:1
+2161	Embossed Leather Boots	새김무늬 가죽 장화	85		2318:8,2320:5
+3756	Embossed Leather Gloves	새김무늬 가죽 장갑	85		2318:3,2320:2
+2162	Embossed Leather Cloak	새김무늬 가죽 망토	90		2318:5,2320:2
+2163	White Leather Jerkin	흰색 가죽 웃옷	90		2318:8,2320:2,2324:1
+9065	Light Leather Bracers	얇은 가죽 팔보호구	100		2318:6,2320:4
+20648	Medium Leather	일반 가죽	100		2318:4
+2159	Fine Leather Cloak	고급 가죽 망토	105		2318:10,2321:2
+2164	Fine Leather Gloves	고급 가죽 장갑	105		4231:1,2318:4,2320:2
+3759	Embossed Leather Pants	새김무늬 가죽 바지	105		4231:1,2318:6,2320:2
+3763	Fine Leather Belt	고급 가죽 허리띠	110		2318:6,2320:2
+2165	Medium Armor Kit	일반 방어구 강화도구	115		2319:4,2320:1
+3761	Fine Leather Tunic	고급 가죽 튜닉	115		4231:3,2318:6,2320:4
+3817	Cured Medium Hide	일반 경화 가죽	115		4232:1,4289:1
+8322	Moonglow Vest	달빛 조끼	115		2318:6,4231:1,2320:4,5498:1
+2158	Fine Leather Boots	고급 가죽 장화	120		2318:7,2320:2
+6702	Murloc Scale Belt	멀록 비늘 허리띠	120		5784:8,2318:6,2321:1
+7953	Deviate Scale Cloak	돌연변이 비늘 망토	120		6470:4,4231:1,2321:1
+2167	Dark Leather Boots	암색 가죽 장화	125		2319:4,2321:2,4340:1
+2169	Dark Leather Tunic	암색 가죽 튜닉	125		2319:6,2321:1,4340:1
+3762	Hillman's Leather Vest	산악인의 가죽 조끼	125		4243:1,4231:2,2320:2
+6703	Murloc Scale Breastplate	멀록 비늘 가슴보호갑	125		5784:12,4231:1,2318:8,2321:1
+9068	Light Leather Pants	얇은 가죽 바지	125		2318:10,4231:1,2321:1
+9070	Black Whelp Cloak	새끼 검은용 망토	125		7286:12,2319:4,2321:1
+24940	Black Whelp Tunic	새끼 검은용 튜닉	125		2319:8,7286:8,4231:1,2321:2
+7133	Fine Leather Pants	고급 가죽 바지	130		2319:8,2997:1,2321:1
+7954	Deviate Scale Gloves	돌연변이 비늘 장갑	130		6470:5,2321:2
+2168	Dark Leather Cloak	암색 가죽 망토	135		2319:8,2321:1,4340:1
+7135	Dark Leather Pants	암색 가죽 바지	140		2319:12,4340:1,2321:1
+7955	Deviate Scale Belt	돌연변이 비늘 허리띠	140		6471:6,6470:4,2321:2
+2166	Toughened Leather Armor	강화 가죽 갑옷	145		2319:10,4231:6,2321:2
+3767	Hillman's Belt	산악인의 허리띠	145		2319:8,3383:1,2321:2
+9072	Red Whelp Gloves	새끼 붉은용 장갑	145		2604:6,2319:10,2321:1
+9074	Nimble Leather Gloves	민첩의 가죽 장갑	145		2457:1,2319:6,2321:1
+3766	Dark Leather Belt	암색 가죽 허리띠	150		4246:1,4233:1,2321:2,4340:1
+9145	Fletcher's Gloves	활장이 장갑	150		2319:8,4233:4,2321:2
+20649	Heavy Leather	질긴 가죽	150		2319:5
+23190	Heavy Leather Ball	무거운 가죽 공	150		4234:2,2321:1
+3765	Dark Leather Gloves	암색 가죽 장갑	155		2319:8,5373:2,2321:1,4340:1
+3768	Hillman's Shoulders	산악인의 어깨보호구	155		4233:1,2319:4,2321:1
+3770	Toughened Leather Gloves	강화 가죽 장갑	160		2319:4,4233:2,3389:2,3182:2,2321:2
+3818	Cured Heavy Hide	질긴 경화 가죽	160		4235:1,4289:3
+9146	Herbalist's Gloves	약초채집가 장갑	160		2319:8,3356:4,2321:2
+9147	Earthen Leather Shoulders	대지의 가죽 어깨보호구	160		2319:6,7067:1,2321:2
+3769	Dark Leather Shoulders	암색 가죽 어깨보호구	165		2319:12,3390:1,4340:1,2321:2
+9148	Pilferer's Gloves	좀도둑 장갑	165		2319:10,5373:2,2321:2
+3760	Hillman's Cloak	산악인의 망토	170		4234:5,2321:2
+3764	Hillman's Leather Gloves	산악인의 가죽 장갑	170		2319:14,2321:4
+3771	Barbaric Gloves	야만전사의 장갑	170		4234:6,5637:2,2321:1
+3780	Heavy Armor Kit	고급 방어구 강화도구	170		4234:5,2321:1
+9149	Heavy Earthen Gloves	두꺼운 대지의 장갑	170		2319:12,7067:2,2997:2,2321:2
+3772	Green Leather Armor	녹색 가죽 갑옷	175		4234:9,2605:2,2321:4
+23399	Barbaric Bracers	야만전사의 팔보호구	175		4234:8,4236:2,5498:4,4461:1,5637:4
+3774	Green Leather Belt	녹색 가죽 허리띠	180		4236:1,4234:5,2321:1,2605:1,7071:1
+7147	Guardian Pants	수호 바지	180		4234:12,4305:2,2321:2
+4096	Raptor Hide Harness	랩터 가죽 멜빵	185		4461:6,4234:4,2321:2
+4097	Raptor Hide Belt	랩터 가죽 허리띠	185		4461:4,4234:4,2321:2
+9195	Dusky Leather Leggings	거무스름한 가죽 다리보호구	185		4234:10,2325:1,2321:2
+3775	Guardian Belt	수호 허리띠	190		4236:2,4234:4,2321:1,7071:1
+6704	Thick Murloc Armor	두꺼운 멀록비늘 갑옷	190		5785:12,4236:1,4234:10,2321:3
+7149	Barbaric Leggings	야만전사의 다리보호구	190		4234:10,2321:2,1206:1
+3773	Guardian Armor	수호 갑옷	195		4236:2,4234:12,3824:1,2321:2
+7151	Barbaric Shoulders	야만전사의 어깨보호구	195		4234:8,4236:1,2321:2
+9196	Dusky Leather Armor	거무스름한 가죽 갑옷	195		4234:10,3824:1,2321:2
+9197	Green Whelp Armor	새끼 녹색용 갑옷	195		7392:4,4234:10,2321:2
+3776	Green Leather Bracers	녹색 가죽 팔보호구	200		4236:2,4234:6,2605:1,2321:1
+9198	Frost Leather Cloak	서리 가죽 망토	200		4234:6,7067:2,7070:2,2321:2
+10482	Cured Thick Hide	두꺼운 경화 가죽	200		8169:1,8150:1
+20650	Thick Leather	두꺼운 가죽	200		4234:6
+3778	Gem-studded Leather Belt	보석 박힌 가죽 허리띠	205		4236:4,5500:1,1529:1,3864:1,2321:1
+7153	Guardian Cloak	수호 망토	205		4234:14,4305:2,4291:2
+9201	Dusky Bracers	거무스름한 팔보호구	205		4234:16,2325:1,4291:2
+6661	Barbaric Harness	야만전사의 멜빵	210		4234:14,2321:2,7071:1
+6705	Murloc Scale Bracers	멀록 비늘 팔보호구	210		5785:16,4236:1,4234:14,4291:1
+7156	Guardian Gloves	수호 장갑	210		4234:4,4236:1,4291:1
+9202	Green Whelp Bracers	새끼 녹색용 팔보호구	210		7392:6,4234:8,4291:2
+21943	Gloves of the Greatfather	겨울 할아버지 장갑	210		4234:8,7067:4,4291:1
+22711	Shadowskin Gloves	암흑가죽 장갑	210		4304:6,10285:8,4236:4,8343:1
+3777	Guardian Leather Bracers	수호 가죽 팔보호구	215		4234:6,4236:2,4291:1
+9206	Dusky Belt	거무스름한 허리띠	215		4234:10,4305:2,2325:2,7071:1
+3779	Barbaric Belt	야만전사의 허리띠	220		4234:6,4236:2,5633:1,4291:1,7071:1
+9207	Dusky Boots	거무스름한 장화	220		4234:8,10285:2,4291:2
+9208	Swift Boots	신속의 장화	220		4234:10,2459:2,4337:2,4291:1
+10487	Thick Armor Kit	두꺼운 방어구 강화도구	220		4304:5,4291:1
+10490	Comfortable Leather Hat	편한 가죽 모자	220		4234:12,4236:2,4291:2
+10499	Nightscape Tunic	밤하늘 튜닉	225		4304:7,4291:2
+10507	Nightscape Headband	밤하늘 머리띠	225		4304:5,4291:2
+10509	Turtle Scale Gloves	거북 껍질 장갑	225		4304:6,8167:8,8343:1
+10511	Turtle Scale Breastplate	거북 껍질 가슴보호갑	230		4304:6,8167:12,8343:1
+10516	Nightscape Shoulders	밤하늘 어깨보호구	230		4304:8,4338:6,4291:3
+10518	Turtle Scale Bracers	거북 껍질 팔보호구	230		4304:8,8167:12,8343:1
+10520	Big Voodoo Robe	부두교 로브	235		4304:10,8343:1
+10525	Tough Scorpid Breastplate	단단한 전갈 가슴보호갑	240		4304:12,8154:12,4291:4
+10529	Wild Leather Shoulders	야생 가죽 어깨보호구	240		4304:10,8153:1,8172:1
+10531	Big Voodoo Mask	부두교 가면	240		4304:8,8343:1
+10533	Tough Scorpid Bracers	단단한 전갈 팔보호구	240		4304:10,8154:4,4291:2
+10542	Tough Scorpid Gloves	단단한 전갈 장갑	245		4304:6,8154:8,4291:2
+10544	Wild Leather Vest	야생 가죽 조끼	245		4304:12,8153:2,8172:1
+10546	Wild Leather Helmet	야생 가죽 보호모	245		4304:10,8153:2,8172:1
+10619	Dragonscale Gauntlets	용비늘 건틀릿	245		4304:24,8165:12,8343:4,8172:2
+10621	Wolfshead Helm	늑대머리 투구	245		4304:18,8153:12,8172:4,8343:1
+10548	Nightscape Pants	밤하늘 바지	250		4304:14,4291:4
+10550	Nightscape Cloak	밤하늘 망토	250		4304:12,4291:4
+10552	Turtle Scale Helm	거북 껍질 투구	250		4304:14,8167:24,8343:1
+10630	Gauntlets of the Sea	바다의 건틀릿	250		4304:20,7079:4,8172:1,8343:4
+19047	Cured Rugged Hide	거친 경화 가죽	250		8171:1,15409:1
+22331	Rugged Leather	튼튼한 가죽	250		4304:6
+10554	Tough Scorpid Boots	단단한 전갈 장화	255		4304:12,8154:12,4291:6
+10556	Turtle Scale Leggings	거북 껍질 다리보호구	255		4304:14,8167:28,8343:1
+10558	Nightscape Boots	밤하늘 장화	255		4304:16,8343:2
+19058	Rugged Armor Kit	튼튼한 방어구 강화도구	255		8170:5
+10560	Big Voodoo Pants	부두교 바지	260		4304:14,8343:2
+10562	Big Voodoo Cloak	부두교 망토	260		4304:14,8343:2
+10564	Tough Scorpid Shoulders	단단한 전갈 어깨보호구	260		4304:12,8154:16,8343:2
+10566	Wild Leather Boots	야생 가죽 장화	265		4304:14,8153:4,8172:2
+10568	Tough Scorpid Leggings	단단한 전갈 다리보호구	265		4304:14,8154:8,8343:2
+10570	Tough Scorpid Helm	단단한 전갈 투구	270		4304:10,8154:20,8343:2
+10572	Wild Leather Leggings	야생 가죽 다리보호구	270		4304:16,8153:6,8172:2
+10574	Wild Leather Cloak	야생 가죽 망토	270		4304:16,8153:6,8172:2
+10632	Helm of Fire	불꽃의 투구	270		4304:30,7077:8,8172:2,8343:4
+10647	Feathered Breastplate	깃털장식 가슴보호갑	270		4304:25,17056:20,7971:2,8172:4,8343:4
+10650	Dragonscale Breastplate	용비늘 가슴보호갑	275		4304:40,8165:30,8343:4,8172:4
+19048	Heavy Scorpid Bracers	두꺼운 전갈 팔보호구	275		8170:4,15408:4,14341:1
+19049	Wicked Leather Gauntlets	악의의 가죽 건틀릿	280		8170:8,2325:1,14341:1
+19050	Green Dragonscale Breastplate	녹색용비늘 가슴보호갑	280		8170:20,15412:25,14341:2
+36074	Blackstorm Leggings	검은폭풍 다리보호구	280		8170:10,7081:8,8172:2,14341:1
+36075	Wildfeather Leggings	바람깃털 다리보호구	280		8170:10,17056:5,8153:4,8172:2,14341:1
+36076	Dragonstrike Leggings	용쐐기 다리보호구	280		8170:10,8165:10,8172:2,14341:1
+19051	Heavy Scorpid Vest	두꺼운 전갈 조끼	285		8170:6,15408:6,14341:1
+19052	Wicked Leather Bracers	악의의 가죽 팔보호구	285		8170:8,2325:1,14341:1
+19053	Chimeric Gloves	키메라 장갑	285		8170:6,12803:1,14341:1
+22815	Gordok Ogre Suit	고르독 오우거 위장복	285		8170:4,14048:2,18240:1,14341:1
+44953	Winter Boots	겨울 장화	285		2840:1,2997:1,8170:4,14341:1
+19055	Runic Leather Gauntlets	룬문자 가죽 건틀릿	290		8170:10,14047:6,14341:1
+19059	Volcanic Leggings	화산 다리보호구	290		8170:6,7078:1,7075:1,14341:1
+19060	Green Dragonscale Leggings	녹색용비늘 다리보호구	290		8170:20,15412:25,14341:1
+19061	Living Shoulders	살아있는 어깨보호구	290		8170:12,12803:4,14341:1
+19062	Ironfeather Shoulders	무쇠깃털 어깨보호구	290		8170:24,17056:40,1529:2,14341:1
+19063	Chimeric Boots	키메라 장화	295		8170:4,12803:1,14341:1
+19064	Heavy Scorpid Gauntlets	두꺼운 전갈 건틀릿	295		8170:6,15408:8,14341:1
+19065	Runic Leather Bracers	룬문자 가죽 팔보호구	295		8170:6,7971:1,14341:1
+19066	Frostsaber Boots	눈호랑이 장화	295		8170:4,7080:1,14341:1
+19067	Stormshroud Pants	폭풍안개 바지	295		8170:16,7082:2,14341:1
+19068	Warbear Harness	전투곰 멜빵	295		8170:28,15419:12,14341:1
+19070	Heavy Scorpid Belt	두꺼운 전갈 허리띠	300		8170:6,15408:8,14341:1
+19071	Wicked Leather Headband	악의의 가죽 머리띠	300		8170:12,2325:1,14341:1
+19072	Runic Leather Belt	룬문자 가죽 허리띠	300		8170:10,14047:10,14341:1
+19073	Chimeric Leggings	키메라 다리보호구	300		8170:8,12803:1,14341:1
+24655	Green Dragonscale Gauntlets	녹색용비늘 건틀릿	300		8170:20,15412:30,15407:1,14341:2
+32454	Knothide Leather	톱니매듭 가죽	300		25649:5
+32482	Comfortable Insoles	편안한 깔창	300		21887:2
+19074	Frostsaber Leggings	눈호랑이 다리보호구	305		8170:6,7080:1,14341:1
+19075	Heavy Scorpid Leggings	두꺼운 전갈 다리보호구	305		8170:8,15408:12,14341:1
+19076	Volcanic Breastplate	화산 가슴보호갑	305		8170:8,7078:1,7076:1,14341:1
+19077	Blue Dragonscale Breastplate	푸른용비늘 가슴보호갑	305		8170:28,15415:30,15407:1,14341:1
+19078	Living Leggings	살아있는 다리보호구	305		8170:16,12803:6,15407:1,14341:1
+19079	Stormshroud Armor	폭풍안개 갑옷	305		8170:16,7082:3,15407:1,14341:1
+19080	Warbear Woolies	전투곰 다리보호구	305		8170:24,15419:14,14341:1
+19081	Chimeric Vest	키메라 조끼	310		8170:10,12803:1,14341:1
+19082	Runic Leather Headband	룬문자 가죽 머리띠	310		8170:14,14047:10,14341:1
+19083	Wicked Leather Pants	악의의 가죽 바지	310		8170:12,15407:1,2325:3,14341:1
+19084	Devilsaur Gauntlets	데빌사우루스 건틀릿	310		15417:8,14341:1
+19085	Black Dragonscale Breastplate	검은용비늘 가슴보호갑	310		8170:25,15416:25,15407:1,14341:2
+19086	Ironfeather Breastplate	무쇠깃털 가슴보호갑	310		8170:35,17056:40,1529:1,15407:1,14341:1
+23703	Might of the Timbermaw	나무구렁의 힘	310		8170:30,12803:4,15407:2,14341:2
+23705	Dawn Treaders	여명의 발보호대	310		8170:30,12809:2,7080:4,15407:2,14341:2
+32456	Knothide Armor Kit	톱니매듭 방어구 강화도구	310		21887:4
+32462	Felscale Gloves	지옥껍질 장갑	310		21887:5,25700:1,14341:2
+32466	Scaled Draenic Pants	드레나이 미늘 바지	310		21887:6,25700:3,14341:2
+32470	Thick Draenic Gloves	두꺼운 드레나이 장갑	310		21887:6,14341:2
+32478	Wild Draenish Boots	야생의 드레나이 장화	310		21887:6,14341:3
+45100	Leatherworker's Satchel	가죽세공인의 가방	310		21887:20,25700:4,25707:4,14341:3
+19087	Frostsaber Gloves	눈호랑이 장갑	315		8170:6,7080:1,14341:1
+19088	Heavy Scorpid Helm	두꺼운 전갈 투구	315		8170:8,15408:12,15407:1,14341:1
+19089	Blue Dragonscale Shoulders	푸른용비늘 어깨보호구	315		8170:28,15415:30,12810:2,15407:1,14341:1
+19090	Stormshroud Shoulders	폭풍안개 어깨보호구	315		8170:12,7082:3,14227:2
+20853	Corehound Boots	화산사냥개 장화	315		17012:20,17010:6,17011:2,14341:2
+19054	Red Dragonscale Breastplate	붉은용비늘 가슴보호갑	320		8170:40,15414:30,14341:1
+19091	Runic Leather Pants	룬문자 가죽 바지	320		8170:18,14047:12,12810:2,14341:1
+19092	Wicked Leather Belt	악의의 가죽 허리띠	320		8170:14,2325:2,14341:2
+19093	Onyxia Scale Cloak	오닉시아 비늘 망토	320		15410:1,14044:1,14341:1
+19094	Black Dragonscale Shoulders	검은용비늘 어깨보호구	320		8170:20,15416:15,15407:1,14341:1
+19095	Living Breastplate	살아있는 가슴보호갑	320		8170:16,12803:8,14342:2,15407:1,14341:2
+19097	Devilsaur Leggings	데빌사우루스 다리보호구	320		15417:12,15407:1,14341:1
+19098	Wicked Leather Armor	악의의 가죽 갑옷	320		8170:20,15407:2,14256:2,2325:4,14341:2
+19100	Heavy Scorpid Shoulders	두꺼운 전갈 어깨보호구	320		8170:14,15408:14,15407:1,14341:2
+19101	Volcanic Shoulders	화산 어깨보호구	320		8170:10,7078:1,7076:1,14341:2
+19102	Runic Leather Armor	룬문자 가죽 갑옷	320		8170:22,12810:4,14047:16,15407:1,14341:2
+19103	Runic Leather Shoulders	룬문자 가죽 어깨보호구	320		8170:16,12810:4,14047:18,15407:1,14341:2
+19104	Frostsaber Tunic	눈호랑이 튜닉	320		8170:12,7080:1,15407:1,14341:2
+19106	Onyxia Scale Breastplate	오닉시아 비늘 가슴보호갑	320		8170:40,15410:12,15416:60,14341:2
+19107	Black Dragonscale Leggings	검은용비늘 다리보호구	320		8170:25,15416:25,15407:1,14341:2
+20854	Molten Helm	화산 투구	320		17012:12,17010:3,17011:3,14341:2
+20855	Black Dragonscale Boots	검은용비늘 장화	320		15416:18,17010:3,17011:3,14341:2
+22727	Core Armor Kit	화산 방어구 강화도구	320		17012:3,14341:2
+22921	Girdle of Insight	통찰의 요대	320		8170:12,12804:12,15407:2,14341:4
+22922	Mongoose Boots	살쾡이 장화	320		8170:12,7082:6,11754:4,15407:2,14341:4
+22923	Swift Flight Bracers	날쌘비행 팔보호구	320		8170:24,15407:6,14341:4
+22926	Chromatic Cloak	오색 망토	320		8170:25,12607:4,15416:12,15414:12,14341:2
+22927	Hide of the Wild	야생의 장막	320		8170:30,8153:8,15407:2,14341:2
+22928	Shifting Cloak	변화의 망토	320		12810:10,14341:1
+23704	Timbermaw Brawlers	나무구렁 장갑	320		12810:8,12804:6,12803:6,15407:2,14227:2
+23706	Golden Mantle of the Dawn	여명의 황금 어깨덧옷	320		12810:8,12803:4,12809:4,15407:2,14341:2
+23707	Lava Belt	용암 허리띠	320		17011:2,17012:2,14227:4
+23708	Chromatic Gauntlets	오색 건틀릿	320		17010:3,17011:2,17012:8,14227:4
+23709	Corehound Belt	화산사냥개 허리띠	320		17010:4,17012:12,8170:12,14227:4
+23710	Molten Belt	작열의 허리띠	320		17010:2,17011:2,17012:2,14227:4
+24121	Primal Batskin Jerkin	원시 박쥐가죽 웃옷	320		19767:14,15407:5,12803:4,14341:4
+24122	Primal Batskin Gloves	원시 박쥐가죽 장갑	320		19767:10,15407:4,12803:4,14341:3
+24123	Primal Batskin Bracers	원시 박쥐가죽 팔보호구	320		19767:8,15407:3,12803:4,14341:3
+24124	Blood Tiger Breastplate	붉은호랑이 가슴보호갑	320		19768:25,15407:3,14341:3
+24125	Blood Tiger Shoulders	붉은호랑이 어깨보호구	320		19768:25,15407:3,14341:3
+24654	Blue Dragonscale Leggings	푸른용비늘 다리보호구	320		8170:28,15415:36,15407:2,14341:2
+24703	Dreamscale Breastplate	꿈비늘 가슴보호갑	320		8170:20,20381:3,12803:3,14341:2
+24846	Spitfire Bracers	화염분사 팔보호구	320		15407:1,8170:20,7078:2
+24847	Spitfire Gauntlets	화염분사 건틀릿	320		8170:30,7078:2,15407:1
+24848	Spitfire Breastplate	화염분사 가슴보호갑	320		8170:40,7078:2,15407:3
+24849	Sandstalker Bracers	모래추적자 팔보호구	320		8170:20,15407:4
+24850	Sandstalker Gauntlets	모래추적자 건틀릿	320		8170:35,15407:4
+24851	Sandstalker Breastplate	모래추적자 가슴보호갑	320		8170:40,15407:4
+26279	Stormshroud Gloves	폭풍안개 장갑	320		12810:6,7082:4,14227:2
+28219	Polar Tunic	북극의 튜닉	320		22682:7,12810:16,7080:2,15407:4,14227:4
+28220	Polar Gloves	북극의 장갑	320		22682:5,12810:12,7080:2,15407:3,14227:4
+28221	Polar Bracers	북극의 팔보호구	320		22682:4,12810:12,7080:2,15407:2,14227:4
+28222	Icy Scale Breastplate	얼어붙은 미늘 가슴보호갑	320		22682:7,15408:24,7080:2,15407:4,14227:4
+28223	Icy Scale Gauntlets	얼어붙은 미늘 건틀릿	320		22682:5,15408:16,7080:2,15407:3,14227:4
+28224	Icy Scale Bracers	얼어붙은 미늘 팔보호구	320		22682:4,15408:16,7080:2,15407:2,14227:4
+28472	Bramblewood Helm	가시나무 투구	320		8170:12,12803:2,15407:2
+28473	Bramblewood Boots	가시나무 장화	320		12810:6,12803:3,15407:2
+28474	Bramblewood Belt	가시나무 허리띠	320		12810:4,12803:2,15407:1
+32463	Felscale Boots	지옥껍질 장화	320		21887:8,25700:1,14341:2
+32467	Scaled Draenic Gloves	드레나이 미늘 장갑	320		21887:8,25700:1,14341:2
+32479	Wild Draenish Gloves	야생의 드레나이 장갑	320		21887:9,14341:3
+32455	Heavy Knothide Leather	질긴 톱니매듭 가죽	325		21887:5
+32471	Thick Draenic Pants	두꺼운 드레나이 바지	325		21887:10,14341:2
+32464	Felscale Pants	지옥껍질 바지	330		21887:10,25700:3,14341:3
+32472	Thick Draenic Boots	두꺼운 드레나이 장화	330		21887:10,14341:3
+32480	Wild Draenish Leggings	야생의 드레나이 다리보호구	330		21887:13,14341:3
+32457	Vindicator's Armor Kit	구원자의 방어구 강화도구	335		23793:3,22452:1
+32458	Magister's Armor Kit	마법학자의 방어구 강화도구	335		23793:3,22457:1
+32468	Scaled Draenic Vest	드레나이 미늘 조끼	335		23793:2,25700:3,14341:3
+35530	Reinforced Mining Bag	강화 채광 자루	335		23793:6,22452:4
+35549	Cobrahide Leg Armor	코브라가죽 다리방어구 강화가죽	335		23793:4,29539:2,22451:4
+35555	Clefthide Leg Armor	갈래가죽 다리방어구 강화가죽	335		23793:4,25708:8,22452:4
+32473	Thick Draenic Vest	두꺼운 드레나이 조끼	340		23793:3,14341:3
+32481	Wild Draenish Vest	야생의 드레나이 조끼	340		23793:3,14341:3
+35540	Drums of War	전쟁의 북	340		23793:3,25700:3
+32465	Felscale Breastplate	지옥껍질 가슴보호갑	345		23793:2,25700:3,14341:3
+32469	Scaled Draenic Boots	드레나이 미늘 장화	345		23793:2,25700:2,14341:3
+35544	Drums of Speed	신속의 북	345		23793:6,29547:4
+32490	Fel Leather Gloves	지옥 가죽 장갑	350		23793:6,25707:6,22456:6,14341:3
+32501	Netherfury Belt	황천의 격노 허리띠	350		23793:4,25699:8,21885:3,22457:3,14341:2
+32502	Netherfury Leggings	황천의 격노 다리보호구	350		23793:8,25699:12,21885:5,22457:5,14341:2
+35539	Drums of Restoration	회복의 북	350		23793:6,29548:4
+36077	Primalstorm Breastplate	원소폭풍 가슴보호갑	350		23793:4,22451:2,22452:2,14341:2
+36078	Living Crystal Breastplate	생명의 수정 가슴보호갑	350		23793:4,25699:12,21886:3,14341:2
+36079	Golden Dragonstrike Breastplate	황금 용쐐기 가슴보호갑	350		23793:4,15416:8,21884:3,14341:2
+64661	Borean Leather	북풍 가죽	350		33567:5
+44770	Glove Reinforcements	장갑 강화도구	355		23793:4,22452:3
+44970	Heavy Knothide Armor Kit	질긴 톱니매듭 가죽 방어구 강화도구	355		23793:3
+32461	Riding Crop	말채찍	360		23793:4,23571:1,22445:6,22448:1
+32485	Stylin' Purple Hat	근사한 보라색 모자	360		23793:6,29539:2,22456:8,4342:4,14341:3
+32487	Stylin' Adventure Hat	근사한 모험가 모자	360		23793:6,29539:2,21886:8,2325:4,14341:3
+32488	Stylin' Crimson Hat	근사한 진홍색 모자	360		23793:6,29539:2,21884:8,2604:4,14341:3
+32489	Stylin' Jungle Hat	근사한 밀림 모자	360		23793:6,29539:2,22452:8,14341:3
+32493	Fel Leather Boots	지옥 가죽 장화	360		23793:10,25707:8,22456:8,14341:3
+32494	Fel Leather Leggings	지옥 가죽 다리보호구	360		23793:10,25707:10,22456:10,14341:3
+32498	Felstalker Belt	지옥추적자 허리띠	360		23793:6,25707:4,25699:8,22451:6,14341:2
+32503	Netherfury Boots	황천의 격노 장화	360		23793:6,25699:10,21885:4,22457:4,14341:2
+35525	Enchanted Felscale Leggings	마력 깃든 지옥껍질 다리보호구	360		23793:6,25700:12,22457:8
+35526	Enchanted Felscale Gloves	마력 깃든 지옥껍질 장갑	360		23793:4,25700:10,22457:6
+35527	Enchanted Felscale Boots	마력 깃든 지옥껍질 장화	360		23793:4,25700:10,22457:6
+35528	Flamescale Boots	화염비늘 장화	360		23793:4,25699:8,21884:3,21885:3
+35529	Flamescale Leggings	화염비늘 다리보호구	360		23793:6,25699:12,21884:4,21885:4
+35531	Flamescale Belt	화염비늘 허리띠	360		23793:4,25699:8,21884:3,21885:3
+35532	Enchanted Clefthoof Leggings	마력 깃든 갈래발굽 다리보호구	360		23793:6,25708:24,22457:8
+35533	Enchanted Clefthoof Gloves	마력 깃든 갈래발굽 장갑	360		23793:4,25708:16,22457:6
+35534	Enchanted Clefthoof Boots	마력 깃든 갈래발굽 장화	360		23793:4,25708:16,22457:6
+35535	Blastguard Pants	폭풍막이 바지	360		23793:6,25707:10,21884:4,21885:4
+35536	Blastguard Boots	폭풍막이 장화	360		23793:4,25707:8,21884:3,21885:3
+35537	Blastguard Belt	폭풍막이 허리띠	360		23793:4,25707:6,21884:3,21885:3
+44359	Quiver of a Thousand Feathers	천 개의 깃털 화살통	360		23793:8,17056:99,22451:2,23572:1
+32496	Heavy Clefthoof Leggings	질긴 갈래발굽 다리보호구	365		23793:6,25708:34,22452:4,14341:2
+32497	Heavy Clefthoof Boots	질긴 갈래발굽 장화	365		23793:4,25708:20,22452:4,14341:2
+35543	Drums of Battle	전투의 북	365		23793:6,25708:4
+35554	Nethercobra Leg Armor	황천의 코브라 다리방어구 강화가죽	365		23793:4,29539:4,22451:8,23572:1
+35557	Nethercleft Leg Armor	황천의 갈래 다리방어구 강화가죽	365		23793:4,25708:16,22452:8,23572:1
+32495	Heavy Clefthoof Vest	질긴 갈래발굽 조끼	370		23793:6,25708:40,22452:4,14341:2
+32499	Felstalker Bracers	지옥추적자 팔보호구	370		23793:6,25707:6,25699:6,22451:4,14341:2
+32500	Felstalker Breastplate	지옥추적자 가슴보호갑	370		23793:10,25707:4,25699:8,22451:8,14341:2
+35538	Drums of Panic	공황의 북	370		23793:6,25707:4
+42546	Cloak of Darkness	암흑의 망토	370		23793:8,21844:12,22456:12,23572:4
+45117	Bag of Many Hides	가죽 덧댄 가방	370		23793:15,29547:5,25707:5,29548:5,25708:5,14341:3
+35558	Cobrascale Hood	코브라 비늘 두건	375		23793:6,29539:10,22451:15,22456:15,23572:1
+35559	Cobrascale Gloves	코브라 비늘 장갑	375		23793:4,29539:8,22451:12,22456:12,23572:1
+35560	Windscale Hood	바람비늘 두건	375		23793:6,29547:20,22451:18,22457:10,23572:1
+35561	Hood of Primal Life	근원 생명의 두건	375		23793:6,21886:20,21885:8,23572:1
+35562	Gloves of the Living Touch	생명이 넘치는 손길의 장갑	375		23793:4,21886:16,22452:12,23572:1
+35563	Windslayer Wraps	바람의 학살자 장갑	375		23793:4,29547:12,22452:18,22451:8,23572:1
+35564	Living Dragonscale Helm	생명의 용비늘 투구	375		23793:6,29548:28,21886:12,22457:12,23572:1
+35567	Earthen Netherscale Boots	대지의 황천비늘 장화	375		23793:4,29548:24,22452:22,22457:4,23572:1
+35568	Windstrike Gloves	바람쐐기 장갑	375		23793:4,29547:14,22451:14,21884:10,23572:1
+35572	Netherdrake Helm	황천의 비룡 투구	375		23793:6,29548:28,21884:18,22457:12,23572:1
+35573	Netherdrake Gloves	황천의 비룡 장갑	375		23793:4,29548:24,21884:14,22457:10,23572:1
+35574	Thick Netherscale Breastplate	두꺼운 황천비늘 가슴보호갑	375		23793:8,29548:32,22452:20,22451:8,23572:1
+42731	Shadowprowler's Chestguard	그림자늑대의 가슴보호대	375		23793:10,21844:16,22452:12,22456:12,23572:2
+46132	Leather Gauntlets of the Sun	태양의 가죽 건틀릿	375		23793:30,25708:16,21886:18,23571:8,34664:6
+46133	Fletcher's Gloves of the Phoenix	불사조의 활장이 장갑	375		23793:30,29547:16,22451:18,23571:8,34664:6
+46134	Gloves of Immortal Dusk	불멸의 황혼 장갑	375		23793:30,25707:16,22456:18,23571:8,34664:6
+46135	Sun-Drenched Scale Gloves	태양빛에 물든 미늘 장갑	375		23793:30,29548:16,21886:18,23571:8,34664:6
+46136	Leather Chestguard of the Sun	태양의 가죽 가슴보호대	375		23793:40,25708:24,23571:6,23572:6
+46137	Embrace of the Phoenix	불사조의 은총	375		23793:40,29547:24,23571:6,23572:6
+46138	Carapace of Sun and Shadow	해그림자 갑옷	375		23793:40,25707:24,23571:6,23572:6
+46139	Sun-Drenched Scale Chestguard	태양빛에 물든 가슴보호대	375		23793:40,29548:24,23571:6,23572:6
+50962	Borean Armor Kit	북풍 방어구 강화도구	375		33568:4
+50943	Iceborne Belt	얼음결 허리띠	380		33568:10
+35575	Ebon Netherscale Breastplate	칠흑의 황천비늘 가슴보호갑	385		23793:8,29548:30,21884:16,22456:16,23572:2
+35576	Ebon Netherscale Belt	칠흑의 황천비늘 허리띠	385		23793:6,29548:24,21884:12,22456:12,23572:1
+35577	Ebon Netherscale Bracers	칠흑의 황천비늘 팔보호구	385		23793:4,29548:18,21884:8,22456:8
+35580	Netherstrike Breastplate	황천쐐기 가슴보호갑	385		23793:8,29548:30,22457:16,22451:16,23572:2
+35582	Netherstrike Belt	황천쐐기 허리띠	385		23793:6,29548:24,22457:12,22451:12,23572:1
+35584	Netherstrike Bracers	황천쐐기 팔보호구	385		23793:4,29548:18,22457:8,22451:8
+35585	Windhawk Hauberk	바람매 갑옷	385		23793:8,29547:20,22451:16,23571:3,23572:2
+35587	Windhawk Belt	바람매 허리띠	385		23793:6,29547:16,22451:12,23571:2,23572:1
+35588	Windhawk Bracers	바람매 팔보호구	385		23793:4,29547:12,22451:8,23571:1
+35589	Primalstrike Vest	원소쐐기 조끼	385		23793:8,23571:6,23572:2
+35590	Primalstrike Belt	원소쐐기 허리띠	385		23793:6,23571:5,23572:1
+35591	Primalstrike Bracers	원소쐐기 팔보호구	385		23793:4,23571:3
+36349	Belt of Natural Power	자연이 품은 힘의 허리띠	385		30183:2,23793:4,21886:10,14341:2,22451:10
+36351	Belt of Deep Shadow	깊은 어둠의 허리띠	385		30183:2,23793:4,22456:10,14341:2,22451:10
+36352	Belt of the Black Eagle	검은 독수리 허리띠	385		30183:2,23793:4,22451:10,29547:10,14341:2
+36353	Monsoon Belt	계절풍 허리띠	385		30183:2,23793:4,21885:10,29547:6,14341:2
+36355	Boots of Natural Grace	자연이 내린 은총의 장화	385		23572:2,23793:4,21886:12,14341:2
+36357	Boots of Utter Darkness	철저한 암흑의 장화	385		23572:2,23793:4,22456:12,14341:2
+36358	Boots of the Crimson Hawk	붉은매 장화	385		23572:2,23793:4,22451:10,29547:6,14341:2
+36359	Hurricane Boots	싹쓸바람 장화	385		23572:2,23793:4,21885:10,29547:6,14341:2
+39997	Boots of Shackled Souls	구속된 영혼의 장화	385		32428:2,22450:1,21886:2,22456:4,25700:4
+40001	Greaves of Shackled Souls	구속된 영혼의 경갑	385		32428:3,22450:1,21886:4,22456:6,25700:3
+40002	Waistguard of Shackled Souls	구속된 영혼의 허리보호대	385		32428:2,22450:1,21886:3,22456:4,25700:2
+40003	Redeemed Soul Moccasins	구원된 영혼의 전통신	385		32428:2,22450:1,21886:2,22456:4,25707:4
+40004	Redeemed Soul Wristguards	구원된 영혼의 손목보호구	385		32428:1,22450:1,21886:2,22456:2,25707:2
+40005	Redeemed Soul Legguards	구원된 영혼의 다리보호대	385		32428:3,22450:1,21886:4,22456:6,25707:3
+40006	Redeemed Soul Cinch	구원된 영혼의 허리띠	385		32428:2,22450:1,21886:3,22456:4,25707:2
+41156	Bracers of Renewed Life	새로운 삶의 팔보호구	385		23793:4,22451:6,21886:6,32428:4
+41157	Shoulderpads of Renewed Life	새로운 삶의 어깨덧대	385		23793:6,22451:8,21886:8,32428:2
+41158	Swiftstrike Bracers	재빠른 일격의 팔보호구	385		23793:4,22451:10,32428:4
+41160	Swiftstrike Shoulders	재빠른 일격의 어깨보호구	385		23793:6,22451:12,32428:2
+41161	Bindings of Lightning Reflexes	번개같은 반사 신경의 손목띠	385		23793:4,22451:4,21885:4,29547:12,32428:4
+41162	Shoulders of Lightning Reflexes	번개같은 반사 신경의 어깨보호구	385		23793:6,22451:6,21885:6,29547:16,32428:2
+41163	Living Earth Bindings	살아있는 대지의 손목띠	385		23793:4,22451:4,22452:4,29547:12,32428:4
+41164	Living Earth Shoulders	살아있는 대지의 어깨보호구	385		23793:6,22451:6,22452:6,29547:16,32428:2
+50936	Heavy Borean Leather	두꺼운 북풍 가죽	385		33568:6
+50939	Iceborne Leggings	얼음결 다리보호구	385		33568:12
+50941	Iceborne Gloves	얼음결 장갑	385		33568:8
+50944	Arctic Chestpiece	북극 가슴보호구	385		33568:12
+50948	Arctic Boots	북극 장화	385		33568:8
+50951	Frostscale Leggings	서리미늘 다리보호대	385		33568:12
+50955	Frostscale Belt	서리미늘 허리띠	385		33568:8
+50957	Nerubian Legguards	네루비안 다리보호대	385		33568:8
+50959	Nerubian Gloves	네루비안 장갑	385		33568:12
+52733	Bracers of Shackled Souls	구속된 영혼의 팔보호구	385		32428:1,22450:1,21886:2,22456:2,25700:2
+50938	Iceborne Chestguard	얼음결 가슴보호대	390		33568:12
+50942	Iceborne Boots	얼음결 장화	390		33568:10
+50945	Arctic Leggings	북극 다리보호대	390		33568:12
+50947	Arctic Gloves	북극 장갑	390		33568:10
+50950	Frostscale Chestguard	서리미늘 가슴보호대	390		33568:12
+50952	Frostscale Shoulders	서리미늘 어깨보호구	390		33568:10
+50956	Nerubian Chestguard	네루비안 가슴보호대	390		33568:12
+50961	Nerubian Belt	네루비안 허리띠	390		33568:10
+60631	Cloak of Harsh Winds	거친 바람의 망토	390		33568:16,37700:4
+50940	Iceborne Shoulderpads	얼음결 어깨덧대	395		33568:10
+50946	Arctic Shoulderpads	북극 어깨덧대	395		33568:10
+50949	Arctic Belt	북극 허리띠	395		33568:10
+50953	Frostscale Gloves	서리미늘 장갑	395		33568:10
+50954	Frostscale Boots	서리미늘 장화	395		33568:10
+50958	Nerubian Shoulders	네루비안 어깨보호구	395		33568:10
+50960	Nerubian Boots	네루비안 장화	395		33568:10
+50963	Heavy Borean Armor Kit	고급 북풍 방어구 강화도구	400		38425:4
+51571	Arctic Wristguards	북극 손목보호구	400		33568:12
+51572	Arctic Helm	북극 투구	400		33568:14
+60599	Frostscale Bracers	서리미늘 팔보호구	400		33568:12
+60600	Frostscale Helm	서리미늘 투구	400		33568:14
+60607	Iceborne Wristguards	얼음결 손목보호구	400		33568:12
+60608	Iceborne Helm	얼음결 투구	400		33568:14
+60622	Nerubian Bracers	네루비안 팔보호구	400		33568:12
+60624	Nerubian Helm	네루비안 투구	400		33568:14
+50966	Nerubian Leg Armor	네루비안 다리방어구 강화가죽	405		38425:4,38558:1
+55199	Cloak of Tormented Skies	고통받는 하늘의 망토	405		38425:6,37700:5,37705:5
+50964	Jormungar Leg Armor	요르문가르 다리방어구 강화가죽	410		38425:3,38561:12
+51569	Dark Arctic Leggings	검은 북극 다리보호대	410		38425:6,37703:4
+51570	Dark Arctic Chestpiece	검은 북극 가슴보호구	410		38425:5,37703:5
+60601	Dark Frostscale Leggings	어두운 서리미늘 다리보호대	410		38425:4,37705:5
+60604	Dark Frostscale Breastplate	어두운 서리미늘 가슴보호갑	410		38425:6,37705:4
+60611	Dark Iceborne Leggings	어두운 얼음결 다리보호구	410		38425:4,37703:5
+60613	Dark Iceborne Chestguard	어두운 얼음결 가슴보호대	410		38425:6,37703:4
+60627	Dark Nerubian Leggings	어두운 네루비안 다리보호구	410		38425:4,37705:5
+60629	Dark Nerubian Chestpiece	어두운 네루비안 가슴보호구	410		38425:6,37705:4
+51568	Black Chitinguard Boots	검은 키틴 껍질 장화	415		38558:25,37705:6
+60605	Dragonstompers	용디딤장화	415		38557:35
+60620	Bugsquashers	벌레채집꾼 장화	415		38558:35
+60630	Scaled Icewalkers	미늘 얼음장화	415		38557:30,37703:2
+50970	Trapper's Traveling Pack	덫사냥꾼의 여행 가방	420		38425:8
+50971	Mammoth Mining Bag	매머드 채광 자루	420		38425:8
+60643	Pack of Endless Pockets	무한 주머니 가방	420		38425:8
+57683	Fur Lining - Agility	Fur Lining - Agility	425		38426:1
+57690	Fur Lining - Stamina	Fur Lining - Stamina	425		38426:1
+57691	Fur Lining - Intellect	Fur Lining - Intellect	425		38426:1
+60651	Virulent Spaulders	증오심에 찬 어깨덮개	425		38425:12,36860:2
+60652	Eaglebane Bracers	독수리맹독 팔보호구	425		38557:40
+60658	Nightshock Girdle	밤안개 요대	425		38425:10,35627:2
+60665	Seafoam Gauntlets	파도거품 건틀릿	425		38425:10,35622:2
+60666	Jormscale Footpads	요르문가르 비늘 발보호구	425		38561:40
+60671	Purehorn Spaulders	외뿔 어깨덮개	425		38558:30
+60697	Eviscerator's Facemask	적출자의 면갑	425		38425:12,35623:1
+60702	Eviscerator's Shoulderpads	적출자의 어깨덧대	425		38425:10,35623:1
+60703	Eviscerator's Chestguard	적출자의 가슴보호대	425		38425:12,35623:1
+60704	Eviscerator's Bindings	적출자의 손목띠	425		38425:8,35623:1
+60715	Overcast Headguard	구름 덮인 머리보호구	425		38425:12,35622:1
+60716	Overcast Spaulders	구름 덮인 어깨덮개	425		38425:10,35622:1
+60718	Overcast Chestguard	구름 덮인 가슴보호대	425		38425:12,35622:1
+60720	Overcast Bracers	구름 덮인 팔보호구	425		38425:8,35622:1
+60728	Swiftarrow Helm	바람화살 투구	425		38425:12,35623:1
+60729	Swiftarrow Shoulderguards	바람화살 어깨보호대	425		38425:10,35623:1
+60730	Swiftarrow Hauberk	바람화살 갑옷	425		38425:12,35623:1
+60731	Swiftarrow Bracers	바람화살 팔보호구	425		38425:8,35623:1
+60743	Stormhide Crown	폭풍도마뱀 관	425		38425:12,35622:1
+60746	Stormhide Shoulders	폭풍도마뱀 어깨보호구	425		38425:10,35622:1
+60747	Stormhide Hauberk	폭풍도마뱀 갑옷	425		38425:12,35622:1
+60748	Stormhide Wristguards	폭풍도마뱀 손목보호구	425		38425:8,35622:1
+124549	Fur Lining - Strength	Fur Lining - Strength	425		38426:1
+60649	Razorstrike Breastplate	서슬칼날 가슴보호갑	430		38425:15,35623:1
+60655	Nightshock Hood	밤안개 두건	430		38425:14,35627:2
+60660	Leggings of Visceral Strikes	본능적 공격의 다리보호구	430		38425:12,35623:2
+60669	Wildscale Breastplate	야생비늘 가슴보호갑	430		38425:25
+60705	Eviscerator's Gauntlets	적출자의 건틀릿	430		38425:10,35623:1
+60706	Eviscerator's Waistguard	적출자의 허리보호대	430		38425:10,35623:1
+60711	Eviscerator's Legguards	적출자의 다리보호대	430		38425:12,35623:1
+60712	Eviscerator's Treads	적출자의 발보호대	430		38425:10,35623:1
+60721	Overcast Handwraps	구름 덮인 손등싸개	430		38425:10,35622:1
+60723	Overcast Belt	구름 덮인 허리띠	430		38425:10,35622:1
+60725	Overcast Leggings	구름 덮인 다리보호구	430		38425:12,35622:1
+60727	Overcast Boots	구름 덮인 장화	430		38425:10,35622:1
+60732	Swiftarrow Gauntlets	바람화살 건틀릿	430		38425:10,35623:1
+60734	Swiftarrow Belt	바람화살 허리띠	430		38425:10,35623:1
+60735	Swiftarrow Leggings	바람화살 다리보호구	430		38425:12,35623:1
+60737	Swiftarrow Boots	바람화살 장화	430		38425:10,35623:1
+60749	Stormhide Grips	폭풍도마뱀 장갑	430		38425:10,35622:1
+60750	Stormhide Belt	폭풍도마뱀 허리띠	430		38425:10,35622:1
+60751	Stormhide Legguards	폭풍도마뱀 다리보호대	430		38425:12,35622:1
+60752	Stormhide Stompers	폭풍도마뱀 디딤장화	430		38425:10,35622:1
+60997	Polar Cord	북극의 장식끈	430		38425:8,36860:2,35622:2,38558:4,43102:1
+60998	Polar Boots	극지 장화	430		38425:8,36860:2,35622:2,38558:4,43102:1
+61000	Icy Scale Belt	얼어붙은 미늘 벨트	430		38425:8,36860:2,35622:2,38557:4,43102:1
+61002	Icy Scale Boots	얼어붙은 미늘 장화	430		38425:8,36860:2,35622:2,38557:4,43102:1
+50965	Frosthide Leg Armor	서리가죽 다리방어구 강화가죽	435		44128:2,38558:2,43102:1
+50967	Icescale Leg Armor	얼음비늘 다리방어구 강화가죽	435		44128:2,38557:2,43102:1
+60996	Polar Vest	북극의 조끼	435		38425:10,36860:3,35622:3,38558:8,43102:1
+60999	Icy Scale Chestguard	얼어붙은 미늘 가슴보호대	435		38425:10,36860:3,35622:3,38557:8,43102:1
+62448	Earthen Leg Armor	대지의 다리방어구 강화가죽	435		44128:2,35624:4,43102:1
+74493	Savage Leather	야만 가죽	435		52977:4
+84950	Savage Leather	야만 가죽	435		52977:5
+69386	Drums of Forgotten Kings	잊혀진 왕의 북	440		38425:8,38557:8
+69388	Drums of the Wild	야생의 북	440		38425:8,38561:8
+60637	Ice Striker's Cloak	얼음 습격자의 망토	450		44128:2,36860:6,35627:4,43102:1
+60640	Durable Nerubhide Cape	튼튼한 네루비안가죽 망토	450		44128:2,38558:40,43102:1
+60754	Giantmaim Legguards	거인무력화 다리보호대	450		38425:12,35622:6,35623:6,43102:1
+60755	Giantmaim Bracers	거인무력화 팔보호구	450		38425:10,35622:5,35623:5,43102:1
+60756	Revenant's Breastplate	망령의 가슴보호갑	450		38425:12,35622:12,43102:1
+60757	Revenant's Treads	망령의 발보호대	450		38425:10,35622:10,43102:1
+60758	Trollwoven Spaulders	트롤매듭 어깨덮개	450		38425:10,36860:6,35627:6,43102:1
+60759	Trollwoven Girdle	트롤매듭 요대	450		38425:10,36860:5,35627:5,43102:1
+60760	Earthgiving Legguards	대지의 선물 다리보호대	450		38425:12,35625:6,35622:6,43102:1
+60761	Earthgiving Boots	대지의 선물 장화	450		38425:10,35625:5,35622:5,43102:1
+62176	Windripper Boots	바람갈퀴 장화	450		38425:10,35623:5,35622:5,43102:1
+62177	Windripper Leggings	바람갈퀴 다리보호구	450		38425:12,35623:6,35622:6,43102:1
+78379	Savage Armor Kit	야만 방어구 강화도구	450		52976:5
+63194	Belt of Dragons	용의 허리띠	455		44128:3,38557:20,45087:6
+63195	Boots of Living Scale	살아있는 비늘 장화	455		44128:3,38561:20,45087:6
+63196	Blue Belt of Chaos	혼돈의 파란색 허리띠	455		44128:3,38558:20,45087:6
+63197	Lightning Grounded Boots	번개 맞은 장화	455		44128:3,38557:20,45087:6
+63198	Death-warmed Belt	죽음의 온기 허리띠	455		44128:3,35627:4,45087:6
+63199	Footpads of Silence	침묵의 발보호구	455		44128:3,35627:2,45087:6
+63200	Belt of Arctic Life	북극 생명의 허리띠	455		38425:4,44128:3,45087:6
+63201	Boots of Wintry Endurance	차가운 인내의 장화	455		44128:3,38557:20,45087:6
+67080	Ensorcelled Nerubian Breastplate	마법의 네루비안 가슴보호갑	460		38558:40,35623:8,34055:8,44128:8,47556:8
+67081	Black Chitin Bracers	검은 껍질 팔보호구	460		38558:40,34057:4,44128:6,47556:4
+67082	Crusader's Dragonscale Breastplate	성전사의 용비늘 가슴보호갑	460		38557:40,35622:8,35625:8,44128:8,47556:8
+67083	Crusader's Dragonscale Bracers	성전사의 용비늘 팔보호구	460		38557:40,35622:8,44128:6,47556:4
+67084	Lunar Eclipse Robes	월식 로브	460		38425:24,35625:20,44128:8,47556:8
+67085	Moonshadow Armguards	달그림자 손목보호대	460		38425:20,35625:12,44128:6,47556:4
+67086	Knightbane Carapace	기사파멸 껍질갑옷	460		38425:24,35627:20,44128:8,47556:8
+67087	Bracers of Swift Death	고통 없는 죽음의 팔보호구	460		38425:20,35627:12,44128:6,47556:4
+67136	Ensorcelled Nerubian Breastplate	마법의 네루비안 가슴보호갑	460		38558:40,35623:8,34055:8,44128:8,47556:8
+67137	Black Chitin Bracers	검은 껍질 팔보호구	460		38558:40,34057:4,44128:6,47556:4
+67138	Crusader's Dragonscale Breastplate	성전사의 용비늘 가슴보호갑	460		38557:40,35622:8,35625:8,44128:8,47556:8
+67139	Bracers of Swift Death	고통 없는 죽음의 팔보호구	460		38425:20,35627:12,44128:6,47556:4
+67140	Lunar Eclipse Robes	월식 로브	460		38425:24,35625:20,44128:8,47556:8
+67141	Moonshadow Armguards	달그림자 손목보호대	460		38425:20,35625:12,44128:6,47556:4
+67142	Knightbane Carapace	기사파멸 껍질갑옷	460		38425:24,35627:20,44128:8,47556:8
+67143	Crusader's Dragonscale Bracers	성전사의 용비늘 팔보호구	460		38557:40,35622:8,44128:6,47556:4
+78398	Darkbrand Bracers	어둠낙인 팔보호구	460		52976:7,38426:1
+78410	Tsunami Boots	지진해일 장화	460		52976:7,38426:1
+78415	Tsunami Shoulders	지진해일 어깨보호구	465		52982:20
+78416	Darkbrand Belt	어둠낙인 허리띠	465		52976:7,38426:1
+78380	Savage Cloak	야만 망토	470		52976:7,38426:1
+78388	Tsunami Bracers	지진해일 팔보호구	470		52976:10,38426:1
+70554	Legwraps of Unleashed Nature	해방된 자연의 바지	475		38561:20,44128:8,35625:16,49908:8
+70555	Blessed Cenarion Boots	축복받은 세나리온 장화	475		38561:12,44128:5,35625:10,49908:5
+70556	Bladeborn Leggings	검심의 다리보호구	475		38558:20,44128:8,35627:16,49908:8
+70557	Footpads of Impending Death	임박한 죽음의 발보호구	475		38558:12,44128:8,35627:10,49908:5
+70558	Lightning-Infused Leggings	번개 맞은 다리보호구	475		38557:20,44128:8,35623:16,49908:8
+70559	Earthsoul Boots	대지영혼 장화	475		38557:12,44128:5,35623:10,49908:5
+70560	Draconic Bonesplinter Legguards	용의 뼈조각 다리보호대	475		38557:20,44128:8,35624:16,49908:8
+70561	Rock-Steady Treads	태산같이 굳건한 발보호대	475		38557:12,44128:8,35624:10,49908:5
+78399	Darkbrand Gloves	어둠낙인 장갑	475		52976:20,52325:8
+78405	Hardened Scale Cloak	딱딱한 비늘 망토	475		52976:2,52982:8
+78407	Darkbrand Boots	어둠낙인 장화	475		52976:10,38426:1
+78396	Tsunami Belt	지진해일 허리띠	480		52976:12,38426:1
+78406	Tsunami Gloves	지진해일 장갑	485		52976:12,38426:1
+78411	Darkbrand Shoulders	어둠낙인 어깨보호구	485		52976:12,38426:1
+78419	Scorched Leg Armor	그을린 다리방어구 강화가죽	485		52976:6,52325:4
+78436	Heavy Savage Leather	질긴 야만 가죽	485		52976:5
+78420	Twilight Leg Armor	황혼의 다리방어구 강화가죽	490		52976:6,52326:4
+78427	Tsunami Leggings	지진해일 다리보호구	490		52976:12,38426:1
+78428	Darkbrand Chestguard	어둠낙인 가슴보호대	490		52976:12,38426:1
+78437	Heavy Savage Armor Kit	질긴 야만 방어구 강화도구	490		56516:4
+85007	Fur Lining - Stamina	Fur Lining - Stamina	490		38426:1
+85008	Fur Lining - Agility	Fur Lining - Agility	490		38426:1
+85009	Fur Lining - Strength	Fur Lining - Strength	490		38426:1
+85010	Fur Lining - Intellect	Fur Lining - Intellect	490		38426:1
+78432	Tsunami Helm	지진해일 투구	495		56516:5
+78433	Darkbrand Leggings	어둠낙인 다리보호구	495		56516:4,52327:12
+78424	Darkbrand Helm	어둠낙인 투구	505		56516:5
+78423	Tsunami Chestguard	지진해일 가슴보호대	510		52982:60
+78438	Cloak of Beasts	야수 망토	510		56516:8,52328:2,52327:2,52325:2,52326:2
+78439	Cloak of War	전쟁 망토	510		52979:60
+99535	Vicious Hide Cloak	흉포한 통가죽 망토	510		52980:1,52325:4
+99536	Vicious Fur Cloak	흉포한 모피 망토	510		52980:1,52327:4
+78444	Vicious Wyrmhide Bracers	흉포한 고룡가죽 팔보호구	515		56516:10,52325:10
+78445	Vicious Wyrmhide Belt	흉포한 고룡가죽 허리띠	515		56516:10,52325:10
+78446	Vicious Leather Bracers	흉포한 가죽 팔보호구	515		56516:10,52325:10
+78447	Vicious Leather Gloves	흉포한 가죽 장갑	515		56516:10,52325:10
+78448	Vicious Charscale Bracers	흉포한 그을음비늘 팔보호구	515		56516:8,52979:10,52325:10
+78449	Vicious Charscale Gloves	흉포한 그을음비늘 장갑	515		56516:8,52979:10,52325:10
+78450	Vicious Dragonscale Bracers	흉포한 용비늘 팔보호구	515		56516:8,52979:10,52325:10
+78451	Vicious Dragonscale Shoulders	흉포한 용비늘 어깨보호구	515		56516:8,52979:10,52325:10
+78452	Vicious Wyrmhide Gloves	흉포한 고룡가죽 장갑	520		56516:10,52325:10
+78453	Vicious Wyrmhide Boots	흉포한 고룡가죽 장화	520		56516:10,52325:10
+78454	Vicious Leather Boots	흉포한 가죽 장화	520		56516:10,52325:10
+78455	Vicious Leather Shoulders	흉포한 가죽 어깨보호구	520		56516:10,52325:10
+78456	Vicious Charscale Boots	흉포한 그을음비늘 장화	520		56516:8,52979:10,52325:10
+78457	Vicious Charscale Belt	흉포한 그을음비늘 허리띠	520		56516:8,52979:10,52325:10
+78458	Vicious Dragonscale Boots	흉포한 용비늘 장화	520		56516:8,52979:10,52325:10
+78459	Vicious Dragonscale Gloves	흉포한 용비늘 장갑	520		56516:8,52979:10,52325:10
+78460	Lightning Lash	번개 채찍	520		52980:3,52326:25,52328:25,52078:2
+78461	Belt of Nefarious Whispers	사악한 속삭임의 허리띠	520		52980:3,52328:30,52078:2
+78462	Stormleather Sash	폭풍가죽 장식띠	520		52979:10,52980:3,52328:25,52326:25,52078:2
+78463	Corded Viper Belt	똬리 튼 독사 장식끈	520		52979:10,52327:25,52329:25,52980:3,52078:2
+100583	Royal Scribe's Satchel	왕실 각인사의 가방	520		52980:3,61981:3
+100586	Triple-Reinforced Mining Bag	삼중강화 채광 자루	520		52980:3,52327:15
+78464	Vicious Wyrmhide Shoulders	흉포한 고룡가죽 어깨보호구	525		56516:10,52326:10
+78467	Vicious Wyrmhide Chest	흉포한 고룡가죽 가슴보호구	525		56516:10,52326:10
+78468	Vicious Leather Belt	흉포한 가죽 허리띠	525		56516:10,52326:10
+78469	Vicious Leather Helm	흉포한 가죽 투구	525		56516:10,52326:10
+78470	Vicious Charscale Shoulders	흉포한 그을음비늘 어깨보호구	525		56516:8,52979:10,52326:10
+78471	Vicious Charscale Legs	흉포한 그을음비늘 다리보호구	525		56516:8,52979:10,52326:10
+78473	Vicious Dragonscale Belt	흉포한 용비늘 허리띠	525		56516:8,52979:10,52326:10
+78474	Vicious Dragonscale Helm	흉포한 용비늘 투구	525		56516:8,52979:10,52326:10
+99443	Dragonfire Gloves	용숨결 장갑	525		52980:8,52325:40,52326:40,69237:4,52078:3
+99445	Gloves of Unforgiving Flame	용서 없는 불꽃의 장갑	525		52980:8,52325:40,52326:40,69237:4,52078:3
+99446	Clutches of Evil	악의 손아귀	525		52980:8,52325:40,52326:40,69237:4,52078:3
+99447	Heavenly Gloves of the Moon	달의 천상 장갑	525		52980:8,52325:40,52326:40,69237:4,52078:3
+99455	Earthen Scale Sabatons	대지의 미늘 발덮개	525		52980:8,52325:40,52326:40,69237:4,52078:3
+99456	Footwraps of Quenched Fire	사그라든 불의 발등싸개	525		52980:8,52325:40,52326:40,69237:4,52078:3
+99457	Treads of the Craft	술책의 발보호대	525		52980:8,52325:40,52326:40,69237:4,52078:3
+99458	Ethereal Footfalls	에테리얼 발소리	525		52980:8,52325:40,52326:40,69237:4,52078:3
+101933	Leggings of Nature's Champion	자연의 용사 다리보호구	525		52980:8,52329:40,52078:4,71998:8
+101934	Deathscale Leggings	죽음비늘 다리보호구	525		52980:8,52979:40,52078:4,71998:8
+101935	Bladeshadow Leggings	칼날그림자 다리보호구	525		52980:8,52325:20,52328:20,52078:4,71998:8
+101936	Rended Earth Leggings	동강난 대지의 다리보호구	525		52980:8,52979:25,52325:10,52327:10,52078:4,71998:8
+101937	Bracers of Flowing Serenity	샘솟는 평온의 팔보호구	525		52980:4,52329:10,52326:10,52328:10,52078:2,71998:4
+101939	Thundering Deathscale Wristguards	천둥치는 죽음비늘 손목보호구	525		52980:4,52979:20,52328:30,52078:2,71998:4
+101940	Bladeshadow Wristguards	칼날그림자 손목보호구	525		52980:4,52325:20,52328:20,52078:2,71998:4
+101941	Bracers of the Hunter-Killer	사냥꾼 암살자의 팔보호구	525		52980:4,52979:20,52329:20,52078:2,71998:4
+102366	Exotic Leather	이국 가죽	525		72162:4
+124627	Exotic Leather	이국 가죽	525		72162:5
+78475	Razor-Edged Cloak	서슬 둘레 망토	530		52325:12,52326:12,52979:12,52078:1
+78476	Twilight Dragonscale Cloak	황혼의 용비늘 망토	530		52979:50,52078:1
+78477	Dragonscale Leg Armor	용비늘 다리방어구 강화가죽	530		52979:20,52980:1
+78478	Charscale Leg Armor	그을음비늘 다리방어구 강화가죽	530		52980:1,52325:20
+78479	Vicious Wyrmhide Legs	흉포한 고룡가죽 다리방어구	530		56516:10,52329:10
+78480	Vicious Wyrmhide Helm	흉포한 고룡가죽 투구	530		56516:10,52329:10
+78481	Vicious Leather Chest	흉포한 가죽 가슴보호구	530		56516:10,52329:10
+78482	Vicious Leather Legs	흉포한 가죽 다리보호구	530		56516:10,52329:10
+78483	Vicious Charscale Chest	흉포한 그을음비늘 가슴보호구	530		56516:8,52979:10,52329:10
+78484	Vicious Charscale Helm	흉포한 그을음비늘 투구	530		56516:8,52979:10,52329:10
+78485	Vicious Dragonscale Legs	흉포한 용비늘 다리보호구	530		56516:8,52979:10,52329:10
+78486	Vicious Dragonscale Chest	흉포한 용비늘 가슴보호구	530		56516:8,52979:10,52329:10
+78487	Chestguard of Nature's Fury	자연 분노의 가슴보호대	530		52980:3,52329:50,52078:3
+78488	Assassin's Chestplate	암살자의 가슴갑옷	530		52980:3,52328:30,52325:20,52078:3
+78489	Twilight Scale Chestguard	황혼의 비늘 가슴보호대	530		52979:15,52980:3,52325:25,52328:25,52078:3
+78490	Dragonkiller Tunic	용 학살자 튜닉	530		52979:10,52980:3,52327:50,52078:3
+101599	Drakehide Leg Armor	비룡가죽 다리방어구 강화가죽	530		52980:1,52327:20
+124628	Sha Armor Kit	샤 방어구 강화도구	535		72120:4
+124577	Misthide Boots	안개가죽 장화	540		72120:8
+124584	Stormscale Bracers	폭풍비늘 팔보호구	540		79101:5
+124576	Misthide Bracers	안개가죽 팔보호구	545		72120:5
+124586	Stormscale Belt	폭풍비늘 허리띠	545		79101:8
+124126	Brutal Leg Armor	야만적인 다리방어구 강화가죽	550		72120:12
+124578	Misthide Belt	안개가죽 허리띠	550		72120:8
+124585	Stormscale Boots	폭풍비늘 장화	550		79101:8
+131865	Magnificent Hide	고결 가죽	550		72120:50
+124572	Misthide Shoulders	안개가죽 어깨보호구	555		72120:8
+124582	Stormscale Gloves	폭풍비늘 장갑	555		79101:8
+124124	Sha-Touched Leg Armor	샤에 물든 다리방어구 강화가죽	560		72120:12
+124574	Misthide Gloves	안개가죽 장갑	560		72120:8
+124580	Stormscale Shoulders	폭풍비늘 어깨보호구	560		79101:8
+124575	Misthide Leggings	안개가죽 다리보호구	565		72120:10
+124579	Stormscale Helm	폭풍비늘 투구	565		79101:10
+124125	Toughened Leg Armor	단단해진 다리방어구 강화가죽	570		79101:12
+124571	Misthide Helm	안개가죽 투구	570		72120:10
+124581	Stormscale Chestguard	폭풍비늘 가슴보호대	570		79101:10
+124635	Misthide Drape	안개가죽 망토	570		72120:5,79101:5
+124573	Misthide Chestguard	안개가죽 가슴보호대	575		72120:10
+124583	Stormscale Leggings	폭풍비늘 다리보호구	575		79101:10
+124636	Stormscale Drape	폭풍비늘 외투	575		79101:20,76061:1
+124637	Quick Strike Cloak	속전속결의 망토	575		72120:20,76061:1
+140185	Magnificent Hide Pack	고결 가죽 꾸러미	595		
+146613	Drums of Rage	분노의 북	595		
+124127	Angerhide Leg Armor	분노피혁 다리방어구 강화가죽	600		72163:1,76061:1
+124128	Ironscale Leg Armor	무쇠비늘 다리방어구 강화가죽	600		72163:1,76061:1
+124129	Shadowleather Leg Armor	그림자가죽 다리방어구 강화가죽	600		72163:1,76061:1
+124587	Contender's Wyrmhide Helm	경쟁자의 고룡가죽 투구	600		72120:20
+124588	Contender's Wyrmhide Shoulders	경쟁자의 고룡가죽 어깨보호구	600		72120:15
+124589	Contender's Wyrmhide Chestguard	경쟁자의 고룡가죽 가슴보호대	600		72120:20
+124590	Contender's Wyrmhide Gloves	경쟁자의 고룡가죽 장갑	600		72120:15
+124591	Contender's Wyrmhide Leggings	경쟁자의 고룡가죽 다리보호구	600		72120:20
+124592	Contender's Wyrmhide Bracers	경쟁자의 고룡가죽 팔보호구	600		72120:12
+124593	Contender's Wyrmhide Boots	경쟁자의 고룡가죽 장화	600		72120:15
+124594	Contender's Wyrmhide Belt	경쟁자의 고룡가죽 허리띠	600		72120:15
+124595	Contender's Scale Helm	경쟁자의 비늘 투구	600		79101:20
+124596	Contender's Scale Shoulders	경쟁자의 비늘 어깨보호구	600		79101:15
+124597	Contender's Scale Chestguard	경쟁자의 비늘 가슴보호대	600		79101:20
+124598	Contender's Scale Gloves	경쟁자의 비늘 장갑	600		79101:15
+124599	Contender's Scale Leggings	경쟁자의 비늘 다리보호구	600		79101:20
+124600	Contender's Scale Bracers	경쟁자의 비늘 팔보호구	600		79101:12
+124601	Contender's Scale Boots	경쟁자의 비늘 장화	600		79101:15
+124602	Contender's Scale Belt	경쟁자의 비늘 허리띠	600		79101:15
+124603	Contender's Leather Helm	경쟁자의 가죽 투구	600		72120:20
+124604	Contender's Leather Shoulders	경쟁자의 가죽 어깨보호구	600		72120:15
+124605	Contender's Leather Chestguard	경쟁자의 가죽 가슴보호대	600		72120:20
+124606	Contender's Leather Gloves	경쟁자의 가죽 장갑	600		72120:15
+124607	Contender's Leather Leggings	경쟁자의 가죽 다리보호구	600		72120:20
+124608	Contender's Leather Bracers	경쟁자의 가죽 팔보호구	600		72120:12
+124609	Contender's Leather Boots	경쟁자의 가죽 장화	600		72120:15
+124610	Contender's Leather Belt	경쟁자의 가죽 허리띠	600		72120:15
+124611	Contender's Dragonscale Helm	경쟁자의 용비늘 투구	600		79101:20
+124612	Contender's Dragonscale Shoulders	경쟁자의 용비늘 어깨보호구	600		79101:15
+124613	Contender's Dragonscale Chestguard	경쟁자의 용비늘 가슴보호대	600		79101:20
+124614	Contender's Dragonscale Gloves	경쟁자의 용비늘 장갑	600		79101:15
+124615	Contender's Dragonscale Leggings	경쟁자의 용비늘 다리보호구	600		79101:20
+124616	Contender's Dragonscale Bracers	경쟁자의 용비늘 팔보호구	600		79101:12
+124617	Contender's Dragonscale Boots	경쟁자의 용비늘 장화	600		79101:15
+124618	Contender's Dragonscale Belt	경쟁자의 용비늘 허리띠	600		79101:15
+124619	Greyshadow Chestguard	회색그림자 가슴보호대	605		72163:3,76061:8
+124620	Greyshadow Gloves	회색그림자 장갑	605		72163:2,76061:6
+124621	Wildblood Vest	야생피 조끼	605		72163:3,76061:8
+124622	Wildblood Gloves	야생피 장갑	605		72163:2,76061:6
+124623	Lifekeeper's Robe	생명지기의 로브	605		72163:3,76061:8
+124624	Lifekeeper's Gloves	생명지기의 장갑	605		72163:2,76061:6
+124625	Chestguard of Earthen Harmony	대지 조화의 가슴보호대	605		72163:3,76061:8
+124626	Gloves of Earthen Harmony	대지 조화의 장갑	605		72163:2,76061:6
+124638	Chestguard of Nemeses	천벌의 가슴보호대	605		72163:3,76061:4,80433:8
+124639	Murderer's Gloves	살인자의 장갑	605		72163:2,76061:3,80433:6
+124640	Nightfire Robe	야화 로브	605		72163:3,76061:4,80433:8
+124641	Liferuned Leather Gloves	생명룬새김 가죽 장갑	605		72163:2,76061:3,80433:6
+124642	Stormbreaker Chestguard	폭풍파괴자 가슴보호대	605		72163:3,76061:4,80433:8
+124643	Fists of Lightning	번개의 철권	605		72163:2,76061:3,80433:6
+124644	Raiment of Blood and Bone	피와 뼈의 의복	605		72163:3,76061:4,80433:8
+124645	Raven Lord's Gloves	까마귀 군주의 장갑	605		72163:2,76061:3,80433:6
+137809	Crafted Dreadful Gladiator's Dragonhide Gloves	제작된 가혹한 검투사의 용가죽 장갑	605		
+137810	Crafted Dreadful Gladiator's Dragonhide Helm	제작된 가혹한 검투사의 용가죽 투구	605		
+137811	Crafted Dreadful Gladiator's Dragonhide Legguards	제작된 가혹한 검투사의 용가죽 다리보호대	605		
+137812	Crafted Dreadful Gladiator's Dragonhide Robes	제작된 가혹한 검투사의 용가죽 로브	605		
+137813	Crafted Dreadful Gladiator's Dragonhide Spaulders	제작된 가혹한 검투사의 용가죽 어깨덮개	605		
+137814	Crafted Dreadful Gladiator's Belt of Meditation	제작된 가혹한 검투사의 명상 허리띠	605		
+137815	Crafted Dreadful Gladiator's Leather Footguards of Meditation	제작된 가혹한 검투사의 명상 가죽 발등덮개	605		
+137816	Crafted Dreadful Gladiator's Bindings of Meditation	제작된 가혹한 검투사의 명상 손목띠	605		
+137817	Crafted Dreadful Gladiator's Kodohide Gloves	제작된 가혹한 검투사의 코도가죽 장갑	605		
+137818	Crafted Dreadful Gladiator's Kodohide Helm	제작된 가혹한 검투사의 코도가죽 투구	605		
+137819	Crafted Dreadful Gladiator's Kodohide Legguards	제작된 가혹한 검투사의 코도가죽 다리보호대	605		
+137820	Crafted Dreadful Gladiator's Kodohide Robes	제작된 가혹한 검투사의 코도가죽 로브	605		
+137821	Crafted Dreadful Gladiator's Kodohide Spaulders	제작된 가혹한 검투사의 코도가죽 어깨덮개	605		
+137822	Crafted Dreadful Gladiator's Belt of Cruelty	제작된 가혹한 검투사의 잔혹 허리띠	605		
+137823	Crafted Dreadful Gladiator's Leather Footguards of Alacrity	제작된 가혹한 검투사의 날렵함 가죽 발등덮개	605		
+137824	Crafted Dreadful Gladiator's Bindings of Prowess	제작된 가혹한 검투사의 용감 손목띠	605		
+137825	Crafted Dreadful Gladiator's Wyrmhide Gloves	제작된 가혹한 검투사의 고룡가죽 장갑	605		
+137826	Crafted Dreadful Gladiator's Wyrmhide Helm	제작된 가혹한 검투사의 고룡가죽 투구	605		
+137827	Crafted Dreadful Gladiator's Wyrmhide Legguards	제작된 가혹한 검투사의 고룡가죽 다리보호대	605		
+137828	Crafted Dreadful Gladiator's Wyrmhide Robes	제작된 가혹한 검투사의 고룡가죽 로브	605		
+137829	Crafted Dreadful Gladiator's Wyrmhide Spaulders	제작된 가혹한 검투사의 고룡가죽 어깨덮개	605		
+137830	Crafted Dreadful Gladiator's Waistband of Cruelty	제작된 가혹한 검투사의 잔혹 허리보호띠	605		
+137831	Crafted Dreadful Gladiator's Boots of Alacrity	제작된 가혹한 검투사의 날렵함 장화	605		
+137832	Crafted Dreadful Gladiator's Armwraps of Accuracy	제작된 가혹한 검투사의 적중 팔보호대	605		
+137833	Crafted Dreadful Gladiator's Ironskin Gloves	제작된 가혹한 검투사의 무쇠가죽 장갑	605		
+137834	Crafted Dreadful Gladiator's Ironskin Helm	제작된 가혹한 검투사의 무쇠가죽 투구	605		
+137835	Crafted Dreadful Gladiator's Ironskin Legguards	제작된 가혹한 검투사의 무쇠가죽 다리보호대	605		
+137836	Crafted Dreadful Gladiator's Ironskin Spaulders	제작된 가혹한 검투사의 무쇠가죽 어깨덮개	605		
+137837	Crafted Dreadful Gladiator's Ironskin Tunic	제작된 가혹한 검투사의 무쇠가죽 튜닉	605		
+137838	Crafted Dreadful Gladiator's Copperskin Gloves	제작된 가혹한 검투사의 구리가죽 장갑	605		
+137839	Crafted Dreadful Gladiator's Copperskin Helm	제작된 가혹한 검투사의 구리가죽 투구	605		
+137840	Crafted Dreadful Gladiator's Copperskin Legguards	제작된 가혹한 검투사의 구리가죽 다리보호대	605		
+137841	Crafted Dreadful Gladiator's Copperskin Spaulders	제작된 가혹한 검투사의 구리가죽 어깨덮개	605		
+137842	Crafted Dreadful Gladiator's Copperskin Tunic	제작된 가혹한 검투사의 구리가죽 튜닉	605		
+137843	Crafted Dreadful Gladiator's Waistband of Accuracy	제작된 가혹한 검투사의 적중 허리보호띠	605		
+137844	Crafted Dreadful Gladiator's Boots of Cruelty	제작된 가혹한 검투사의 잔혹 장화	605		
+137845	Crafted Dreadful Gladiator's Armwraps of Alacrity	제작된 가혹한 검투사의 날렵함 팔보호대	605		
+137846	Crafted Dreadful Gladiator's Leather Tunic	제작된 가혹한 검투사의 가죽 튜닉	605		
+137847	Crafted Dreadful Gladiator's Leather Gloves	제작된 가혹한 검투사의 가죽 장갑	605		
+137848	Crafted Dreadful Gladiator's Leather Helm	제작된 가혹한 검투사의 가죽 투구	605		
+137849	Crafted Dreadful Gladiator's Leather Legguards	제작된 가혹한 검투사의 가죽 다리보호대	605		
+137850	Crafted Dreadful Gladiator's Leather Spaulders	제작된 가혹한 검투사의 가죽 어깨덮개	605		
+137851	Crafted Dreadful Gladiator's Links of Cruelty	제작된 가혹한 검투사의 잔혹 고리띠	605		
+137852	Crafted Dreadful Gladiator's Links of Accuracy	제작된 가혹한 검투사의 적중 고리띠	605		
+137853	Crafted Dreadful Gladiator's Sabatons of Cruelty	제작된 가혹한 검투사의 잔혹 발덮개	605		
+137854	Crafted Dreadful Gladiator's Sabatons of Alacrity	제작된 가혹한 검투사의 날렵함 발덮개	605		
+137855	Crafted Dreadful Gladiator's Wristguards of Alacrity	제작된 가혹한 검투사의 날렵함 손목보호구	605		
+137856	Crafted Dreadful Gladiator's Wristguards of Accuracy	제작된 가혹한 검투사의 적중 손목보호구	605		
+137857	Crafted Dreadful Gladiator's Chain Armor	제작된 가혹한 검투사의 사슬 갑옷	605		
+137858	Crafted Dreadful Gladiator's Chain Gauntlets	제작된 가혹한 검투사의 사슬 건틀릿	605		
+137859	Crafted Dreadful Gladiator's Chain Helm	제작된 가혹한 검투사의 사슬 투구	605		
+137860	Crafted Dreadful Gladiator's Chain Leggings	제작된 가혹한 검투사의 사슬 다리보호구	605		
+137861	Crafted Dreadful Gladiator's Chain Spaulders	제작된 가혹한 검투사의 사슬 어깨덮개	605		
+137862	Crafted Dreadful Gladiator's Waistguard of Meditation	제작된 가혹한 검투사의 명상 허리보호대	605		
+137863	Crafted Dreadful Gladiator's Mail Footguards of Alacrity	제작된 가혹한 검투사의 날렵함 사슬 발등덮개	605		
+137864	Crafted Dreadful Gladiator's Mail Footguards of Meditation	제작된 가혹한 검투사의 명상 사슬 발등덮개	605		
+137865	Crafted Dreadful Gladiator's Armbands of Prowess	제작된 가혹한 검투사의 용감 완장	605		
+137866	Crafted Dreadful Gladiator's Armbands of Meditation	제작된 가혹한 검투사의 명상 완장	605		
+137867	Crafted Dreadful Gladiator's Ringmail Armor	제작된 가혹한 검투사의 고리사슬 갑옷	605		
+137868	Crafted Dreadful Gladiator's Ringmail Gauntlets	제작된 가혹한 검투사의 고리사슬 건틀릿	605		
+137869	Crafted Dreadful Gladiator's Ringmail Helm	제작된 가혹한 검투사의 고리사슬 투구	605		
+137870	Crafted Dreadful Gladiator's Ringmail Leggings	제작된 가혹한 검투사의 고리사슬 다리보호구	605		
+137871	Crafted Dreadful Gladiator's Ringmail Spaulders	제작된 가혹한 검투사의 고리사슬 어깨덮개	605		
+137872	Crafted Dreadful Gladiator's Linked Armor	제작된 가혹한 검투사의 사슬매듭 갑옷	605		
+137873	Crafted Dreadful Gladiator's Linked Gauntlets	제작된 가혹한 검투사의 사슬매듭 건틀릿	605		
+137874	Crafted Dreadful Gladiator's Linked Helm	제작된 가혹한 검투사의 사슬매듭 투구	605		
+137875	Crafted Dreadful Gladiator's Linked Leggings	제작된 가혹한 검투사의 사슬매듭 다리보호구	605		
+137876	Crafted Dreadful Gladiator's Linked Spaulders	제작된 가혹한 검투사의 사슬매듭 어깨덮개	605		
+137877	Crafted Dreadful Gladiator's Waistguard of Cruelty	제작된 가혹한 검투사의 잔혹 허리보호대	605		
+137878	Crafted Dreadful Gladiator's Mail Armor	제작된 가혹한 검투사의 쇠사슬 갑옷	605		
+137879	Crafted Dreadful Gladiator's Mail Gauntlets	제작된 가혹한 검투사의 쇠사슬 건틀릿	605		
+137880	Crafted Dreadful Gladiator's Mail Helm	제작된 가혹한 검투사의 쇠사슬 투구	605		
+137881	Crafted Dreadful Gladiator's Mail Leggings	제작된 가혹한 검투사의 쇠사슬 다리보호구	605		
+137882	Crafted Dreadful Gladiator's Mail Spaulders	제작된 가혹한 검투사의 쇠사슬 어깨덮개	605		
+138589	Quilen Hide Boots	기렌 가죽 장화	605		
+138590	Quilen Hide Helm	기렌 가죽 투구	605		
+138591	Dreadrunner Sabatons	공포질주 발덮개	605		
+138592	Dreadrunner Helm	공포질주 투구	605		
+138593	Spirit Keeper Footguards	영혼지기 발등덮개	605		
+138594	Spirit Keeper Helm	영혼지기 투구	605		
+138595	Cloud Serpent Sabatons	운룡 발덮개	605		
+138596	Cloud Serpent Helm	운룡 투구	605		
+140040	Magnificence of Leather	가죽의 고결성	605		
+140041	Magnificence of Scales	비늘의 고결성	605		
+142952	Pennyroyal Leggings	박하풀 다리보호구	605		
+142953	Krasari Prowler Britches	크라사리 호랑이 무릎바지	605		
+142956	Snow Lily Britches	눈 백합 무릎바지	605		
+142957	Gorge Stalker Legplates	포식 호랑이 다리갑옷	605		
+142961	Pennyroyal Belt	박하풀 허리띠	605		
+142962	Krasari Prowler Belt	크라사리 호랑이 허리띠	605		
+142965	Snow Lily Belt	눈 백합 허리띠	605		
+142966	Gorge Stalker Belt	포식 호랑이 허리띠	605		
+142976	Hardened Magnificent Hide	경화 고결 가죽	605		
+143089	Crafted Malevolent Gladiator's Dragonhide Gloves	제작된 극악무도한 검투사의 용가죽 장갑	605		
+143090	Crafted Malevolent Gladiator's Dragonhide Helm	제작된 극악무도한 검투사의 용가죽 투구	605		
+143091	Crafted Malevolent Gladiator's Dragonhide Legguards	제작된 극악무도한 검투사의 용가죽 다리보호대	605		
+143092	Crafted Malevolent Gladiator's Dragonhide Robes	제작된 극악무도한 검투사의 용가죽 로브	605		
+143093	Crafted Malevolent Gladiator's Dragonhide Spaulders	제작된 극악무도한 검투사의 용가죽 어깨덮개	605		
+143094	Crafted Malevolent Gladiator's Belt of Meditation	제작된 극악무도한 검투사의 명상 허리띠	605		
+143095	Crafted Malevolent Gladiator's Footguards of Meditation	제작된 극악무도한 검투사의 명상 발등덮개	605		
+143096	Crafted Malevolent Gladiator's Bindings of Meditation	제작된 극악무도한 검투사의 명상 손목띠	605		
+143097	Crafted Malevolent Gladiator's Kodohide Gloves	제작된 극악무도한 검투사의 코도가죽 장갑	605		
+143098	Crafted Malevolent Gladiator's Kodohide Helm	제작된 극악무도한 검투사의 코도가죽 투구	605		
+143099	Crafted Malevolent Gladiator's Kodohide Legguards	제작된 극악무도한 검투사의 코도가죽 다리보호대	605		
+143100	Crafted Malevolent Gladiator's Kodohide Robes	제작된 극악무도한 검투사의 코도가죽 로브	605		
+143101	Crafted Malevolent Gladiator's Kodohide Spaulders	제작된 극악무도한 검투사의 코도가죽 어깨덮개	605		
+143102	Crafted Malevolent Gladiator's Belt of Cruelty	제작된 극악무도한 검투사의 잔혹 허리띠	605		
+143103	Crafted Malevolent Gladiator's Footguards of Alacrity	제작된 극악무도한 검투사의 날렵함 발등덮개	605		
+143104	Crafted Malevolent Gladiator's Bindings of Prowess	제작된 극악무도한 검투사의 용감 손목띠	605		
+143105	Crafted Malevolent Gladiator's Wyrmhide Gloves	제작된 극악무도한 검투사의 고룡가죽 장갑	605		
+143106	Crafted Malevolent Gladiator's Wyrmhide Helm	제작된 극악무도한 검투사의 고룡가죽 투구	605		
+143107	Crafted Malevolent Gladiator's Wyrmhide Legguards	제작된 극악무도한 검투사의 고룡가죽 다리보호대	605		
+143108	Crafted Malevolent Gladiator's Wyrmhide Robes	제작된 극악무도한 검투사의 고룡가죽 로브	605		
+143109	Crafted Malevolent Gladiator's Wyrmhide Spaulders	제작된 극악무도한 검투사의 고룡가죽 어깨덮개	605		
+143110	Crafted Malevolent Gladiator's Waistband of Cruelty	제작된 극악무도한 검투사의 잔혹 허리보호띠	605		
+143111	Crafted Malevolent Gladiator's Boots of Alacrity	제작된 극악무도한 검투사의 날렵함 장화	605		
+143112	Crafted Malevolent Gladiator's Armwraps of Accuracy	제작된 극악무도한 검투사의 적중 팔보호대	605		
+143113	Crafted Malevolent Gladiator's Ironskin Gloves	제작된 극악무도한 검투사의 무쇠가죽 장갑	605		
+143114	Crafted Malevolent Gladiator's Ironskin Helm	제작된 극악무도한 검투사의 무쇠가죽 투구	605		
+143115	Crafted Malevolent Gladiator's Ironskin Legguards	제작된 극악무도한 검투사의 무쇠가죽 다리보호대	605		
+143116	Crafted Malevolent Gladiator's Ironskin Spaulders	제작된 극악무도한 검투사의 무쇠가죽 어깨덮개	605		
+143117	Crafted Malevolent Gladiator's Ironskin Tunic	제작된 극악무도한 검투사의 무쇠가죽 튜닉	605		
+143118	Crafted Malevolent Gladiator's Copperskin Gloves	제작된 극악무도한 검투사의 구리가죽 장갑	605		
+143119	Crafted Malevolent Gladiator's Copperskin Helm	제작된 극악무도한 검투사의 구리가죽 투구	605		
+143120	Crafted Malevolent Gladiator's Copperskin Legguards	제작된 극악무도한 검투사의 구리가죽 다리보호대	605		
+143121	Crafted Malevolent Gladiator's Copperskin Spaulders	제작된 극악무도한 검투사의 구리가죽 어깨덮개	605		
+143122	Crafted Malevolent Gladiator's Copperskin Tunic	제작된 극악무도한 검투사의 구리가죽 튜닉	605		
+143123	Crafted Malevolent Gladiator's Waistband of Accuracy	제작된 극악무도한 검투사의 적중 허리보호띠	605		
+143124	Crafted Malevolent Gladiator's Boots of Cruelty	제작된 극악무도한 검투사의 잔혹 장화	605		
+143125	Crafted Malevolent Gladiator's Armwraps of Alacrity	제작된 극악무도한 검투사의 날렵함 팔보호대	605		
+143126	Crafted Malevolent Gladiator's Leather Tunic	제작된 극악무도한 검투사의 가죽 튜닉	605		
+143127	Crafted Malevolent Gladiator's Leather Gloves	제작된 극악무도한 검투사의 가죽 장갑	605		
+143128	Crafted Malevolent Gladiator's Leather Helm	제작된 극악무도한 검투사의 가죽 투구	605		
+143129	Crafted Malevolent Gladiator's Leather Legguards	제작된 극악무도한 검투사의 가죽 다리보호대	605		
+143130	Crafted Malevolent Gladiator's Leather Spaulders	제작된 극악무도한 검투사의 가죽 어깨덮개	605		
+143131	Crafted Malevolent Gladiator's Links of Cruelty	제작된 극악무도한 검투사의 잔혹 고리띠	605		
+143132	Crafted Malevolent Gladiator's Links of Accuracy	제작된 극악무도한 검투사의 적중 고리띠	605		
+143133	Crafted Malevolent Gladiator's Sabatons of Cruelty	제작된 극악무도한 검투사의 잔혹 발덮개	605		
+143134	Crafted Malevolent Gladiator's Sabatons of Alacrity	제작된 극악무도한 검투사의 날렵함 발덮개	605		
+143135	Crafted Malevolent Gladiator's Wristguards of Alacrity	제작된 극악무도한 검투사의 날렵함 손목보호구	605		
+143136	Crafted Malevolent Gladiator's Wristguards of Accuracy	제작된 극악무도한 검투사의 적중 손목보호구	605		
+143137	Crafted Malevolent Gladiator's Chain Armor	제작된 극악무도한 검투사의 사슬 갑옷	605		
+143138	Crafted Malevolent Gladiator's Chain Gauntlets	제작된 극악무도한 검투사의 사슬 건틀릿	605		
+143139	Crafted Malevolent Gladiator's Chain Helm	제작된 극악무도한 검투사의 사슬 투구	605		
+143140	Crafted Malevolent Gladiator's Chain Leggings	제작된 극악무도한 검투사의 사슬 다리보호구	605		
+143141	Crafted Malevolent Gladiator's Chain Spaulders	제작된 극악무도한 검투사의 사슬 어깨덮개	605		
+143142	Crafted Malevolent Gladiator's Waistguard of Meditation	제작된 극악무도한 검투사의 명상 허리보호대	605		
+143143	Crafted Malevolent Gladiator's Footguards of Alacrity	제작된 극악무도한 검투사의 날렵함 발등덮개	605		
+143144	Crafted Malevolent Gladiator's Footguards of Meditation	제작된 극악무도한 검투사의 명상 발등덮개	605		
+143145	Crafted Malevolent Gladiator's Armbands of Prowess	제작된 극악무도한 검투사의 용감 완장	605		
+143146	Crafted Malevolent Gladiator's Armbands of Meditation	제작된 극악무도한 검투사의 명상 완장	605		
+143147	Crafted Malevolent Gladiator's Ringmail Armor	제작된 극악무도한 검투사의 고리사슬 갑옷	605		
+143148	Crafted Malevolent Gladiator's Ringmail Gauntlets	제작된 극악무도한 검투사의 고리사슬 건틀릿	605		
+143149	Crafted Malevolent Gladiator's Ringmail Helm	제작된 극악무도한 검투사의 고리사슬 투구	605		
+143150	Crafted Malevolent Gladiator's Ringmail Leggings	제작된 극악무도한 검투사의 고리사슬 다리보호구	605		
+143151	Crafted Malevolent Gladiator's Ringmail Spaulders	제작된 극악무도한 검투사의 고리사슬 어깨덮개	605		
+143152	Crafted Malevolent Gladiator's Linked Armor	제작된 극악무도한 검투사의 사슬매듭 갑옷	605		
+143153	Crafted Malevolent Gladiator's Linked Gauntlets	제작된 극악무도한 검투사의 사슬매듭 건틀릿	605		
+143154	Crafted Malevolent Gladiator's Linked Helm	제작된 극악무도한 검투사의 사슬매듭 투구	605		
+143155	Crafted Malevolent Gladiator's Linked Leggings	제작된 극악무도한 검투사의 사슬매듭 다리보호구	605		
+143156	Crafted Malevolent Gladiator's Linked Spaulders	제작된 극악무도한 검투사의 사슬매듭 어깨덮개	605		
+143157	Crafted Malevolent Gladiator's Waistguard of Cruelty	제작된 극악무도한 검투사의 잔혹 허리보호대	605		
+143158	Crafted Malevolent Gladiator's Mail Armor	제작된 극악무도한 검투사의 쇠사슬 갑옷	605		
+143159	Crafted Malevolent Gladiator's Mail Gauntlets	제작된 극악무도한 검투사의 쇠사슬 건틀릿	605		
+143160	Crafted Malevolent Gladiator's Mail Helm	제작된 극악무도한 검투사의 쇠사슬 투구	605		
+143161	Crafted Malevolent Gladiator's Mail Leggings	제작된 극악무도한 검투사의 쇠사슬 다리보호구	605		
+143162	Crafted Malevolent Gladiator's Mail Spaulders	제작된 극악무도한 검투사의 쇠사슬 어깨덮개	605		
+146923	Accelerated Hardened Magnificent Hide	경화 고결 가죽 단축 생산	605		
+]==]},
+{id=171,name="Alchemy",ko="연금술",icon="INTERFACE\\ICONS\\TRADE_ALCHEMY",tiers={{id=2259,step=1,cap=75,level=0},{id=3101,step=2,cap=150,level=0},{id=3464,step=3,cap=225,level=0},{id=11611,step=4,cap=300,level=0},{id=28596,step=5,cap=375,level=0},{id=51304,step=6,cap=450,level=0},{id=80731,step=7,cap=525,level=0},{id=105206,step=8,cap=600,level=0}},recipes=[==[
+28672	Transmutation Master	변환의 대가	1		
+28675	Potion Master	물약의 대가	1		
+28677	Elixir Master	비약의 대가	1		
+2329	Elixir of Lion's Strength	사자의 힘 비약	55		2449:1,765:1,3371:1
+2330	Minor Healing Potion	최하급 치유 물약	55		2447:1,765:1,3371:1
+7183	Elixir of Minor Defense	최하급 방어의 비약	55		765:2,3371:1
+3170	Weak Troll's Blood Elixir	약한 트롤의 피 비약	60		2447:1,2449:2,3371:1
+2331	Minor Mana Potion	최하급 마나 물약	65		785:1,765:1,3371:1
+2332	Minor Rejuvenation Potion	최하급 회복 물약	70		785:2,2447:1,3371:1
+2334	Elixir of Minor Fortitude	최하급 인내의 비약	80		2449:2,2447:1,3371:1
+3230	Elixir of Minor Agility	최하급 민첩의 비약	80		2452:1,765:1,3371:1
+4508	Discolored Healing Potion	변색된 치유 물약	80		3164:1,2447:1,3371:1
+7836	Blackmouth Oil	아귀 기름	80		6358:2
+2337	Lesser Healing Potion	하급 치유 물약	85		118:1,2450:1
+2335	Swiftness Potion	신속의 물약	90		2452:1,2450:1,3371:1
+6617	Rage Potion	분노의 물약	90		5635:2,3371:1
+3171	Elixir of Wisdom	지혜의 비약	120		785:1,2450:2,3371:1
+7179	Elixir of Water Breathing	수중 호흡의 비약	120		3820:1,6370:2,3371:1
+8240	Elixir of Giant Growth	성장의 비약	120		6522:1,2449:1,3371:1
+7255	Holy Protection Potion	신성 보호 물약	130		2453:1,2452:1,3371:1
+7841	Swim Speed Potion	신속한 수영 물약	130		2452:1,6370:1,3371:1
+3447	Healing Potion	치유 물약	135		2453:1,2450:1,3371:1
+3173	Lesser Mana Potion	하급 마나 물약	145		785:1,3820:1,3371:1
+3174	Potion of Curing	독 치료의 물약	145		1288:1,2453:1,3371:1
+3176	Strong Troll's Blood Elixir	강렬한 트롤의 피 비약	150		2453:2,2450:2,3371:1
+7837	Fire Oil	화염 기름	150		6359:2
+3177	Elixir of Defense	방어의 비약	155		3355:1,3820:1,3371:1
+7256	Shadow Protection Potion	암흑 보호 물약	160		3369:1,3356:1,3371:1
+63732	Elixir of Minor Accuracy	최하급 적중의 비약	160		6371:1,2453:1,3371:1
+2333	Elixir of Lesser Agility	하급 민첩의 비약	165		3355:1,2452:1,3371:1
+7845	Elixir of Firepower	화염 강화의 비약	165		6371:2,3356:1,3371:1
+3188	Elixir of Ogre's Strength	오우거 힘의 비약	175		2449:1,3356:1,3371:1
+6624	Free Action Potion	자유 의지의 물약	175		6370:2,3820:1,3371:1
+7181	Greater Healing Potion	상급 치유 물약	175		3357:1,3356:1,3371:1
+3452	Mana Potion	마나 물약	180		3820:1,3356:1,3371:1
+3448	Lesser Invisibility Potion	하급 투명 물약	185		3818:1,3355:1,3371:1
+3449	Shadow Oil	암흑 기름	190		3369:2,3371:1
+3450	Elixir of Fortitude	인내의 비약	195		3355:1,3821:1,3371:1
+6618	Great Rage Potion	상급 분노의 물약	195		5637:1,3356:1,3371:1
+3451	Major Troll's Blood Elixir	일급 트롤의 피 비약	200		3357:1,2453:1,3371:1
+7258	Frost Protection Potion	냉기 보호 물약	205		3819:1,3821:1,3371:1
+11449	Elixir of Agility	민첩의 비약	205		3820:1,3821:1,3371:1
+7257	Fire Protection Potion	화염 보호 물약	210		4402:1,6371:1,3371:1
+7259	Nature Protection Potion	자연 보호 물약	210		3357:1,3820:1,3371:1
+21923	Elixir of Frost Power	냉기 강화의 비약	210		3819:2,3358:1,3371:1
+3453	Elixir of Detect Lesser Invisibility	하급 투명체 감지의 비약	215		3358:1,3818:1,3371:1
+11450	Elixir of Greater Defense	상급 방어의 비약	215		3355:1,3821:1,3371:1
+3454	Frost Oil	냉기 기름	220		3358:4,3819:2,3371:1
+11448	Greater Mana Potion	상급 마나 물약	220		3358:1,3821:1,3371:1
+11451	Oil of Immolation	제물의 기름	220		4625:1,3821:1,3371:1
+12609	Catseye Elixir	고양이눈 비약	220		3821:1,3818:1,3371:1
+11452	Restorative Potion	복원의 물약	225		7067:1,3821:1,3371:1
+11456	Goblin Rocket Fuel	고블린 로켓 연료	225		4625:1,9260:1,3371:1
+4942	Lesser Stoneshield Potion	하급 돌방패 물약	230		3858:1,3821:1,3371:1
+11457	Superior Healing Potion	최상급 치유 물약	230		8838:1,3358:1,3371:1
+22808	Elixir of Greater Water Breathing	상급 수중 호흡의 비약	230		7972:1,8831:2,3371:1
+11458	Wildvine Potion	야생덩굴 물약	240		8153:1,8831:1,3371:1
+11459	Philosopher's Stone	현자의 돌	240		3575:4,9262:1,8831:4,4625:4
+11479	Transmute: Iron to Gold	변환식: 철을 금으로	240		3575:1
+11480	Transmute: Mithril to Truesilver	변환식: 미스릴을 진은으로	240		3860:1
+11460	Elixir of Detect Undead	언데드 감지의 비약	245		8831:1,3371:1
+15833	Dreamless Sleep Potion	숙면의 물약	245		8831:3,3371:1
+11461	Arcane Elixir	신비의 비약	250		8839:1,3821:1,3371:1
+11464	Invisibility Potion	투명 물약	250		8845:1,8838:1,3371:1
+11465	Elixir of Greater Intellect	상급 지능의 비약	250		8839:1,3358:1,3371:1
+17551	Stonescale Oil	돌비늘 기름	250		13422:1
+11466	Gift of Arthas	아서스의 선물	255		8839:3,3371:1
+11467	Elixir of Greater Agility	상급 민첩의 비약	255		8838:1,3821:1,3371:1
+11468	Elixir of Dream Vision	몽상의 비약	255		8831:3,3371:1
+11472	Elixir of Giants	거인의 비약	260		8838:1,8846:1,3371:1
+11473	Ghost Dye	유령 염료	260		8845:2,4342:1,3371:1
+11476	Elixir of Shadow Power	암흑 강화의 비약	265		8845:3,3371:1
+11477	Elixir of Demonslaying	악마 사냥 전문화의 비약	265		8846:1,8845:1,3371:1
+11478	Elixir of Detect Demon	악마 감지의 비약	265		8846:2,3371:1
+26277	Elixir of Greater Firepower	상급 화염 강화의 비약	265		6371:3,4625:3,3371:1
+17552	Mighty Rage Potion	강한 분노의 물약	270		8846:3,3371:1
+3175	Limited Invulnerability Potion	제한된 무적 물약	275		8839:2,8845:1,3371:1
+17187	Transmute: Arcanite	변환식: 아케이나이트	275		12359:1,12363:1
+17553	Superior Mana Potion	최상급 마나 물약	275		8838:2,8839:2,3371:1
+17559	Transmute: Air to Fire	변환식: 바람을 불로	275		7082:1
+17560	Transmute: Fire to Earth	변환식: 불을 대지로	275		7078:1
+17561	Transmute: Earth to Water	변환식: 대지를 물로	275		7076:1
+17562	Transmute: Water to Air	변환식: 물을 바람으로	275		7080:1
+17563	Transmute: Undeath to Water	변환식: 불사를 물로	275		12808:1
+17564	Transmute: Water to Undeath	변환식: 물을 불사로	275		7080:1
+17565	Transmute: Life to Earth	변환식: 생명을 대지로	275		12803:1
+17566	Transmute: Earth to Life	변환식: 대지를 생명으로	275		7076:1
+17554	Elixir of Superior Defense	최상급 방어의 비약	280		13423:2,8838:1,3371:1
+17555	Elixir of the Sages	현인의 비약	285		13463:1,13466:2,3371:1
+17556	Major Healing Potion	일급 치유 물약	290		13464:2,13465:1,3371:1
+17557	Elixir of Brute Force	야수 힘의 비약	290		8846:2,13466:2,3371:1
+24365	Mageblood Elixir	마법사의 피 비약	290		13463:1,13466:2,3371:1
+24366	Greater Dreamless Sleep Potion	상급 숙면의 물약	290		13463:2,13464:1,3371:1
+17570	Greater Stoneshield Potion	상급 돌방패 물약	295		13423:2,10620:1,3371:1
+17571	Elixir of the Mongoose	살쾡이의 비약	295		13465:2,13466:2,3371:1
+17572	Purification Potion	정화 물약	300		13467:2,13466:2,3371:1
+17573	Greater Arcane Elixir	상급 신비의 비약	300		13463:3,13465:1,3371:1
+24367	Living Action Potion	자유 행동의 물약	300		13467:2,13465:1,3371:1
+25146	Transmute: Elemental Fire	변환식: 불의 원소	301		7077:1
+17574	Greater Fire Protection Potion	상급 화염 보호 물약	305		7068:1,13463:1,3371:1
+17575	Greater Frost Protection Potion	상급 냉기 보호 물약	305		7070:1,13463:1,3371:1
+17576	Greater Nature Protection Potion	상급 자연 보호 물약	305		7067:1,13463:1,3371:1
+17577	Greater Arcane Protection Potion	상급 비전 보호 물약	305		11176:1,13463:1,3371:1
+17578	Greater Shadow Protection Potion	상급 암흑 보호 물약	305		3824:1,13463:1,3371:1
+17579	Greater Holy Protection Potion	상급 신성 보호 물약	305		7069:1,13463:1,3371:1
+24368	Mighty Troll's Blood Elixir	강한 트롤의 피 비약	305		8846:1,13466:2,3371:1
+17580	Major Mana Potion	일급 마나 물약	310		13463:3,13467:2,3371:1
+22732	Major Rejuvenation Potion	일급 회복 물약	310		10286:1,13464:4,13463:4,3371:1
+17634	Potion of Petrification	석화의 물약	315		13423:7,3371:1
+17635	Flask of the Titans	티탄의 영약	315		8846:7,13423:3,13468:1,3371:1
+17636	Flask of Distilled Wisdom	순수한 지혜의 영약	315		13463:7,13467:3,13468:1,3371:1
+17637	Flask of Supreme Power	강력한 마력의 영약	315		13463:7,13465:3,13468:1,3371:1
+24266	Gurubashi Mojo Madness	광기의 구루바시 모조	315		12938:1,19943:1,12804:6,13468:1
+33732	Volatile Healing Potion	신속 치유 물약	315		13464:1,22785:1,3371:1
+33738	Onslaught Elixir	맹공의 비약	315		13465:1,22785:1,3371:1
+33740	Adept's Elixir	숙련의 비약	315		13463:1,22785:1,3371:1
+114786	Alchemist's Flask	연금술사의 영약	315		3371:1,13467:7,13465:7,8845:7
+28543	Elixir of Camouflage	위장의 비약	320		22787:1,22785:1,3371:1
+28544	Elixir of Major Strength	일급 힘의 비약	320		13465:1,22785:1,3371:1
+28545	Elixir of Healing Power	치유력 강화의 비약	325		13464:1,22786:1,3371:1
+33733	Unstable Mana Potion	불안정한 마나 물약	325		22787:2,22785:1,3371:1
+39636	Elixir of Major Fortitude	일급 인내의 비약	325		22787:2,22785:1,3371:1
+28546	Sneaking Potion	은신의 물약	330		22787:2,22785:1,3371:1
+33741	Elixir of Mastery	정통의 비약	330		22789:1,22785:1,3371:1
+28549	Elixir of Major Frost Power	일급 냉기 강화의 비약	335		22578:2,22790:1,3371:1
+28550	Insane Strength Potion	광기 어린 힘의 물약	335		22789:3,3371:1
+39637	Earthen Elixir	대지의 비약	335		22786:1,22787:2,3371:1
+39638	Elixir of Draenic Wisdom	드레나이 지혜의 비약	335		22785:1,22789:1,3371:1
+45061	Mad Alchemist's Potion	미치광이 연금술사의 물약	335		3371:1,22787:2
+28551	Super Healing Potion	특급 치유 물약	340		22791:2,22785:1,3371:1
+28552	Elixir of the Searching Eye	탐색의 비약	340		22787:2,22789:1,3371:1
+38070	Mercurial Stone	수은석	340		22452:1,21886:1,22457:1
+28553	Elixir of Major Agility	일급 민첩의 비약	345		22789:1,22785:2,3371:1
+39639	Elixir of Ironskin	무쇠가죽 비약	345		22790:1,22787:1,3371:1
+28554	Shrouding Potion	장막의 물약	350		22787:3,22791:1,3371:1
+38960	Fel Strength Elixir	타락한 힘의 비약	350		22789:1,22792:2,3371:1
+28555	Super Mana Potion	특급 마나 물약	355		22786:2,22785:1,3371:1
+28556	Elixir of Major Firepower	일급 화염 강화의 비약	360		22574:2,22790:1,3371:1
+28557	Elixir of Major Defense	일급 방어의 비약	360		22790:3,22789:1,3371:1
+38962	Fel Regeneration Potion	타락의 회복 물약	360		22785:2,22792:3,3371:1
+41458	Cauldron of Major Arcane Protection	일급 비전 보호의 가마솥	360		22457:2,22793:7,23782:1
+41500	Cauldron of Major Fire Protection	일급 화염 보호의 가마솥	360		21884:2,22793:7,23782:1
+41501	Cauldron of Major Frost Protection	일급 냉기 보호의 가마솥	360		21885:2,22793:7,23782:1
+41502	Cauldron of Major Nature Protection	일급 자연 보호의 가마솥	360		21886:2,22793:7,23782:1
+41503	Cauldron of Major Shadow Protection	일급 암흑 보호의 가마솥	360		22456:2,22793:7,23782:1
+53838	Resurgent Healing Potion	회생 치유 물약	360		36901:2,3371:1
+17632	Alchemist Stone	연금술사 돌	365		9149:1,25867:1,25868:1,22794:2,23571:5
+28558	Elixir of Major Shadow Power	일급 암흑 강화의 비약	365		22790:1,22792:1,3371:1
+28562	Major Dreamless Sleep Potion	일급 숙면의 물약	365		22786:1,22792:1,3371:1
+28563	Heroic Potion	영웅의 물약	365		22789:2,22790:1,3371:1
+28564	Haste Potion	가속의 물약	365		22789:2,22791:1,3371:1
+28565	Destruction Potion	파괴의 물약	365		22792:2,22791:1,3371:1
+28566	Transmute: Primal Air to Fire	변환식: 바람의 근원을 불로	365		22451:1
+28567	Transmute: Primal Earth to Water	변환식: 대지의 근원을 물로	365		22452:1
+28568	Transmute: Primal Fire to Earth	변환식: 불의 근원을 대지로	365		21884:1
+28569	Transmute: Primal Water to Air	변환식: 물의 근원을 바람으로	365		21885:1
+29688	Transmute: Primal Might	변환식: 힘의 근원	365		22452:1,21885:1,22451:1,21884:1,22457:1
+32765	Transmute: Earthstorm Diamond	변환식: 대지폭풍 다이아몬드	365		23079:3,23107:3,23112:3,22452:2,21885:2
+32766	Transmute: Skyfire Diamond	변환식: 하늘불꽃 다이아몬드	365		23077:3,21929:3,23117:3,21884:2,22451:2
+53839	Icy Mana Potion	얼음 마나 물약	365		36907:2,3371:1
+53841	Wrath Elixir	격노의 비약	365		36901:1,37921:2,3371:1
+28570	Elixir of Major Mageblood	일급 마법사의 피 비약	370		22790:1,22791:1,3371:1
+28571	Major Fire Protection Potion	일급 화염 보호 물약	375		21884:1,22793:3,3371:5
+28572	Major Frost Protection Potion	일급 냉기 보호 물약	375		21885:1,22793:3,3371:5
+28573	Major Nature Protection Potion	일급 자연 보호 물약	375		21886:1,22793:3,3371:5
+28575	Major Arcane Protection Potion	일급 비전 보호 물약	375		22457:1,22793:3,3371:5
+28576	Major Shadow Protection Potion	일급 암흑 보호 물약	375		22456:1,22793:3,3371:5
+28577	Major Holy Protection Potion	일급 신성 보호 물약	375		21886:1,22793:3,3371:5
+28578	Elixir of Empowerment	권능의 비약	375		22791:1,22793:1,3371:1
+28579	Ironshield Potion	무쇠방패 물약	375		22790:2,22573:3,3371:1
+28580	Transmute: Primal Shadow to Water	변환식: 어둠의 근원을 물로	375		22456:1
+28581	Transmute: Primal Water to Shadow	변환식: 물의 근원을 어둠으로	375		21885:1
+28582	Transmute: Primal Mana to Fire	변환식: 마나의 근원을 불로	375		22457:1
+28583	Transmute: Primal Fire to Mana	변환식: 불의 근원을 마나로	375		21884:1
+28584	Transmute: Primal Life to Earth	변환식: 생명의 근원을 대지로	375		21886:1
+28585	Transmute: Primal Earth to Life	변환식: 대지의 근원을 생명으로	375		22452:1
+28586	Super Rejuvenation Potion	특급 회복 물약	375		22793:2,22786:1,22791:1,3371:1
+28587	Flask of Fortification	증강의 영약	375		22794:1,22793:3,22790:7,3371:1
+28588	Flask of Mighty Restoration	Flask of Mighty Restoration	375		22794:1,22793:3,22786:7,3371:1
+28589	Flask of Relentless Assault	가혹한 공격의 영약	375		22794:1,22793:3,22789:7,3371:1
+28590	Flask of Blinding Light	눈부신 빛의 영약	375		22794:1,22793:3,22791:7,3371:1
+28591	Flask of Pure Death	순수한 죽음의 영약	375		22794:1,22793:3,22792:7,3371:1
+38961	Fel Mana Potion	타락의 마나 물약	375		22793:1,22792:2,3371:1
+53842	Spellpower Elixir	주문 강화의 비약	375		36901:1,36904:1,3371:1
+47046	Guardian's Alchemist Stone	수호자의 연금술사 돌	380		13503:1,22451:6,30183:2
+47048	Sorcerer's Alchemist Stone	마술사의 연금술사 돌	380		13503:1,21884:6,30183:2
+47049	Redeemer's Alchemist Stone	구원자의 연금술사 돌	380		13503:1,21886:6,30183:2
+47050	Assassin's Alchemist Stone	암살자의 연금술사 돌	380		13503:1,22456:6,30183:2
+53812	Pygmy Oil	소인족 기름	380		40199:1
+53848	Guru's Elixir	숙달의 비약	380		40195:3,3371:1
+53899	Lesser Flask of Toughness	하급 강인함의 영약	380		37921:4,36901:1,3371:1
+62409	Ethereal Oil	에테르 기름	380		41814:2
+53900	Potion of Nightmares	악몽의 물약	385		36901:1,36907:2,3371:1
+53847	Elixir of Spirit	정신력의 비약	390		36907:3,3371:1
+54218	Elixir of Mighty Strength	강한 힘의 비약	390		36904:2,3371:1
+53898	Elixir of Mighty Fortitude	강한 인내의 비약	395		36901:4,3371:1
+53840	Elixir of Mighty Agility	강한 민첩의 비약	400		36901:2,36903:2,3371:1
+60367	Elixir of Mighty Thoughts	강한 사고의 비약	400		37921:2,36907:1,3371:1
+53771	Transmute: Eternal Life to Shadow	변환식: 영원의 생명을 어둠으로	405		35625:1
+53773	Transmute: Eternal Life to Fire	변환식: 영원의 생명을 불로	405		35625:1
+53774	Transmute: Eternal Fire to Water	변환식: 영원의 불을 물로	405		36860:1
+53775	Transmute: Eternal Fire to Life	변환식: 영원의 불을 생명으로	405		36860:1
+53776	Transmute: Eternal Air to Water	변환식: 영원의 바람을 물로	405		35623:1
+53777	Transmute: Eternal Air to Earth	변환식: 영원의 바람을 대지로	405		35623:1
+53779	Transmute: Eternal Shadow to Earth	변환식: 영원의 어둠을 대지로	405		35627:1
+53780	Transmute: Eternal Shadow to Life	변환식: 영원의 어둠을 생명으로	405		35627:1
+53781	Transmute: Eternal Earth to Air	변환식: 영원의 대지를 바람으로	405		35624:1
+53782	Transmute: Eternal Earth to Shadow	변환식: 영원의 대지를 어둠으로	405		35624:1
+53783	Transmute: Eternal Water to Air	변환식: 영원의 물을 바람으로	405		35622:1
+53784	Transmute: Eternal Water to Fire	변환식: 영원의 물을 불로	405		35622:1
+53836	Runic Healing Potion	룬 치유 물약	410		36901:1,36906:2,3371:1
+53936	Mighty Arcane Protection Potion	강한 비전 보호 물약	410		37701:2,3371:1
+53937	Mighty Frost Protection Potion	강한 냉기 보호 물약	410		37702:2,3371:1
+53938	Mighty Shadow Protection Potion	강한 암흑 보호 물약	410		37704:2,3371:1
+53939	Mighty Fire Protection Potion	강한 화염 보호 물약	410		37705:2,3371:1
+53942	Mighty Nature Protection Potion	강한 자연 보호 물약	410		37703:2,3371:1
+58871	Endless Healing Potion	무한의 치유 물약	410		33447:10,3371:1
+53837	Runic Mana Potion	룬 마나 물약	415		36905:2,36901:1,3371:1
+53895	Crazy Alchemist's Potion	광기의 연금술사 물약	415		36901:2,3371:1
+53904	Powerful Rejuvenation Potion	강력한 회복 물약	415		36907:2,36905:2,3371:1
+53905	Indestructible Potion	파괴 불가능의 물약	415		36906:2,3371:1
+54220	Elixir of Protection	보호의 비약	415		36906:2,37701:1,3371:1
+54221	Potion of Speed	속도의 물약	415		36903:2,40195:1,3371:1
+54222	Potion of Wild Magic	마법 폭주의 물약	415		36905:2,40195:1,3371:1
+56519	Elixir of Mighty Mageblood	강한 마법사의 피 비약	415		36901:1,36905:2,3371:1
+58868	Endless Mana Potion	무한의 마나 물약	415		33448:10,3371:1
+60354	Elixir of Accuracy	적중의 비약	415		36904:2,36907:1,3371:1
+60355	Elixir of Deadly Strikes	치명적인 일격의 비약	415		36901:1,36903:2,3371:1
+60356	Elixir of Mighty Defense	강한 방어의 비약	415		36906:2,37704:1,3371:1
+60357	Elixir of Expertise	숙련 향상의 비약	415		36901:1,36903:2,3371:1
+60365	Elixir of Armor Piercing	방어구 관통의 비약	415		36904:2,3371:1
+60366	Elixir of Lightning Speed	광속의 비약	415		37921:1,37704:1,3371:1
+60893	Northrend Alchemy Research	노스렌드 연금술 연구	415		36901:10,36903:10,36907:4,3371:4
+62410	Elixir of Water Walking	수면 걷기의 비약	415		44958:3,3371:1
+60350	Transmute: Titanium	변환식: 티타늄	420		36913:8
+60396	Mercurial Alchemist Stone	수은 깃든 연금술사 돌	420		36901:20,35625:2,36908:1
+60403	Indestructible Alchemist Stone	깨지지 않는 연금술사 돌	420		37921:20,40195:12,36908:1
+60405	Mighty Alchemist Stone	강한 연금술사 돌	420		36903:15,36904:15,36908:1
+57427	Transmute: Earthsiege Diamond	변환식: 대지울림 다이아몬드	435		36932:1,36929:1,36860:1
+57425	Transmute: Skyflare Diamond	변환식: 하늘섬광 다이아몬드	440		36917:1,36923:1,35623:1
+66658	Transmute: Ametrine	변환식: 자황수정	440		36930:1,35627:1
+66659	Transmute: Cardinal Ruby	변환식: 선홍빛 루비	440		36860:1,36918:1
+66660	Transmute: King's Amber	변환식: 왕의 호박석	440		36921:1,35625:1
+66662	Transmute: Dreadstone	변환식: 공포석	440		35627:1,36927:1
+66663	Transmute: Majestic Zircon	변환식: 귀족 지르콘	440		35623:1,36924:1
+66664	Transmute: Eye of Zul	변환식: 줄의 눈	440		36933:3
+93935	Draught of War	전쟁의 비약	440		52983:1,3371:1
+54020	Transmute: Eternal Might	변환식: 영원의 힘	445		35623:1,35624:1,36860:1,35622:1
+53901	Flask of the Frost Wyrm	서리고룡의 영약	450		36906:5,36905:5,36908:1,3371:1
+53902	Flask of Stoneblood	완전한 피의 영약	450		36905:7,37704:3,36908:1,3371:1
+53903	Flask of Endless Rage	끝없는 분노의 영약	450		36905:7,36901:3,36908:1,3371:1
+54213	Flask of Pure Mojo	순수한 모조의 영약	450		36906:7,40195:3,36908:1,3371:1
+80477	Ghost Elixir	유령 비약	455		52983:2,3371:1
+80478	Earthen Potion	대지의 물약	455		52984:2,3371:1
+80479	Deathblood Venom	죽음의 피 독액	460		52984:2,3371:1
+80480	Elixir of the Naga	나가 비약	460		52984:1,52985:1,3371:1
+80481	Volcanic Potion	화산 물약	465		52983:1,52985:1,3371:1
+80269	Potion of Illusion	환영의 물약	470		52329:3,52985:1,3371:1
+80482	Potion of Concentration	집중의 물약	470		52985:2,3371:1
+80484	Elixir of the Cobra	코브라의 비약	470		52985:1,52983:1,3371:1
+80486	Deepstone Oil	심해석 기름	475		53065:1
+80487	Mysterious Potion	수수께끼의 물약	475		56850:2,3371:1
+80488	Elixir of Deep Earth	깊은 대지의 비약	480		52986:2,3371:1
+80490	Mighty Rejuvenation Potion	강한 회복 물약	480		52988:2,52329:1,3371:1
+80491	Elixir of Impossible Accuracy	불가능한 적중의 비약	485		52983:1,52986:1,3371:1
+80492	Prismatic Elixir	오색 비약	485		52983:1,52988:1,3371:1
+80494	Mythical Mana Potion	신화의 마나 물약	490		52983:1,52988:1,3371:1
+80495	Potion of the Tol'vir	톨비르의 물약	490		52984:1,52988:1,3371:1
+80493	Elixir of Mighty Speed	강한 속도의 비약	495		52984:1,52987:1,3371:1
+80496	Golemblood Potion	골렘피 물약	495		52329:1,52986:1,3371:1
+80497	Elixir of the Master	대가의 비약	500		52987:1,52986:1,3371:1
+80498	Mythical Healing Potion	신화의 치유 물약	500		52987:1,3371:1
+80719	Flask of Steelskin	강철가죽의 영약	505		52329:8,52983:8,52987:8,3371:1
+94162	Flask of Flowing Water	흐르는 물의 영약	505		52329:8,52984:8,52986:8,3371:1
+78866	Transmute: Living Elements	변환식: 살아 있는 원소	510		52329:15
+80251	Transmute: Dream Emerald	변환식: 꿈 에메랄드	510		52182:3,52984:3
+80508	Lifebound Alchemist Stone	생명결속 연금술사 돌	510		52329:50,52983:12,52985:12,52986:12
+80720	Flask of the Draconic Mind	가혹한 마음의 영약	510		52329:8,52985:8,52987:8,3371:1
+96252	Volatile Alchemist Stone	휘발성 연금술사 돌	510		52329:50,52983:12,52986:24
+96253	Quicksilver Alchemist Stone	쾌활의 연금술사 돌	510		52329:50,52983:24,52986:12
+96254	Vibrant Alchemist Stone	고동치는 연금술사 돌	510		52329:50,52983:8,52985:20,52986:8
+80250	Transmute: Ember Topaz	변환식: 잿불 황옥	515		52181:3,52983:3
+80721	Flask of the Winds	바람의 영약	515		52329:8,52985:8,52988:8,3371:1
+80723	Flask of Titanic Strength	티탄급 힘의 영약	515		52329:8,52983:8,52988:8,3371:1
+114751	Alchemist's Rejuvenation	연금술사의 회복약	515		3371:1,72234:1
+114752	Master Healing Potion	명인 치유 물약	515		3371:1,72234:1
+136197	Zen Alchemist Stone	참선의 연금술사 돌	515		
+80246	Transmute: Ocean Sapphire	변환식: 대양 사파이어	520		52178:3,52985:3
+80248	Transmute: Demonseye	변환식: 귀안석	520		52180:3,52987:3
+80237	Transmute: Shadowspirit Diamond	변환식: 어둠영혼 다이아몬드	525		52179:3,52180:3,52178:3,52177:3,52181:3,52182:3
+80243	Transmute: Truegold	변환식: 진금	525		51950:3,52325:10,52328:10,52326:10
+80244	Transmute: Pyrium Bar	변환식: 황철 주괴	525		52186:1,52327:1
+80245	Transmute: Inferno Ruby	변환식: 지옥불 루비	525		52177:3,52986:3
+80247	Transmute: Amberjewel	변환식: 호박보석	525		52179:3,52988:3
+80725	Potion of Deepholm	심원의 영지 물약	525		52986:5,3371:1
+80726	Potion of Treasure Finding	보물 탐색의 물약	525		52983:8,52984:4,52986:6,52988:4,3371:1
+92643	Cauldron of Battle	전투 가마솥	525		58085:1,58086:1,58087:1,58088:1,58142:8
+92688	Big Cauldron of Battle	커다란 전투 가마솥	525		58085:3,58086:3,58087:3,58088:3
+93328	Vial of the Sands	모래의 약병	525		65892:1,65893:8,58480:12,58087:8,58088:8,56850:8
+114753	Potion of the Mountains	산의 물약	540		3371:1,72234:1,72237:1
+114754	Mad Hozen Elixir	미치광이 호젠의 비약	540		3371:1,72237:2
+114755	Mantid Elixir	사마귀 비약	540		3371:1,72234:2
+114756	Elixir of Weaponry	무기의 비약	540		3371:1,72235:2
+114757	Potion of the Jade Serpent	옥룡의 물약	540		3371:1,72234:1,72235:1
+114758	Monk's Elixir	수도사의 비약	540		3371:1,72237:1,72235:1
+114761	Desecrated Oil	더럽혀진 기름	540		83064:3
+114759	Elixir of the Rapids	신속성의 비약	565		3371:1,72237:1,79010:1
+114760	Potion of Mogu Power	모구의 힘 물약	565		3371:1,72234:1,79011:1
+114762	Elixir of Perfection	완벽의 비약	565		3371:1,72235:1,79010:1
+114763	Elixir of Mirrors	거울의 비약	565		3371:1,72235:1,79011:1
+114764	Elixir of Peace	평화의 비약	565		3371:1,72237:1,79011:1
+114765	Virmen's Bite	토깽의 침	565		3371:1,72234:1,79010:1
+114774	Darkwater Potion	검은물 물약	565		3371:1,87872:3
+114782	Potion of Focus	집중력의 물약	565		3371:1,79010:2
+114766	Transmute: River's Heart	변환식: 강의 심장	600		76133:1,72238:1
+114767	Transmute: Wild Jade	변환식: 거친 비취	600		76137:1,72238:1
+114769	Flask of Spring Blossoms	봄꽃의 영약	600		3371:1,79010:4,72238:1
+114770	Flask of the Earth	대지의 영약	600		3371:1,72237:4,72238:1
+114771	Flask of the Warm Sun	더운 햇살의 영약	600		3371:1,72235:4,72238:1
+114772	Flask of Falling Leaves	낙엽의 영약	600		3371:1,72234:4,72238:1
+114773	Flask of Winter's Bite	혹한의 영약	600		3371:1,79011:4,72238:1
+114775	Master Mana Potion	명인 마나 물약	600		3371:2,79010:1,72234:1,79011:1
+114776	Transmute: Vermilion Onyx	변환식: 주홍 마노	600		76130:1,72238:1
+114777	Transmute: Imperial Amethyst	변환식: 황제의 자수정	600		76135:1,72238:1
+114778	Transmute: Sun's Radiance	변환식: 태양의 광휘	600		76134:1,72238:1
+114781	Transmute: Primal Diamond	변환식: 원시 다이아몬드	600		76139:2,76140:2,76141:2
+114783	Transmute: Trillium Bar	변환식: 트릴리움 주괴	600		72096:10
+114784	Transmute: Primordial Ruby	변환식: 태고의 루비	600		76136:1,72238:1
+114779	Potion of Luck	행운의 물약	605		3371:1,72238:1
+114780	Transmute: Living Steel	변환식: 살아있는 강철	605		72095:6
+130326	Riddle of Steel	강철의 수수께끼	605		72095:3,76061:3
+]==]},
+{id=185,name="Cooking",ko="요리",icon="INTERFACE\\ICONS\\INV_MISC_FOOD_15",tiers={{id=2550,step=1,cap=75,level=0},{id=3102,step=2,cap=150,level=0},{id=3413,step=3,cap=225,level=0},{id=18260,step=4,cap=300,level=0},{id=33359,step=5,cap=375,level=0},{id=51296,step=6,cap=450,level=0},{id=88053,step=7,cap=525,level=0},{id=104381,step=8,cap=600,level=0}},recipes=[==[
+818	Cooking Fire	요리용 모닥불	1		
+37836	Spice Bread	양념빵	30		30817:1,2678:1
+65454	Bread of the Dead	망자의 빵	30		30817:1,1179:1
+125117	Sliced Peaches	저민 복숭아	30		74660:1
+2538	Charred Wolf Meat	늑대 숯불구이	45		2672:1
+2540	Roasted Boar Meat	멧돼지 숯불구이	45		769:1
+7751	Brilliant Smallfish	비단잉어 구이	45		6291:1
+7752	Slitherskin Mackerel	줄무늬고등어 구이	45		6303:1
+8604	Herb Baked Egg	알 약초구이	45		6889:1
+15935	Crispy Bat Wing	바삭바삭한 박쥐 날개	45		12223:1
+21143	Gingerbread Cookie	생강 과자빵	45		6889:1,17194:1
+33276	Lynx Steak	스라소니 스테이크	45		27668:1
+33277	Roasted Moongraze Tenderloin	달새김 안심 스테이크	45		23676:1
+2539	Spiced Wolf Meat	늑대 양념 구이	50		2672:1
+6412	Kaldorei Spider Kabob	칼도레이 거미 케밥	50		5465:1
+43779	Delicious Chocolate Cake	맛좋은 초콜릿 케이크	50		30817:8,1179:4,2678:4,6889:8,2593:1,785:3
+2795	Beer Basted Boar Ribs	맥주로 양념한 멧돼지 갈비	60		2886:1
+6413	Scorpid Surprise	전갈 별미	60		5466:1
+125067	Perfectly Cooked Instant Noodles	잘 익은 라면	60		74854:1
+6414	Roasted Kodo Meat	코도 숯불구이	75		5467:1
+21144	Winter Veil Egg Nog	겨울맞이 축제 에그노그	75		6889:1,1179:1,17196:1,17194:1
+8607	Smoked Bear Meat	곰고기 숯불구이	80		3173:1
+93741	Venison Jerky	사슴 육포	80		67229:1
+2541	Coyote Steak	코요테 스테이크	90		2673:1
+2542	Goretusk Liver Pie	뿔엄니멧돼지 간 파이	90		723:1
+6415	Fillet of Frenzy	광포어살 요리	90		5468:1
+6416	Strider Stew	타조 스튜	90		5469:1
+6499	Boiled Clams	삶은 조개	90		5503:1,159:1
+7753	Longjaw Mud Snapper	긴주둥이진흙퉁돔 구이	90		6289:1
+7754	Loch Frenzy Delight	호수광포어 별미	90		6317:1
+7827	Rainbow Fin Albacore	무지개날개다랑어 구이	90		6361:1
+33278	Bat Bites	박쥐 꼬치	90		27669:1
+62050	Spice Bread Stuffing	양념빵 범벅	90		30816:1,44835:1
+66038	Spice Bread Stuffing	양념빵 범벅	90		30816:1,44835:1
+124225	Toasted Fish Jerky	불에 구운 어포	90		74866:1
+3371	Blood Sausage	선지 소시지	100		3173:1
+9513	Thistle Tea	엉겅퀴 차	100		2452:1,159:1
+28267	Crunchy Spider Surprise	바삭바삭한 거미 튀김	100		22644:1
+45695	Captain Rumsey's Lager	럼지 선장의 맥주	100		2596:1,2594:1
+2543	Westfall Stew	서부정통 스튜	115		769:1,159:1
+2544	Crab Cake	게살 케이크	115		2674:1
+2546	Dry Pork Ribs	말린 돼지 갈비	120		2677:1
+3370	Crocolisk Steak	악어 스테이크	120		2924:1
+25704	Smoked Sagefish	훈제 총명어	120		21071:1
+124227	Dried Needle Mushrooms	말린 가시 버섯	120		85583:1
+2545	Cooked Crab Claw	집게발 요리	125		2675:1
+8238	Savory Deviate Delight	돌연변이 물고기 별미	125		6522:1
+2548	Succulent Pork Ribs	육즙이 많은 돼지 갈비	130		2677:2
+3372	Murloc Fin Soup	멀록 지느러미 수프	130		1468:2
+6417	Dig Rat Stew	들쥐 스튜	130		5051:1
+6501	Clam Chowder	조개 수프	130		5503:1,1179:1
+2547	Redridge Goulash	붉은마루산 굴라시 스튜	135		1080:1
+2549	Seasoned Wolf Kabob	양념 늑대 케밥	140		1015:2
+6418	Crispy Lizard Tail	바삭바삭한 도마뱀 꼬리	140		5470:1
+7755	Bristle Whisker Catfish	표범메기 구이	140		6308:1
+3377	Gooey Spider Cake	쫄깃쫄깃한 거미 케이크	150		2251:2
+3397	Big Bear Steak	큰 곰 스테이크	150		3730:1
+6419	Lean Venison	사슴 살코기 구이	150		5471:1
+62044	Pumpkin Pie	호박 파이	150		46784:1,44853:1
+66036	Pumpkin Pie	호박 파이	150		46796:1,44853:1
+124223	Pounded Rice Cake	절편	150		74851:1
+3373	Crocolisk Gumbo	악어 검보 스튜	160		3667:1
+24418	Heavy Crocolisk Stew	푸짐한 악어 스튜	160		3667:2
+6500	Goblin Deviled Clams	고블린식 매운 조개 요리	165		5504:1
+15853	Lean Wolf Steak	늑대 살코기 스테이크	165		1015:1
+3376	Curiously Tasty Omelet	진기한 맛의 오믈렛	170		3685:1
+3398	Hot Lion Chops	매운 사자 고기	175		3731:1
+13028	Goldthorn Tea	황금가시 차	175		3821:1,159:1
+124224	Yak Cheese Curds	야크 못난이 치즈	180		74852:1
+3399	Tasty Lion Steak	맛있는 사자 스테이크	190		3731:2
+7828	Rockscale Cod	돌비늘대구 구이	190		6362:1
+62049	Cranberry Chutney	새콤달콤 덩굴월귤 소스	210		44854:1,44853:1
+66035	Cranberry Chutney	새콤달콤 덩굴월귤 소스	210		46793:1,44853:1
+124226	Dried Peaches	말린 복숭아	210		74660:1
+3400	Soothing Turtle Bisque	독특한 거북이 비스크	215		3712:1
+4094	Barbecued Buzzard Wing	대머리수리 날개 구이	215		3404:1
+7213	Giant Clam Scorcho	대합 구이	215		4655:1
+15855	Roast Raptor	랩터 숯불구이	215		12184:1
+15856	Hot Wolf Ribs	늑대 양념 갈비	215		12203:1
+15861	Jungle Stew	밀림 스튜	215		12202:1,159:1
+15863	Carrion Surprise	고기말이 별미	215		12037:1
+15865	Mystery Stew	신비의 스튜	215		12037:1,2596:1
+20916	Mithril Head Trout	미스릴송어 구이	215		8365:1
+25954	Sagefish Delight	총명어 별미	215		21153:1
+15906	Dragonbreath Chili	용숨결 칠리	225		12037:1,4402:1
+15910	Heavy Kodo Stew	코도 고기 스튜	225		12204:2
+21175	Spider Sausage	거미 소시지	225		12205:2
+124228	Boiled Silkworm Pupa	삶은 번데기	240		85584:1
+15915	Spiced Chili Crab	매콤한 칠리 게요리	250		12206:1
+15933	Monster Omelet	괴물 오믈렛	250		12207:1
+18238	Spotted Yellowtail	점박이놀래기 구이	250		4603:1
+18239	Cooked Glossy Mightfish	빛깔좋은 망둥어 요리	250		13754:1
+18241	Filet of Redgill	붉은아가미돔 통구이	250		13758:1
+20626	Undermine Clam Chowder	언더마인 조개 수프	250		7974:2
+22480	Tender Wolf Steak	연한 늑대 스테이크	250		12208:1
+64054	Clamlette Magnifique	조개 진미	250		7974:1
+18240	Grilled Squid	오징어 구이	265		13755:1
+18242	Hot Smoked Bass	농어 훈제	265		13756:1
+62051	Candied Sweet Potato	고구마 맛탕	270		44855:1,44853:1,44835:1
+66034	Candied Sweet Potato	고구마 맛탕	270		46797:1,44853:1,44835:1
+125078	Roasted Barley Tea	볶은 보리차	270		74832:1
+18243	Nightfin Soup	밤비늘퉁돔 수프	275		13759:1,159:1
+18244	Poached Sunscale Salmon	삶은 해비늘연어	275		13760:1
+46684	Charred Bear Kabobs	곰 갈빗살 꼬치구이	275		35562:1
+46688	Juicy Bear Burger	맛있는 곰 갈빗살 버거	275		35562:1
+18245	Lobster Stew	바닷가재 스튜	300		13888:1,159:1
+18246	Mightfish Steak	망둥어 스테이크	300		13893:1
+18247	Baked Salmon	훈제 연어	300		13889:1
+22761	Runn Tum Tuber Surprise	룬툼 줄기 별미	300		18255:1
+104237	Golden Carp Consomme	황금 잉어탕	300		74866:2
+24801	Smoked Desert Dumplings	훈제 사막 경단	310		20424:1
+33279	Buzzard Bites	대머리수리 꼬치	320		27671:1
+33284	Ravager Dog	칼날발톱 핫도그	320		27674:1
+33290	Blackened Trout	송어 장작구이	320		27422:1
+33291	Feltail Delight	지옥꼬리퉁돔 별미	320		27425:1
+36210	Clam Bar	조개맛살	320		24477:2
+43758	Stormchops	번개구이	320		27678:1,13757:1
+43761	Broiled Bloodfin	피지느러미 구이	320		33823:1
+25659	Dirge's Kickin' Chimaerok Chops	더지의 기똥찬 키메로크 찹스테이크	325		9061:1,8150:1,21024:1
+45022	Hot Apple Cider	따뜻한 사과맛 탄산수	325		34412:1,17196:1,17194:1
+33292	Blackened Sporefish	포자물고기 장작구이	330		27429:1
+104297	Fish Cake	어묵 완자	330		74866:2
+33286	Blackened Basilisk	바실리스크 장작구이	335		27677:1
+42296	Stewed Trout	송어 매운탕	335		27422:1
+43707	Skullfish Soup	해골물고기 수프	335		33824:1
+43765	Spicy Hot Talbuk	매콤한 양념 탈부크 구이	335		27682:1
+33293	Grilled Mudfish	미꾸라지 구이	340		27435:1
+33294	Poached Bluefish	삶은 게르치	340		27437:1
+33287	Roasted Clefthoof	갈래발굽 숯불구이	345		27678:1
+33288	Warp Burger	차원의 버거	345		27681:1
+33289	Talbuk Steak	탈부크 스테이크	345		27682:1
+33295	Golden Fish Sticks	황금 어묵	345		27438:1
+43772	Kibler's Bits	키블러의 간식	345		27671:1
+45549	Mammoth Meal	매머드 고기	350		34736:1
+45550	Shoveltusk Steak	뾰족엄니 스테이크	350		43009:1
+45551	Worm Delight	벌레 별미	350		43010:1
+45552	Roasted Worg	검은늑대 숯불구이	350		43011:1
+45553	Rhino Dogs	코뿔소 핫도그	350		43012:1
+45560	Smoked Rockfin	훈제 바위지느러미	350		41803:1
+45561	Grilled Bonescale	뼈비늘 퉁돔 구이	350		41808:1
+45562	Sauteed Goby	살짝 데친 망둥이	350		41812:1
+45563	Grilled Sculpin	둑중개 구이	350		41806:1
+45564	Smoked Salmon	훈제 연어	350		41809:1
+45565	Poached Nettlefish	삶은 해파리	350		41813:1
+45566	Pickled Fangtooth	절인 송곳니 청어	350		41810:1
+45569	Baked Manta Ray	쥐가오리 구이	350		41802:1
+57421	Northern Stew	북극 스튜	350		43013:1
+58065	Dalaran Clam Chowder	달라란 조개 수프	350		36782:2
+58512	Tasty Cupcake	맛있는 컵케이크	350		30817:2,43501:1
+58521	Last Week's Mammoth	한 주 묵은 매머드 고기	350		34736:1
+58523	Bad Clams	상한 조개	350		36782:1,22577:1
+58525	Haunted Herring	유령 청어	350		41810:1,12808:1
+62350	Worg Tartare	검은늑대 육회	350		43011:2,43007:1
+38867	Mok'Nathal Shortribs	모크나탈 갈비	355		31670:1
+38868	Crunchy Serpent	바삭바삭 천둥매 튀김	355		31671:1
+124233	Blanched Needle Mushrooms	데친 가시 버섯	360		85583:2
+33296	Spicy Crawdad	매운 가재	370		27439:1
+42302	Fisherman's Feast	낚시꾼의 별미	375		27515:1
+42305	Hot Buttered Trout	송어 버터 구이	375		27516:1
+45554	Great Feast	연회용 통구이	375		34736:1,43009:1,43010:1,43013:2
+53056	Kungaloosh	과일동동 맛나주	375		35949:2,35948:1
+124229	Red Bean Bun	호빵	390		85585:1
+64358	Black Jelly	검은 젤리	400		41805:3
+62045	Slow-Roasted Turkey	서서히 구운 칠면조	405		44834:1,44853:2,44835:1
+66037	Slow-Roasted Turkey	서서히 구운 칠면조	405		44834:1,44853:2,44835:1
+124234	Skewered Peanut Chicken	땅콩 닭꼬치	420		74659:1
+45555	Mega Mammoth Meal	커다란 매머드 고기	425		34736:2,43007:1
+45556	Tender Shoveltusk Steak	부드러운 뾰족엄니 스테이크	425		43009:2,43007:1
+45557	Spiced Worm Burger	매콤한 벌레 햄버거	425		43010:2,43007:1
+45558	Very Burnt Worg	탄 검은늑대 고기	425		43011:1,43007:1
+45559	Mighty Rhino Dogs	커다란 코뿔소 핫도그	425		43012:2,43007:1
+45567	Poached Northern Sculpin	삶은 북해 둑중개	425		41806:1,43007:1
+45568	Firecracker Salmon	연어 숯불구이	425		41809:1,43007:1
+45570	Imperial Manta Steak	황제 쥐가오리 스테이크	425		41802:1,43007:1
+45571	Spicy Blue Nettlefish	매콤한 청해파리	425		41813:1,43007:1
+57433	Spicy Fried Herring	매콤한 청어 튀김	425		41810:1,43007:1
+57434	Rhinolicious Wormsteak	코뿔소진미 벌레 스테이크	425		43010:1,43012:1,43007:1
+57435	Critter Bites	동물 먹이	425		43013:2,43007:1
+57436	Hearty Rhino	영양가 높은 코뿔소 고기	425		43012:1,43007:1
+57437	Snapper Extreme	퉁돔 순살 구이	425		41808:3,43007:1
+57438	Blackened Worg Steak	검은늑대 스테이크	425		43011:1,43007:1
+57439	Cuttlesteak	오징어 스테이크	425		41801:1,43007:1
+57440	Spiced Mammoth Treats	매콤한 매머드고기 요리	425		34736:1,43007:1
+57441	Blackened Dragonfin	용지느러미 장작구이	425		41807:1,43007:1
+57442	Dragonfin Filet	용지느러미 살코기 요리	425		41807:1,43007:1
+57443	Tracker Snacks	추적자 과자	425		43009:1,43007:1
+88015	Darkbrew Lager	다크브루 맥주	430		2596:2,2595:1
+58527	Gigantic Feast	대연회용 통구이	435		41800:2,34736:2,41803:2,43007:1
+58528	Small Feast	소연회용 통구이	435		41813:2,43012:2,41809:2,43007:1
+88017	Feathered Lure	깃털장식 미끼	440		62785:1
+88006	Blackened Surprise	검은 별미	450		62778:1
+124231	Green Curry Fish	녹색 카레 생선구이	450		74851:1,74866:2
+57423	Fish Feast	생선 통구이	455		41806:2,41809:2,41813:2,43007:1
+88022	Highland Spirits	고원 독주	455		58265:1,159:1
+88045	Starfire Espresso	별빛섬광 쌍화차	455		62786:1,159:1
+88012	Broiled Mountain Trout	산악 송어 찌개	465		53063:1
+88024	Lavascale Fillet	용암비늘 살꼬치	465		53068:1
+88028	Lightly Fried Lurker	잠수어 볶음	465		53067:1
+88030	Lurker Lunch	잠수어 도시락	465		53067:1
+88035	Salted Eye	눈알 젓갈	465		62780:1
+88037	Seasoned Crab	양념 게장	465		62779:1
+88047	Whitecrest Gumbo	흰볏찜	465		62791:1
+124232	Peach Pie	복숭아 파이	480		74660:2
+88018	Fish Fry	생선전	490		53062:3
+88021	Hearty Seafood Soup	푸짐한 해물탕	490		62791:1
+88033	Pickled Guppy	송사리 절임	490		53064:1
+88046	Tender Baked Turtle	부드러운 거북 구이	490		62781:1
+96133	Scalding Murglesnout	보글보글 꼴록주둥이탕	490		53069:3
+124230	Tangy Yogurt	톡 쏘는 요구르트	495		74852:1,74660:1
+88013	Chocolate Cookie	초콜릿 과자	510		30817:1,62786:1
+125080	Pearl Milk Tea	진주 우유차	510		74852:2
+88003	Baked Rockfish	볼락 구이	515		53071:1
+88004	Basilisk Liverdog	바실리스크 간 산적	515		62783:1
+88005	Beer-Basted Crocolisk	맥주로 양념한 악어 꼬리	515		62784:1
+88014	Crocolisk Au Gratin	노릇노릇 악어 구이	515		62784:1
+88016	Delicious Sagefish Tail	맛깔나는 총명어 꼬리무침	515		53072:1
+88020	Grilled Dragon	용 숯불구이	515		62782:1
+88025	Lavascale Minestrone	용암비늘 채소국	515		53068:1
+88031	Mushroom Sauce Mudfish	버섯 양념 추어탕	515		53066:1
+88034	Blackbelly Sushi	검은배 초밥	515		53066:1
+88039	Severed Sagefish Head	총명어 머리찜	515		53072:1
+88042	Skewered Eel	장어 꼬치	515		53070:1
+125121	Wildfowl Ginseng Soup	삼조탕	520		74845:1,74839:1
+88011	Broiled Dragon Feast	용봉탕 잔치	525		62782:3,62785:2
+88019	Fortune Cookie	행운 과자	525		30817:1,60838:1
+88036	Seafood Magnifique Feast	해산물 대잔치	525		53064:2,53068:2,53070:2
+88044	South Island Iced Tea	남쪽 섬 냉차	525		58278:1,159:1
+124029	Viseclaw Soup	야물집게발 수프	530		85506:1
+124032	Krasarang Fritters	크라사랑 모둠 튀김	530		74865:1
+125122	Rice Pudding	쌀 푸딩	530		74851:1,74852:1
+105190	Pandaren Banquet	판다렌 잔칫상	600		74853:1,74863:10,74833:10,74849:50
+105194	Great Pandaren Banquet	푸짐한 판다렌 잔칫상	600		74853:1,74863:20,74833:20,74849:100
+125120	Spicy Salmon	매콤한 연어	600		74859:5,74846:25,74848:25,74851:1
+125123	Spicy Vegetable Chips	매콤한 야채 튀김	600		74847:25,74849:25,74841:25
+145308	Mango Ice	얼음 망고	600		
+145038	Noodle Cart Kit	국수 수레 준비물	605		
+145167	Grand Noodle Cart Kit	특 국수 수레 준비물	606		
+145061	Deluxe Noodle Cart Kit	곱빼기 국수 수레 준비물	607		
+145170	Grand Deluxe Noodle Cart Kit	특 곱빼기 국수 수레 준비물	610		
+145062	Pandaren Treasure Noodle Cart Kit	판다렌의 보물 국수 수레 준비물	611		
+145197	Grand Pandaren Treasure Noodle Cart Kit	특 판다렌의 보물 국수 수레 준비물	612		
+]==]},
+{id=186,name="Mining",ko="채광",icon="INTERFACE\\ICONS\\INV_PICK_02",tiers={{id=2575,step=1,cap=75,level=0},{id=2576,step=2,cap=150,level=0},{id=3564,step=3,cap=225,level=0},{id=10248,step=4,cap=300,level=0},{id=29354,step=5,cap=375,level=0},{id=50310,step=6,cap=450,level=0},{id=74517,step=7,cap=525,level=0},{id=102161,step=8,cap=600,level=0}},recipes=[==[
+2580	Find Minerals	광물 찾기	1		
+2656	Smelting	제련술	1		
+8388	Find Minerals	광물 찾기	1		
+32606	Mining	채광	1		
+2657	Smelt Copper	구리 제련	20		2770:1
+3304	Smelt Tin	주석 제련	40		2771:1
+2659	Smelt Bronze	청동 제련	50		2840:1,3576:1
+2658	Smelt Silver	은 제련	100		2775:1
+3307	Smelt Iron	철 제련	100		2772:1
+3569	Smelt Steel	강철 제련	125		3575:1,3857:1
+3308	Smelt Gold	금 제련	150		2776:1
+10097	Smelt Mithril	미스릴 제련	150		3858:1
+10098	Smelt Truesilver	진은 제련	200		7911:1
+16153	Smelt Thorium	토륨 제련	200		10620:1
+70524	Enchanted Thorium Bar	마력 깃든 토륨 주괴	250		12359:1,11176:3
+29356	Smelt Fel Iron	지옥무쇠 제련	275		23424:2
+14891	Smelt Dark Iron	검은무쇠 제련	300		11370:8
+35750	Earth Shatter	대지의 근원을 티끌로	300		22452:1
+35751	Fire Sunder	불의 근원을 티끌로	300		21884:1
+29358	Smelt Adamantite	아다만타이트 제련	325		23425:2
+29360	Smelt Felsteel	지옥강철 제련	340		23445:3,23447:2
+22967	Smelt Enchanted Elementium	마력 깃든 엘레멘티움 제련	350		18562:1,12360:10,17010:1,18567:3
+29359	Smelt Eternium	이터늄 제련	350		23427:2
+49252	Smelt Cobalt	코발트 제련	350		36909:1
+46353	Smelt Hardened Khorium	강화 코륨 제련	375		23449:3,23573:1
+29361	Smelt Khorium	코륨 제련	385		23426:2
+29686	Smelt Hardened Adamantite	강화된 아다만타이트 제련	385		23446:10
+49258	Smelt Saronite	사로나이트 제련	400		36912:2
+84038	Smelt Obsidium	흑요암 제련	400		53038:2
+55208	Smelt Titansteel	티탄강철 제련	450		41163:3,36860:1,35624:1,35627:1
+55211	Smelt Titanium	티타늄 제련	450		36910:2
+74530	Smelt Elementium	엘레멘티움 제련	450		52185:2
+74537	Smelt Hardened Elementium	강화 엘레멘티움 제련	475		52186:10,52327:4
+102165	Smelt Ghost Iron	유령무쇠 제련	475		72092:2
+74529	Smelt Pyrite	황철석 제련	525		52183:2
+102167	Smelt Trillium	트릴리움 제련	600		72094:2,72103:2
+]==]},
+{id=197,name="Tailoring",ko="재봉술",icon="INTERFACE\\ICONS\\TRADE_TAILORING",tiers={{id=3908,step=1,cap=75,level=0},{id=3909,step=2,cap=150,level=0},{id=3910,step=3,cap=225,level=0},{id=12180,step=4,cap=300,level=0},{id=26790,step=5,cap=375,level=0},{id=51309,step=6,cap=450,level=0},{id=75156,step=7,cap=525,level=0},{id=110426,step=8,cap=600,level=0}},recipes=[==[
+55642	Lightweave Embroidery	빛매듭 자수	1		38426:1
+55769	Darkglow Embroidery	Darkglow Embroidery	1		38426:1
+55777	Swordguard Embroidery	Swordguard Embroidery	1		38426:1
+56034	Master's Spellthread	지배자의 마법실타래	1		38426:1
+56039	Sanctified Spellthread	축성의 마법실타래	1		38426:1
+59390	Northern Cloth Scavenging	Northern Cloth Scavenging	1		
+75154	Master's Spellthread	지배자의 마법실타래	1		38426:2
+75155	Sanctified Spellthread	축성의 마법실타래	1		38426:2
+75172	Lightweave Embroidery	빛매듭 자수	1		38426:2
+75175	Darkglow Embroidery	Darkglow Embroidery	1		38426:2
+75178	Swordguard Embroidery	Swordguard Embroidery	1		38426:2
+125481	Lightweave Embroidery	빛매듭 자수	1		38426:3
+125482	Darkglow Embroidery	Darkglow Embroidery	1		38426:3
+125483	Swordguard Embroidery	Swordguard Embroidery	1		38426:3
+125496	Master's Spellthread	지배자의 마법실타래	1		38426:3
+125497	Sanctified Spellthread	축성의 마법실타래	1		38426:3
+2963	Bolt of Linen Cloth	리넨 두루마리	25		2589:2
+2387	Linen Cloak	리넨 망토	35		2996:1,2320:1
+2393	White Linen Shirt	흰색 리넨 셔츠	35		2996:1,2320:1,2324:1
+3915	Brown Linen Shirt	갈색 리넨 셔츠	35		2996:1,2320:1
+12044	Simple Linen Pants	수수한 리넨 바지	35		2996:1,2320:1
+2385	Brown Linen Vest	갈색 리넨 조끼	45		2996:1,2320:1
+8776	Linen Belt	리넨 허리띠	50		2996:1,2320:1
+12045	Simple Linen Boots	수수한 리넨 장화	50		2996:2,2318:1,2320:1
+3914	Brown Linen Pants	갈색 리넨 바지	55		2996:2,2320:1
+7623	Brown Linen Robe	갈색 리넨 로브	55		2996:3,2320:1
+7624	White Linen Robe	흰색 리넨 로브	55		2996:3,2320:1,2324:1
+3840	Heavy Linen Gloves	질긴 리넨 장갑	60		2996:2,2320:1
+2389	Red Linen Robe	붉은색 리넨 로브	65		2996:3,2320:2,2604:2
+2392	Red Linen Shirt	붉은색 리넨 셔츠	65		2996:2,2320:1,2604:1
+2394	Blue Linen Shirt	파란색 리넨 셔츠	65		2996:2,2320:1,6260:1
+8465	Simple Dress	수수한 드레스	65		2996:2,2320:1,6260:1,2324:1
+3755	Linen Bag	리넨 가방	70		2996:3,2320:3
+7629	Red Linen Vest	붉은색 리넨 조끼	80		2996:3,2320:1,2604:1
+7630	Blue Linen Vest	파란색 리넨 조끼	80		2996:3,2320:1,6260:1
+2397	Reinforced Linen Cape	질긴 리넨 단망토	85		2996:2,2320:3
+3841	Green Linen Bracers	녹색 리넨 팔보호구	85		2996:3,2320:2,2605:1
+2386	Linen Boots	리넨 장화	90		2996:3,2320:1,2318:1
+2964	Bolt of Woolen Cloth	양모 두루마리	90		2592:3
+2395	Barbaric Linen Vest	야만전사의 리넨 조끼	95		2996:4,2318:1,2321:1
+2396	Green Linen Shirt	녹색 리넨 셔츠	95		2996:3,2321:1,2605:1
+3842	Handstitched Linen Britches	손바느질한 리넨 무릎바지	95		2996:4,2321:2
+6686	Red Linen Bag	빨간 리넨 가방	95		2996:4,2321:1,2604:1
+7633	Blue Linen Robe	파란색 리넨 로브	95		2996:4,2320:2,6260:2
+2402	Woolen Cape	양모 단망토	100		2997:1,2321:1
+12046	Simple Kilt	수수한 킬트	100		2996:4,2321:1
+3757	Woolen Bag	양모 자루	105		2997:3,2321:1
+3845	Soft-soled Linen Boots	부드러운 리넨 장화	105		2996:5,2318:2,2321:1
+2399	Green Woolen Vest	녹색 양모 조끼	110		2997:2,2321:2,2605:1
+2406	Gray Woolen Shirt	회색 양모 셔츠	110		2997:2,2321:1,4340:1
+3843	Heavy Woolen Gloves	두꺼운 양모 장갑	110		2997:3,2321:1
+6521	Pearl-clasped Cloak	진주장식 망토	115		2997:3,2321:2,5498:1
+7636	Green Woolen Robe	녹색 양모 로브	115		2997:3,2321:2,2605:1
+2401	Woolen Boots	양모 장화	120		2997:4,2321:2,2318:2
+3758	Green Woolen Bag	녹색 양모 자루	120		2997:4,2605:1,2321:1
+3847	Red Woolen Boots	붉은색 양모 장화	120		2997:4,2318:2,2321:1,2604:2
+3844	Heavy Woolen Cloak	두꺼운 양모 망토	125		2997:3,2321:2,5498:2
+7639	Blue Overalls	파란색 작업복	125		2997:4,2321:2,6260:2
+2403	Gray Woolen Robe	회색 양모 로브	130		2997:4,2321:3,4340:1
+3839	Bolt of Silk Cloth	비단 두루마리	135		4306:4
+3848	Double-stitched Woolen Shoulders	이중 양모 어깨보호구	135		2997:3,2321:2
+3850	Heavy Woolen Pants	질긴 양모 바지	135		2997:5,2321:4
+3866	Stylish Red Shirt	세련된 붉은색 셔츠	135		2997:3,2604:2,2321:1
+8467	White Woolen Dress	흰색 양모 드레스	135		2997:3,2324:4,2321:1
+6688	Red Woolen Bag	붉은색 양모 자루	140		2997:4,2604:1,2321:1
+7643	Greater Adept's Robe	상급사제용 로브	140		2997:5,2321:3,2604:3
+3849	Reinforced Woolen Shoulders	질긴 양모 어깨보호구	145		2997:6,2319:2,2321:2
+3869	Bright Yellow Shirt	밝은 노란색 셔츠	145		4305:1,4341:1,2321:1
+7892	Stylish Blue Shirt	세련된 파란색 셔츠	145		2997:4,6260:2,4340:1,2321:1
+7893	Stylish Green Shirt	세련된 녹색 셔츠	145		2997:4,2605:2,4340:1,2321:1
+12047	Colorful Kilt	알록달록한 킬트	145		2997:5,2604:3,2321:1
+3851	Phoenix Pants	불사조 바지	150		2997:6,5500:1,2321:3
+3852	Gloves of Meditation	명상의 장갑	150		2997:4,2321:3,3383:1
+3855	Spidersilk Boots	거미줄 장화	150		4305:2,2319:4,3182:4,5500:2
+3868	Phoenix Gloves	불사조 장갑	150		2997:4,5500:1,2321:4,2324:2
+63742	Spidersilk Drape	거미줄 덧옷	150		4305:3,3182:6,2321:2
+6690	Lesser Wizard's Robe	수습마술사 로브	155		4305:2,2321:2,3182:2
+8760	Azure Silk Hood	감청색 비단 두건	155		4305:2,6260:2,2321:1
+3856	Spider Silk Slippers	거미줄 끌신	160		4305:3,3182:1,2321:2
+8758	Azure Silk Pants	감청색 비단 바지	160		4305:4,6260:2,2321:3
+8778	Boots of Darkness	암흑의 장화	160		4305:3,2319:2,6048:1,2321:2
+3854	Azure Silk Gloves	감청색 비단 장갑	165		4305:3,4234:2,6260:2,2321:2
+3870	Dark Silk Shirt	암색 비단 셔츠	165		4305:2,4340:2,2321:1
+8780	Hands of Darkness	암흑의 장갑	165		4305:3,4234:2,6048:2,2321:2
+3813	Small Silk Pack	작은 비단 배낭	170		4305:3,4234:2,2321:3
+3859	Azure Silk Vest	감청색 비단 조끼	170		4305:5,6260:4
+6692	Robes of Arcana	아카나의 로브	170		4305:4,2321:2,3182:2
+8483	White Swashbuckler's Shirt	흰색 모험가 셔츠	170		4305:3,2324:2,4291:1
+8762	Silk Headband	비단 머리띠	170		4305:3,2321:2
+8782	Truefaith Gloves	신앙의 장갑	170		4305:3,4234:2,929:4,2321:1
+3865	Bolt of Mageweave	마법 두루마리	180		4338:4
+3871	Formal White Shirt	흰색 정장 셔츠	180		4305:3,2324:2,2321:1
+3857	Enchanter's Cowl	마술사의 수도두건	185		4305:3,2321:2,4337:2
+8489	Red Swashbuckler's Shirt	붉은색 모험가 셔츠	185		4305:3,2604:2,4291:1
+8784	Green Silk Armor	녹색 비단 갑옷	185		4305:5,2605:2,4291:1
+3858	Shadow Hood	그림자 두건	190		4305:4,4291:1,3824:1
+8764	Earthen Vest	대지의 조끼	190		4305:3,7067:1,2321:2
+3860	Boots of the Enchanter	마법부여사의 장화	195		4305:4,4291:1,4337:2
+3872	Rich Purple Silk Shirt	진보라색 비단 셔츠	195		4305:4,4342:1,4291:1
+6693	Green Silk Pack	녹색 비단 배낭	195		4305:4,4234:3,2321:3,2605:1
+8766	Azure Silk Belt	감청색 비단 허리띠	195		4305:4,7070:1,6260:2,2321:2,7071:1
+8772	Crimson Silk Belt	심홍색 비단 허리띠	195		4305:4,7071:1,2604:2,4291:1
+8786	Azure Silk Cloak	감청색 비단 망토	195		4305:3,6260:2,2321:2
+3863	Spider Belt	거미줄 허리띠	200		4305:4,4337:2,7071:1
+8774	Green Silken Shoulders	녹색 비단 어깨보호구	200		4305:5,4291:2
+8789	Crimson Silk Cloak	심홍색 비단 망토	200		4305:5,2604:2,6371:2,4291:1
+21945	Green Holiday Shirt	녹색 축제일 셔츠	200		4305:5,2605:4,4291:1
+3861	Long Silken Cloak	긴 비단 망토	205		4305:4,3827:1,4291:1
+6695	Black Silk Pack	검은색 비단 배낭	205		4305:5,2325:1,2321:4
+8791	Crimson Silk Vest	심홍색 비단 조끼	205		4305:4,2604:2,2321:2
+3873	Black Swashbuckler's Shirt	검은색 모험가 셔츠	210		4305:5,2325:1,4291:1
+8770	Robe of Power	마력의 로브	210		4339:2,7067:2,7070:2,7068:2,7069:2,4291:2
+8793	Crimson Silk Shoulders	심홍색 비단 어깨보호구	210		4305:5,6371:2,2604:2,4291:2
+8795	Azure Shoulders	감청색 어깨보호구	210		4305:6,7072:2,6260:2,4291:2
+8797	Earthen Silk Belt	대지의 비단 허리띠	215		4305:5,7067:4,4234:4,7071:1,4291:2
+8799	Crimson Silk Pantaloons	심홍색 비단 통바지	215		4305:4,2604:2,4291:2
+3862	Icy Cloak	얼음 망토	220		4339:3,4291:2,3829:1,4337:2
+3864	Star Belt	별장식 허리띠	220		4339:4,4234:4,3864:1,7071:1,4291:1
+8802	Crimson Silk Robe	심홍색 비단 로브	220		4305:8,7068:4,3827:2,2604:4,4291:1
+12048	Black Mageweave Vest	검은 마법매듭 조끼	220		4339:2,4291:3
+12049	Black Mageweave Leggings	검은 마법매듭 다리보호구	220		4339:2,4291:3
+12059	White Bandit Mask	하얀 산적 복면	220		4339:1,2324:1,8343:1
+12061	Orange Mageweave Shirt	주황색 마법매듭 셔츠	220		4339:1,6261:1,8343:1
+8804	Crimson Silk Gloves	심홍색 비단 장갑	225		4305:6,7068:2,6371:2,4304:2,2604:4,4291:2
+12050	Black Mageweave Robe	검은 마법매듭 로브	225		4339:3,8343:1
+12052	Shadoweave Pants	그림자매듭 바지	225		4339:3,10285:2,8343:1
+12064	Orange Martial Shirt	주황색 무도복	225		4339:2,6261:2,8343:1
+12053	Black Mageweave Gloves	검은 마법매듭 장갑	230		4339:2,8343:2
+12055	Shadoweave Robe	그림자매듭 로브	230		4339:3,10285:2,8343:1
+12056	Red Mageweave Vest	붉은 마법매듭 조끼	230		4339:3,2604:2,8343:1
+12060	Red Mageweave Pants	붉은 마법매듭 바지	230		4339:3,2604:2,8343:1
+12062	Stormcloth Pants	폭풍매듭 바지	235		4339:4,7079:2,8343:2
+12063	Stormcloth Gloves	폭풍매듭 장갑	235		4339:3,7079:2,8343:2
+12075	Lavender Mageweave Shirt	연보라색 마법매듭 셔츠	235		4339:2,4342:2,8343:2
+12065	Mageweave Bag	마법매듭 가방	240		4339:4,4291:2
+12066	Red Mageweave Gloves	붉은 마법매듭 장갑	240		4339:3,2604:2,8343:2
+12067	Dreamweave Gloves	꿈매듭 장갑	240		4339:4,8153:4,10286:2,8343:2
+12068	Stormcloth Vest	폭풍매듭 조끼	240		4339:5,7079:3,8343:2
+12069	Cindercloth Robe	숯매듭 로브	240		4339:5,7077:2,8343:2
+12070	Dreamweave Vest	꿈매듭 조끼	240		4339:6,8153:6,10286:2,8343:2
+12071	Shadoweave Gloves	그림자매듭 장갑	240		4339:5,10285:5,8343:2
+12077	Simple Black Dress	수수한 검은색 드레스	240		4339:3,2325:1,8343:1,2324:1
+12080	Pink Mageweave Shirt	분홍색 마법매듭 셔츠	240		4339:3,10290:1,8343:1
+27658	Enchanted Mageweave Pouch	마력 깃든 마법매듭 가방	240		4339:4,11137:4,8343:2
+12072	Black Mageweave Headband	검은 마법매듭 머리띠	245		4339:3,8343:2
+12073	Black Mageweave Boots	검은 마법매듭 장화	245		4339:3,8343:2,4304:2
+12074	Black Mageweave Shoulders	검은 마법매듭 어깨보호구	245		4339:3,8343:2
+12085	Tuxedo Shirt	턱시도 셔츠	245		4339:4,8343:2
+12076	Shadoweave Shoulders	그림자매듭 어깨보호구	250		4339:5,10285:4,8343:2
+12078	Red Mageweave Shoulders	붉은 마법매듭 어깨보호구	250		4339:4,2604:2,8343:3
+12079	Red Mageweave Bag	빨간색 마법매듭 가방	250		4339:4,2604:2,8343:2
+12089	Tuxedo Pants	턱시도 바지	250		4339:4,8343:3
+44950	Green Winter Clothes	초록색 겨울 의복	250		14048:4,2997:1,2605:2,14341:1
+44958	Red Winter Clothes	붉은색 겨울 의복	250		14048:4,2997:1,2604:2,14341:1
+50647	Haliscan Pantaloons	악사의 통바지	250		4339:4,8343:3,2325:3
+12081	Admiral's Hat	함장 모자	255		4339:5,8343:2
+12082	Shadoweave Boots	그림자매듭 장화	255		4339:6,10285:6,8343:3,4304:2
+12083	Stormcloth Headband	폭풍매듭 머리띠	255		4339:4,7079:4,8343:2
+12084	Red Mageweave Headband	붉은 마법매듭 머리띠	255		4339:4,2604:2,8343:2
+12091	White Wedding Dress	하얀 웨딩드레스	255		4339:5,8343:3,2324:1
+18401	Bolt of Runecloth	룬무늬 두루마리	255		14047:4
+49677	Dress Shoes	드레스 신발	255		4339:4,4304:2
+12086	Shadoweave Mask	그림자매듭 복면	260		4339:2,10285:8,8343:2
+12087	Stormcloth Shoulders	폭풍매듭 어깨보호구	260		4339:5,7079:6,8343:3
+12088	Cindercloth Boots	숯매듭 장화	260		4339:5,8343:3
+12090	Stormcloth Boots	폭풍매듭 장화	265		4339:6,7079:6,8343:3,4304:2
+12092	Dreamweave Circlet	꿈매듭 머리장식	265		4339:8,8153:4,10286:2,8343:3,6037:1,1529:1
+12093	Tuxedo Jacket	턱시도 재킷	265		4339:5,8343:3
+26403	Festival Dress	축제 드레스	265		14048:4,4625:2,2604:2,14341:1
+26407	Festival Suit	축제 의상	265		14048:4,4625:2,2604:2,14341:1
+50644	Haliscan Jacket	악사의 재킷	265		4339:5,2325:2,2604:1,8343:3
+18402	Runecloth Belt	룬무늬 허리띠	270		14048:3,14341:1
+18403	Frostweave Tunic	서리매듭 튜닉	270		14048:5,6260:2,14341:1
+18404	Frostweave Robe	서리매듭 로브	270		14048:5,7079:2,14341:1
+18405	Runecloth Bag	룬무늬 가방	275		14048:5,8170:2,14341:1
+18406	Runecloth Robe	룬무늬 로브	275		14048:5,14227:1,14341:1
+18407	Runecloth Tunic	룬무늬 튜닉	275		14048:5,14227:1,14341:1
+18408	Cindercloth Vest	숯매듭 조끼	275		14048:5,7077:2,14341:1
+26085	Soul Pouch	영혼의 주머니	275		14048:6,8170:4,7972:2,14341:1
+18409	Runecloth Cloak	룬무늬 망토	280		14048:4,14227:1
+18410	Ghostweave Belt	유령매듭 허리띠	280		14048:2,9210:2
+18411	Frostweave Gloves	서리매듭 장갑	280		14048:5,6260:2,14341:1
+18412	Cindercloth Gloves	숯매듭 장갑	285		14048:4,7077:2,14341:1
+18413	Ghostweave Gloves	유령매듭 장갑	285		14048:2,9210:2
+18414	Brightcloth Robe	빛매듭 로브	285		14048:4,3577:2
+18415	Brightcloth Gloves	빛매듭 장갑	285		14048:4,3577:2
+22813	Gordok Ogre Suit	고르독 오우거 위장복	285		14048:2,8170:4,18240:1,14341:1
+18416	Ghostweave Vest	유령매듭 조끼	290		14048:2,9210:3
+18417	Runecloth Gloves	룬무늬 장갑	290		14048:5,14341:2
+18418	Cindercloth Cloak	숯매듭 망토	290		14048:5,7078:1,14341:1
+18419	Felcloth Pants	지옥매듭 바지	290		14048:5,14256:2,14341:1
+18420	Brightcloth Cloak	빛매듭 망토	290		14048:4,3577:2
+18421	Wizardweave Leggings	마술매듭 다리보호구	290		14048:4,11176:1,14341:1
+18422	Cloak of Fire	불의 망토	290		14048:6,7078:4,7077:4,7068:4,14341:1
+18560	Mooncloth	달빛 옷감	290		14256:2
+27659	Enchanted Runecloth Bag	마력 깃든 룬무늬 가방	290		14048:5,16203:2,14341:2
+27724	Cenarion Herb Bag	세나리온 약초 가방	290		14048:5,8831:10,14341:2
+18423	Runecloth Boots	룬무늬 장화	295		14048:4,8170:2,14341:1
+18424	Frostweave Pants	서리매듭 바지	295		14048:6,6260:2,14341:1
+18434	Cindercloth Pants	숯매듭 바지	295		14048:6,7078:1,14341:1
+19435	Mooncloth Boots	달빛매듭 장화	295		14048:6,14342:4,7971:2,14341:1
+18436	Robe of Winter Night	겨울밤의 로브	300		14048:10,14256:12,12808:4,7080:4,14341:1
+18437	Felcloth Boots	지옥매듭 장화	300		14048:2,14256:2,8170:2,14341:1
+18438	Runecloth Pants	룬무늬 바지	300		14048:5,14227:2,14341:1
+26086	Felcloth Bag	지옥매듭 가방	300		14256:12,12810:6,20520:2,14227:4
+31460	Netherweave Net	황천매듭 그물	300		21877:3
+18439	Brightcloth Pants	빛매듭 바지	305		14048:6,3577:4
+18440	Mooncloth Leggings	달빛매듭 다리보호구	305		14048:6,14342:4,14341:1
+18441	Ghostweave Pants	유령매듭 바지	305		14048:3,9210:4
+18442	Felcloth Hood	지옥매듭 두건	305		14048:2,14256:2,14341:1
+23662	Wisdom of the Timbermaw	나무구렁의 지혜	305		14048:8,7076:3,12803:3,14227:2
+23664	Argent Boots	은빛 여명회 장화	305		14048:6,12810:4,13926:2,12809:2,14227:2
+26745	Bolt of Netherweave	황천매듭 두루마리	305		21877:5
+18444	Runecloth Headband	룬무늬 머리띠	310		14048:6,14341:2
+18445	Mooncloth Bag	달빛매듭 가방	315		14048:4,14342:1,14341:1
+18446	Wizardweave Robe	마술매듭 로브	315		14048:8,11176:2,14341:1
+18447	Mooncloth Vest	달빛매듭 조끼	315		14048:6,14342:4,14341:1
+18448	Mooncloth Shoulders	달빛매듭 어깨보호구	315		14048:5,14342:5,14341:1
+18449	Runecloth Shoulders	룬무늬 어깨보호구	315		14048:7,14227:2,8170:4,14341:1
+18450	Wizardweave Turban	마술매듭 터번	315		14048:6,11176:4,7910:1,14341:1
+18451	Felcloth Robe	지옥매듭 로브	315		14048:8,14256:3,12662:2,14341:2
+18452	Mooncloth Circlet	달빛매듭 머리장식	315		14048:4,14342:6,12800:1,12810:2,14341:2
+18453	Felcloth Shoulders	지옥매듭 어깨보호구	315		14048:7,14256:3,12662:2,8170:4,14341:2
+18454	Gloves of Spell Mastery	주문 전문화 장갑	315		14048:10,14342:10,9210:10,13926:6,12364:6,12810:8,14341:2
+18455	Bottomless Bag	무한의 가방	315		14048:8,14342:12,14344:2,17012:2,14341:2
+18456	Truefaith Vestments	신앙의 예복	315		14048:12,14342:10,12811:4,13926:4,9210:10,14341:2
+18457	Robe of the Archmage	대마법사의 로브	315		14048:12,7078:10,7082:10,7076:10,7080:10,14341:2
+18458	Robe of the Void	공허의 로브	315		14048:12,12662:20,14256:40,7078:12,12808:12,14341:2
+20848	Flarecore Mantle	화염핵 어깨덧옷	315		14048:12,17010:4,17011:4,12810:6,14341:2
+20849	Flarecore Gloves	화염핵 장갑	315		14048:8,17010:6,7078:4,12810:2,14341:2
+22866	Belt of the Archmage	대마법사의 허리띠	315		14048:16,9210:10,14342:10,7080:12,7078:12,14344:6,14341:6
+22867	Felcloth Gloves	지옥매듭 장갑	315		14048:12,14256:20,12662:6,12808:8,14341:2
+22868	Inferno Gloves	지옥불 장갑	315		14048:12,7078:10,7910:2,14341:2
+22869	Mooncloth Gloves	달빛매듭 장갑	315		14048:12,14342:6,13926:2,14341:2
+22870	Cloak of Warding	수호의 망토	315		14048:12,12809:4,12360:1,14341:2
+22902	Mooncloth Robe	달빛매듭 로브	315		14048:6,14342:4,13926:2,14341:2
+23663	Mantle of the Timbermaw	나무구렁 어깨덧옷	315		14342:5,7076:5,12803:5,14227:2
+23665	Argent Shoulders	은빛 여명회 어깨보호구	315		14342:5,12809:2,14227:2
+23666	Flarecore Robe	화염핵 로브	315		14342:10,17010:2,17011:3,7078:6,14227:4
+23667	Flarecore Leggings	화염핵 다리보호구	315		14342:8,17010:5,17011:3,7078:10,14227:4
+24091	Bloodvine Vest	붉은덩굴 조끼	315		14342:3,12804:3,14227:2
+24092	Bloodvine Leggings	붉은덩굴 다리보호구	315		14342:4,12804:4,14227:2
+24093	Bloodvine Boots	붉은덩굴 장화	315		14342:4,14227:2
+24901	Runed Stygian Leggings	저승의 룬새김 다리보호구	315		14048:6,20520:8,14256:6,14227:2
+24902	Runed Stygian Belt	저승의 룬새김 허리띠	315		14048:2,20520:6,14256:2,12810:2,14227:2
+24903	Runed Stygian Boots	저승의 룬새김 장화	315		14048:4,20520:6,14256:4,12810:2,14227:2
+26087	Core Felcloth Bag	화산핵 지옥매듭 가방	315		14256:20,17012:16,7078:4,14227:4
+27660	Big Bag of Enchantment	큰 마법용품 가방	315		14048:6,14344:4,12810:4,14227:4
+27725	Satchel of Cenarius	세나리우스의 주머니	315		14048:6,14342:2,13468:1,14227:4
+28205	Glacial Gloves	빙하의 장갑	315		22682:5,14048:4,7080:4,14227:4
+28207	Glacial Vest	빙하의 조끼	315		22682:7,14048:8,7080:6,14227:8
+28208	Glacial Cloak	빙하의 망토	315		22682:5,14048:4,7080:2,14227:4
+28209	Glacial Wrists	빙하의 손목보호대	315		22682:4,14048:2,7080:2,14227:4
+28210	Gaea's Embrace	가이아의 은총	315		14048:3,12803:5,14227:4
+28480	Sylvan Vest	숲의 조끼	315		14048:4,12803:2,14227:2
+28481	Sylvan Crown	숲의 관	315		14048:4,14342:2,12803:2,14227:2
+28482	Sylvan Shoulders	숲의 어깨보호구	315		14048:2,12803:4,14227:2
+22759	Flarecore Wraps	화염핵 손목띠	320		14342:6,17010:8,7078:2,12810:6,14341:4
+26746	Netherweave Bag	황천매듭 가방	320		21840:4,14341:1
+26764	Netherweave Bracers	황천매듭 팔보호구	320		21840:3,14341:1
+26765	Netherweave Belt	황천매듭 허리띠	320		21840:3,14341:1
+31461	Heavy Netherweave Net	무거운 황천매듭 그물	325		21877:6
+26747	Bolt of Imbued Netherweave	마력 깃든 황천매듭 두루마리	330		21840:3,22445:2
+26770	Netherweave Gloves	황천매듭 장갑	330		21840:4,21887:2,14341:1
+26771	Netherweave Pants	황천매듭 바지	335		21840:6,14341:1
+26749	Imbued Netherweave Bag	마력 깃든 황천매듭 가방	340		21842:4,21881:2,22446:1
+60969	Flying Carpet	비행 융단	340		21840:6,23112:4,22445:4,8343:5
+26750	Bolt of Soulcloth	영혼매듭 두루마리	345		21840:1,21882:8
+26772	Netherweave Boots	황천매듭 장화	345		21840:6,21887:2,14341:1
+31430	Mystic Spellthread	신비한 마법실타래	345		14341:1,22457:5
+31431	Silver Spellthread	은 마법실타래	345		14341:1,21886:5
+26751	Primal Mooncloth	태초의 달빛 옷감	350		21842:1,21886:1,21885:1
+26773	Netherweave Robe	황천매듭 로브	350		21840:8,14341:2
+26775	Imbued Netherweave Pants	마력 깃든 황천매듭 바지	350		21842:5,21881:2,14341:1
+31373	Spellcloth	마력 깃든 옷감	350		21842:1,22457:1,21884:1
+31459	Bag of Jewels	보석 자루	350		21842:6,21887:4
+36686	Shadowcloth	어둠 깃든 옷감	350		21842:1,22456:1,21884:1
+26774	Netherweave Tunic	황천매듭 튜닉	355		21840:8,14341:2
+26776	Imbued Netherweave Boots	마력 깃든 황천매듭 장화	360		21842:4,21887:6,21881:2,14341:1
+26782	Arcanoweave Bracers	비전매듭 팔보호구	360		21840:6,22445:12,14341:2
+31434	Unyielding Bracers	불굴의 팔보호구	360		21842:4,22452:8
+31435	Bracers of Havok	대혼란의 팔보호구	360		21842:4,22452:4,22456:4
+31437	Blackstrike Bracers	검은 강타의 팔보호구	360		21842:4,21884:8
+31438	Cloak of the Black Void	검은 공허의 망토	360		21842:6,22457:3,22456:3
+31440	Cloak of Eternity	영원의 망토	360		21842:6,22452:6
+31441	White Remedy Cape	백색 치유의 외투	360		21842:6,21886:6
+37873	Cloak of Arcane Evasion	비전 회피의 망토	360		21842:4,22457:3,21886:3,21881:2
+37882	Flameheart Bracers	화염심장 팔보호구	360		21840:5,21884:5,14341:2
+55902	Frostwoven Shoulders	서리장식 어깨보호구	360		41510:3,38426:1
+56031	Frostwoven Wristwraps	서리장식 손목싸개	360		41510:3,38426:1
+26752	Spellfire Belt	마법불꽃 허리띠	365		24271:4,21884:10,21881:2
+26756	Frozen Shadoweave Shoulders	얼어붙은 그림자매듭 어깨보호구	365		24272:4,21885:10,21881:2
+26760	Primal Mooncloth Belt	태초의 달빛매듭 허리띠	365		21845:4,21881:2,21886:8
+26779	Soulcloth Gloves	영혼매듭 장갑	365		21844:5,21887:6,14341:4
+36665	Netherflame Robe	황천의 불길 로브	365		21840:10,21884:5,22456:6,21881:2
+36667	Netherflame Belt	황천의 불길 허리띠	365		21840:6,21887:4,21884:3,22456:4,21881:2
+36668	Netherflame Boots	황천의 불길 장화	365		21840:6,21887:4,21884:2,22456:6,21881:2
+36669	Lifeblood Leggings	생명의 피 다리보호구	365		21840:10,21885:5,21886:5,21881:2
+36670	Lifeblood Belt	생명의 피 허리띠	365		21840:6,21887:4,21885:3,21886:3,21881:2
+36672	Lifeblood Bracers	생명의 피 팔보호구	365		21840:4,21887:4,21885:2,21886:2,21881:2
+26777	Imbued Netherweave Robe	마력 깃든 황천매듭 로브	370		21842:6,21881:2,14341:1
+26778	Imbued Netherweave Tunic	마력 깃든 황천매듭 튜닉	370		21842:6,21881:2,14341:1
+26783	Arcanoweave Boots	비전매듭 장화	370		21840:8,22445:16,14341:2
+37883	Flameheart Gloves	화염심장 장갑	370		21840:7,21884:7,14341:2
+55898	Frostweave Net	서리매듭 그물	370		33470:6
+55899	Bolt of Frostweave	서리매듭 두루마리	370		33470:5
+55903	Frostwoven Robe	서리장식 로브	370		41510:4,38426:1
+55904	Frostwoven Gloves	서리장식 장갑	370		41510:3,38426:1
+26753	Spellfire Gloves	마법불꽃 장갑	375		24271:8,21884:12,21881:4
+26757	Frozen Shadoweave Boots	얼어붙은 그림자매듭 장화	375		24272:8,21885:12,21881:2
+26761	Primal Mooncloth Shoulders	태초의 달빛매듭 어깨보호대	375		21845:8,21881:2,21886:8
+26780	Soulcloth Shoulders	영혼매듭 어깨보호구	375		21844:6,14341:4
+31442	Unyielding Girdle	불굴의 요대	375		21845:8,22452:16,23572:1
+31443	Girdle of Ruination	몰락의 요대	375		24272:10,21884:16,23572:1
+31444	Black Belt of Knowledge	지식의 검은 허리띠	375		21842:6,22457:14,23572:1
+31448	Resolute Cape	결의의 외투	375		21845:10,22452:12,23572:1
+31449	Vengeance Wrap	복수의 외투	375		24272:10,22451:14,23572:1
+31450	Manaweave Cloak	마나매듭 망토	375		24271:10,22457:12,23572:1
+46128	Sunfire Handwraps	태양불꽃 손등싸개	375		24271:10,24272:10,34664:6
+46129	Hands of Eternal Light	영원한 빛의 장갑	375		21845:18,21886:12,21885:12,34664:6
+46130	Sunfire Robe	태양불꽃 로브	375		24271:12,24272:12,23572:2
+46131	Robe of Eternal Light	영원한 빛의 로브	375		21845:20,23572:2
+26781	Soulcloth Vest	영혼매듭 조끼	380		21844:8,14341:4
+26784	Arcanoweave Robe	비전매듭 로브	380		21840:12,22445:20,14341:2
+37884	Flameheart Vest	화염심장 조끼	380		21840:9,21884:9,14341:2
+55908	Frostwoven Belt	서리장식 허리띠	380		41510:3,38426:1
+26754	Spellfire Robe	마법불꽃 로브	385		24271:14,21884:16,21881:4
+26755	Spellfire Bag	마법불꽃 가방	385		24271:6,22446:4,21881:4
+26758	Frozen Shadoweave Robe	얼어붙은 그림자매듭 로브	385		24272:14,21885:16,21881:4
+26759	Ebon Shadowbag	칠흑의 암흑 가방	385		24272:6,21881:4
+26762	Primal Mooncloth Robe	태초의 달빛매듭 로브	385		21845:14,22457:12,21881:4
+26763	Primal Mooncloth Bag	태초의 달빛매듭 가방	385		21845:8,21881:4
+31432	Runic Spellthread	룬문자 마법실타래	385		14341:1,22457:10,23572:1
+31433	Golden Spellthread	황금 마법실타래	385		14341:1,21886:10,23572:1
+31451	Whitemend Pants	백마법 바지	385		21845:10,23571:5,23572:1
+31452	Spellstrike Pants	마법 강타의 바지	385		24271:10,23571:5,23572:1
+31453	Battlecast Pants	전투시전술 바지	385		21842:12,23571:8,23572:1
+31454	Whitemend Hood	백마법 두건	385		21845:10,23571:5,23572:1
+31455	Spellstrike Hood	마법 강타의 두건	385		24271:10,23571:5,23572:1
+31456	Battlecast Hood	전투시전술 두건	385		21842:12,23571:8,23572:1
+36315	Belt of Blasting	발파의 허리띠	385		30183:2,21842:4,21884:15,14341:2
+36316	Belt of the Long Road	긴 여정의 허리띠	385		30183:2,21842:4,21886:10,14341:2,21885:10
+36317	Boots of Blasting	발파의 장화	385		23572:2,24272:4,24271:4,14341:2
+36318	Boots of the Long Road	긴 여정의 장화	385		23572:2,21845:4,24271:4,14341:2
+40020	Soulguard Slippers	영혼의 수호자 끌신	385		32428:2,22450:1,21886:2,22456:4,21842:1
+40021	Soulguard Bracers	영혼의 수호자 팔보호구	385		32428:1,22450:1,21886:2,22456:2,21842:1
+40023	Soulguard Leggings	영혼의 수호자 다리보호구	385		32428:3,22450:1,21886:4,22456:6,21842:2
+40024	Soulguard Girdle	영혼의 수호자 요대	385		32428:2,22450:1,21886:3,22456:4,21842:1
+40060	Night's End	밤의 끝자락	385		32428:1,22450:1,21886:2,22456:2,21842:1
+41205	Bracers of Nimble Thought	기민한 사고의 팔보호구	385		21842:3,24271:4,22457:8,32428:4
+41206	Mantle of Nimble Thought	기민한 사고의 어깨덧옷	385		21842:4,24271:2,22457:6,32428:2
+41207	Swiftheal Wraps	신속한 치유의 손목끈	385		21842:3,21845:4,21886:8,32428:4
+41208	Swiftheal Mantle	신속한 치유의 어깨덧옷	385		21842:4,21845:2,21886:6,32428:2
+50194	Mycah's Botanical Bag	미카의 채집용 주머니	385		21845:4,22794:2
+55906	Frostwoven Boots	서리장식 장화	385		41510:4,38426:1
+55907	Frostwoven Cowl	서리장식 수도두건	390		41510:5,38426:1
+56030	Frostwoven Leggings	서리장식 다리보호구	390		41510:5,38426:1
+55910	Mystic Frostwoven Shoulders	신비의 서리장식 어깨보호구	395		41510:7,38426:4,36783:1
+55913	Mystic Frostwoven Wristwraps	신비의 서리장식 손목싸개	395		41510:5,38426:4,36783:2
+56014	Cloak of the Moon	달의 망토	395		41510:7,36783:1
+55900	Bolt of Imbued Frostweave	마력 깃든 서리 매듭 두루마리	400		41510:2,34054:2
+55911	Mystic Frostwoven Robe	신비의 서리장식 로브	400		41510:8,38426:4,36783:1
+55914	Duskweave Belt	어스름매듭 허리띠	400		41510:7,38426:1
+55993	Red Lumberjack Shirt	붉은색 나무꾼 셔츠	400		41510:4,2604:1
+55994	Blue Lumberjack Shirt	파란색 나무꾼 셔츠	400		41510:4,6260:1
+55995	Yellow Lumberjack Shirt	노란색 나무꾼 셔츠	400		41510:4,4341:1
+55996	Green Lumberjack Shirt	녹색 나무꾼 셔츠	400		41510:4,2605:1
+55997	Red Workman's Shirt	붉은색 일꾼 셔츠	400		41510:4,2604:1
+55998	Blue Workman's Shirt	파란색 일꾼 셔츠	400		41510:4,6260:1
+55999	Rustic Workman's Shirt	투박한 일꾼 셔츠	400		41510:4,4341:1
+56000	Green Workman's Shirt	녹색 일꾼 셔츠	400		41510:4,2605:1
+56008	Shining Spellthread	빛나는 마법실타래	400		37704:2,42253:2
+56010	Azure Spellthread	하늘빛 마법실타래	400		37702:2,42253:2
+56015	Cloak of Frozen Spirits	얼어붙은 영혼의 망토	400		41510:8,36783:1
+55901	Duskweave Leggings	어스름매듭 다리보호구	405		41510:8,38426:1
+55919	Duskweave Cowl	어스름매듭 수도두건	405		41510:8,38426:1
+64729	Frostguard Drape	서리수호 덧옷	405		41511:4,42253:4,35624:4
+55920	Duskweave Wristwraps	어스름매듭 손목싸개	410		41510:8,38426:1
+64730	Cloak of Crimson Snow	심홍색 눈의 망토	410		41511:4,42253:4,35627:4
+55921	Duskweave Robe	어스름매듭 로브	415		41510:10,38426:1
+55922	Duskweave Gloves	어스름매듭 장갑	415		41510:9,38426:1
+55923	Duskweave Shoulders	어스름매듭 어깨보호구	420		41510:10,38426:1
+55924	Duskweave Boots	어스름매듭 장화	420		41510:10,38426:1
+55925	Black Duskweave Leggings	검은 어스름매듭 다리보호구	425		41511:5,42253:2,38426:2
+55943	Black Duskweave Wristwraps	검은 어스름매듭 손목싸개	425		41511:4,42253:2,38426:2
+56001	Moonshroud	달빛수의 옷감	425		41511:1,35625:2
+56002	Ebonweave	흑단매듭 옷감	425		41511:1,35627:2
+56003	Spellweave	주문매듭 옷감	425		41511:1,36860:2
+59582	Frostsavage Belt	야만의 서리 허리띠	425		41511:3,37702:3,37701:3,38426:2
+59583	Frostsavage Bracers	야만의 서리 팔보호구	425		41511:3,37702:3,37701:3,38426:2
+55941	Black Duskweave Robe	검은 어스름매듭 로브	430		41511:5,42253:2,38426:2
+56007	Frostweave Bag	서리매듭 가방	430		41511:6,38426:2
+56019	Silky Iceshard Boots	부드러운 얼음조각 장화	430		41595:1,41511:5,38425:2,42253:4,38426:1
+56020	Deep Frozen Cord	두꺼운 얼음 장식끈	430		41595:1,41511:4,42253:4,38426:1
+56022	Light Blessed Mittens	축복받은 얇은 벙어리장갑	430		41594:1,41511:4,42253:4,38426:1
+56023	Aurora Slippers	서광의 끌신	430		41594:1,41511:4,38425:2,42253:4,38426:1
+59584	Frostsavage Shoulders	야만의 서리 어깨보호구	430		41511:3,37702:4,37701:4,38426:2
+59585	Frostsavage Boots	야만의 서리 장화	430		41511:3,37702:4,37701:4,38426:2
+59586	Frostsavage Gloves	야만의 서리 장갑	430		41511:3,37702:4,37701:4,38426:2
+59587	Frostsavage Robe	야만의 서리 로브	430		41511:4,37702:5,37701:5,38426:2
+59588	Frostsavage Leggings	야만의 서리 다리보호구	430		41511:4,37702:5,37701:5,38426:2
+59589	Frostsavage Cowl	야만의 서리 수도두건	430		41511:4,37702:5,37701:5,38426:2
+60990	Glacial Waistband	빙하의 허리보호띠	430		41511:4,36860:2,35622:2,38426:2,43102:1
+60994	Glacial Slippers	빙하의 끌신	430		41511:4,36860:2,35622:2,38426:2,43102:1
+56009	Brilliant Spellthread	반짝이는 마법실타래	435		35625:4,42253:4,43102:1
+56011	Sapphire Spellthread	사파이어 마법실타래	435		36860:4,42253:4,43102:1
+56016	Wispcloak	위습망토	435		41511:5,35625:6,35622:4,36784:1,43102:1
+56017	Deathchill Cloak	죽음의 한기 망토	435		41511:5,36860:6,35627:4,36784:1,43102:1
+56018	Hat of Wintry Doom	겨울의 파멸 모자	435		41593:1,41511:6,42253:4,38426:1
+56021	Frostmoon Pants	서릿달 바지	435		41594:1,41511:6,42253:4,38426:1
+60971	Magnificent Flying Carpet	격조 높은 비행 융단	435		41511:12,36930:4,2604:4,4341:2,42253:4
+60993	Glacial Robe	빙하의 로브	435		41511:6,36860:3,35622:3,38426:3,43102:1
+75247	Embersilk Net	잿불비단 그물	435		53010:6
+75597	Frosty Flying Carpet	서리 덮인 비행 융단	435		41594:1,41595:1,41593:1,43102:4
+56004	Abyssal Bag	심연의 가방	440		41593:4,41595:2,38426:1
+63924	Emerald Bag	에메랄드 가방	440		41594:4,36908:6
+74964	Bolt of Embersilk Cloth	잿불비단 두루마리	440		53010:5
+56006	Mysterious Bag	불가사의한 가방	445		41595:4,41594:2,38426:1
+56025	Moonshroud Gloves	달빛수의 장갑	445		41594:4,41511:4,38426:1,43102:1
+56027	Ebonweave Gloves	흑단매듭 장갑	445		41593:4,41511:4,38426:1,43102:1
+56029	Spellweave Gloves	주문매듭 장갑	445		41595:4,41511:4,38426:1,43102:1
+56005	Glacial Bag	빙하의 가방	450		41594:4,41593:4,38426:1
+56024	Moonshroud Robe	달빛수의 로브	450		41594:8,41511:6,38426:1,43102:1
+56026	Ebonweave Robe	흑단매듭 로브	450		41593:8,41511:6,38426:1,43102:1
+56028	Spellweave Robe	주문매듭 로브	450		41595:8,41511:6,38426:1,43102:1
+63203	Sash of Ancient Power	고대 마력의 장식띠	455		41595:4,41593:4,45087:6
+63204	Spellslinger's Slippers	주문시전자의 끌신	455		41595:4,41593:4,45087:6
+63205	Cord of the White Dawn	하얀 새벽 장식끈	455		41594:8,45087:6
+63206	Savior's Slippers	구원자의 끌신	455		41594:8,45087:6
+75248	Deathsilk Belt	죽음비단 허리띠	455		53643:2,38426:2
+75249	Deathsilk Bracers	죽음비단 팔보호구	455		53643:2,38426:2
+67064	Royal Moonshroud Robe	왕실 달빛수의 로브	460		41594:20,36922:2,47556:8
+67065	Royal Moonshroud Bracers	왕실 달빛수의 팔보호구	460		41594:12,47556:4
+67066	Merlin's Robe	멀린의 로브	460		41593:8,41595:8,34052:8,47556:8
+67079	Bejeweled Wizard's Bracers	마술사의 보석 장식 팔보호구	460		41595:8,36934:1,36919:1,36925:1,47556:4
+67144	Royal Moonshroud Robe	왕실 달빛수의 로브	460		41594:20,36922:2,47556:8
+67145	Bejeweled Wizard's Bracers	마술사의 보석 장식 팔보호구	460		41595:8,36934:1,36919:1,36925:1,47556:4
+67146	Merlin's Robe	멀린의 로브	460		41593:8,41595:8,34052:8,47556:8
+67147	Royal Moonshroud Bracers	왕실 달빛수의 팔보호구	460		41594:12,47556:4
+75251	Deathsilk Shoulders	죽음비단 어깨보호구	460		53643:3,38426:2
+75252	Deathsilk Boots	죽음비단 장화	460		53643:3,38426:2
+75250	Enchanted Spellthread	마력 깃든 마법실타래	465		53643:3,52325:6
+75254	Deathsilk Leggings	죽음비단 다리보호구	465		53643:3,38426:2
+75253	Deathsilk Gloves	죽음비단 장갑	470		53643:7,52325:4
+75255	Ghostly Spellthread	유령 마법실타래	470		53643:3,52326:6
+75256	Deathsilk Cowl	죽음비단 수도두건	470		53643:3,38426:2
+70550	Leggings of Woven Death	죽음을 엮은 다리보호구	475		41595:10,41593:10,49908:8
+70551	Deathfrost Boots	혹한의 장화	475		41595:6,41593:6,49908:5
+70552	Lightweave Leggings	빛매듭 다리보호구	475		41594:20,49908:8
+70553	Sandals of Consecration	축성의 덧신	475		41594:10,49908:5
+75257	Deathsilk Robe	죽음비단 로브	475		53643:8,52325:5
+75258	Spiritmend Belt	정신치유 허리띠	475		53643:4,38426:2
+75259	Spiritmend Bracers	정신치유 팔보호구	475		53643:4,38426:2
+75261	Spiritmend Boots	정신치유 장화	480		53643:4,38426:2
+75260	Spiritmend Shoulders	정신치유 어깨보호구	485		53643:9,52326:5
+75262	Spiritmend Gloves	정신치유 장갑	485		53643:4,38426:2
+75263	Spiritmend Leggings	정신치유 다리보호구	485		53643:4,38426:2
+75264	Embersilk Bag	잿불비단 가방	490		53643:15,52555:15
+75265	Otherworldly Bag	다른 세상의 가방	490		53643:9,52555:8,34055:4,34052:1
+100585	Luxurious Silk Gem Bag	호화로운 비단 보석 가방	490		54440:3
+75266	Spiritmend Cowl	정신치유 수도두건	500		53643:15,52326:6
+75267	Spiritmend Robe	정신치유 로브	500		53643:6,38426:2
+75268	Hyjal Expedition Bag	하이잘 원정대 가방	500		53643:20,52329:40
+99537	Vicious Embersilk Cape	흉포한 잿불비단 단망토	500		53643:10,52326:6,52325:6
+75270	Vicious Embersilk Bracers	흉포한 잿불비단 팔보호구	505		53643:6,52325:4,52326:4
+75288	Black Embersilk Gown	검은 잿불비단 드레스	505		53643:8,52325:8,38426:8,52078:1
+75290	Vicious Fireweave Bracers	흉포한 불매듭 팔보호구	505		53643:6,52325:3,52328:3
+75291	Vicious Embersilk Shoulders	흉포한 잿불비단 어깨보호구	510		53643:6,52326:3,52325:3
+75269	Vicious Fireweave Belt	흉포한 불매듭 허리띠	515		53643:6,52325:3,52328:3
+75292	Vicious Fireweave Shoulders	흉포한 불매듭 어깨보호구	515		53643:10,52325:4,52328:4
+75293	Vicious Embersilk Belt	흉포한 잿불비단 허리띠	515		53643:10,52326:4,52325:4
+75294	Vicious Fireweave Boots	흉포한 불매듭 장화	520		53643:10,52325:4,52326:4
+75295	Vicious Embersilk Gloves	흉포한 잿불비단 장갑	520		53643:10,52326:4,52325:4
+134585	Bipsi's Gloves	빕시의 장갑	520		53643:10,52326:4,52325:4
+75141	Dream of Skywall	하늘담의 꿈	525		53643:8,52328:30
+75142	Dream of Deepholm	심원의 영지의 꿈	525		53643:8,52327:30
+75144	Dream of Hyjal	하이잘의 꿈	525		53643:8,52329:30
+75145	Dream of Ragnaros	라그나로스의 꿈	525		53643:8,52325:30
+75146	Dream of Azshara	아즈샤라의 꿈	525		53643:8,52326:30
+75296	Vicious Fireweave Gloves	흉포한 불매듭 장갑	525		53643:10,52325:4,52328:4
+75297	Vicious Embersilk Boots	흉포한 잿불비단 장화	525		53643:10,52326:4,52325:4
+75298	Belt of the Depths	나락의 허리띠	525		54440:4
+75299	Dreamless Belt	꿈꾸지 않는 허리띠	525		54440:4
+75300	Breeches of Mended Nightmares	치유된 악몽의 짧은바지	525		54440:6
+75301	Flame-Ascended Pantaloons	솟아오른 불꽃의 통바지	525		54440:6
+75302	Vicious Fireweave Pants	흉포한 불매듭 바지	525		53643:10,52325:4,52328:4
+75303	Vicious Fireweave Robe	흉포한 불매듭 로브	525		53643:8,52325:4,52328:4
+75304	Vicious Fireweave Cowl	흉포한 불매듭 수도두건	525		53643:10,52325:4,52328:4
+75305	Vicious Embersilk Robe	흉포한 잿불비단 로브	525		53643:10,52326:4,52325:4
+75306	Vicious Embersilk Cowl	흉포한 잿불비단 수도두건	525		53643:10,52326:4,52325:4
+75307	Vicious Embersilk Pants	흉포한 잿불비단 바지	525		53643:10,52326:4,52325:4
+75308	Illusionary Bag	환영 가방	525		54440:8
+75309	Powerful Enchanted Spellthread	강력한 마력 깃든 마법실타래	525		54440:1
+75310	Powerful Ghostly Spellthread	강력한 유령 마법실타래	525		54440:1
+94743	Dream of Destruction	파괴의 꿈	525		53643:8,52078:4
+99448	Grips of Altered Reality	변모한 현실의 손장갑	525		54440:8,69237:4
+99449	Don Tayo's Inferno Mittens	돈 타요의 지옥불 벙어리장갑	525		54440:8,69237:4
+99459	Endless Dream Walkers	끝없는 꿈의 걸음장화	525		54440:8,69237:4
+99460	Boots of the Black Flame	검은 불길의 장화	525		54440:8,69237:4
+101920	World Mender's Pants	세계 치유사의 바지	525		54440:8,71998:8
+101921	Lavaquake Legwraps	용암지진 바지	525		54440:8,71998:8
+101922	Dreamwraps of the Light	빛의 꿈결두름	525		54440:8,71998:4
+101923	Bracers of Unconquered Power	정복되지 않은 힘의 팔보호구	525		54440:5,71998:4
+125551	Bolt of Windwool Cloth	바람양모 두루마리	525		72988:5
+75289	High Society Top Hat	상류 사회 중산모	530		54440:4,2325:1,2605:1,2321:4
+125526	Windwool Gloves	바람양모 장갑	545		82441:4
+125528	Windwool Bracers	바람양모 팔보호구	545		82441:3
+125552	Pearlescent Spellthread	진줏빛 마법실타래	550		82441:4
+125524	Windwool Shoulders	바람양모 어깨보호구	555		82441:4
+125530	Windwool Belt	바람양모 허리띠	555		82441:4
+125553	Cerulean Spellthread	감청색 마법실타래	560		82441:4
+125527	Windwool Pants	바람양모 바지	565		82441:5
+125529	Windwool Boots	바람양모 장화	565		82441:4
+125557	Imperial Silk	황제의 비단	570		82441:8
+125523	Windwool Hood	바람양모 두건	575		82441:5
+125525	Windwool Tunic	바람양모 튜닉	575		82441:5
+104115	Release Fire Spirit	불의 정령 해방	600		
+125531	Contender's Silk Cowl	경쟁자의 비단 수도두건	600		82441:5
+125532	Contender's Silk Amice	경쟁자의 비단 아미스	600		82441:4
+125533	Contender's Silk Raiment	경쟁자의 비단 의복	600		82441:5
+125534	Contender's Silk Handwraps	경쟁자의 비단 손등싸개	600		82441:4
+125535	Contender's Silk Pants	경쟁자의 비단 바지	600		82441:5
+125536	Contender's Silk Cuffs	경쟁자의 비단 소매장식	600		82441:3
+125537	Contender's Silk Footwraps	경쟁자의 비단 발등싸개	600		82441:4
+125538	Contender's Silk Belt	경쟁자의 비단 허리띠	600		82441:4
+125539	Contender's Satin Cowl	경쟁자의 명주 수도두건	600		82441:5
+125540	Contender's Satin Amice	경쟁자의 명주 아미스	600		82441:4
+125541	Contender's Satin Raiment	경쟁자의 명주 의복	600		82441:5
+125542	Contender's Satin Handwraps	경쟁자의 명주 손등싸개	600		82441:4
+125543	Contender's Satin Pants	경쟁자의 명주 바지	600		82441:5
+125544	Contender's Satin Cuffs	경쟁자의 명주 소매장식	600		82441:3
+125545	Contender's Satin Footwraps	경쟁자의 명주 발등싸개	600		82441:4
+125546	Contender's Satin Belt	경쟁자의 명주 허리띠	600		82441:4
+125547	Spelltwister's Grand Robe	주문을 뒤트는 자의 큰로브	600		82447:6
+125548	Spelltwister's Gloves	주문을 뒤트는 자의 장갑	600		82447:4
+125549	Robes of Creation	창조의 로브	600		82447:6
+125550	Gloves of Creation	창조의 장갑	600		82447:4
+125554	Greater Pearlescent Spellthread	상급 진줏빛 마법실타래	600		82447:1
+125555	Greater Cerulean Spellthread	상급 감청색 마법실타래	600		82447:1
+125556	Royal Satchel	왕실 가방	600		82447:12
+125558	Robe of Eternal Rule	영원한 지배의 로브	600		82447:6,80433:8
+125559	Imperial Silk Gloves	황제의 비단 장갑	600		82447:4,80433:5
+125560	Legacy of the Emperor	황제의 유산	600		82447:6,80433:8
+125561	Touch of the Light	광휘의 손길	600		82447:4,80433:5
+130325	Song of Harmony	조화의 노래	600		82441:5,76061:3
+137907	Crafted Dreadful Gladiator's Cape of Cruelty	제작된 가혹한 검투사의 잔혹 단망토	600		
+137908	Crafted Dreadful Gladiator's Cape of Prowess	제작된 가혹한 검투사의 용감 단망토	600		
+137909	Crafted Dreadful Gladiator's Cord of Cruelty	제작된 가혹한 검투사의 잔혹 장식끈	600		
+137910	Crafted Dreadful Gladiator's Cord of Accuracy	제작된 가혹한 검투사의 적중 장식끈	600		
+137911	Crafted Dreadful Gladiator's Cord of Meditation	제작된 가혹한 검투사의 명상 장식끈	600		
+137912	Crafted Dreadful Gladiator's Treads of Cruelty	제작된 가혹한 검투사의 잔혹 발보호대	600		
+137913	Crafted Dreadful Gladiator's Treads of Alacrity	제작된 가혹한 검투사의 날렵함 발보호대	600		
+137914	Crafted Dreadful Gladiator's Treads of Meditation	제작된 가혹한 검투사의 명상 발보호대	600		
+137915	Crafted Dreadful Gladiator's Cuffs of Accuracy	제작된 가혹한 검투사의 적중 소매장식	600		
+137916	Crafted Dreadful Gladiator's Cuffs of Prowess	제작된 가혹한 검투사의 용감 소매장식	600		
+137917	Crafted Dreadful Gladiator's Cuffs of Meditation	제작된 가혹한 검투사의 명상 소매장식	600		
+137918	Crafted Dreadful Gladiator's Drape of Cruelty	제작된 가혹한 검투사의 잔혹 외투	600		
+137919	Crafted Dreadful Gladiator's Drape of Prowess	제작된 가혹한 검투사의 용감 외투	600		
+137920	Crafted Dreadful Gladiator's Drape of Meditation	제작된 가혹한 검투사의 명상 외투	600		
+137921	Crafted Dreadful Gladiator's Silk Handguards	제작된 가혹한 검투사의 비단 손보호대	600		
+137922	Crafted Dreadful Gladiator's Silk Cowl	제작된 가혹한 검투사의 비단 수도두건	600		
+137923	Crafted Dreadful Gladiator's Silk Trousers	제작된 가혹한 검투사의 비단 바지	600		
+137924	Crafted Dreadful Gladiator's Silk Robe	제작된 가혹한 검투사의 비단 로브	600		
+137925	Crafted Dreadful Gladiator's Silk Amice	제작된 가혹한 검투사의 비단 아미스	600		
+137926	Crafted Dreadful Gladiator's Mooncloth Gloves	제작된 가혹한 검투사의 달빛매듭 장갑	600		
+137927	Crafted Dreadful Gladiator's Mooncloth Helm	제작된 가혹한 검투사의 달빛매듭 투구	600		
+137928	Crafted Dreadful Gladiator's Mooncloth Leggings	제작된 가혹한 검투사의 달빛매듭 다리보호구	600		
+137929	Crafted Dreadful Gladiator's Mooncloth Robe	제작된 가혹한 검투사의 달빛매듭 로브	600		
+137930	Crafted Dreadful Gladiator's Mooncloth Mantle	제작된 가혹한 검투사의 달빛매듭 어깨덧옷	600		
+137931	Crafted Dreadful Gladiator's Satin Gloves	제작된 가혹한 검투사의 명주 장갑	600		
+137932	Crafted Dreadful Gladiator's Satin Hood	제작된 가혹한 검투사의 명주 두건	600		
+137933	Crafted Dreadful Gladiator's Satin Leggings	제작된 가혹한 검투사의 명주 다리보호구	600		
+137934	Crafted Dreadful Gladiator's Satin Robe	제작된 가혹한 검투사의 명주 로브	600		
+137935	Crafted Dreadful Gladiator's Satin Mantle	제작된 가혹한 검투사의 명주 어깨덧옷	600		
+137936	Crafted Dreadful Gladiator's Cloak of Alacrity	제작된 가혹한 검투사의 날렵함 망토	600		
+137937	Crafted Dreadful Gladiator's Cloak of Prowess	제작된 가혹한 검투사의 용감 망토	600		
+137938	Crafted Dreadful Gladiator's Felweave Handguards	제작된 가혹한 검투사의 지옥매듭 손보호대	600		
+137939	Crafted Dreadful Gladiator's Felweave Cowl	제작된 가혹한 검투사의 지옥매듭 수도두건	600		
+137940	Crafted Dreadful Gladiator's Felweave Trousers	제작된 가혹한 검투사의 지옥매듭 바지	600		
+137941	Crafted Dreadful Gladiator's Felweave Raiment	제작된 가혹한 검투사의 지옥매듭 의복	600		
+137942	Crafted Dreadful Gladiator's Felweave Amice	제작된 가혹한 검투사의 지옥매듭 아미스	600		
+138597	Falling Blossom Treads	지는 꽃잎 발보호대	600		
+138598	Falling Blossom Cowl	지는 꽃잎 수도두건	600		
+138599	Falling Blossom Sandals	지는 꽃잎 덧신	600		
+138600	Falling Blossom Hood	지는 꽃잎 두건	600		
+142951	White Cloud Leggings	흰 구름 다리보호구	600		
+142955	Leggings of the Night Sky	밤하늘의 다리보호구	600		
+142960	White Cloud Belt	흰 구름 허리띠	600		
+142964	Belt of the Night Sky	밤하늘의 허리띠	600		
+143011	Celestial Cloth	천신의 옷감	600		
+143053	Crafted Malevolent Gladiator's Cape of Cruelty	제작된 극악무도한 검투사의 잔혹 단망토	600		
+143054	Crafted Malevolent Gladiator's Cape of Prowess	제작된 극악무도한 검투사의 용감 단망토	600		
+143055	Crafted Malevolent Gladiator's Cord of Cruelty	제작된 극악무도한 검투사의 잔혹 장식끈	600		
+143056	Crafted Malevolent Gladiator's Cord of Accuracy	제작된 극악무도한 검투사의 적중 장식끈	600		
+143057	Crafted Malevolent Gladiator's Cord of Meditation	제작된 극악무도한 검투사의 명상 장식끈	600		
+143058	Crafted Malevolent Gladiator's Treads of Cruelty	제작된 극악무도한 검투사의 잔혹 발보호대	600		
+143059	Crafted Malevolent Gladiator's Treads of Alacrity	제작된 극악무도한 검투사의 날렵함 발보호대	600		
+143060	Crafted Malevolent Gladiator's Treads of Meditation	제작된 극악무도한 검투사의 명상 발보호대	600		
+143061	Crafted Malevolent Gladiator's Cuffs of Accuracy	제작된 극악무도한 검투사의 적중 소매장식	600		
+143062	Crafted Malevolent Gladiator's Cuffs of Prowess	제작된 극악무도한 검투사의 용감 소매장식	600		
+143063	Crafted Malevolent Gladiator's Cuffs of Meditation	제작된 극악무도한 검투사의 명상 소매장식	600		
+143064	Crafted Malevolent Gladiator's Drape of Cruelty	제작된 극악무도한 검투사의 잔혹 외투	600		
+143065	Crafted Malevolent Gladiator's Drape of Prowess	제작된 극악무도한 검투사의 용감 외투	600		
+143066	Crafted Malevolent Gladiator's Drape of Meditation	제작된 극악무도한 검투사의 명상 외투	600		
+143067	Crafted Malevolent Gladiator's Silk Handguards	제작된 극악무도한 검투사의 비단 손보호대	600		
+143068	Crafted Malevolent Gladiator's Silk Cowl	제작된 극악무도한 검투사의 비단 수도두건	600		
+143069	Crafted Malevolent Gladiator's Silk Trousers	제작된 극악무도한 검투사의 비단 바지	600		
+143070	Crafted Malevolent Gladiator's Silk Robe	제작된 극악무도한 검투사의 비단 로브	600		
+143071	Crafted Malevolent Gladiator's Silk Amice	제작된 극악무도한 검투사의 비단 아미스	600		
+143072	Crafted Malevolent Gladiator's Mooncloth Gloves	제작된 극악무도한 검투사의 달빛매듭 장갑	600		
+143073	Crafted Malevolent Gladiator's Mooncloth Helm	제작된 극악무도한 검투사의 달빛매듭 투구	600		
+143074	Crafted Malevolent Gladiator's Mooncloth Leggings	제작된 극악무도한 검투사의 달빛매듭 다리보호구	600		
+143075	Crafted Malevolent Gladiator's Mooncloth Robe	제작된 극악무도한 검투사의 달빛매듭 로브	600		
+143076	Crafted Malevolent Gladiator's Mooncloth Mantle	제작된 극악무도한 검투사의 달빛매듭 어깨덧옷	600		
+143077	Crafted Malevolent Gladiator's Satin Gloves	제작된 극악무도한 검투사의 명주 장갑	600		
+143078	Crafted Malevolent Gladiator's Satin Hood	제작된 극악무도한 검투사의 명주 두건	600		
+143079	Crafted Malevolent Gladiator's Satin Leggings	제작된 극악무도한 검투사의 명주 다리보호구	600		
+143080	Crafted Malevolent Gladiator's Satin Robe	제작된 극악무도한 검투사의 명주 로브	600		
+143081	Crafted Malevolent Gladiator's Satin Mantle	제작된 극악무도한 검투사의 명주 어깨덧옷	600		
+143082	Crafted Malevolent Gladiator's Cloak of Alacrity	제작된 극악무도한 검투사의 날렵함 망토	600		
+143083	Crafted Malevolent Gladiator's Cloak of Prowess	제작된 극악무도한 검투사의 용감 망토	600		
+143084	Crafted Malevolent Gladiator's Felweave Handguards	제작된 극악무도한 검투사의 지옥매듭 손보호대	600		
+143085	Crafted Malevolent Gladiator's Felweave Cowl	제작된 극악무도한 검투사의 지옥매듭 수도두건	600		
+143086	Crafted Malevolent Gladiator's Felweave Trousers	제작된 극악무도한 검투사의 지옥매듭 바지	600		
+143087	Crafted Malevolent Gladiator's Felweave Raiment	제작된 극악무도한 검투사의 지옥매듭 의복	600		
+143088	Crafted Malevolent Gladiator's Felweave Amice	제작된 극악무도한 검투사의 지옥매듭 아미스	600		
+146925	Accelerated Celestial Cloth	천신의 옷감 단축 생산	600		
+]==]},
+{id=202,name="Engineering",ko="기계공학",icon="INTERFACE\\ICONS\\TRADE_ENGINEERING",tiers={{id=4036,step=1,cap=75,level=0},{id=4037,step=2,cap=150,level=0},{id=4038,step=3,cap=225,level=0},{id=12656,step=4,cap=300,level=0},{id=30350,step=5,cap=375,level=0},{id=51306,step=6,cap=450,level=0},{id=82774,step=7,cap=525,level=0},{id=110403,step=8,cap=600,level=0}},recipes=[==[
+13240	The Mortar: Reloaded	박격포 재장전	1		10577:1,3860:1,10505:3
+20219	Gnomish Engineer	노움 기계공학	1		
+20222	Goblin Engineer	고블린 기계공학	1		
+49383	Engineering	기계공학	1		
+3918	Rough Blasting Powder	천연 화약	20		2835:1
+3919	Rough Dynamite	천연 다이너마이트	30		4357:1,2589:1
+3922	Handful of Copper Bolts	구리 나사 한 줌	45		2840:1
+3923	Rough Copper Bomb	천연 구리 폭탄	60		4357:2,4359:1
+7430	Arclight Spanner	만능 스패너	70		2840:6
+3925	Rough Boomstick	조잡한 붐스틱	80		2840:4,4359:3,4399:1
+3929	Coarse Blasting Powder	굵은 화약	85		2836:1
+3977	Crude Scope	조잡한 조준경	90		2840:2,774:2,4359:1
+3931	Coarse Dynamite	일반 다이너마이트	95		4364:1,2589:1
+3928	Mechanical Squirrel Box	기계 다람쥐 상자	105		4359:1,2840:1,774:2
+3973	Silver Contact	은 접지	110		2842:1
+3932	Target Dummy	표적 허수아비	115		2841:2,2592:2
+3938	Bronze Tube	청동관	115		2841:2
+8339	EZ-Thro Dynamite	초보자용 다이너마이트	115		4364:4,2592:1
+105518	Open Box	상자 열기	115		
+3941	Small Bronze Bomb	소형 청동 폭탄	120		4364:4,2841:2,4404:1,2592:1
+3937	Large Copper Bomb	대형 구리 폭탄	125		2840:3,4364:4,4404:1
+3942	Whirring Bronze Gizmo	청동 회전 장치	125		2841:2,2592:1
+3944	Flame Deflector	화염 반사장치	125		4375:1,4402:1
+3945	Heavy Blasting Powder	강한 화약	125		2838:1
+3946	Heavy Dynamite	강한 다이너마이트	125		4377:2,2592:1
+8334	Clockwork Box	태엽장치 상자	125		2841:3
+26416	Small Blue Rocket	작은 파란색 폭죽	125		4364:1,2319:1
+26417	Small Green Rocket	작은 녹색 폭죽	125		4364:1,2319:1
+26418	Small Red Rocket	작은 빨간색 폭죽	125		4364:1,2319:1
+3933	Small Seaforium Charge	소형 시포리움 폭약	130		4364:2,2318:1,159:1
+3934	Flying Tiger Goggles	비호 고글	130		2841:8,818:2
+3936	Deadly Blunderbuss	정교한 나팔총	130		4371:4,4406:1,4399:1
+3978	Standard Scope	일반 조준경	135		4371:1,1206:1
+3950	Big Bronze Bomb	대형 청동 폭탄	140		4377:2,2841:3,4404:1
+3939	Lovingly Crafted Boomstick	정성이 가득 담긴 붐스틱	145		4371:2,4359:2,4400:1,1206:3
+3940	Shadow Goggles	그림자 고글	145		2319:4,1210:2
+3953	Bronze Framework	청동 골격	145		2841:2,2319:1,2592:1
+9269	Gnomish Universal Remote	노움의 만능 원격조종기	150		2841:6,4375:1,814:2,818:1,774:1
+9271	Aquadynamic Fish Attractor	액체역학 물고기 유인기	150		2841:2,6530:1,4364:1
+12584	Gold Power Core	황금 동력핵	150		3577:1
+23066	Red Firework	붉은 폭죽	150		4377:1,4234:1
+23067	Blue Firework	푸른 폭죽	150		4377:1,4234:1
+23068	Green Firework	녹색 폭죽	150		4377:1,4234:1
+3949	Silver-plated Shotgun	은도금 산탄총	155		4371:2,4375:2,4400:1,2842:3
+3958	Iron Strut	철제 버팀대	160		3575:2
+6458	Ornate Spyglass	화려한 망원경	160		4371:2,4375:2,1206:1
+9273	Goblin Jumper Cables	고블린 점퍼 케이블	160		3575:6,4375:2,814:2,4306:2,1210:2,7191:1
+3952	Minor Recombobulator	최하급 유전자 역결합기	165		4371:1,4375:2,2319:2,1206:1
+3954	Moonsight Rifle	달빛 라이플	170		4371:3,4375:3,4400:1,1705:2
+3961	Gyrochronatom	태엽장치	170		3575:1,10558:1
+3955	Explosive Sheep	양 폭탄	175		4382:1,4375:1,4377:2,2592:2
+3956	Green Tinted Goggles	녹빛 고글	175		2319:4,1206:2,4368:1
+3957	Ice Deflector	냉기 반사장치	175		4375:1,3829:1
+3962	Iron Grenade	철제 수류탄	175		3575:1,4377:1,4306:1
+3963	Compact Harvest Reaper Kit	소형 허수아비골렘 수확기 키트	175		4387:2,4382:1,4389:2,4234:4
+12585	Solid Blasting Powder	조밀한 화약	175		7912:2
+12586	Solid Dynamite	조밀한 다이너마이트	175		10505:1,4306:1
+12590	Gyromatic Micro-Adjustor	자동회전 초정밀조율기	175		3859:4
+26420	Large Blue Rocket	큰 파란색 폭죽	175		4377:1,4234:1
+26421	Large Green Rocket	큰 녹색 폭죽	175		4377:1,4234:1
+26422	Large Red Rocket	큰 빨간색 폭죽	175		4377:1,4234:1
+3959	Discombobulator Ray	유전자 역결합 광선	180		4375:3,4306:2,1529:1,4371:1
+3960	Portable Bronze Mortar	휴대용 청동 박격포	185		4371:4,4387:1,4377:4,2319:4
+3965	Advanced Target Dummy	고급 표적 허수아비	185		4387:1,4382:1,4389:1,4234:4
+8243	Flash Bomb	섬광탄	185		4611:1,4377:1,4306:1
+3967	Big Iron Bomb	대형 철제 폭탄	190		3575:3,4377:3,4404:1
+21940	Snowmaster 9000	눈뭉치제조기 9000	190		3860:8,4389:4,17202:4,3829:1
+12587	Bright-Eye Goggles	초롱초롱 고글	195		4234:6,3864:2
+12589	Mithril Tube	미스릴관	195		3860:3
+12895	Inlaid Mithril Cylinder Plans	세공된 미스릴 실린더 도면	195		39354:1,10647:1
+3972	Large Seaforium Charge	대형 시포리움 폭약	200		10505:2,4234:2,159:1
+3979	Accurate Scope	정밀한 조준경	200		4371:1,1529:1,3864:1
+12591	Unstable Trigger	유동성 제동장치	200		3860:1,4338:1,10505:1
+15255	Mechanical Repair Kit	기계 수리 장비	200		3860:1,4338:1,10505:1
+23069	EZ-Thro Dynamite II	초보자용 다이너마이트 II	200		10505:1,4338:2
+3966	Craftsman's Monocle	장인의 외눈안경	205		4234:6,3864:2
+12715	Goblin Rocket Fuel Recipe	고블린 로켓 연료	205		39354:1,10647:1
+12760	Goblin Sapper Charge	고블린 공병 폭탄	205		4338:1,10505:3,10560:1
+12900	Mobile Alarm	휴대용 경보기	205		10559:1,10560:1,3860:4
+15628	Pet Bombling	꼬마 폭탄	205		4394:1,7077:1,7191:1,3860:6
+15633	Lil' Smoky	꼬마 폴폴이	205		7075:1,4389:2,7191:1,3860:2,6037:1
+3968	Goblin Land Mine	고블린 지뢰	215		4377:3,3575:2,4389:1
+12599	Mithril Casing	미스릴 형틀	215		3860:3
+12603	Mithril Frag Bomb	미스릴 파편 폭탄	215		10561:1,10560:1,10505:1
+3969	Mechanical Dragonling	소형 기계용	220		4382:1,4387:2,4389:2,3864:1
+3971	Gnomish Cloaking Device	노움 은폐 장치	220		4389:4,1529:2,1705:2,3864:2,7191:1
+12594	Fire Goggles	화염 고글	225		4385:1,3864:2,7068:2,4234:4
+12595	Mithril Blunderbuss	미스릴 나팔총	225		10559:1,10560:1,4400:1,3860:4,7068:2
+12716	Goblin Mortar	고블린 박격포	225		10559:2,3860:4,10505:5,10558:1,7068:1
+12717	Goblin Mining Helmet	고블린 채광용 보호모	225		3860:8,3864:1,7067:4
+12718	Goblin Construction Helmet	고블린 공사용 보호모	225		3860:8,3864:1,7068:4
+12899	Gnomish Shrink Ray	노움 난쟁이 광선	225		10559:1,10560:1,3860:4,1529:2
+26423	Blue Rocket Cluster	파란색 연발탄	225		10505:1,4304:1
+26424	Green Rocket Cluster	녹색 연발탄	225		10505:1,4304:1
+26425	Red Rocket Cluster	빨간색 연발탄	225		10505:1,4304:1
+12597	Deadly Scope	초정밀 조준경	230		10559:1,7909:2,4304:2
+12755	Goblin Bomb Dispenser	고블린 폭탄 자판기	230		10561:2,10505:4,6037:6,10560:1,4407:2
+12897	Gnomish Goggles	노움 고글	230		10500:1,10559:1,10558:2,4234:2
+12902	Gnomish Net-o-Matic Projector	노움 자동그물발사기	230		10559:1,10285:2,4337:4,10505:2,3860:4
+12619	Hi-Explosive Bomb	고폭탄	235		10561:2,10560:1,10505:2
+12754	The Big One	왕폭탄	235		10561:1,9061:1,10507:6,10560:1
+12903	Gnomish Harm Prevention Belt	노움 전투 방어 허리띠	235		7387:1,3860:4,6037:2,10560:1,7909:2
+12607	Catseye Ultra Goggles	고양이눈 고글	240		4304:4,7909:2,10592:1
+12614	Mithril Heavy-bore Rifle	미스릴 중구경 라이플	240		10559:2,10560:1,4400:1,3860:6,3864:2
+12722	Goblin Radio	Goblin Radio	240		10561:1,3860:2,4389:1,10560:1
+12904	Gnomish Ham Radio	Gnomish Ham Radio	240		10561:1,3860:2,4389:1,10560:1
+8895	Goblin Rocket Boots	고블린 로켓 장화	245		10026:1,10559:2,4234:4,9061:2,10560:1
+12615	Spellpower Goggles Xtreme	초강력 화력 고글	245		4304:4,7910:2
+12616	Parachute Cloak	낙하산 망토	245		4339:4,10285:2,10560:1,10505:4
+12905	Gnomish Rocket Boots	노움 로켓 장화	245		10026:1,10559:2,4234:4,10505:8,4389:4
+26442	Firework Launcher	폭죽 발사대	245		9060:1,9061:1,10560:1,10561:1
+12617	Deepdive Helmet	잠수용 보호모	250		3860:8,10561:1,6037:1,818:4,774:4
+12618	Rose Colored Goggles	장밋빛 고글	250		4304:6,7910:2
+12906	Gnomish Battle Chicken	노움 쌈닭	250		10561:1,6037:6,3860:6,9060:2,10558:1,1529:2
+19788	Dense Blasting Powder	강도 높은 화약	250		12365:2
+23070	Dense Dynamite	강도 높은 다이너마이트	250		15992:2,14047:3
+23507	Snake Burst Firework	뱀꼬리 폭죽	250		15992:2,14047:2,8150:1
+12907	Gnomish Mind Control Cap	노움 정신 지배 모자	255		3860:10,6037:4,10558:1,7910:2,4338:4
+12620	Sniper Scope	저격용 조준경	260		10559:1,7910:1,6037:2
+12759	Gnomish Death Ray	노움 즉사 광선	260		10559:2,10560:1,12808:1,7972:4,9060:1
+12908	Goblin Dragon Gun	고블린 용화포	260		10559:2,9061:4,3860:6,6037:6,10560:1
+23129	World Enlarger	세계 확대기	260		10561:1,15994:2,10558:1,10560:1,3864:1
+12622	Green Lens	녹색 렌즈	265		4304:8,1529:3,7909:3,10286:2,8153:2
+12758	Goblin Rocket Helmet	고블린 로켓 보호모	265		10543:1,9061:4,3860:4,10560:1
+12624	Mithril Mechanical Dragonling	소형 미스릴 기계용	270		3860:4,7077:2,6037:4,7910:1
+19567	Salt Shaker	Salt Shaker	270		10561:1,12359:6,10558:3
+23071	Truesilver Transformer	진은 변환기	270		6037:2,7067:2,7069:1
+63750	High-powered Flashlight	고성능 손전등	270		15994:4,6037:6,7078:6
+23080	Powerful Seaforium Charge	강력한 시포리움 폭약	275		15994:2,15992:3,8170:2,159:1
+23096	Gnomish Alarm-o-Bot	노움 자동경보기	275		12359:4,7191:1
+26426	Large Blue Rocket Cluster	큰 파란색 연발탄	275		15992:1,8170:1
+26427	Large Green Rocket Cluster	큰 녹색 연발탄	275		15992:1,8170:1
+26428	Large Red Rocket Cluster	큰 빨간색 연발탄	275		15992:1,8170:1
+28327	Steam Tonk Controller	통통 전차 조종기	275		3860:3,10558:1
+39895	Fused Wiring	신관 배선	275		2840:6,7078:2
+19790	Thorium Grenade	토륨 수류탄	280		15994:1,12359:3,15992:3,14047:3
+19791	Thorium Widget	토륨 부품	280		12359:3,14047:1
+19792	Thorium Rifle	토륨 소총	280		10559:2,10561:2,15994:2,12359:4,10546:1
+23077	Gyrofreeze Ice Reflector	회전냉각식 냉기 반사기	280		15994:6,18631:2,12361:2,7078:4,3829:2,13467:4
+19793	Lifelike Mechanical Toad	감쪽같은 기계개구리	285		12803:1,15994:4,10558:1,8170:1
+23078	Goblin Jumper Cables XL	고블린 점퍼 케이블 XL	285		15994:2,18631:2,7191:2,14227:2,7910:2
+23079	Major Recombobulator	일급 유전자 역결합기	285		16000:2,18631:1,14047:2
+23486	Dimensional Ripper - Everlook	차원 분할기: 눈망루 마을	285		3860:10,18631:1,7077:4,7910:2,10586:1
+23489	Ultrasafe Transporter - Gadgetzan	안전보증 순간이동기: 가젯잔	285		3860:12,18631:2,7075:4,7079:2,7909:4,9060:1
+19794	Spellpower Goggles Xtreme Plus	최신형 주문증폭 고글	290		10502:1,7910:4,12810:2,14047:8
+19795	Thorium Tube	토륨관	295		12359:6
+19796	Dark Iron Rifle	검은무쇠 소총	295		16000:2,11371:6,10546:2,12361:2,12799:2,8170:4
+19814	Masterwork Target Dummy	일급 표적 허수아비	295		10561:1,16000:1,15994:2,6037:1,8170:2,14047:4
+26443	Cluster Launcher	연발탄 발사대	295		10561:1,9061:1
+30303	Elemental Blasting Powder	원소 화약	300		22574:1,22573:2
+30304	Fel Iron Casing	지옥무쇠 형틀	300		23445:3
+30305	Handful of Fel Iron Bolts	지옥무쇠 나사 한 줌	300		23445:1
+19799	Dark Iron Bomb	검은무쇠 폭탄	305		15994:2,11371:1,15992:3,14047:3
+19815	Delicate Arcanite Converter	정교한 아케이나이트 변환기	305		12360:1,14227:1
+30548	Zapthrottle Mote Extractor	기압조절 가스 추출기	305		23782:2,23783:2,21886:4,16006:1
+19819	Voice Amplification Modulator	주문 확성 변조기	310		16006:2,10558:1,15994:1,12799:1
+19825	Master Engineer's Goggles	전문 기계공학자의 고글	310		10500:1,12364:2,12810:4
+23081	Hyper-Radiant Flame Reflector	극고온 화염 반사기	310		11371:4,18631:3,7080:6,7910:4,12800:2
+19830	Arcanite Dragonling	아케이나이트 기계용	320		10576:1,16006:4
+19831	Arcane Bomb	신비의 폭탄	320		16006:1,12359:3,14047:1
+19833	Flawless Arcanite Rifle	정교한 아케이나이트 소총	320		12360:10,16000:2,7078:2,7076:2,12800:2,12810:2
+22704	Field Repair Bot 74A	야전수리로봇 74A	320		12359:16,7191:2
+22793	Biznicks 247x128 Accurascope	비즈닉스 247x128 조준경	320		17011:2,7076:2,16006:4,11371:6,16000:1
+22795	Core Marksman Rifle	명사수의 라이플	320		17010:4,17011:2,12360:6,16006:2,16000:2
+22797	Force Reactive Disk	마력장 원반	320		12360:6,16006:2,7082:8,12803:12,7076:8
+23082	Ultra-Flash Shadow Reflector	초광자 암흑 반사기	320		11371:8,18631:4,12803:6,12808:4,12800:2,12799:2
+24356	Bloodvine Goggles	붉은덩굴 고글	320		7910:2,12804:6,12810:6
+24357	Bloodvine Lens	붉은덩굴 렌즈	320		12655:4,12800:1,12804:6
+26011	Tranquil Mechanical Yeti	온순한 기계설인	320		15407:1,15994:4,7079:2,18631:2,10558:1
+30310	Fel Iron Bomb	지옥무쇠 폭탄	320		23782:1,23783:2,23781:1
+30306	Adamantite Frame	아다만타이트 형틀	325		23446:4,22452:1
+30348	Fel Iron Toolbox	지옥무쇠 연장통	325		23782:1,23445:5,23783:2
+30549	Critter Enlarger	Critter Enlarger	325		23784:1,23783:2,10558:1
+30558	The Bigger One	대왕폭탄	325		23782:3,23781:6,22445:1,23783:2
+30561	Goblin Tonk Controller	Goblin Tonk Controller	325		23782:1,23783:4,10558:1
+30573	Gnomish Tonk Controller	Gnomish Tonk Controller	325		23782:1,23783:4,10558:1
+30312	Fel Iron Musket	지옥무쇠 머스킷총	330		4400:1,23782:3,23783:6
+30551	Healing Potion Injector	치유 물약 주사기	330		23782:1,23783:1,21887:2,22829:20
+44155	Flying Machine	비행기	330		23782:2,23781:20,23783:20,11291:8
+30311	Adamantite Grenade	아다만타이트 수류탄	335		23446:4,23783:2,23781:1
+30337	Crashin' Thrashin' Robot	우당탕 쿠당탕 전투로봇	335		23784:1,23782:2,10558:1,23783:2
+30341	White Smoke Flare	백색 조명탄	335		23781:1,21877:1
+30342	Red Smoke Flare	적색 조명탄	335		23781:1,21877:1,2604:1
+30343	Blue Smoke Flare	청색 조명탄	335		23781:1,21877:1,6260:1
+30344	Green Smoke Flare	녹색 조명탄	335		23781:1,21877:1,2605:1
+30568	Gnomish Flame Turret	노움 화염 포탑	335		23784:1,23783:2,23781:3,23782:1
+32814	Purple Smoke Flare	보라색 조명탄	335		23781:1,21877:1,4342:1
+39971	Icy Blasting Primers	얼음 뇌관	335		21885:1,23781:2,21877:2
+30560	Super Sapper Charge	초강력 공병 폭탄	340		21877:4,23781:4,22457:1
+30329	Adamantite Scope	아다만타이트 조준경	345		23446:8,23112:2
+30552	Mana Potion Injector	마나 물약 주사기	345		23782:1,23783:1,21887:2,22832:20
+39973	Frost Grenade	냉기 수류탄	345		32423:1,23782:1,23783:1
+30307	Hardened Adamantite Tube	강화된 아다만타이트관	350		23573:1
+30308	Khorium Power Core	코륨 동력핵	350		23449:1,21884:1
+30309	Felsteel Stabilizer	지옥강철 안정장치	350		23448:2
+30316	Cogspinner Goggles	톱니바퀴 고글	350		23793:4,23077:2,22445:8
+30317	Power Amplification Goggles	마력 증폭 고글	350		23793:4,21929:2,22445:8
+30547	Elemental Seaforium Charge	원소 시포리움 폭약	350		23781:2,23782:1,23783:1
+36954	Dimensional Ripper - Area 52	차원 분할기: 52번 구역	350		23784:1,21884:2,23826:2,23783:4,23786:1
+36955	Ultrasafe Transporter - Toshley's Station	안전보증 순간이동기: 토쉴리의 연구기지	350		23784:1,22451:2,23787:2,23783:4,23786:1
+30313	Adamantite Rifle	아다만타이트 소총	360		23782:3,23784:2,23783:4
+30318	Ultra-Spectropic Detection Goggles	초분광 감지 고글	360		23793:4,23449:2,23079:2,22448:2
+30563	Goblin Rocket Launcher	고블린 로켓 발사기	360		23785:2,23786:1,23787:2,21884:6,22452:6,16006:2
+30569	Gnomish Poultryizer	노움 꼬꼬댁 변신장치	360		23785:2,23786:2,22445:10,22449:2
+30570	Nigh-Invulnerability Belt	거의 무적 허리띠	360		23793:8,23786:4,21886:10,22456:10,16006:2
+56349	Handful of Cobalt Bolts	코발트 나사 한 줌	360		36916:2
+30556	Rocket Boots Xtreme	극한의 로켓 장화	365		23793:8,23786:2,23785:2,23787:4
+46697	Rocket Boots Xtreme Lite	가벼운 극한의 로켓 장화	365		21840:8,23786:2,23785:2,23787:4
+53281	Volatile Blasting Trigger	휘발성 화약	366		36916:3,37705:1
+30314	Felsteel Boomstick	지옥강철 붐스틱	370		23785:1,23787:4,23783:4
+30325	Hyper-Vision Goggles	고감도 고글	370		23793:4,23449:2,23441:2,22449:2
+30332	Khorium Scope	코륨 조준경	370		23785:1,23449:4,23440:2
+40274	Furious Gizmatic Goggles	맹렬한 기계장치 고글	370		23793:6,23786:1,23785:2,23787:4,23572:1,23436:2
+41311	Justicebringer 2000 Specs	정의의 수호 반사경 2000	370		23793:6,23786:1,23785:2,23787:4,23572:1,23440:2
+41312	Tankatronic Goggles	전자방어 고글	370		23793:6,23786:1,23785:2,23787:4,23572:1,23437:2
+41314	Surestrike Goggles v2.0	일격보증 고글 v2.0	370		23793:6,23786:1,23785:2,23787:4,23572:1,23441:2
+41315	Gadgetstorm Goggles	폭풍기계장치 고글	370		23793:6,23786:1,23785:2,23787:4,23572:1,23436:2
+41316	Living Replicator Specs	생명의 순환 반사경	370		23793:6,23786:1,23785:2,23787:4,23572:1,23439:2
+41317	Deathblow X11 Goggles	죽음의 고글 X11	370		23793:6,23786:1,23785:2,23787:4,23572:1,23436:2
+41318	Wonderheal XT40 Shades	기적의 치유 색안경 XT40	370		23793:6,23786:1,23785:2,23787:4,23572:1,23440:2
+41319	Magnified Moon Specs	증폭된 달빛 반사경	370		23793:6,23786:1,23785:2,23787:4,23572:1,23437:2
+41320	Destruction Holo-gogs	파괴의 홀로그램 고글	370		23793:6,23786:1,23785:2,23787:4,23572:1,23438:2
+41321	Powerheal 4000 Lens	강력한 치유 렌즈 4000	370		23793:6,23786:1,23785:2,23787:4,23572:1,23439:2
+44391	Field Repair Bot 110G	야전수리로봇 110G	370		23446:8,23783:8,23786:1
+30565	Foreman's Enchanted Helmet	현장감독의 마법 보호모	375		24272:4,22457:12,22451:12
+30566	Foreman's Reinforced Helmet	현장감독의 강화 보호모	375		23573:8,22452:12,21884:12
+30574	Gnomish Power Goggles	노움 주문증폭 고글	375		24271:4,21884:8,22451:8,22452:8,21885:8,23437:2
+30575	Gnomish Battle Goggles	노움 전투 고글	375		23793:8,22456:12,22452:12,21884:12,23436:2
+41307	Gyro-balanced Khorium Destroyer	균형 잡힌 회전식 코륨 파괴자	375		23785:1,23449:20,23787:4,21884:12,22451:12,23572:1
+56460	Cobalt Frag Bomb	코발트 파편 폭탄	375		39681:2,39690:1
+54793	Frag Belt	파편 폭탄 허리띠	380		90146:1
+55002	Flexweave Underlay	신축성 내피	380		90146:1
+56459	Hammer Pick	망치 곡괭이	380		36916:5
+56461	Bladed Pickaxe	칼날 곡괭이	380		36916:5
+56464	Overcharged Capacitor	과충전된 축전기	380		36916:4,37701:1
+30315	Ornate Khorium Rifle	화려한 코륨 소총	385		23785:2,23449:12,23783:4,23439:2
+30334	Stabilized Eternium Scope	안정된 이터늄 조준경	385		23785:2,23787:6,23438:2
+44157	Turbo-Charged Flying Machine	터보 충전 비행기	385		23784:4,23786:8,23787:8,34249:1
+56463	Explosive Decoy	폭발 미끼	385		33470:1,39690:3
+46106	Wonderheal XT68 Shades	기적의 치유 색안경 XT68	390		32479:1,21885:4,22457:8,23572:4
+46107	Justicebringer 3000 Specs	정의의 수호 반사경 3000	390		32472:1,21886:8,22457:8,22452:8,23572:4
+46108	Powerheal 9000 Lens	강력한 치유 렌즈 9000	390		32495:1,21886:8,22457:8,23572:4
+46109	Hyper-Magnified Moon Specs	고도로 증폭된 달빛 반사경	390		32480:1,21885:6,21886:12,23572:4
+46110	Primal-Attuned Goggles	원소 조화의 고글	390		32475:1,21886:5,22457:5,21885:5,23572:4
+46111	Annihilator Holo-Gogs	파멸의 홀로그램 고글	390		32494:1,22456:4,21884:4,22457:4,23572:4
+46112	Lightning Etched Specs	번개 깃든 반사경	390		32476:1,23571:2,22451:2,23572:4
+46113	Surestrike Goggles v3.0	일격보증 고글 v3.0	390		32474:1,22451:12,23572:4
+46114	Mayhem Projection Goggles	파괴력 투영 고글	390		32461:1,21884:10,23572:4
+46115	Hard Khorium Goggles	단단한 코륨 고글	390		32473:1,35128:2,23571:1,23572:4
+46116	Quad Deathblow X44 Goggles	사중 죽음의 고글 X44	390		32478:1,22456:12,23572:4
+54736	EMP Generator	EMP 생성기	390		90146:1
+56471	Froststeel Tube	서리강철 관	395		36916:8,37705:1
+54998	Hand-Mounted Pyro Rocket	Hand-Mounted Pyro Rocket	400		90146:1
+54999	Hyperspeed Accelerators	Hyperspeed Accelerators	400		90146:1
+55016	Nitro Boosts	니트로 추진기	400		90146:1
+61471	Diamond-cut Refractor Scope	다이아몬드 렌즈 조준경	400		39683:1,39681:2
+63770	Reticulated Armor Webbing	Reticulated Armor Webbing	400		90146:1
+54353	Mark "S" Boomstick	마크 "S" 붐스틱	405		36913:10,39683:2,39684:1,40533:1
+56468	Box of Bombs	폭탄 담긴 상자	410		36913:5,39690:1
+67839	Mind Amplification Dish	정신 증폭 접시	410		90146:1
+55252	Scrapbot Construction Kit	고철로봇 조립 도구	415		36913:10
+56476	Healing Injector Kit	치유 주사 도구	415		36913:12,39681:2
+67326	Goblin Beam Welder	고블린 광선 용접기	415		36913:6,37702:3,37705:3
+56477	Mana Injector Kit	마나 주사 도구	420		36913:12,37705:2
+30349	Titanium Toolbox	티타늄 연장통	425		36913:8,41163:8,39681:4
+56465	Mechanized Snow Goggles	기계화 눈 고글	425		36913:8,33568:2,35627:1
+56514	Global Thermal Sapper Charge	전방위 열반응 공병 폭탄	425		36913:1,39690:1
+61481	Mechanized Snow Goggles	기계화 눈 고글	425		36913:8,33568:2,35627:1
+61482	Mechanized Snow Goggles	기계화 눈 고글	425		36913:8,33568:2,35627:1
+61483	Mechanized Snow Goggles	기계화 눈 고글	425		36913:8,33568:2,35627:1
+82175	Synapse Springs	노움식 만능 손가락	425		90146:1
+82177	Quickflip Deflection Plates	Quickflip Deflection Plates	425		90146:1
+82180	Tazik Shocker	Tazik Shocker	425		90146:1
+82200	Spinal Healing Injector	척추 치료 주사기	425		90146:1
+82207	Explosive Bolts	폭발성 나사	425		60224:1
+84424	Invisibility Field	투명막	425		90146:1
+84425	Cardboard Assassin	종이 자객	425		90146:1
+84427	Grounded Plasma Shield	접지 플라스마 보호막	425		90146:1
+56469	Gnomish Lightning Generator	노움 번개 생성기	430		41163:2,36913:8,35622:2,35623:2
+56470	Sun Scope	태양 조준경	430		39683:1,36920:1,36921:1
+56472	MOLL-E	휴대용 우체통	430		36913:8,35623:8
+56473	Gnomish X-Ray Specs	노움 X선 안경	430		41163:6,34052:2,39681:2
+56466	Sonic Booster	음속 부스터	435		39683:2,39682:4,39681:2
+56467	Noise Machine	소음기	435		39683:2,39682:2,39681:8
+56478	Heartseeker Scope	심장추적 조준경	435		36913:10,36927:2
+84403	Handful of Obsidium Bolts	흑요암 나사 한 줌	435		54849:2
+56462	Gnomish Army Knife	노움 군용칼	440		36913:10,7005:1,2901:1,5956:1
+56480	Armored Titanium Goggles	무장된 티타늄 고글	450		41163:8,38425:4,36924:2,35624:4,43102:1
+56481	Weakness Spectralizers	약점 분석 고글	450		41163:8,38425:4,36918:2,35623:4,43102:1
+56483	Charged Titanium Specs	충전된 티타늄 반사경	450		41163:8,38425:4,36930:2,36860:4,43102:1
+56484	Visage Liquification Goggles	액화 안면 고글	450		41163:8,38425:4,36918:2,35627:4,43102:1
+56486	Greensight Gogs	초록눈 고글	450		41163:8,38425:4,36933:2,35625:4,43102:1
+56487	Electroflux Sight Enhancers	전기력선 시야 확장기	450		41163:8,38425:4,36921:2,35623:4,43102:1
+56574	Truesight Ice Blinders	얼음 덮인 시야 조절기	450		41163:8,38425:4,36927:2,35622:4,43102:1
+62271	Unbreakable Healing Amplifiers	불굴의 치유 증폭기	450		41163:8,38425:4,36933:2,35624:4,43102:1
+67920	Wormhole Generator: Northrend	웜홀 생성기: 노스렌드	450		41163:8,35627:2,35622:2,36860:2,35623:2
+95703	Electrostatic Condenser	정전기 축전기	450		54849:4,60224:6,52327:4
+56479	Armor Plated Combat Shotgun	강철도금 전투 산탄총	455		41163:10,36913:20,35623:15,35622:15,43102:1,40533:1
+60874	Nesingwary 4000	네싱워리 4000	455		41163:10,43102:1,36860:12,35627:12,41146:3,40533:1
+84406	Authentic Jr. Engineer Goggles	검증된 기계공학 영재 고글	455		54849:8,52181:2,52976:2
+94748	Electrified Ether	전도성 에테르	455		52328:2
+84409	Volatile Seaforium Blastpack	휘발성 시포리움 폭파꾸러미	460		60224:1,67749:2
+84408	R19 Threatfinder	R19 위협추적기	470		54849:6,60224:6,52179:2
+84410	Safety Catch Removal Kit	잠금장치 제거 도구	470		54849:10,60224:10
+60866	Mechano-Hog	호토바이	480		37663:12,39681:40,44128:2,44499:1,44501:8,44500:1
+60867	Mekgineer's Chopper	기계박사의 붕붕이	480		37663:12,39681:40,44128:2,44499:1,44501:8,44500:1
+68067	Jeeves	지브스	480		18232:2,34113:10,40769:20,37663:8,36922:2,39681:30
+84411	High-Powered Bolt Gun	고성능 나사 총	480		54849:10,60224:8,67749:4
+84415	Lure Master Tackle Box	미끼 낚시의 대가 낚시상자	490		52186:20,60224:4
+84429	Goblin Barbecue	고블린식 통구이	490		52186:2,62778:2,62654:2
+84412	Personal World Destroyer	개인용 세계 파괴자	495		54849:10,60224:8,67749:8
+84413	De-Weaponized Mechanical Companion	무기라도 됐으면 좋을 기계 친구	495		54849:12,60224:4,67749:8,52182:2
+84416	Elementium Toolbox	엘레멘티움 연장통	495		52186:15,52327:12
+84421	Loot-a-Rang	원거리 획득기	495		53039:5,67749:5
+84430	Heat-Treated Spinning Lure	열처리 회전 미끼	500		60224:1,52186:4,52325:1
+84418	Elementium Dragonling	엘레멘티움 기계용	505		60224:2,67749:8,52186:16,53010:20
+95705	Gnomish Gravity Well	노움 중력 우물	505		67749:6,53039:3
+95707	Big Daddy	왕아빠	505		67749:1,52186:6
+84420	Finely-Tuned Throat Needler	정교하게 조정된 숨통 쐐기석궁	510		54849:4,67749:2,53039:5
+84417	Volatile Thunderstick	휘발성 천둥막대	515		67749:2,53039:5,52325:6
+127124	Locksmith's Powderkeg	자물쇠 상인의 폭파꾸러미	520		4470:1,77468:1
+81714	Reinforced Bio-Optic Killshades	강화된 생체광학 처치용 가리개	525		60224:6,67749:6,53039:3,52190:2,58480:1,52078:1
+81715	Specialized Bio-Optic Killshades	특화된 생체광학 처치용 가리개	525		60224:6,67749:6,53039:3,52191:2,58480:1,52078:1
+81716	Deadly Bio-Optic Killshades	치명적인 생체광학 처치용 가리개	525		60224:6,67749:6,53039:3,52192:2,58480:1,52078:1
+81720	Energized Bio-Optic Killshades	활력의 생체광학 처치용 가리개	525		60224:6,67749:6,53039:3,52191:2,58480:1,52078:1
+81722	Agile Bio-Optic Killshades	기민함의 생체광학 처치용 가리개	525		60224:6,67749:6,53039:3,52192:2,58480:1,52078:1
+81724	Camouflage Bio-Optic Killshades	위장의 생체광학 처치용 가리개	525		60224:6,67749:6,53039:3,52191:2,58480:1,52078:1
+81725	Lightweight Bio-Optic Killshades	가벼운 생체광학 처치용 가리개	525		60224:6,67749:6,53039:3,52191:2,58480:1,52078:1
+84428	Gnomish X-Ray Scope	노움 X선 조준경	525		53039:2,52192:2
+84431	Overpowered Chicken Splitter	지나치게 강력한 닭 분쇄기	525		53039:12,58480:2,60224:6,67749:8,52078:1
+84432	Kickback 5000	반동 5000	525		53039:9,58480:3,39684:1,40533:1,52078:1
+100587	Flintlocke's Woodchucker	플린트로크의 땅굴쥐	525		53039:1,67749:4,60224:5,52192:2
+100687	Extreme-Impact Hole Puncher	굉장한 위력의 타공기	525		53039:5,58480:8,39684:1,40533:1,52078:5
+127113	Ghost Iron Bolts	유령무쇠 나사 한 줌	525		72096:3
+127114	High-Explosive Gunpowder	고성능 폭약	525		72096:1
+128260	Celestial Firework	천공의 폭죽	525		77468:1
+128261	Grand Celebration Firework	대축제 폭죽	525		77468:1
+128262	Serpent's Heart Firework	용의 심장 폭죽	525		77468:1
+131256	Autumn Flower Firework	가을 꽃 폭죽	525		77468:1
+131258	Jade Blossom Firework	비취 꽃 폭죽	525		77468:1
+131353	Pandaria Fireworks	판다리아 폭죽	525		77468:3
+131211	Flashing Tinker's Gear	번쩍이는 땜장이의 톱니바퀴	535		72096:2
+131212	Fractured Tinker's Gear	부서진 땜장이의 톱니바퀴	535		72096:2
+131213	Precise Tinker's Gear	정교한 땜장이의 톱니바퀴	535		72096:2
+131214	Quick Tinker's Gear	쾌속의 땜장이의 톱니바퀴	535		72096:2
+131215	Rigid Tinker's Gear	강도 높은 땜장이의 톱니바퀴	535		72096:2
+131216	Smooth Tinker's Gear	매끄러운 땜장이의 톱니바퀴	535		72096:2
+131217	Sparkling Tinker's Gear	반짝거리는 땜장이의 톱니바퀴	535		72096:2
+131218	Subtle Tinker's Gear	미묘한 땜장이의 톱니바퀴	535		72096:2
+108789	Phase Fingers	Phase Fingers	550		90146:1
+109077	Incendiary Fireworks Launcher	Incendiary Fireworks Launcher	550		90146:1
+109099	Watergliding Jets	물결가름 추진기	550		90146:1
+126392	Goblin Glider	고블린 글라이더	550		90146:1
+126731	Synapse Springs	노움식 만능 손가락	550		90146:1
+127127	G91 Landshark	G91 땅상어	550		77467:2,77468:2
+127128	Goblin Dragon Gun, Mark II	고블린 용화포 - 마크 II	565		77467:3,77468:8
+127136	Big Game Hunter	나 이런 사냥총이야	565		77467:12,39684:1,40533:1,77531:1
+127116	Mirror Scope	거울 조준경	575		77467:4,76133:2
+127131	Thermal Anvil	열기 모루	575		77468:8,77467:6
+127134	Ghost Iron Dragonling	유령무쇠 기계용	575		72988:12,77467:8,77468:4
+131563	Tinker's Kit	땜장이의 도구	575		77467:2,72988:2,77468:2
+127115	Lord Blastington's Scope of Doom	블라스팅턴 경의 파멸 조준경	600		77467:18,76131:2,76061:1
+127130	Mist-Piercing Goggles	안개투시 고글	600		77467:8,76061:2
+127132	Wormhole Generator: Pandaria	웜홀 생성기: 판다리아	600		72095:12,76061:2
+127135	Mechanical Pandaren Dragonling	판다렌 기계용	600		72096:4,72095:6,76061:2
+139197	Advanced Refrigeration Unit	고급형 냉장기	600		
+127117	Lightweight Retinal Armor	가벼운 망막의 갑옷	605		72104:6,76138:1,77467:6
+127118	Agile Retinal Armor	기민한 망막의 갑옷	605		72104:6,76132:1,77467:6
+127119	Camouflage Retinal Armor	위장된 망막의 갑옷	605		72104:6,76138:1,77467:6
+127120	Deadly Retinal Armor	치명적인 망막의 갑옷	605		72104:6,76139:1,77467:6
+127121	Energized Retinal Armor	활력의 망막의 갑옷	605		72104:6,76138:1,77467:6
+127122	Specialized Retinal Armor	특화된 망막의 갑옷	605		72104:6,76142:1,77467:6
+127123	Reinforced Retinal Armor	강화된 망막의 갑옷	605		72104:6,77467:12
+127129	Blingtron 4000	블링트론 4000	605		72104:4,72095:4,72096:4,76140:4,76139:4,76061:4
+127137	Long-Range Trillium Sniper	장거리 트릴리움 저격총	605		72095:12,39684:1,76061:1,77529:1
+127138	Depleted-Kyparium Rocket	열화 키파리움 로켓	605		72104:12,72093:200,83092:3,77468:12,76061:12,77467:20
+127139	Geosynchronous World Spinner	정지궤도 행성돌이 로켓	605		72104:12,72095:12,76061:12,77467:20,83092:3
+139176	Jard's Peculiar Energy Source	자르드의 기묘한 에너지원	605		
+139192	Sky Golem	하늘 골렘	605		
+139196	Pierre	피에르	605		
+143714	Rascal-Bot	악동로봇	605		
+]==]},
+{id=333,name="Enchanting",ko="마법부여",icon="INTERFACE\\ICONS\\TRADE_ENGRAVING",tiers={{id=7411,step=1,cap=75,level=0},{id=7412,step=2,cap=150,level=0},{id=7413,step=3,cap=225,level=0},{id=13920,step=4,cap=300,level=0},{id=28029,step=5,cap=375,level=0},{id=51313,step=6,cap=450,level=0},{id=74258,step=7,cap=525,level=0},{id=110400,step=8,cap=600,level=0}},recipes=[==[
+7421	Runed Copper Rod	룬새김 구리마법막대	5		6217:1,10940:1,10938:1
+28022	Large Prismatic Shard	무지갯빛 큰 결정	5		22448:3
+13262	Disenchant	마력 추출	20		
+25124	Minor Wizard Oil	최하급 마술사 오일	55		10940:2,3371:1
+7418	Enchant Bracer - Minor Health	Enchant Bracer - Minor Health	70		10940:1
+7420	Enchant Chest - Minor Health	Enchant Chest - Minor Health	70		10940:1
+14293	Lesser Magic Wand	하급 마술봉	75		4470:1,10938:1
+7428	Enchant Bracer - Minor Dodge	Enchant Bracer - Minor Dodge	80		10938:1,10940:1
+7443	Enchant Chest - Minor Mana	Enchant Chest - Minor Mana	80		10938:1
+7426	Enchant Chest - Minor Absorption	Enchant Chest - Minor Absorption	90		10940:2,10938:1
+7457	Enchant Bracer - Minor Stamina	Enchant Bracer - Minor Stamina	100		10940:3
+7748	Enchant Chest - Lesser Health	Enchant Chest - Lesser Health	105		10940:2,10938:2
+7766	Enchant Bracer - Minor Spirit	Enchant Bracer - Minor Spirit	105		10938:2
+7771	Enchant Cloak - Minor Protection	Enchant Cloak - Minor Protection	110		10940:3,10939:1
+14807	Greater Magic Wand	상급 마술봉	110		4470:1,10939:1
+7776	Enchant Chest - Lesser Mana	Enchant Chest - Lesser Mana	115		10939:1,10938:1
+7779	Enchant Bracer - Minor Agility	Enchant Bracer - Minor Agility	115		10940:2,10939:1
+7782	Enchant Bracer - Minor Strength	Enchant Bracer - Minor Strength	115		10940:5
+7786	Enchant Weapon - Minor Beastslayer	Enchant Weapon - Minor Beastslayer	120		10940:4,10939:2
+7788	Enchant Weapon - Minor Striking	Enchant Weapon - Minor Striking	120		10940:2,10939:1,10978:1
+7745	Enchant 2H Weapon - Minor Impact	Enchant 2H Weapon - Minor Impact	130		10940:4,10978:1
+7793	Enchant 2H Weapon - Lesser Intellect	Enchant 2H Weapon - Lesser Intellect	130		10939:3
+13378	Enchant Shield - Minor Stamina	Enchant Shield - Minor Stamina	130		10998:1,10940:2
+13380	Enchant 2H Weapon - Lesser Spirit	Enchant 2H Weapon - Lesser Spirit	135		10998:1,10940:6
+13419	Enchant Cloak - Minor Agility	Enchant Cloak - Minor Agility	135		10998:1
+13421	Enchant Cloak - Lesser Protection	Enchant Cloak - Lesser Protection	140		10940:6,10978:1
+13464	Enchant Shield - Lesser Protection	Enchant Shield - Lesser Protection	140		10998:1,10940:1,10978:1
+7857	Enchant Chest - Health	Enchant Chest - Health	145		10940:4,10998:1
+7859	Enchant Bracer - Lesser Spirit	Enchant Bracer - Lesser Spirit	145		10998:2
+7863	Enchant Boots - Minor Stamina	Enchant Boots - Minor Stamina	150		10940:8
+7867	Enchant Boots - Minor Agility	Enchant Boots - Minor Agility	150		10940:6,10998:2
+13485	Enchant Shield - Lesser Spirit	Enchant Shield - Lesser Spirit	155		10998:2,10940:4
+13501	Enchant Bracer - Lesser Stamina	Enchant Bracer - Lesser Stamina	155		11083:2
+25125	Minor Mana Oil	최하급 마나 오일	160		11083:3,3371:1
+13503	Enchant Weapon - Lesser Striking	Enchant Weapon - Lesser Striking	165		11083:2,11084:1
+13536	Enchant Bracer - Lesser Strength	Enchant Bracer - Lesser Strength	165		11083:2
+13538	Enchant Chest - Lesser Absorption	Enchant Chest - Lesser Absorption	165		10940:2,11082:1,11084:1
+13529	Enchant 2H Weapon - Lesser Impact	Enchant 2H Weapon - Lesser Impact	170		11083:3,11084:1
+13607	Enchant Chest - Mana	Enchant Chest - Mana	170		11082:1,10998:2
+13612	Enchant Gloves - Mining	Enchant Gloves - Mining	170		11083:1,2772:3
+13617	Enchant Gloves - Herbalism	Enchant Gloves - Herbalism	170		11083:1,3356:3
+13620	Enchant Gloves - Fishing	Enchant Gloves - Fishing	170		11083:1,6370:3
+13622	Enchant Bracer - Lesser Intellect	Enchant Bracer - Lesser Intellect	175		11082:2
+13626	Enchant Chest - Minor Stats	Enchant Chest - Minor Stats	175		11082:1,11083:1,11084:1
+13631	Enchant Shield - Lesser Stamina	Enchant Shield - Lesser Stamina	175		11134:1,11083:1
+13635	Enchant Cloak - Defense	Enchant Cloak - Defense	175		11138:1,11083:3
+14809	Lesser Mystic Wand	신비한 하급 마술봉	175		11291:1,11134:1,11083:1
+13637	Enchant Boots - Lesser Agility	Enchant Boots - Lesser Agility	180		11083:1,11134:1
+13640	Enchant Chest - Greater Health	Enchant Chest - Greater Health	180		11083:3
+13642	Enchant Bracer - Spirit	Enchant Bracer - Spirit	185		11134:1
+13644	Enchant Boots - Lesser Stamina	Enchant Boots - Lesser Stamina	190		11083:4
+13646	Enchant Bracer - Lesser Dodge	Enchant Bracer - Lesser Dodge	190		11134:1,11083:2
+13648	Enchant Bracer - Stamina	Enchant Bracer - Stamina	190		11083:6
+13653	Enchant Weapon - Lesser Beastslayer	Enchant Weapon - Lesser Beastslayer	195		11134:1,5637:2,11138:1
+13655	Enchant Weapon - Lesser Elemental Slayer	Enchant Weapon - Lesser Elemental Slayer	195		11134:1,7067:1,11138:1
+14810	Greater Mystic Wand	신비한 상급 마술봉	195		11291:1,11135:1,11137:1
+13659	Enchant Shield - Spirit	Enchant Shield - Spirit	200		11135:1,11137:1
+13661	Enchant Bracer - Strength	Enchant Bracer - Strength	200		11137:1
+13663	Enchant Chest - Greater Mana	Enchant Chest - Greater Mana	205		11135:1
+13687	Enchant Boots - Lesser Spirit	Enchant Boots - Lesser Spirit	210		11135:1,11134:2
+21931	Enchant Weapon - Winter's Might	Enchant Weapon - Winter's Might	210		11135:3,11137:3,11139:1,3819:2
+25126	Lesser Wizard Oil	하급 마술사 오일	210		11137:3,3371:1
+13689	Enchant Shield - Lesser Parry	Enchant Shield - Lesser Parry	215		11135:2,11137:2,11139:1
+13693	Enchant Weapon - Striking	Enchant Weapon - Striking	215		11135:2,11139:1
+13695	Enchant 2H Weapon - Impact	Enchant 2H Weapon - Impact	220		11137:4,11139:1
+13698	Enchant Gloves - Skinning	Enchant Gloves - Skinning	220		11137:1,7392:3
+13700	Enchant Chest - Lesser Stats	Enchant Chest - Lesser Stats	220		11135:2,11137:2,11139:1
+13746	Enchant Cloak - Greater Defense	Enchant Cloak - Greater Defense	225		11137:3
+13815	Enchant Gloves - Agility	Enchant Gloves - Agility	230		11174:1,11137:1
+13817	Enchant Shield - Stamina	Enchant Shield - Stamina	230		11137:5
+13822	Enchant Bracer - Intellect	Enchant Bracer - Intellect	230		11174:2
+13836	Enchant Boots - Stamina	Enchant Boots - Stamina	235		11137:5
+13841	Enchant Gloves - Advanced Mining	Enchant Gloves - Advanced Mining	235		11137:3,6037:3
+13846	Enchant Bracer - Greater Spirit	Enchant Bracer - Greater Spirit	240		11174:3,11137:1
+13858	Enchant Chest - Superior Health	Enchant Chest - Superior Health	240		11137:6
+13868	Enchant Gloves - Advanced Herbalism	Enchant Gloves - Advanced Herbalism	245		11137:3,8838:3
+13882	Enchant Cloak - Lesser Agility	Enchant Cloak - Lesser Agility	245		11174:2
+13887	Enchant Gloves - Strength	Enchant Gloves - Strength	245		11174:2,11137:3
+13890	Enchant Boots - Minor Speed	Enchant Boots - Minor Speed	245		11177:1,7909:1,11174:1
+63746	Enchant Boots - Lesser Accuracy	Enchant Boots - Lesser Accuracy	245		11137:4,11174:1
+13905	Enchant Shield - Greater Spirit	Enchant Shield - Greater Spirit	250		11175:1,11176:2
+13915	Enchant Weapon - Demonslaying	Enchant Weapon - Demonslaying	250		11177:1,11176:2,9224:1
+13917	Enchant Chest - Superior Mana	Enchant Chest - Superior Mana	250		11175:1,11174:2
+17180	Enchanted Thorium Bar	마력 깃든 토륨 주괴	250		12359:1,11176:3
+17181	Enchanted Leather	마력 깃든 가죽	250		8170:1,16202:1
+13931	Enchant Bracer - Dodge	Enchant Bracer - Dodge	255		11175:1,11176:2
+13935	Enchant Boots - Agility	Enchant Boots - Agility	255		11175:2
+13937	Enchant 2H Weapon - Greater Impact	Enchant 2H Weapon - Greater Impact	260		11178:2,11176:2
+13939	Enchant Bracer - Greater Strength	Enchant Bracer - Greater Strength	260		11176:2,11175:1
+25127	Lesser Mana Oil	하급 마나 오일	260		11176:3,8831:2,3371:1
+13941	Enchant Chest - Stats	Enchant Chest - Stats	265		11178:1,11176:3,11175:2
+13943	Enchant Weapon - Greater Striking	Enchant Weapon - Greater Striking	265		11178:2,11175:2
+13945	Enchant Bracer - Greater Stamina	Enchant Bracer - Greater Stamina	265		11176:5
+13947	Enchant Gloves - Riding Skill	Enchant Gloves - Riding Skill	270		11178:2,11176:3
+13948	Enchant Gloves - Minor Haste	Enchant Gloves - Minor Haste	270		11178:2,8153:2
+20008	Enchant Bracer - Greater Intellect	Enchant Bracer - Greater Intellect	275		16202:3
+20020	Enchant Boots - Greater Stamina	Enchant Boots - Greater Stamina	280		11176:5
+13898	Enchant Weapon - Fiery Weapon	Enchant Weapon - Fiery Weapon	285		11177:4,7078:1
+15596	Smoking Heart of the Mountain	연기나는 산의 정수	285		7078:3,14343:3
+20017	Enchant Shield - Greater Stamina	Enchant Shield - Greater Stamina	285		11176:5
+25128	Wizard Oil	마술사 오일	285		16204:3,4625:2,3371:1
+20009	Enchant Bracer - Superior Spirit	Enchant Bracer - Superior Spirit	290		16202:3,11176:4
+20012	Enchant Gloves - Greater Agility	Enchant Gloves - Greater Agility	290		16202:2,16204:3
+20024	Enchant Boots - Spirit	Enchant Boots - Spirit	295		16203:2
+20026	Enchant Chest - Major Health	Enchant Chest - Major Health	295		14343:2
+42613	Nexus Transformation	Nexus Transformation	295		20725:1
+20015	Enchant Cloak - Superior Defense	Enchant Cloak - Superior Defense	300		16204:8
+20016	Enchant Shield - Vitality	Enchant Shield - Vitality	300		16203:1,16204:4
+20029	Enchant Weapon - Icy Chill	Enchant Weapon - Icy Chill	300		14343:4,7080:1,7082:1,13467:1
+20028	Enchant Chest - Major Mana	Enchant Chest - Major Mana	305		16204:8
+23799	Enchant Weapon - Strength	Enchant Weapon - Strength	305		14344:4,7076:4
+23800	Enchant Weapon - Agility	Enchant Weapon - Agility	305		14344:4,7082:4
+23801	Enchant Bracer - Mana Regeneration	Enchant Bracer - Mana Regeneration	305		16204:4,16202:4,7080:2
+27837	Enchant 2H Weapon - Agility	Enchant 2H Weapon - Agility	305		14344:8,7082:4
+20010	Enchant Bracer - Superior Strength	Enchant Bracer - Superior Strength	310		16204:6,16203:2
+20011	Enchant Bracer - Superior Stamina	Enchant Bracer - Superior Stamina	310		16204:10
+20013	Enchant Gloves - Greater Strength	Enchant Gloves - Greater Strength	310		16202:4,16204:4
+20023	Enchant Boots - Greater Agility	Enchant Boots - Greater Agility	310		16202:2,8153:2
+20025	Enchant Chest - Greater Stats	Enchant Chest - Greater Stats	310		14344:2,16204:6
+20030	Enchant 2H Weapon - Superior Impact	Enchant 2H Weapon - Superior Impact	310		14344:4,16204:10
+20031	Enchant Weapon - Superior Striking	Enchant Weapon - Superior Striking	310		14344:2,16203:4
+20032	Enchant Weapon - Lifestealing	Enchant Weapon - Lifestealing	310		14344:4,12808:4,12803:4
+20033	Enchant Weapon - Unholy Weapon	Enchant Weapon - Unholy Weapon	310		14344:4,12808:4
+20034	Enchant Weapon - Crusader	Enchant Weapon - Crusader	310		14344:4,12811:2
+20035	Enchant 2H Weapon - Major Spirit	Enchant 2H Weapon - Major Spirit	310		16203:4,14344:2
+20036	Enchant 2H Weapon - Major Intellect	Enchant 2H Weapon - Major Intellect	310		16203:4,14344:2
+22749	Enchant Weapon - Spellpower	Enchant Weapon - Spellpower	310		14344:4,16203:6,13926:2
+22750	Enchant Weapon - Healing Power	Enchant Weapon - Healing Power	310		14344:4,16203:4,7080:4
+23802	Enchant Bracer - Healing Power	Enchant Bracer - Healing Power	310		14344:2,16204:4,16202:4
+23803	Enchant Weapon - Mighty Spirit	Enchant Weapon - Mighty Spirit	310		14344:6,16203:4,16204:12
+23804	Enchant Weapon - Mighty Intellect	Enchant Weapon - Mighty Intellect	310		14344:6,16203:5,16204:20
+25072	Enchant Gloves - Threat	Enchant Gloves - Threat	310		22448:4,22446:2,21886:8
+25073	Enchant Gloves - Shadow Power	Enchant Gloves - Shadow Power	310		22448:3,14344:10,12808:6
+25074	Enchant Gloves - Frost Power	Enchant Gloves - Frost Power	310		22448:3,14344:10,7080:4
+25078	Enchant Gloves - Fire Power	Enchant Gloves - Fire Power	310		22448:2,14344:10,7078:4
+25079	Enchant Gloves - Healing Power	Enchant Gloves - Healing Power	310		22448:3,14344:8,12811:1
+25080	Enchant Gloves - Superior Agility	Enchant Gloves - Superior Agility	310		22448:3,22446:3,22451:2
+25083	Enchant Cloak - Stealth	Enchant Cloak - Stealth	310		22448:3,22446:3,22794:2
+25084	Enchant Cloak - Subtlety	Enchant Cloak - Subtlety	310		22448:4,22446:2,22456:8
+25086	Enchant Cloak - Dodge	Enchant Cloak - Dodge	310		22448:3,22446:3,22452:8
+25129	Brilliant Wizard Oil	반짝이는 마술사 오일	310		14344:2,4625:3,3371:1
+25130	Brilliant Mana Oil	반짝이는 마나 오일	310		14344:2,8831:3,3371:1
+28016	Superior Mana Oil	최상급 마나 오일	310		22445:3,22791:1,3371:1
+33991	Enchant Chest - Restore Mana Prime	Enchant Chest - Restore Mana Prime	310		22447:2,22445:2
+34002	Enchant Bracer - Lesser Assault	Enchant Bracer - Lesser Assault	310		22445:6
+27899	Enchant Bracer - Brawn	Enchant Bracer - Brawn	315		22445:6
+27948	Enchant Boots - Vitality	Enchant Boots - Vitality	315		22445:6,13446:4,13444:4
+33993	Enchant Gloves - Blasting	Enchant Gloves - Blasting	315		22447:1,22445:4
+34001	Enchant Bracer - Major Intellect	Enchant Bracer - Major Intellect	315		22447:3
+42615	Small Prismatic Shard	무지갯빛 작은 결정	315		22449:1
+27944	Enchant Shield - Lesser Dodge	Enchant Shield - Lesser Dodge	320		22445:6,22452:10
+27961	Enchant Cloak - Major Armor	Enchant Cloak - Major Armor	320		22445:8
+33996	Enchant Gloves - Assault	Enchant Gloves - Assault	320		22445:8
+34004	Enchant Cloak - Greater Agility	Enchant Cloak - Greater Agility	320		22446:1,22445:4,22451:1
+27905	Enchant Bracer - Stats	Enchant Bracer - Stats	325		22445:6,22447:6
+27957	Enchant Chest - Exceptional Health	Enchant Chest - Exceptional Health	325		22445:8,13446:4,14344:2
+28027	Prismatic Sphere	무지갯빛 구슬	325		22449:4
+27906	Enchant Bracer - Greater Dodge	Enchant Bracer - Greater Dodge	330		22448:2,22445:10
+27950	Enchant Boots - Fortitude	Enchant Boots - Fortitude	330		22445:12
+33990	Enchant Chest - Major Spirit	Enchant Chest - Major Spirit	330		22446:2
+27911	Enchant Bracer - Superior Healing	Enchant Bracer - Superior Healing	335		22446:4,21886:4
+27945	Enchant Shield - Intellect	Enchant Shield - Intellect	335		22446:4
+28021	Arcane Dust	신비한 수정 가루	335		12363:1
+34003	Enchant Cloak - PvP Power	Enchant Cloak - PvP Power	335		22446:2,22445:6,22457:2
+34009	Enchant Shield - Major Stamina	Enchant Shield - Major Stamina	335		22445:15
+28019	Superior Wizard Oil	최상급 마술사 오일	340		22445:3,22792:1,3371:1
+44383	Enchant Shield - Resilience	Enchant Shield - Resilience	340		22449:1,22447:4
+27913	Enchant Bracer - Restore Mana Prime	Enchant Bracer - Restore Mana Prime	345		22446:8
+27946	Enchant Shield - Parry	Enchant Shield - Parry	350		22445:12,22446:4,22452:10
+27951	Enchant Boots - Dexterity	Enchant Boots - Dexterity	350		22446:8,22445:8
+27967	Enchant Weapon - Major Striking	Enchant Weapon - Major Striking	350		22449:2,22446:6,22445:6
+27968	Enchant Weapon - Major Intellect	Enchant Weapon - Major Intellect	350		22449:2,22446:10
+33995	Enchant Gloves - Major Strength	Enchant Gloves - Major Strength	350		22445:12,22446:1
+46578	Enchant Weapon - Deathfrost	Enchant Weapon - Deathfrost	350		22456:2,21885:2
+27960	Enchant Chest - Exceptional Stats	Enchant Chest - Exceptional Stats	355		22449:4,22445:4,22446:4
+33992	Enchant Chest - Major Resilience	Enchant Chest - Major Resilience	355		22446:4,22445:10
+42620	Enchant Weapon - Greater Agility	Enchant Weapon - Greater Agility	360		22445:8,22446:4,22449:6,22451:2
+45765	Void Shatter	공허의 조각	360		22450:1
+27914	Enchant Bracer - Fortitude	Enchant Bracer - Fortitude	370		22449:1,22446:10,22445:20
+27917	Enchant Bracer - Spellpower	Enchant Bracer - Spellpower	370		22449:6,21884:6,21885:6
+27920	Enchant Ring - Striking	Enchant Ring - Striking	370		22449:2,22445:6
+27924	Enchant Ring - Minor Intellect	Enchant Ring - Minor Intellect	370		22446:1
+27971	Enchant 2H Weapon - Savagery	Enchant 2H Weapon - Savagery	370		22449:4,22445:40
+27972	Enchant Weapon - Potency	Enchant Weapon - Potency	370		22449:4,22446:5,22445:20
+27975	Enchant Weapon - Major Spellpower	Enchant Weapon - Major Spellpower	370		22449:8,22446:8
+27977	Enchant 2H Weapon - Major Agility	Enchant 2H Weapon - Major Agility	370		22449:8,22446:6,22445:20
+28003	Enchant Weapon - Spellsurge	Enchant Weapon - Spellsurge	370		22449:12,22446:10,22445:20
+28004	Enchant Weapon - Battlemaster	Enchant Weapon - Battlemaster	370		22450:8,22449:8,21885:2
+28028	Void Sphere	공허의 구슬	370		22450:2
+33994	Enchant Gloves - Precise Strikes	Enchant Gloves - Precise Strikes	370		22446:8,22445:2,22449:2
+33997	Enchant Gloves - Major Spellpower	Enchant Gloves - Major Spellpower	370		22446:6,22449:6,22457:6
+33999	Enchant Gloves - Major Healing	Enchant Gloves - Major Healing	370		22446:6,22449:6,21886:6
+34007	Enchant Boots - Cat's Swiftness	Enchant Boots - Cat's Swiftness	370		22449:8,22451:8
+34008	Enchant Boots - Boar's Speed	Enchant Boots - Boar's Speed	370		22449:8,22452:8
+34010	Enchant Weapon - Major Healing	Enchant Weapon - Major Healing	370		22449:8,21885:8,21886:8
+46594	Enchant Chest - Dodge	Enchant Chest - Dodge	370		22446:4,22445:8,23427:4
+27958	Enchant Chest - Exceptional Mana	Enchant Chest - Exceptional Mana	375		34054:3
+44592	Enchant Gloves - Exceptional Spellpower	Enchant Gloves - Exceptional Spellpower	375		34054:2,34056:1
+60609	Enchant Cloak - Speed	Enchant Cloak - Speed	375		34054:3
+60616	Enchant Bracer - Assault	Enchant Bracer - Assault	375		34054:4
+27927	Enchant Ring - Stats	Enchant Ring - Stats	380		22450:2,22449:2
+27954	Enchant Boots - Surefooted	Enchant Boots - Surefooted	380		22450:2,22449:4
+27982	Enchant Weapon - Soulfrost	Enchant Weapon - Soulfrost	380		22450:12,22449:10,22446:8,21885:6,22456:6
+27984	Enchant Weapon - Mongoose	Enchant Weapon - Mongoose	380		22450:6,22449:10,22446:8,22445:40
+42974	Enchant Weapon - Executioner	Enchant Weapon - Executioner	380		22450:6,22449:10,22446:6,22445:30,22824:3
+44623	Enchant Chest - Super Stats	Enchant Chest - Super Stats	380		34056:3
+47051	Enchant Cloak - Greater Dodge	Enchant Cloak - Greater Dodge	380		22446:8,22452:8
+44555	Enchant Bracer - Exceptional Intellect	Enchant Bracer - Exceptional Intellect	385		34054:10
+60606	Enchant Boots - Assault	Enchant Boots - Assault	385		34054:4,34056:4
+71692	Enchant Gloves - Angler	Enchant Gloves - Angler	385		34054:1,44958:3
+27981	Enchant Weapon - Sunfire	Enchant Weapon - Sunfire	390		22450:12,22449:10,22446:8,21884:6,23571:1
+44506	Enchant Gloves - Gatherer	Enchant Gloves - Gatherer	390		34055:1
+60621	Enchant Weapon - Greater Potency	Enchant Weapon - Greater Potency	390		34054:2,34056:4
+44582	Enchant Cloak - Minor Power	Enchant Cloak - Minor Power	395		34054:15
+60623	Enchant Boots - Icewalker	Enchant Boots - Icewalker	395		34054:8,37705:1
+62959	Enchant Staff - Spellpower	Enchant Staff - Spellpower	395		34054:12,34055:1
+44528	Enchant Boots - Greater Fortitude	Enchant Boots - Greater Fortitude	400		34056:3,34054:3
+44630	Enchant 2H Weapon - Greater Savagery	Enchant 2H Weapon - Greater Savagery	400		34054:6,34055:2
+44636	Enchant Ring - Lesser Intellect	Enchant Ring - Lesser Intellect	400		34054:2
+44645	Enchant Ring - Assault	Enchant Ring - Assault	400		34054:2
+59636	Enchant Ring - Lesser Stamina	Enchant Ring - Lesser Stamina	400		34054:2
+69412	Abyssal Shatter	심연의 파괴	400		34057:1
+44492	Enchant Chest - Mighty Health	Enchant Chest - Mighty Health	405		34055:3
+44500	Enchant Cloak - Superior Agility	Enchant Cloak - Superior Agility	405		34054:9
+44513	Enchant Gloves - Greater Assault	Enchant Gloves - Greater Assault	405		34054:6,34055:1
+44612	Enchant Gloves - Greater Blasting	Enchant Gloves - Greater Blasting	405		34054:30,34052:1
+44629	Enchant Weapon - Exceptional Spellpower	Enchant Weapon - Exceptional Spellpower	405		34054:10,34055:2
+44635	Enchant Bracer - Greater Spellpower	Enchant Bracer - Greater Spellpower	405		34054:8,34056:4
+60653	Enchant Shield - Greater Intellect	Enchant Shield - Greater Intellect	405		34054:12
+44616	Enchant Bracer - Greater Stats	Enchant Bracer - Greater Stats	410		34054:9,34055:1
+47766	Enchant Chest - Greater Dodge	Enchant Chest - Greater Dodge	410		34054:3,35624:1
+44484	Enchant Gloves - Expertise	Enchant Gloves - Expertise	415		34054:12
+44584	Enchant Boots - Greater Vitality	Enchant Boots - Greater Vitality	415		34054:4,34056:2
+44488	Enchant Gloves - Precision	Enchant Gloves - Precision	425		34055:4
+44508	Enchant Boots - Greater Spirit	Enchant Boots - Greater Spirit	425		34054:8,34056:1
+44510	Enchant Weapon - Exceptional Spirit	Enchant Weapon - Exceptional Spirit	425		34052:4,34054:3
+44529	Enchant Gloves - Major Agility	Enchant Gloves - Major Agility	425		34056:4,34052:1
+44589	Enchant Boots - Superior Agility	Enchant Boots - Superior Agility	425		34054:6,34055:2
+44598	Enchant Bracer - Expertise	Enchant Bracer - Expertise	425		34054:12,34055:1
+44633	Enchant Weapon - Exceptional Agility	Enchant Weapon - Exceptional Agility	425		34052:4,35623:1
+44489	Enchant Shield - Dodge	Enchant Shield - Dodge	430		34054:6,35624:1
+44509	Enchant Chest - Greater Mana Restoration	Enchant Chest - Greater Mana Restoration	430		34054:4,34056:4
+44593	Enchant Bracer - Major Spirit	Enchant Bracer - Major Spirit	430		34054:4,34055:2
+60663	Enchant Cloak - Major Agility	Enchant Cloak - Major Agility	430		34054:3,34052:3
+44524	Enchant Weapon - Icebreaker	Enchant Weapon - Icebreaker	435		34052:4,36860:4
+44576	Enchant Weapon - Lifeward	Enchant Weapon - Lifeward	435		34052:1,35625:4
+44588	Enchant Chest - Exceptional Resilience	Enchant Chest - Exceptional Resilience	435		34055:2,34052:2
+47900	Enchant Chest - Super Health	Enchant Chest - Super Health	435		34054:7,34056:7
+60668	Enchant Gloves - Crusher	Enchant Gloves - Crusher	435		34054:15
+44575	Enchant Bracer - Greater Assault	Enchant Bracer - Greater Assault	440		34054:24,34055:6
+44595	Enchant 2H Weapon - Scourgebane	Enchant 2H Weapon - Scourgebane	440		34054:6,34052:6
+44621	Enchant Weapon - Giant Slayer	Enchant Weapon - Giant Slayer	440		34055:2,34052:6
+47672	Enchant Cloak - Mighty Stamina	Enchant Cloak - Mighty Stamina	440		34054:15,34055:2
+47898	Enchant Cloak - Greater Speed	Enchant Cloak - Greater Speed	440		34054:16,34055:4
+60691	Enchant 2H Weapon - Massacre	Enchant 2H Weapon - Massacre	440		34054:40,34055:6,34057:6
+74132	Enchant Gloves - Mastery	Enchant Gloves - Mastery	440		52555:1,52718:1
+74189	Enchant Boots - Earthen Vitality	Enchant Boots - Earthen Vitality	440		52555:2
+74191	Enchant Chest - Mighty Stats	Enchant Chest - Mighty Stats	440		52718:2
+44591	Enchant Cloak - Superior Dodge	Enchant Cloak - Superior Dodge	445		34054:8,41163:2,34052:2
+44625	Enchant Gloves - Armsman	Enchant Gloves - Armsman	445		34052:2,35624:8
+60707	Enchant Weapon - Superior Potency	Enchant Weapon - Superior Potency	445		34054:10,34055:2,34052:2,34057:4
+60714	Enchant Weapon - Mighty Spellpower	Enchant Weapon - Mighty Spellpower	445		34054:30,34052:6,34057:6
+44631	Enchant Cloak - Shadow Armor	Enchant Cloak - Shadow Armor	450		34054:12,34057:1
+47899	Enchant Cloak - Wisdom	Enchant Cloak - Wisdom	450		34055:6,34057:1
+47901	Enchant Boots - Tuskarr's Vitality	Enchant Boots - Tuskarr's Vitality	450		34054:10,34055:2,34052:2
+59619	Enchant Weapon - Accuracy	Enchant Weapon - Accuracy	450		34054:20,34055:4,34052:4,34057:6
+59621	Enchant Weapon - Berserking	Enchant Weapon - Berserking	450		34054:12,34055:4,34052:4,34057:10
+59625	Enchant Weapon - Black Magic	Enchant Weapon - Black Magic	450		34055:6,34052:6,34057:6
+60692	Enchant Chest - Powerful Stats	Enchant Chest - Powerful Stats	450		34052:4,34057:4
+60763	Enchant Boots - Greater Assault	Enchant Boots - Greater Assault	450		34055:4,34052:4
+60767	Enchant Bracer - Superior Spellpower	Enchant Bracer - Superior Spellpower	450		34054:6,34055:6,34052:1
+74192	Enchant Cloak - Lesser Power	Enchant Cloak - Lesser Power	450		52555:3
+74193	Enchant Bracer - Speed	Enchant Bracer - Speed	450		52555:2,52718:1
+62948	Enchant Staff - Greater Spellpower	Enchant Staff - Greater Spellpower	455		34054:40,34052:6,34057:6
+64441	Enchant Weapon - Blade Ward	Enchant Weapon - Blade Ward	455		34057:4,34055:8,37663:1
+64579	Enchant Weapon - Blood Draining	Enchant Weapon - Blood Draining	455		34057:4,34054:40,36918:1
+74215	Enchant Ring - Strength	Enchant Ring - Strength	455		52721:1
+74216	Enchant Ring - Agility	Enchant Ring - Agility	455		52721:1
+74217	Enchant Ring - Intellect	Enchant Ring - Intellect	455		52721:1
+74218	Enchant Ring - Stamina	Enchant Ring - Stamina	455		52721:1
+62256	Enchant Bracer - Major Stamina	Enchant Bracer - Major Stamina	460		34055:4,34057:1
+62257	Enchant Weapon - Titanguard	Enchant Weapon - Titanguard	460		34052:4,37663:1
+74195	Enchant Weapon - Mending	Enchant Weapon - Mending	460		52555:11,52719:3
+74197	Enchant Weapon - Avalanche	Enchant Weapon - Avalanche	460		52555:4,52719:6
+74198	Enchant Gloves - Haste	Enchant Gloves - Haste	465		52555:4,52718:1
+74199	Enchant Boots - Haste	Enchant Boots - Haste	465		52555:2,52719:1
+104698	Maelstrom Shatter	소용돌이 깨뜨리기	465		52722:1
+74200	Enchant Chest - Stamina	Enchant Chest - Stamina	470		52555:5,52718:1
+74201	Enchant Bracer - Critical Strike	Enchant Bracer - Critical Strike	470		52555:4,52718:2
+74202	Enchant Cloak - Intellect	Enchant Cloak - Intellect	475		52555:6
+74207	Enchant Shield - Protection	Enchant Shield - Protection	475		52719:1,52327:15
+116497	Mysterious Essence	신비로운 정수	475		74249:5
+118237	Mysterious Diffusion	신비로운 방산	475		74250:1
+74211	Enchant Weapon - Elemental Slayer	Enchant Weapon - Elemental Slayer	480		52555:7,52719:2,52721:1
+74212	Enchant Gloves - Exceptional Strength	Enchant Gloves - Exceptional Strength	480		52555:3,52719:2
+95471	Enchant 2H Weapon - Mighty Agility	Enchant 2H Weapon - Mighty Agility	480		52555:3,52719:3,52721:3
+116498	Ethereal Shard	에테리얼 파편	480		74250:5
+118239	Sha Shatter	샤 깨뜨리기	480		74248:1
+74213	Enchant Boots - Major Agility	Enchant Boots - Major Agility	485		52555:4,52719:2
+74214	Enchant Chest - Mighty Resilience	Enchant Chest - Mighty Resilience	485		52555:9
+116499	Sha Crystal	샤 수정	485		74247:5
+118238	Ethereal Shatter	에테리얼 분해	485		74247:1
+74220	Enchant Gloves - Greater Expertise	Enchant Gloves - Greater Expertise	490		52555:5,52719:2
+74223	Enchant Weapon - Hurricane	Enchant Weapon - Hurricane	490		52721:6,52328:6
+74225	Enchant Weapon - Heartsong	Enchant Weapon - Heartsong	495		52555:9,52719:3,52721:3,52329:3
+74226	Enchant Shield - Mastery	Enchant Shield - Mastery	495		52555:12
+74229	Enchant Bracer - Superior Dodge	Enchant Bracer - Superior Dodge	500		52719:5,52328:1
+74230	Enchant Cloak - Critical Strike	Enchant Cloak - Critical Strike	500		52555:8,52719:2
+74231	Enchant Chest - Exceptional Spirit	Enchant Chest - Exceptional Spirit	505		52555:10,52719:2
+74232	Enchant Bracer - Precision	Enchant Bracer - Precision	505		52555:12,52719:1
+74234	Enchant Cloak - Protection	Enchant Cloak - Protection	510		52555:8,52719:3
+74235	Enchant Off-Hand - Superior Intellect	Enchant Off-Hand - Superior Intellect	510		52555:6,52719:4
+74236	Enchant Boots - Precision	Enchant Boots - Precision	510		52555:2,52719:2,58094:1
+74237	Enchant Bracer - Exceptional Spirit	Enchant Bracer - Exceptional Spirit	515		52555:9,52719:3
+74238	Enchant Boots - Mastery	Enchant Boots - Mastery	520		52555:10,52719:3
+74239	Enchant Bracer - Greater Expertise	Enchant Bracer - Greater Expertise	520		52555:4,52719:6
+74240	Enchant Cloak - Greater Intellect	Enchant Cloak - Greater Intellect	520		52555:9,52719:4
+74242	Enchant Weapon - Power Torrent	Enchant Weapon - Power Torrent	525		52555:14,52721:8,52722:4
+74244	Enchant Weapon - Windwalk	Enchant Weapon - Windwalk	525		52719:4,52721:6,52722:6
+74246	Enchant Weapon - Landslide	Enchant Weapon - Landslide	525		52555:6,52719:5,52721:5,52722:5
+74247	Enchant Cloak - Greater Critical Strike	Enchant Cloak - Greater Critical Strike	525		52722:5
+74248	Enchant Bracer - Greater Critical Strike	Enchant Bracer - Greater Critical Strike	525		52555:15,52719:3,52721:2,52722:1
+74250	Enchant Chest - Peerless Stats	Enchant Chest - Peerless Stats	525		52721:3,52722:3
+74251	Enchant Chest - Greater Stamina	Enchant Chest - Greater Stamina	525		52555:10,52721:4,52722:2
+74252	Enchant Boots - Assassin's Step	Enchant Boots - Assassin's Step	525		52555:5,52719:7,52721:2,52722:1
+74253	Enchant Boots - Lavawalker	Enchant Boots - Lavawalker	525		52719:10,52721:2,52722:1
+74254	Enchant Gloves - Mighty Strength	Enchant Gloves - Mighty Strength	525		52555:4,52719:8,52722:2
+74255	Enchant Gloves - Greater Mastery	Enchant Gloves - Greater Mastery	525		52555:10,52719:5,52722:2
+74256	Enchant Bracer - Greater Speed	Enchant Bracer - Greater Speed	525		52555:12,52719:4,52721:2,52722:1
+93841	Enchanted Lantern	마력 깃든 초롱	525		52721:8,52722:1,52555:8
+93843	Magic Lamp	마법 등불	525		52721:8,52722:1,52719:4
+96261	Enchant Bracer - Major Strength	Enchant Bracer - Major Strength	525		52555:6,52722:2,52327:25
+96262	Enchant Bracer - Mighty Intellect	Enchant Bracer - Mighty Intellect	525		52555:4,52719:4,52722:2,52326:15
+96264	Enchant Bracer - Agility	Enchant Bracer - Agility	525		52555:12,52722:2,52328:15
+104338	Enchant Bracer - Mastery	손목보호구 마법부여 - 특화	525		74249:4
+104404	Enchant Cloak - Superior Critical Strike	Enchant Cloak - Superior Critical Strike	525		74250:1
+104385	Enchant Bracer - Major Dodge	Enchant Bracer - Major Dodge	550		74249:8,74250:2
+104392	Enchant Chest - Super Resilience	특급 탄력성	550		74249:3,74250:1
+104393	Enchant Chest - Mighty Spirit	Enchant Chest - Mighty Spirit	550		74249:4
+104403	Enchant Cloak - Superior Intellect	최상급 지능	550		74249:3,74250:3
+104408	Enchant Boots - Greater Precision	Enchant Boots - Greater Precision	550		74249:2,74250:1
+104416	Enchant Gloves - Greater Haste	장갑 마법부여 - 상급 가속	550		74249:4
+104430	Enchant Weapon - Elemental Force	Enchant Weapon - Elemental Force	550		74250:3
+103461	Enchant Ring - Greater Agility	Enchant Ring - Greater Agility	555		74249:2
+103462	Enchant Ring - Greater Intellect	반지 마법부여 - 상급 지능	555		74249:2
+103463	Enchant Ring - Greater Stamina	Enchant Ring - Greater Stamina	555		74249:2
+103465	Enchant Ring - Greater Strength	Enchant Ring - Greater Strength	555		74249:2
+104397	Enchant Chest - Superior Stamina	Enchant Chest - Superior Stamina	575		74249:4,74250:1
+104398	Enchant Cloak - Accuracy	Enchant Cloak - Accuracy	575		74249:7
+104407	Enchant Boots - Greater Haste	Enchant Boots - Greater Haste	575		74249:2,74250:1
+104409	Enchant Boots - Blurred Speed	Enchant Boots - Blurred Speed	575		74247:2
+104417	Enchant Gloves - Superior Expertise	Enchant Gloves - Superior Expertise	575		74250:2
+104425	Enchant Weapon - Windsong	Enchant Weapon - Windsong	575		74249:12,74247:1
+104395	Enchant Chest - Glorious Stats	명예로운 능력치	600		74249:2,74250:3
+104401	Enchant Cloak - Greater Protection	Enchant Cloak - Greater Protection	600		74247:2
+104414	Enchant Boots - Pandaren's Step	장화 마법부여 - 판다렌의 발걸음	600		74249:4,74250:3
+104419	Enchant Gloves - Super Strength	Enchant Gloves - Super Strength	600		74249:3,74250:1,74247:1
+104420	Enchant Gloves - Superior Mastery	장갑 마법부여 - 최상급 특화	600		74250:3
+104440	Enchant Weapon - Colossus	Enchant Weapon - Colossus	600		74247:3
+104445	Enchant Off-Hand - Major Intellect	보조장비 마법부여 - 일급 지능	600		74250:3
+130758	Enchant Shield - Greater Parry	Enchant Shield - Greater Parry	600		74250:3,74247:1
+104389	Enchant Bracer - Super Intellect	손목보호구 마법부여 - 특급 지능	615		74248:3
+104390	Enchant Bracer - Exceptional Strength	Enchant Bracer - Exceptional Strength	615		74248:3
+104391	Enchant Bracer - Greater Agility	Enchant Bracer - Greater Agility	615		74248:3
+104427	Enchant Weapon - Jade Spirit	무기 마법부여 - 비취혼	615		74250:4,74248:10
+104434	Enchant Weapon - Dancing Steel	Enchant Weapon - Dancing Steel	615		74249:12,74248:10
+104442	Enchant Weapon - River's Song	Enchant Weapon - River's Song	615		76138:1,74250:50
+]==]},
+{id=393,name="Skinning",ko="무두질",icon="INTERFACE\\ICONS\\INV_MISC_PELT_WOLF_01",tiers={{id=8613,step=1,cap=75,level=0},{id=8617,step=2,cap=150,level=0},{id=8618,step=3,cap=225,level=0},{id=10768,step=4,cap=300,level=0},{id=32678,step=5,cap=375,level=0},{id=50305,step=6,cap=450,level=0},{id=74522,step=7,cap=525,level=0},{id=102216,step=8,cap=600,level=0}},recipes=[==[
+]==]},
+{id=755,name="Jewelcrafting",ko="보석세공",icon="INTERFACE\\ICONS\\INV_MISC_GEM_01",tiers={{id=25229,step=1,cap=75,level=0},{id=25230,step=2,cap=150,level=0},{id=28894,step=3,cap=225,level=0},{id=28895,step=4,cap=300,level=0},{id=28897,step=5,cap=375,level=0},{id=51311,step=6,cap=450,level=0},{id=73318,step=7,cap=525,level=0},{id=110420,step=8,cap=600,level=0}},recipes=[==[
+31252	Prospecting	보석 추출	1		
+25255	Delicate Copper Wire	가느다란 구리 철사	20		2840:2
+25493	Braided Copper Ring	갈래매듭 구리 반지	30		20816:2
+26925	Woven Copper Ring	띠매듭 구리 반지	30		20816:2,2840:1
+32259	Rough Stone Statue	조잡한 돌 조각상	30		2835:8
+26926	Heavy Copper Ring	묵직한 구리 반지	35		2840:4,20816:2
+32178	Malachite Pendant	공작석 펜던트	50		774:1,20816:1
+32179	Tigerseye Band	호안석 고리	50		818:1,20816:1
+25283	Inlaid Malachite Ring	세공된 공작석 반지	60		774:2,2840:2
+26928	Ornate Tigerseye Necklace	화려한 호안석 목걸이	60		818:2,2840:2,20816:1
+25278	Bronze Setting	청동 장식	70		2841:2
+32801	Coarse Stone Statue	일반 돌 조각상	70		2836:8
+25280	Elegant Silver Ring	세련된 은 반지	80		2842:1
+25490	Solid Bronze Ring	순 청동 반지	80		2841:4
+26927	Thick Bronze Necklace	두꺼운 청동 목걸이	80		2841:2,1210:1,20816:1
+25284	Simple Pearl Ring	간결한 진주 반지	90		5498:1,20817:1,2840:2
+37818	Bronze Band of Force	마력의 청동 고리	95		2841:2,20817:1,774:3,818:3,1210:2
+25287	Gloom Band	어둠의 고리	100		1210:2,20817:1,20816:2
+36523	Brilliant Necklace	찬란한 목걸이	105		2841:4,20817:1,1206:1
+25317	Ring of Silver Might	힘의 은 반지	110		2842:2
+38175	Bronze Torc	청동 목걸이	110		2841:6,20817:1,1705:1
+25305	Heavy Silver Ring	무거운 은 반지	120		2842:2,20817:1,1206:1,1705:1
+32807	Heavy Stone Statue	단단한 돌 조각상	120		2838:8
+25318	Ring of Twilight Shadows	황혼의 그림자 반지	130		1210:2,2841:2
+36524	Heavy Jade Ring	무거운 비취 반지	135		1529:1,20817:1,3575:2
+25339	Amulet of the Moon	달의 아뮬렛	140		1705:2,20817:1
+25498	Barbaric Iron Collar	야만전사의 철제 목줄	140		3575:8,5637:2,20817:2
+25321	Moonsoul Crown	달의 영혼 관	150		1705:3,5498:3,11083:4,2842:4,3827:2
+25610	Pendant of the Agate Shield	보호의 태마노 펜던트	150		1206:1,20817:1
+25323	Wicked Moonstone Ring	부정한 월장석 반지	155		1705:1,3824:1,3575:4
+25612	Heavy Iron Knuckles	묵직한 철제 너클	155		3575:8,3391:2
+25613	Golden Dragon Ring	황금 용 반지	165		1529:1,3577:2,20816:2
+25615	Mithril Filigree	미스릴 장식	170		3860:2
+25614	Silver Rose Pendant	은장미 펜던트	175		1206:1,1529:1,2842:2,20817:2
+32808	Solid Stone Statue	견고한 돌 조각상	175		7912:10
+25320	Heavy Golden Necklace of Battle	전투의 묵직한 황금 목걸이	180		3577:1,1206:2,3391:1
+25617	Blazing Citrine Ring	타오르는 황수정 반지	180		3864:1,20963:1
+25618	Jade Pendant of Blasting	작렬하는 비취 펜던트	190		1529:1,20963:2
+34955	Golden Ring of Power	마력의 금반지	190		3577:4,1705:1,1529:1,3864:1
+25619	The Jade Eye	비취의 눈	200		1529:1,7067:2
+25620	Engraved Truesilver Ring	글자가 새겨진 진은 반지	200		6037:1,20963:2
+25621	Citrine Ring of Rapid Healing	신속한 치유의 황수정 반지	210		3864:1,3860:2
+34959	Truesilver Commander's Ring	지휘관의 진은 반지	210		6037:3,7910:2,3864:2
+63743	Amulet of Truesight	진실한 시각의 아뮬렛	210		6037:8
+25622	Citrine Pendant of Golden Healing	황금빛 치유의 황수정 펜던트	220		3864:1,7070:2,3577:2,20817:1
+26872	Figurine - Jade Owl	조각상 - 비취 올빼미	225		1529:4,6037:2,11137:4,20963:4
+26873	Figurine - Golden Hare	조각상 - 황금 토끼	225		3577:6,3864:2
+32809	Dense Stone Statue	강도 높은 돌 조각상	225		12365:10
+26874	Aquamarine Signet	남옥 인장 반지	235		7909:3,52188:1
+26880	Thorium Setting	토륨 장식	235		12359:1
+26875	Figurine - Black Pearl Panther	조각상 - 검은 진주 표범	240		7971:4
+26876	Aquamarine Pendant of the Warrior	전사의 남옥 펜던트	245		7909:1,20963:3
+26878	Ruby Crown of Restoration	회복의 루비 왕관	250		7910:2,7971:2,6037:4,21752:4,6149:4
+26881	Figurine - Truesilver Crab	조각상 - 진은 게	250		7909:2,6037:4,7075:2,7079:2
+36525	Red Ring of Destruction	파괴의 붉은 반지	255		7910:1,21752:1
+26882	Figurine - Truesilver Boar	조각상 - 진은 멧돼지	260		7910:2,6037:4,7077:2,7081:2
+26883	Ruby Pendant of Fire	불의 루비 펜던트	260		7910:1,21752:1
+26885	Truesilver Healing Ring	치유의 진은 반지	265		6037:2,10286:2
+26887	The Aquamarine Ward	남옥 수호 반지	270		7909:1,21752:1
+26896	Gem Studded Band	보석 박힌 고리	275		7909:2,3864:2,21752:4,6037:2
+26897	Opal Necklace of Impact	충돌의 오팔 목걸이	275		12799:2,21752:2,6037:4,11178:2,20963:2
+26900	Figurine - Ruby Serpent	조각상 - 루비 뱀	280		7910:2,7078:2,6037:2
+26902	Simple Opal Ring	간결한 오팔 반지	280		12799:1,21752:1
+26903	Sapphire Signet	사파이어 인장 반지	285		12361:4,6037:2,21752:1
+26906	Emerald Crown of Destruction	파괴의 에메랄드 왕관	285		12364:2,12799:2,12361:2,12360:2,12359:2
+36526	Diamond Focus Ring	다이아몬드 정신집중 반지	285		12800:1,21752:1
+26907	Onslaught Ring	맹공격의 반지	290		21752:1,12804:1,7076:1
+26908	Sapphire Pendant of Winter Night	겨울밤의 사파이어 펜던트	290		12361:1,12808:1,21752:1
+34960	Glowing Thorium Band	작열하는 토륨 반지	290		12800:2,21752:1
+26909	Figurine - Emerald Owl	조각상 - 에메랄드 올빼미	295		12364:2,12360:2,12359:2,12804:4
+26910	Ring of Bitter Shadows	가혹한 어둠의 반지	295		12363:1,12808:2,12662:1
+26911	Living Emerald Pendant	생명의 에메랄드 펜던트	300		12364:2,12803:4,12804:4
+28903	Brilliant Blood Garnet	찬란한 혈류석	300		23077:1
+28910	Inscribed Flame Spessarite	문자가 새겨진 불꽃석류석	300		21929:1
+28916	Radiant Deep Peridot	눈부신 심연의 감람석	300		23079:1
+28925	Timeless Shadow Draenite	변함없는 암흑 드레나이트	300		23107:1
+28950	Solid Azure Moonstone	단단한 하늘월장석	300		23117:1
+32810	Primal Stone Statue	고대 돌 조각상	300		22452:1
+34961	Emerald Lion Ring	에메랄드 사자 반지	300		12364:2,21752:1
+28905	Bold Blood Garnet	굵은 혈류석	305		23077:1
+28912	Reckless Flame Spessarite	무모의 불꽃석류석	305		21929:1
+28917	Jagged Deep Peridot	톱니모양 심연의 감람석	305		23079:1
+28927	Purified Shadow Draenite	정화된 암흑 드레나이트	305		23107:1
+28944	Smooth Golden Draenite	매끄러운 황금 드레나이트	305		23112:1
+28953	Sparkling Azure Moonstone	반짝거리는 하늘월장석	305		23117:1
+34590	Delicate Blood Garnet	섬세한 혈류석	305		23077:1
+26912	Figurine - Black Diamond Crab	조각상 - 검은 다이아몬드 게	310		18335:4,11754:4,12800:2,12360:2,12359:4
+26914	Figurine - Dark Iron Scorpid	조각상 - 검은무쇠 전갈	310		11371:4,12360:2,7910:2
+62941	Prismatic Black Diamond	변화무쌍한 검은 다이아몬드	310		11754:1
+26915	Necklace of the Diamond Tower	다이아몬드 탑 목걸이	315		12800:2,21752:2,12360:2
+28914	Glinting Shadow Draenite	예리하게 빛나는 암흑 드레나이트	315		23107:1
+28918	Regal Deep Peridot	제왕의 심연의 감람석	315		23079:1
+28933	Shifting Shadow Draenite	아른거리는 암흑 드레나이트	315		23107:1
+28947	Subtle Golden Draenite	미묘한 황금 드레나이트	315		23112:1
+28955	Stormy Azure Moonstone	휘몰아치는 하늘월장석	315		23117:1
+26916	Band of Natural Fire	자연의 불꽃 고리	320		21929:1,7078:4,12803:4
+31048	Fel Iron Blood Ring	피의 지옥무쇠 반지	320		23445:1,23077:2
+31049	Golden Draenite Ring	황금 드레나이트 반지	320		23445:1,23112:2
+26918	Arcanite Sword Pendant	아케이나이트 검 펜던트	325		12360:4,7076:4,7082:4
+28915	Potent Flame Spessarite	마력이 담긴 불꽃석류석	325		21929:1
+28936	Sovereign Shadow Draenite	최상급 암흑 드레나이트	325		23107:1
+28948	Rigid Azure Moonstone	강도 높은 하늘월장석	325		23117:1
+38068	Mercurial Adamantite	수은 아다만타이트	325		24243:4,22452:1
+39466	Veiled Shadow Draenite	가리어진 암흑 드레나이트	325		23107:1
+39467	Deadly Flame Spessarite	아주 날카로운 불꽃석류석	325		21929:1
+41420	Purified Jaggal Pearl	정화된 톱니조개 진주	325		24478:1,27860:1
+31050	Azure Moonstone Ring	하늘월장석 반지	330		23445:1,23117:2,23079:1
+26920	Blood Crown	피의 왕관	335		12359:8,11382:2,7910:4,12938:2
+41414	Brilliant Pearl Band	찬란한 진주 고리	335		24478:8,23447:2
+40514	Necklace of the Deep	심연의 목걸이	340		22578:3,24478:10,24479:1
+41415	The Black Pearl	흑진주 고리	340		24479:1,31079:4
+31051	Thick Adamantite Necklace	두꺼운 아다만타이트 목걸이	345		23446:2,31079:1
+31052	Heavy Adamantite Ring	무거운 아다만타이트 반지	345		23446:1,31079:1
+31084	Bold Living Ruby	굵은 생명의 루비	350		23436:1
+31085	Delicate Living Ruby	섬세한 생명의 루비	350		23436:1
+31088	Brilliant Living Ruby	찬란한 생명의 루비	350		23436:1
+31090	Subtle Dawnstone	미묘한 여명석	350		23440:1
+31091	Flashing Living Ruby	번쩍이는 생명의 루비	350		23436:1
+31092	Solid Star of Elune	단단한 엘룬의 별	350		23438:1
+31095	Stormy Star of Elune	휘몰아치는 엘룬의 별	350		23438:1
+31097	Smooth Dawnstone	매끄러운 여명석	350		23440:1
+31098	Rigid Star of Elune	강도 높은 엘룬의 별	350		23438:1
+31101	Mystic Dawnstone	신비로운 여명석	350		23440:1
+31102	Sovereign Nightseye	최상급 야안석	350		23441:1
+31103	Shifting Nightseye	아른거리는 야안석	350		23441:1
+31104	Timeless Nightseye	변함없는 야안석	350		23441:1
+31106	Inscribed Noble Topaz	문자가 새겨진 귀황옥	350		23439:1
+31107	Potent Noble Topaz	마력이 담긴 귀황옥	350		23439:1
+31108	Reckless Noble Topaz	무모의 귀황옥	350		23439:1
+31109	Glinting Nightseye	예리하게 빛나는 야안석	350		23441:1
+31111	Radiant Talasite	눈부신 탈라사이트	350		23437:1
+31112	Purified Nightseye	정화된 야안석	350		23441:1
+31113	Jagged Talasite	톱니모양 탈라사이트	350		23437:1
+31149	Sparkling Star of Elune	반짝거리는 엘룬의 별	350		23438:1
+39470	Veiled Nightseye	가리어진 야안석	350		23441:1
+39471	Deadly Noble Topaz	아주 날카로운 귀황옥	350		23439:1
+41429	Purified Shadow Pearl	정화된 암흑 진주	350		24479:1,27860:1
+43493	Steady Talasite	한결같은 탈라사이트	350		23437:1
+46403	Quick Dawnstone	쾌속의 여명석	350		23440:1
+46405	Forceful Talasite	강인한 탈라사이트	350		23437:1
+46803	Regal Talasite	제왕의 탈라사이트	350		23437:1
+47280	Brilliant Glass	반짝이는 유리	350		23117:3,23077:3,23079:3,21929:3,23112:3,23107:3
+31058	Heavy Felsteel Ring	무거운 지옥강철 반지	355		23448:2,31079:4
+31053	Khorium Band of Shadows	암흑의 코륨 고리	360		23449:2,31079:3,22456:3
+56205	Dark Jade Focusing Lens	집중의 암색 비취 렌즈	360		36932:1
+31054	Khorium Band of Frost	냉기의 코륨 고리	365		23449:2,31079:4,21885:3
+31055	Khorium Inferno Band	불지옥의 코륨 고리	365		23449:2,31079:4,21884:3
+31060	Delicate Eternium Ring	섬세한 이터늄 반지	365		23447:1,31079:5
+31067	Thick Felsteel Necklace	두꺼운 지옥강철 목걸이	365		23448:2,31079:3
+31068	Living Ruby Pendant	생명의 루비 펜던트	365		23449:4,31079:1,23436:1
+42558	Don Julio's Heart	돈 훌리오의 심장	365		23436:1
+42588	Kailee's Rose	카일리의 장미	365		23436:1
+42589	Crimson Sun	진홍빛 태양	365		23436:1
+42590	Falling Star	별똥별	365		23438:1
+42591	Stone of Blades	검단석	365		23440:1
+42592	Blood of Amber	호박석 조각	365		23440:1
+42593	Facet of Eternity	영원의 상	365		23440:1
+31056	Khorium Band of Leaves	나뭇잎의 코륨 고리	370		23449:2,31079:4,21886:3
+31057	Arcane Khorium Band	비전의 코륨 고리	370		23449:2,31079:4,22457:3
+31062	Pendant of Frozen Flame	얼어붙은 불길의 펜던트	370		23448:2,21885:6,21884:4,31079:1
+31063	Pendant of Thawing	해빙의 펜던트	370		23448:2,21884:6,21885:4,31079:1
+31064	Pendant of Withering	가뭄의 펜던트	370		23448:2,22456:6,21886:4,31079:1
+31065	Pendant of Shadow's End	암흑 종말의 펜던트	370		23448:2,21886:6,22456:4,31079:1
+31066	Pendant of the Null Rune	무의미한 룬의 펜던트	370		23448:2,22457:8,31079:1
+31070	Braided Eternium Chain	이터늄 고리 목걸이	370		23447:2,31079:3
+31071	Eye of the Night	밤의 눈	370		23573:2,31079:2,23441:1
+37855	Ring of Arcane Shielding	비전 보호의 반지	370		23447:2,22457:8
+56206	Shadow Crystal Focusing Lens	집중의 암흑 수정 렌즈	370		36926:1
+31061	Blazing Eternium Band	타오르는 이터늄 반지	375		23447:2,31079:4,21884:4
+31072	Embrace of the Dawn	여명의 선물	375		23447:2,31079:4,23112:2
+31076	Chain of the Twilight Owl	황혼의 올빼미 사슬 목걸이	375		23449:2,31079:4,23117:2
+31077	Coronet of Verdant Flame	풀빛 불길의 화관	375		23449:20,21886:20,23437:2,31079:5
+31078	Circlet of Arcane Might	신비한 힘의 화관	375		23448:20,22457:20,23438:2,31079:5
+31079	Figurine - Felsteel Boar	조각상 - 지옥강철 멧돼지	375		23448:8,23077:2,22452:4
+31080	Figurine - Dawnstone Crab	조각상 - 여명석 게	375		23449:4,23440:2,23112:4
+31081	Figurine - Living Ruby Serpent	조각상 - 생명의 루비 뱀	375		23448:2,23436:2,21884:4
+31082	Figurine - Talasite Owl	조각상 - 탈라사이트 올빼미	375		23447:2,23437:2,22457:4
+31083	Figurine - Nightseye Panther	조각상 - 야안석 표범	375		23573:6,23441:2,22456:2
+32866	Powerful Earthstorm Diamond	강력한 대지폭풍 다이아몬드	375		25867:1
+32867	Bracing Earthstorm Diamond	원기 회복의 대지폭풍 다이아몬드	375		25867:1
+32868	Tenacious Earthstorm Diamond	불굴의 대지폭풍 다이아몬드	375		25867:1
+32869	Brutal Earthstorm Diamond	무자비의 대지폭풍 다이아몬드	375		25867:1
+32870	Insightful Earthstorm Diamond	통찰의 대지폭풍 다이아몬드	375		25867:1
+32871	Destructive Skyfire Diamond	파괴의 하늘불꽃 다이아몬드	375		25868:1
+32872	Mystical Skyfire Diamond	신비의 하늘불꽃 다이아몬드	375		25868:1
+32873	Swift Skyfire Diamond	신속의 하늘불꽃 다이아몬드	375		25868:1
+32874	Enigmatic Skyfire Diamond	불가사의의 하늘불꽃 다이아몬드	375		25868:1
+38503	The Frozen Eye	얼어붙은 눈	375		31079:4,23449:2,21885:6,21884:6
+38504	The Natural Ward	자연의 수호	375		31079:4,23448:2,21886:6,22456:6
+39705	Bold Crimson Spinel	굵은 진홍빛 첨정석	375		32227:1
+39706	Delicate Crimson Spinel	섬세한 진홍빛 첨정석	375		32227:1
+39711	Brilliant Crimson Spinel	찬란한 진홍빛 첨정석	375		32227:1
+39713	Subtle Lionseye	미묘한 사안석	375		32229:1
+39714	Flashing Crimson Spinel	번쩍이는 진홍빛 첨정석	375		32227:1
+39715	Solid Empyrean Sapphire	단단한 창공의 사파이어	375		32228:1
+39716	Sparkling Empyrean Sapphire	반짝거리는 창공의 사파이어	375		32228:1
+39718	Stormy Empyrean Sapphire	휘몰아치는 창공의 사파이어	375		32228:1
+39720	Smooth Lionseye	매끄러운 사안석	375		32229:1
+39721	Rigid Empyrean Sapphire	강도 높은 창공의 사파이어	375		32228:1
+39724	Mystic Lionseye	신비로운 사안석	375		32229:1
+39727	Sovereign Shadowsong Amethyst	최상급 어둠노래 자수정	375		32230:1
+39728	Shifting Shadowsong Amethyst	아른거리는 어둠노래 자수정	375		32230:1
+39731	Timeless Shadowsong Amethyst	변함없는 어둠노래 자수정	375		32230:1
+39733	Inscribed Pyrestone	문자가 새겨진 열화석	375		32231:1
+39734	Potent Pyrestone	마력이 담긴 열화석	375		32231:1
+39736	Glinting Shadowsong Amethyst	예리하게 빛나는 어둠노래 자수정	375		32230:1
+39737	Veiled Shadowsong Amethyst	가리어진 어둠노래 자수정	375		32230:1
+39738	Deadly Pyrestone	아주 날카로운 열화석	375		32231:1
+39739	Regal Seaspray Emerald	제왕의 바다안개 에메랄드	375		32249:1
+39740	Radiant Seaspray Emerald	눈부신 바다안개 에메랄드	375		32249:1
+39741	Purified Shadowsong Amethyst	정화된 어둠노래 자수정	375		32230:1
+39742	Jagged Seaspray Emerald	톱니모양 바다안개 에메랄드	375		32249:1
+39961	Relentless Earthstorm Diamond	냉혹의 대지폭풍 다이아몬드	375		25867:1
+39963	Thundering Skyfire Diamond	천둥치는 하늘불꽃 다이아몬드	375		25868:1
+41418	Crown of the Sea Witch	바다 마녀의 관	375		23449:12,31079:4,24478:20,24479:3
+44794	Chaotic Skyfire Diamond	혼돈의 하늘불꽃 다이아몬드	375		25868:1
+46122	Loop of Forged Power	벼려낸 힘의 실반지	375		35128:4,23571:4,31079:12,34664:5
+46123	Ring of Flowing Life	샘솟는 생명의 반지	375		35128:4,21886:20,31079:12,34664:5
+46124	Hard Khorium Band	단단한 코륨 반지	375		35128:4,22451:20,31079:12,34664:5
+46125	Pendant of Sunfire	태양불꽃 펜던트	375		31079:12,32227:3,32228:3
+46126	Amulet of Flowing Life	샘솟는 생명의 아뮬렛	375		31079:6,32249:6
+46127	Hard Khorium Choker	단단한 코륨 목장식	375		35128:6,23572:9
+46597	Eternal Earthstorm Diamond	영원의 대지폭풍 다이아몬드	375		25867:1
+46601	Ember Skyfire Diamond	이글거리는 하늘불꽃 다이아몬드	375		25868:1
+46775	Figurine - Empyrean Tortoise	조각상 - 창공의 거북이	375		23449:8,32228:2,23440:6
+46776	Figurine - Khorium Boar	조각상 - 코륨 멧돼지	375		23449:8,32231:2,22452:8
+46777	Figurine - Crimson Serpent	조각상 - 진홍빛 뱀	375		23447:8,32227:2,21884:8
+46778	Figurine - Shadowsong Panther	조각상 - 어둠노래 퓨마	375		23573:4,32230:2,22456:8
+46779	Figurine - Seaspray Albatross	조각상 - 바다안개 알바트로스	375		23447:8,32249:2,22457:8
+47053	Forceful Seaspray Emerald	강인한 바다안개 에메랄드	375		32249:1
+47054	Steady Seaspray Emerald	한결같은 바다안개 에메랄드	375		32249:1
+47055	Reckless Pyrestone	무모의 열화석	375		32231:1
+47056	Quick Lionseye	쾌속의 사안석	375		32229:1
+53831	Bold Bloodstone	굵은 혈석	375		36917:1
+53832	Delicate Bloodstone	섬세한 혈석	375		36917:1
+53843	Subtle Sun Crystal	미묘한 태양 수정	375		36920:1
+53844	Flashing Bloodstone	번쩍이는 혈석	375		36917:1
+53845	Smooth Sun Crystal	매끄러운 태양 수정	375		36920:1
+53852	Brilliant Bloodstone	찬란한 혈석	375		36917:1
+53854	Rigid Chalcedony	강도 높은 옥수	375		36923:1
+53856	Quick Sun Crystal	쾌속의 태양 수정	375		36920:1
+53857	Mystic Sun Crystal	신비로운 태양 수정	375		36920:1
+53859	Sovereign Shadow Crystal	최상급 암흑 수정	375		36926:1
+53860	Shifting Shadow Crystal	아른거리는 암흑 수정	375		36926:1
+53861	Glinting Shadow Crystal	예리하게 빛나는 암흑 수정	375		36926:1
+53865	Mysterious Shadow Crystal	신비한 암흑 수정	375		36926:1
+53869	Defender's Shadow Crystal	파수병의 암흑 수정	375		36926:1
+53870	Jagged Dark Jade	톱니모양 암색 비취	375		36932:1
+53871	Guardian's Shadow Crystal	수호자의 암흑 수정	375		36926:1
+53872	Inscribed Huge Citrine	문자가 새겨진 거대 황수정	375		36929:1
+53873	Etched Shadow Crystal	새김눈 암흑 수정	375		36926:1
+53874	Champion's Huge Citrine	용사의 거대 황수정	375		36929:1
+53875	Resplendent Huge Citrine	반들반들한 거대 황수정	375		36929:1
+53876	Fierce Huge Citrine	이글거리는 거대 황수정	375		36929:1
+53877	Deadly Huge Citrine	아주 날카로운 거대 황수정	375		36929:1
+53879	Lucent Huge Citrine	반짝이는 거대 황수정	375		36929:1
+53880	Deft Huge Citrine	기교의 거대 황수정	375		36929:1
+53882	Potent Huge Citrine	마력이 담긴 거대 황수정	375		36929:1
+53883	Veiled Shadow Crystal	가리어진 암흑 수정	375		36926:1
+53884	Willful Huge Citrine	고의의 거대 황수정	375		36929:1
+53885	Reckless Huge Citrine	무모의 거대 황수정	375		36929:1
+53891	Stalwart Huge Citrine	옹골진 거대 황수정	375		36929:1
+53892	Accurate Shadow Crystal	정밀한 암흑 수정	375		36926:1
+53893	Resolute Huge Citrine	결의의 거대 황수정	375		36929:1
+53894	Timeless Shadow Crystal	변함없는 암흑 수정	375		36926:1
+53917	Nimble Dark Jade	빈틈없는 암색 비취	375		36932:1
+53918	Regal Dark Jade	제왕의 암색 비취	375		36932:1
+53919	Steady Dark Jade	한결같은 암색 비취	375		36932:1
+53920	Forceful Dark Jade	강인한 암색 비취	375		36932:1
+53921	Purified Shadow Crystal	정화된 암흑 수정	375		36926:1
+53922	Misty Dark Jade	안개 어린 암색 비취	375		36932:1
+53923	Lightning Dark Jade	번개의 암색 비취	375		36932:1
+53924	Turbid Dark Jade	농밀한 암색 비취	375		36932:1
+53925	Energized Dark Jade	활력의 암색 비취	375		36932:1
+53932	Radiant Dark Jade	눈부신 암색 비취	375		36932:1
+53933	Shattered Dark Jade	으스러진 암색 비취	375		36932:1
+53934	Solid Chalcedony	단단한 옥수	375		36923:1
+53941	Sparkling Chalcedony	반짝거리는 옥수	375		36923:1
+53943	Stormy Chalcedony	휘몰아치는 옥수	375		36923:1
+54017	Precise Bloodstone	정교한 혈석	375		36917:1
+56193	Bloodstone Band	혈석 고리	380		37701:2,36917:1
+56194	Sun Rock Ring	해바위 반지	380		37701:2,36920:1
+56208	Shadow Jade Focusing Lens	집중의 암흑 비취 렌즈	380		36926:1,36932:1
+56530	Enchanted Pearl	마력 깃든 진주	380		36783:1,34054:1
+58141	Crystal Citrine Necklace	투명한 황수정 목걸이	380		37701:2,36929:1
+58142	Crystal Chalcedony Amulet	투명한 옥수 아뮬렛	380		37701:2,36923:1
+56049	Bold Dragon's Eye	굵은 용의 눈	390		42225:1
+56052	Delicate Dragon's Eye	섬세한 용의 눈	390		42225:1
+56053	Brilliant Dragon's Eye	찬란한 용의 눈	390		42225:1
+56055	Subtle Dragon's Eye	미묘한 용의 눈	390		42225:1
+56056	Flashing Dragon's Eye	번쩍이는 용의 눈	390		42225:1
+56079	Mystic Dragon's Eye	신비로운 용의 눈	390		42225:1
+56081	Precise Dragon's Eye	정교한 용의 눈	390		42225:1
+56083	Quick Dragon's Eye	쾌속의 용의 눈	390		42225:1
+56084	Rigid Dragon's Eye	강도 높은 용의 눈	390		42225:1
+56085	Smooth Dragon's Eye	매끄러운 용의 눈	390		42225:1
+56086	Solid Dragon's Eye	단단한 용의 눈	390		42225:1
+56087	Sparkling Dragon's Eye	반짝거리는 용의 눈	390		42225:1
+56088	Stormy Dragon's Eye	휘몰아치는 용의 눈	390		42225:1
+58143	Earthshadow Ring	대지그늘 반지	390		35624:1,36926:2
+58144	Jade Ring of Slaying	학살의 비취 반지	390		35624:1,36932:2
+56195	Jade Dagger Pendant	비취 단검 펜던트	400		35624:1,36929:2,36932:2
+56196	Blood Sun Necklace	핏빛 태양 목걸이	400		35624:1,36917:1,36920:2,36923:1
+53830	Bold Scarlet Ruby	굵은 단홍빛 루비	410		36918:1
+53945	Delicate Scarlet Ruby	섬세한 단홍빛 루비	410		36918:1
+53946	Brilliant Scarlet Ruby	찬란한 단홍빛 루비	410		36918:1
+53948	Subtle Autumn's Glow	미묘한 단풍석	410		36921:1
+53949	Flashing Scarlet Ruby	번쩍이는 단홍빛 루비	410		36918:1
+53951	Precise Scarlet Ruby	정교한 단홍빛 루비	410		36918:1
+53952	Solid Sky Sapphire	단단한 하늘 사파이어	410		36924:1
+53954	Sparkling Sky Sapphire	반짝거리는 하늘 사파이어	410		36924:1
+53955	Stormy Sky Sapphire	휘몰아치는 하늘 사파이어	410		36924:1
+53957	Smooth Autumn's Glow	매끄러운 단풍석	410		36921:1
+53958	Rigid Sky Sapphire	강도 높은 하늘 사파이어	410		36924:1
+53960	Mystic Autumn's Glow	신비로운 단풍석	410		36921:1
+53961	Quick Autumn's Glow	쾌속의 단풍석	410		36921:1
+53962	Sovereign Twilight Opal	최상급 황혼 오팔	410		36927:1
+53963	Shifting Twilight Opal	아른거리는 황혼 오팔	410		36927:1
+53965	Timeless Twilight Opal	변함없는 황혼 오팔	410		36927:1
+53966	Purified Twilight Opal	정화된 황혼 오팔	410		36927:1
+53968	Mysterious Twilight Opal	신비한 황혼 오팔	410		36927:1
+53972	Defender's Twilight Opal	파수병의 황혼 오팔	410		36927:1
+53974	Guardian's Twilight Opal	수호자의 황혼 오팔	410		36927:1
+53975	Inscribed Monarch Topaz	문자가 새겨진 제왕 토파즈	410		36930:1
+53976	Etched Twilight Opal	새김눈 황혼 오팔	410		36927:1
+53977	Champion's Monarch Topaz	용사의 제왕 토파즈	410		36930:1
+53978	Resplendent Monarch Topaz	반들반들한 제왕 토파즈	410		36930:1
+53980	Glinting Twilight Opal	예리하게 빛나는 황혼 오팔	410		36927:1
+53981	Lucent Monarch Topaz	반짝이는 제왕 토파즈	410		36930:1
+53984	Potent Monarch Topaz	마력이 담긴 제왕 토파즈	410		36930:1
+53985	Veiled Twilight Opal	가리어진 황혼 오팔	410		36927:1
+53986	Willful Monarch Topaz	고의의 제왕 토파즈	410		36930:1
+53987	Reckless Monarch Topaz	무모의 제왕 토파즈	410		36930:1
+53988	Deadly Monarch Topaz	아주 날카로운 제왕 토파즈	410		36930:1
+53991	Deft Monarch Topaz	기교의 제왕 토파즈	410		36930:1
+53993	Stalwart Monarch Topaz	옹골진 제왕 토파즈	410		36930:1
+53994	Accurate Twilight Opal	정밀한 황혼 오팔	410		36927:1
+53996	Jagged Forest Emerald	톱니모양 숲 에메랄드	410		36933:1
+53997	Nimble Forest Emerald	빈틈없는 숲 에메랄드	410		36933:1
+53998	Regal Forest Emerald	제왕의 숲 에메랄드	410		36933:1
+54000	Steady Forest Emerald	한결같은 숲 에메랄드	410		36933:1
+54001	Forceful Forest Emerald	강인한 숲 에메랄드	410		36933:1
+54003	Misty Forest Emerald	안개 어린 숲 에메랄드	410		36933:1
+54005	Turbid Forest Emerald	농밀한 숲 에메랄드	410		36933:1
+54009	Lightning Forest Emerald	번개의 숲 에메랄드	410		36933:1
+54011	Energized Forest Emerald	활력의 숲 에메랄드	410		36933:1
+54012	Radiant Forest Emerald	눈부신 숲 에메랄드	410		36933:1
+54014	Shattered Forest Emerald	으스러진 숲 에메랄드	410		36933:1
+54019	Fierce Monarch Topaz	이글거리는 제왕 토파즈	410		36930:1
+54023	Resolute Monarch Topaz	결의의 제왕 토파즈	410		36930:1
+56531	Enchanted Tear	마력 깃든 눈물	410		36784:1,34054:4
+58145	Stoneguard Band	바위수호자 고리	410		35624:2
+58146	Shadowmight Ring	암흑력의 반지	410		35624:1,35627:1
+56199	Figurine - Ruby Hare	조각상 - 루비 토끼	430		41163:2,36918:2,36921:1
+56201	Figurine - Twilight Serpent	조각상 - 황혼뱀	430		41163:2,36927:2,36930:1
+56202	Figurine - Sapphire Owl	조각상 - 사파이어 올빼미	430		41163:2,36924:2,36933:1
+56203	Figurine - Emerald Boar	조각상 - 에메랄드 멧돼지	430		41163:2,36933:2,36918:1
+59759	Figurine - Monarch Crab	조각상 - 제왕 게	430		41163:2,36930:2,36933:1
+55384	Shielded Skyflare Diamond	감춰진 하늘섬광 다이아몬드	440		41266:1
+55386	Tireless Skyflare Diamond	변함없는 하늘섬광 다이아몬드	440		41266:1
+55387	Forlorn Skyflare Diamond	절망의 하늘섬광 다이아몬드	440		41266:1
+55388	Impassive Skyflare Diamond	무감각의 하늘섬광 다이아몬드	440		41266:1
+55389	Chaotic Skyflare Diamond	혼돈의 하늘섬광 다이아몬드	440		41266:1
+55390	Destructive Skyflare Diamond	파괴의 하늘섬광 다이아몬드	440		41266:1
+55392	Ember Skyflare Diamond	이글거리는 하늘섬광 다이아몬드	440		41266:1
+55393	Enigmatic Skyflare Diamond	불가사의의 하늘섬광 다이아몬드	440		41266:1
+55394	Swift Skyflare Diamond	신속의 하늘섬광 다이아몬드	440		41266:1
+55395	Thundering Skyflare Diamond	천둥치는 하늘섬광 다이아몬드	440		41266:1
+55396	Insightful Earthsiege Diamond	통찰의 대지울림 다이아몬드	440		41334:1
+55397	Bracing Earthsiege Diamond	원기 회복의 대지울림 다이아몬드	440		41334:1
+55398	Eternal Earthsiege Diamond	영원의 대지울림 다이아몬드	440		41334:1
+55399	Powerful Earthsiege Diamond	강력한 대지울림 다이아몬드	440		41334:1
+55400	Relentless Earthsiege Diamond	냉혹의 대지울림 다이아몬드	440		41334:1
+55401	Austere Earthsiege Diamond	간결한 대지울림 다이아몬드	440		41334:1
+55402	Persistent Earthsiege Diamond	영속의 대지울림 다이아몬드	440		41334:1
+55403	Trenchant Earthsiege Diamond	예리한 대지울림 다이아몬드	440		41334:1
+55404	Invigorating Earthsiege Diamond	활기의 대지울림 다이아몬드	440		41334:1
+55405	Beaming Earthsiege Diamond	빛을 내뿜는 대지울림 다이아몬드	440		41334:1
+55407	Revitalizing Skyflare Diamond	부흥의 하늘섬광 다이아몬드	440		41266:1
+56197	Dream Signet	꿈의 인장	440		41163:1,36933:1,34052:1
+58147	Ring of Earthen Might	대지력의 반지	440		41163:2,35624:2
+58148	Ring of Scarlet Shadows	붉은 그림자 반지	440		41163:2,35627:3,36918:1
+58149	Windfire Band	바람불꽃 고리	440		41163:2,35623:1,36860:2
+58150	Ring of Northern Tears	북해의 눈물 반지	440		41163:2,35622:1,36783:4
+58492	Savage Titanium Ring	야만의 티타늄 반지	440		41163:4,36860:4
+58507	Savage Titanium Band	야만의 티타늄 고리	440		41163:4,36860:4
+58954	Titanium Frostguard Ring	티타늄 서리수호 반지	440		41163:2,35622:3,36860:3,43102:1
+64725	Emerald Choker	에메랄드 목장식	440		41163:1,36933:3
+64726	Sky Sapphire Amulet	하늘 사파이어 아뮬렛	440		41163:2,36924:2
+64727	Runed Mana Band	룬새김 마나 고리	440		41163:2,36927:2
+64728	Scarlet Signet	단홍빛 인장	440		41163:2,36918:1
+66338	Regal Eye of Zul	제왕의 줄의 눈	440		36934:1
+66428	Steady Eye of Zul	한결같은 줄의 눈	440		36934:1
+66429	Nimble Eye of Zul	빈틈없는 줄의 눈	440		36934:1
+66431	Jagged Eye of Zul	톱니모양 줄의 눈	440		36934:1
+66432	Timeless Dreadstone	변함없는 공포석	440		36928:1
+66434	Forceful Eye of Zul	강인한 줄의 눈	440		36934:1
+66435	Misty Eye of Zul	안개 어린 줄의 눈	440		36934:1
+66439	Lightning Eye of Zul	번개의 줄의 눈	440		36934:1
+66441	Radiant Eye of Zul	눈부신 줄의 눈	440		36934:1
+66442	Energized Eye of Zul	활력의 줄의 눈	440		36934:1
+66443	Shattered Eye of Zul	으스러진 줄의 눈	440		36934:1
+66445	Turbid Eye of Zul	농밀한 줄의 눈	440		36934:1
+66446	Brilliant Cardinal Ruby	찬란한 선홍빛 루비	440		36919:1
+66447	Bold Cardinal Ruby	굵은 선홍빛 루비	440		36919:1
+66448	Delicate Cardinal Ruby	섬세한 선홍빛 루비	440		36919:1
+66450	Precise Cardinal Ruby	정교한 선홍빛 루비	440		36919:1
+66452	Subtle King's Amber	미묘한 왕의 호박석	440		36922:1
+66453	Flashing Cardinal Ruby	번쩍이는 선홍빛 루비	440		36919:1
+66497	Solid Majestic Zircon	단단한 귀족 지르콘	440		36925:1
+66498	Sparkling Majestic Zircon	반짝거리는 귀족 지르콘	440		36925:1
+66499	Stormy Majestic Zircon	휘몰아치는 귀족 지르콘	440		36925:1
+66501	Rigid Majestic Zircon	강도 높은 귀족 지르콘	440		36925:1
+66502	Smooth King's Amber	매끄러운 왕의 호박석	440		36922:1
+66505	Mystic King's Amber	신비로운 왕의 호박석	440		36922:1
+66506	Quick King's Amber	쾌속의 왕의 호박석	440		36922:1
+66554	Sovereign Dreadstone	최상급 공포석	440		36928:1
+66556	Purified Dreadstone	정화된 공포석	440		36928:1
+66557	Shifting Dreadstone	아른거리는 공포석	440		36928:1
+66560	Defender's Dreadstone	파수병의 공포석	440		36928:1
+66561	Guardian's Dreadstone	수호자의 공포석	440		36928:1
+66562	Mysterious Dreadstone	신비한 공포석	440		36928:1
+66567	Inscribed Ametrine	문자가 새겨진 자황수정	440		36931:1
+66568	Deadly Ametrine	아주 날카로운 자황수정	440		36931:1
+66569	Potent Ametrine	마력이 담긴 자황수정	440		36931:1
+66570	Veiled Dreadstone	가리어진 공포석	440		36928:1
+66571	Willful Ametrine	고의의 자황수정	440		36931:1
+66572	Etched Dreadstone	새김눈 공포석	440		36928:1
+66573	Glinting Dreadstone	예리하게 빛나는 공포석	440		36928:1
+66574	Reckless Ametrine	무모의 자황수정	440		36931:1
+66576	Accurate Dreadstone	정밀한 공포석	440		36928:1
+66579	Champion's Ametrine	용사의 자황수정	440		36931:1
+66581	Stalwart Ametrine	옹골진 자황수정	440		36931:1
+66582	Resplendent Ametrine	반들반들한 자황수정	440		36931:1
+66583	Fierce Ametrine	이글거리는 자황수정	440		36931:1
+66584	Deft Ametrine	기교의 자황수정	440		36931:1
+66585	Lucent Ametrine	반짝이는 자황수정	440		36931:1
+66586	Resolute Ametrine	결의의 자황수정	440		36931:1
+68253	Nightmare Tear	악몽의 눈물	440		42225:1,34054:5
+62242	Icy Prism	얼어붙은 프리즘	445		43102:1,36923:1,36926:1,36932:1
+56496	Titanium Impact Band	티타늄 충격 고리	450		41163:2,42225:4,36860:4,35627:4,43102:1
+56497	Titanium Earthguard Ring	티타늄 대지수호 반지	450		41163:2,42225:4,35624:4,35625:4,43102:1
+56498	Titanium Spellshock Ring	티타늄 주문충격 반지	450		41163:2,42225:4,35622:4,35623:4,43102:1
+56499	Titanium Impact Choker	티타늄 충격 목장식	450		41163:2,42225:4,35623:6,36860:6,43102:1
+56500	Titanium Earthguard Chain	티타늄 대지수호 사슬목걸이	450		41163:2,42225:4,35625:6,35624:6,43102:1
+56501	Titanium Spellshock Necklace	티타늄 주문충격 목걸이	450		41163:2,42225:4,35627:6,35622:6,43102:1
+73222	Bold Carnelian	굵은 홍옥수	450		52177:1
+73223	Delicate Carnelian	섬세한 홍옥수	450		52177:1
+73224	Flashing Carnelian	번쩍이는 홍옥수	450		52177:1
+73225	Brilliant Carnelian	찬란한 홍옥수	450		52177:1
+73226	Precise Carnelian	정교한 홍옥수	450		52177:1
+73227	Solid Zephyrite	단단한 서풍석	450		52178:1
+73228	Sparkling Zephyrite	반짝거리는 서풍석	450		52178:1
+73229	Stormy Zephyrite	휘몰아치는 서풍석	450		52178:1
+73230	Rigid Zephyrite	강도 높은 서풍석	450		52178:1
+73231	Subtle Alicite	미묘한 알리사이트	450		52179:1
+73232	Smooth Alicite	매끄러운 알리사이트	450		52179:1
+73233	Mystic Alicite	신비로운 알리사이트	450		52179:1
+73234	Quick Alicite	쾌속의 알리사이트	450		52179:1
+73239	Fractured Alicite	부서진 알리사이트	450		52179:1
+73240	Sovereign Nightstone	최상급 야밤석	450		52180:1
+73241	Shifting Nightstone	아른거리는 야밤석	450		52180:1
+73242	Defender's Nightstone	파수병의 야밤석	450		52180:1
+73243	Timeless Nightstone	변함없는 야밤석	450		52180:1
+73244	Guardian's Nightstone	수호자의 야밤석	450		52180:1
+73245	Purified Nightstone	정화된 야밤석	450		52180:1
+73246	Etched Nightstone	새김눈 야밤석	450		52180:1
+73247	Glinting Nightstone	예리하게 빛나는 야밤석	450		52180:1
+73248	Retaliating Nightstone	보복의 야밤석	450		52180:1
+73249	Veiled Nightstone	가리어진 야밤석	450		52180:1
+73250	Accurate Nightstone	정밀한 야밤석	450		52180:1
+73258	Polished Hessonite	광택나는 헤소나이트	450		52181:1
+73259	Resolute Hessonite	결의의 헤소나이트	450		52181:1
+73260	Inscribed Hessonite	문자가 새겨진 헤소나이트	450		52181:1
+73262	Deadly Hessonite	아주 날카로운 헤소나이트	450		52181:1
+73263	Potent Hessonite	마력이 담긴 헤소나이트	450		52181:1
+73264	Fierce Hessonite	이글거리는 헤소나이트	450		52181:1
+73265	Deft Hessonite	기교의 헤소나이트	450		52181:1
+73266	Reckless Hessonite	무모의 헤소나이트	450		52181:1
+73267	Skillful Hessonite	교묘한 헤소나이트	450		52181:1
+73268	Adept Hessonite	숙련의 헤소나이트	450		52181:1
+73269	Fine Hessonite	우수한 헤소나이트	450		52181:1
+73270	Artful Hessonite	솜씨의 헤소나이트	450		52181:1
+73271	Keen Hessonite	서슬 푸른 헤소나이트	450		52181:1
+73272	Regal Jasper	제왕의 벽옥	450		52182:1
+73273	Nimble Jasper	빈틈없는 벽옥	450		52182:1
+73274	Jagged Jasper	톱니모양 벽옥	450		52182:1
+73275	Piercing Jasper	꿰뚫는 벽옥	450		52182:1
+73276	Steady Jasper	한결같은 벽옥	450		52182:1
+73277	Forceful Jasper	강인한 벽옥	450		52182:1
+73278	Lightning Jasper	번개의 벽옥	450		52182:1
+73279	Puissant Jasper	권력의 벽옥	450		52182:1
+73280	Zen Jasper	참선의 벽옥	450		52182:1
+73281	Sensei's Jasper	스승의 벽옥	450		52182:1
+73494	Jasper Ring	벽옥 반지	450		52188:1,52182:1
+73496	Alicite Pendant	알리사이트 펜던트	450		52188:1,52179:2
+73622	Stardust	별가루	450		52180:1
+73620	Carnelian Spikes	홍옥수 장착쐐기	470		52177:3,52188:3
+73625	Jeweler's Ruby Monocle	보석세공인의 루비 외눈안경	480		52190:3,52186:2,52325:50
+73495	Hessonite Band	헤소나이트 고리	485		52188:1,52181:2
+73626	Jeweler's Sapphire Monocle	보석세공인의 사파이어 외눈안경	485		52191:3,52186:2,52326:50
+73627	Jeweler's Amber Monocle	보석세공인의 호박석 외눈안경	490		52195:3,52186:2,52329:50
+73497	Nightstone Choker	야밤석 목장식	495		52188:1,52180:2
+73335	Bold Inferno Ruby	굵은 지옥불 루비	500		52190:1
+73336	Delicate Inferno Ruby	섬세한 지옥불 루비	500		52190:1
+73337	Flashing Inferno Ruby	번쩍이는 지옥불 루비	500		52190:1
+73338	Brilliant Inferno Ruby	찬란한 지옥불 루비	500		52190:1
+73339	Precise Inferno Ruby	정교한 지옥불 루비	500		52190:1
+73340	Solid Ocean Sapphire	단단한 대양 사파이어	500		52191:1
+73341	Sparkling Ocean Sapphire	반짝거리는 대양 사파이어	500		52191:1
+73343	Stormy Ocean Sapphire	휘몰아치는 대양 사파이어	500		52191:1
+73344	Rigid Ocean Sapphire	강도 높은 대양 사파이어	500		52191:1
+73345	Subtle Amberjewel	미묘한 호박보석	500		52195:1
+73346	Smooth Amberjewel	매끄러운 호박보석	500		52195:1
+73347	Mystic Amberjewel	신비로운 호박보석	500		52195:1
+73348	Quick Amberjewel	쾌속의 호박보석	500		52195:1
+73349	Fractured Amberjewel	부서진 호박보석	500		52195:1
+73350	Sovereign Demonseye	최상급 귀안석	500		52194:1
+73351	Shifting Demonseye	아른거리는 귀안석	500		52194:1
+73352	Defender's Demonseye	파수병의 귀안석	500		52194:1
+73353	Timeless Demonseye	변함없는 귀안석	500		52194:1
+73354	Guardian's Demonseye	수호자의 귀안석	500		52194:1
+73355	Purified Demonseye	정화된 귀안석	500		52194:1
+73356	Etched Demonseye	새김눈 귀안석	500		52194:1
+73357	Glinting Demonseye	예리하게 빛나는 귀안석	500		52194:1
+73358	Retaliating Demonseye	보복의 귀안석	500		52194:1
+73359	Veiled Demonseye	가리어진 귀안석	500		52194:1
+73360	Accurate Demonseye	정밀한 귀안석	500		52194:1
+73361	Polished Ember Topaz	광택나는 잿불 황옥	500		52193:1
+73362	Resolute Ember Topaz	결의의 잿불 황옥	500		52193:1
+73364	Inscribed Ember Topaz	문자가 새겨진 잿불 황옥	500		52193:1
+73365	Deadly Ember Topaz	아주 날카로운 잿불 황옥	500		52193:1
+73366	Potent Ember Topaz	마력이 담긴 잿불 황옥	500		52193:1
+73367	Fierce Ember Topaz	이글거리는 잿불 황옥	500		52193:1
+73368	Deft Ember Topaz	기교의 잿불 황옥	500		52193:1
+73369	Reckless Ember Topaz	무모의 잿불 황옥	500		52193:1
+73370	Skillful Ember Topaz	교묘한 잿불 황옥	500		52193:1
+73371	Adept Ember Topaz	숙련의 잿불 황옥	500		52193:1
+73372	Fine Ember Topaz	우수한 잿불 황옥	500		52193:1
+73373	Artful Ember Topaz	솜씨의 잿불 황옥	500		52193:1
+73374	Keen Ember Topaz	서슬 푸른 잿불 황옥	500		52193:1
+73375	Regal Dream Emerald	제왕의 꿈 에메랄드	500		52192:1
+73376	Nimble Dream Emerald	빈틈없는 꿈 에메랄드	500		52192:1
+73377	Jagged Dream Emerald	톱니모양 꿈 에메랄드	500		52192:1
+73378	Piercing Dream Emerald	꿰뚫는 꿈 에메랄드	500		52192:1
+73379	Steady Dream Emerald	한결같은 꿈 에메랄드	500		52192:1
+73380	Forceful Dream Emerald	강인한 꿈 에메랄드	500		52192:1
+73381	Lightning Dream Emerald	번개의 꿈 에메랄드	500		52192:1
+73382	Puissant Dream Emerald	권력의 꿈 에메랄드	500		52192:1
+73383	Zen Dream Emerald	참선의 꿈 에메랄드	500		52192:1
+73384	Sensei's Dream Emerald	스승의 꿈 에메랄드	500		52192:1
+73621	The Perforator	천공기	500		52195:1,52194:1,52192:1,52193:1,52191:1,52190:1
+95754	Willful Ember Topaz	고의의 잿불 황옥	500		52193:1
+95755	Lucent Ember Topaz	반짝이는 잿불 황옥	500		52193:1
+95756	Resplendent Ember Topaz	반들반들한 잿불 황옥	500		52193:1
+96226	Vivid Dream Emerald	선명한 꿈 에메랄드	500		52192:1
+73396	Bold Chimera's Eye	굵은 키메라 눈	505		52196:1
+73397	Delicate Chimera's Eye	섬세한 키메라 눈	505		52196:1
+73398	Flashing Chimera's Eye	번쩍이는 키메라 눈	505		52196:1
+73399	Brilliant Chimera's Eye	찬란한 키메라 눈	505		52196:1
+73400	Precise Chimera's Eye	정교한 키메라 눈	505		52196:1
+73401	Solid Chimera's Eye	단단한 키메라 눈	505		52196:1
+73402	Sparkling Chimera's Eye	반짝거리는 키메라 눈	505		52196:1
+73403	Stormy Chimera's Eye	휘몰아치는 키메라 눈	505		52196:1
+73404	Rigid Chimera's Eye	강도 높은 키메라 눈	505		52196:1
+73405	Subtle Chimera's Eye	미묘한 키메라 눈	505		52196:1
+73406	Smooth Chimera's Eye	매끄러운 키메라 눈	505		52196:1
+73407	Mystic Chimera's Eye	신비로운 키메라 눈	505		52196:1
+73408	Quick Chimera's Eye	쾌속의 키메라 눈	505		52196:1
+73409	Fractured Chimera's Eye	부서진 키메라 눈	505		52196:1
+73464	Fleet Shadowspirit Diamond	광속의 어둠영혼 다이아몬드	515		52303:1
+73465	Chaotic Shadowspirit Diamond	혼돈의 어둠영혼 다이아몬드	515		52303:1
+73466	Bracing Shadowspirit Diamond	원기 회복의 어둠영혼 다이아몬드	515		52303:1
+73467	Eternal Shadowspirit Diamond	영원의 어둠영혼 다이아몬드	515		52303:1
+73468	Austere Shadowspirit Diamond	간결한 어둠영혼 다이아몬드	515		52303:1
+73469	Effulgent Shadowspirit Diamond	눈부시게 빛나는 어둠영혼 다이아몬드	515		52303:1
+73470	Ember Shadowspirit Diamond	이글거리는 어둠영혼 다이아몬드	515		52303:1
+73471	Revitalizing Shadowspirit Diamond	부흥의 어둠영혼 다이아몬드	515		52303:1
+73472	Destructive Shadowspirit Diamond	파괴의 어둠영혼 다이아몬드	515		52303:1
+73473	Powerful Shadowspirit Diamond	강력한 어둠영혼 다이아몬드	515		52303:1
+73474	Enigmatic Shadowspirit Diamond	불가사의의 어둠영혼 다이아몬드	515		52303:1
+73475	Impassive Shadowspirit Diamond	무감각의 어둠영혼 다이아몬드	515		52303:1
+73476	Forlorn Shadowspirit Diamond	절망의 어둠영혼 다이아몬드	515		52303:1
+96255	Agile Shadowspirit Diamond	민첩한 어둠영혼 다이아몬드	515		52303:1
+96256	Reverberating Shadowspirit Diamond	반향의 어둠영혼 다이아몬드	515		52303:1
+96257	Burning Shadowspirit Diamond	불타는 어둠영혼 다이아몬드	515		52303:1
+99539	Vicious Sapphire Ring	흉포한 사파이어 반지	515		52188:1,52191:4,52328:8
+99540	Vicious Amberjewel Band	흉포한 호박보석 고리	515		52188:1,52195:4,52326:8
+99541	Vicious Ruby Signet	흉포한 루비 인장	515		52188:1,52190:4,52327:8
+73478	Fire Prism	화염 프리즘	525		52177:3,52179:3,52181:3,52182:3,52180:3,52178:3
+73498	Band of Blades	칼날 고리	525		52186:4,52196:4,52194:4,52328:75
+73502	Ring of Warring Elements	대립하는 정령의 반지	525		52186:4,52196:4,52193:4,52325:75
+73503	Elementium Moebius Band	엘레멘티움 뫼비우스 고리	525		52186:4,52196:4,52192:4,52329:75
+73504	Entwined Elementium Choker	휘감은 엘레멘티움 목장식	525		52186:4,52196:4,52195:4,52326:75
+73505	Eye of Many Deaths	수많은 죽음의 눈	525		52186:4,52196:4,52190:4,52325:75
+73506	Elementium Guardian	엘레멘티움 수호목걸이	525		52186:4,52196:4,52191:4,52327:75
+73520	Elementium Destroyer's Ring	엘레멘티움 파괴자의 반지	525		52186:4,52196:4,52194:4,52328:75
+73521	Brazen Elementium Medallion	놋쇠빛 엘레멘티움 메달	525		52186:4,52196:4,52195:4,52326:75
+73623	Rhinestone Sunglasses	라인석 색안경	525		58480:2,52196:2,52555:8,52192:2
+98921	Punisher's Band	응징자의 고리	525		52186:4,52196:4,52195:4,52327:75
+99542	Vicious Sapphire Necklace	흉포한 사파이어 목걸이	525		52188:1,52191:5,52328:8,52325:4
+99543	Vicious Amberjewel Pendant	흉포한 호박보석 펜던트	525		52188:1,52195:5,52326:8,52329:4
+99544	Vicious Ruby Choker	흉포한 루비 목장식	525		52188:1,52190:5,52327:8,52326:6
+101735	Rigid Deepholm Iolite	강도 높은 심원의 영지 근청석	525		71807:1
+101740	Stormy Deepholm Iolite	휘몰아치는 심원의 영지 근청석	525		71807:1
+101741	Sparkling Deepholm Iolite	반짝거리는 심원의 영지 근청석	525		71807:1
+101742	Solid Deepholm Iolite	단단한 심원의 영지 근청석	525		71807:1
+101743	Misty Elven Peridot	안개 어린 엘프 감람석	525		71810:1
+101744	Piercing Elven Peridot	꿰뚫는 엘프 감람석	525		71810:1
+101745	Lightning Elven Peridot	번개의 엘프 감람석	525		71810:1
+101746	Sensei's Elven Peridot	스승의 엘프 감람석	525		71810:1
+101747	Infused Elven Peridot	마력이 주입된 엘프 감람석	525		71810:1
+101748	Zen Elven Peridot	참선의 엘프 감람석	525		71810:1
+101749	Balanced Elven Peridot	균형 잡힌 엘프 감람석	525		71810:1
+101750	Vivid Elven Peridot	선명한 엘프 감람석	525		71810:1
+101751	Turbid Elven Peridot	농밀한 엘프 감람석	525		71810:1
+101752	Radiant Elven Peridot	눈부신 엘프 감람석	525		71810:1
+101753	Shattered Elven Peridot	으스러진 엘프 감람석	525		71810:1
+101754	Energized Elven Peridot	활력의 엘프 감람석	525		71810:1
+101755	Jagged Elven Peridot	톱니모양 엘프 감람석	525		71810:1
+101756	Regal Elven Peridot	제왕의 엘프 감람석	525		71810:1
+101757	Forceful Elven Peridot	강인한 엘프 감람석	525		71810:1
+101758	Nimble Elven Peridot	빈틈없는 엘프 감람석	525		71810:1
+101759	Puissant Elven Peridot	권력의 엘프 감람석	525		71810:1
+101760	Steady Elven Peridot	한결같은 엘프 감람석	525		71810:1
+101761	Deadly Lava Coral	아주 날카로운 용암 산호	525		71808:1
+101762	Crafty Lava Coral	오밀조밀한 용암 산호	525		71808:1
+101763	Potent Lava Coral	마력이 담긴 용암 산호	525		71808:1
+101764	Inscribed Lava Coral	문자가 새겨진 용암 산호	525		71808:1
+101765	Polished Lava Coral	광택나는 용암 산호	525		71808:1
+101766	Resolute Lava Coral	결의의 용암 산호	525		71808:1
+101767	Stalwart Lava Coral	옹골진 용암 산호	525		71808:1
+101768	Champion's Lava Coral	용사의 용암 산호	525		71808:1
+101769	Deft Lava Coral	기교의 용암 산호	525		71808:1
+101770	Wicked Lava Coral	부정한 용암 산호	525		71808:1
+101771	Reckless Lava Coral	무모의 용암 산호	525		71808:1
+101772	Fierce Lava Coral	이글거리는 용암 산호	525		71808:1
+101773	Adept Lava Coral	숙련의 용암 산호	525		71808:1
+101774	Keen Lava Coral	서슬 푸른 용암 산호	525		71808:1
+101775	Artful Lava Coral	솜씨의 용암 산호	525		71808:1
+101776	Fine Lava Coral	우수한 용암 산호	525		71808:1
+101777	Skillful Lava Coral	교묘한 용암 산호	525		71808:1
+101778	Lucent Lava Coral	반짝이는 용암 산호	525		71808:1
+101779	Tenuous Lava Coral	얄팍한 용암 산호	525		71808:1
+101780	Willful Lava Coral	고의의 용암 산호	525		71808:1
+101781	Splendid Lava Coral	뛰어난 용암 산호	525		71808:1
+101782	Resplendent Lava Coral	반들반들한 용암 산호	525		71808:1
+101783	Glinting Shadow Spinel	예리하게 빛나는 암흑 첨정석	525		71809:1
+101784	Accurate Shadow Spinel	정밀한 암흑 첨정석	525		71809:1
+101785	Veiled Shadow Spinel	가리어진 암흑 첨정석	525		71809:1
+101786	Retaliating Shadow Spinel	보복의 암흑 첨정석	525		71809:1
+101787	Etched Shadow Spinel	새김눈 암흑 첨정석	525		71809:1
+101788	Mysterious Shadow Spinel	신비한 암흑 첨정석	525		71809:1
+101789	Purified Shadow Spinel	정화된 암흑 첨정석	525		71809:1
+101790	Shifting Shadow Spinel	아른거리는 암흑 첨정석	525		71809:1
+101791	Guardian's Shadow Spinel	수호자의 암흑 첨정석	525		71809:1
+101792	Timeless Shadow Spinel	변함없는 암흑 첨정석	525		71809:1
+101793	Defender's Shadow Spinel	파수병의 암흑 첨정석	525		71809:1
+101794	Sovereign Shadow Spinel	최상급 암흑 첨정석	525		71809:1
+101795	Delicate Queen's Garnet	섬세한 여왕의 석류석	525		71805:1
+101796	Precise Queen's Garnet	정교한 여왕의 석류석	525		71805:1
+101797	Brilliant Queen's Garnet	찬란한 여왕의 석류석	525		71805:1
+101798	Flashing Queen's Garnet	번쩍이는 여왕의 석류석	525		71805:1
+101799	Bold Queen's Garnet	굵은 여왕의 석류석	525		71805:1
+101800	Smooth Lightstone	매끄러운 광명석	525		71806:1
+101801	Subtle Lightstone	미묘한 광명석	525		71806:1
+101802	Quick Lightstone	쾌속의 광명석	525		71806:1
+101803	Fractured Lightstone	부서진 광명석	525		71806:1
+101804	Mystic Lightstone	신비로운 광명석	525		71806:1
+107598	Balanced Alexandrite	균형 잡힌 금록석	575		76137:1
+107599	Effulgent Alexandrite	눈부시게 빛나는 금록석	575		76137:1
+107600	Energized Alexandrite	활력의 금록석	575		76137:1
+107601	Forceful Alexandrite	강인한 금록석	575		76137:1
+107602	Jagged Alexandrite	톱니모양 금록석	575		76137:1
+107604	Lightning Alexandrite	번개의 금록석	575		76137:1
+107605	Misty Alexandrite	안개 어린 금록석	575		76137:1
+107606	Nimble Alexandrite	빈틈없는 금록석	575		76137:1
+107607	Piercing Alexandrite	꿰뚫는 금록석	575		76137:1
+107608	Puissant Alexandrite	권력의 금록석	575		76137:1
+107609	Radiant Alexandrite	눈부신 금록석	575		76137:1
+107610	Regal Alexandrite	제왕의 금록석	575		76137:1
+107611	Sensei's Alexandrite	스승의 금록석	575		76137:1
+107612	Shattered Alexandrite	으스러진 금록석	575		76137:1
+107613	Steady Alexandrite	한결같은 금록석	575		76137:1
+107614	Turbid Alexandrite	농밀한 금록석	575		76137:1
+107615	Vivid Alexandrite	선명한 금록석	575		76137:1
+107616	Zen Alexandrite	참선의 금록석	575		76137:1
+107617	Rigid Lapis Lazuli	강도 높은 청금석	575		76133:1
+107619	Solid Lapis Lazuli	단단한 청금석	575		76133:1
+107620	Sparkling Lapis Lazuli	반짝거리는 청금석	575		76133:1
+107621	Stormy Lapis Lazuli	휘몰아치는 청금석	575		76133:1
+107622	Bold Pandarian Garnet	굵은 판다리안 석류석	575		76136:1
+107623	Brilliant Pandarian Garnet	찬란한 판다리안 석류석	575		76136:1
+107624	Delicate Pandarian Garnet	섬세한 판다리안 석류석	575		76136:1
+107625	Flashing Pandarian Garnet	번쩍이는 판다리안 석류석	575		76136:1
+107626	Precise Pandarian Garnet	정교한 판다리안 석류석	575		76136:1
+107627	Accurate Roguestone	정밀한 강탈석	575		76135:1
+107628	Defender's Roguestone	파수병의 강탈석	575		76135:1
+107630	Etched Roguestone	새김눈 강탈석	575		76135:1
+107631	Glinting Roguestone	예리하게 빛나는 강탈석	575		76135:1
+107632	Guardian's Roguestone	수호자의 강탈석	575		76135:1
+107633	Mysterious Roguestone	신비한 강탈석	575		76135:1
+107634	Purified Roguestone	정화된 강탈석	575		76135:1
+107635	Retaliating Roguestone	보복의 강탈석	575		76135:1
+107636	Shifting Roguestone	아른거리는 강탈석	575		76135:1
+107637	Sovereign Roguestone	최상급 강탈석	575		76135:1
+107638	Timeless Roguestone	변함없는 강탈석	575		76135:1
+107639	Veiled Roguestone	가리어진 강탈석	575		76135:1
+107640	Fractured Sunstone	부서진 태양석	575		76134:1
+107641	Mystic Sunstone	신비로운 태양석	575		76134:1
+107642	Quick Sunstone	쾌속의 태양석	575		76134:1
+107643	Smooth Sunstone	매끄러운 태양석	575		76134:1
+107644	Subtle Sunstone	미묘한 태양석	575		76134:1
+107645	Adept Tiger Opal	숙련의 호랑이 오팔	575		76130:1
+107646	Artful Tiger Opal	솜씨의 호랑이 오팔	575		76130:1
+107647	Champion's Tiger Opal	용사의 호랑이 오팔	575		76130:1
+107648	Crafty Tiger Opal	오밀조밀한 호랑이 오팔	575		76130:1
+107649	Deadly Tiger Opal	아주 날카로운 호랑이 오팔	575		76130:1
+107650	Deft Tiger Opal	기교의 호랑이 오팔	575		76130:1
+107651	Fierce Tiger Opal	이글거리는 호랑이 오팔	575		76130:1
+107652	Fine Tiger Opal	우수한 호랑이 오팔	575		76130:1
+107653	Inscribed Tiger Opal	문자가 새겨진 호랑이 오팔	575		76130:1
+107654	Keen Tiger Opal	서슬 푸른 호랑이 오팔	575		76130:1
+107655	Lucent Tiger Opal	반짝이는 호랑이 오팔	575		76130:1
+107656	Polished Tiger Opal	광택나는 호랑이 오팔	575		76130:1
+107657	Potent Tiger Opal	마력이 담긴 호랑이 오팔	575		76130:1
+107658	Reckless Tiger Opal	무모의 호랑이 오팔	575		76130:1
+107659	Resolute Tiger Opal	결의의 호랑이 오팔	575		76130:1
+107660	Resplendent Tiger Opal	반들반들한 호랑이 오팔	575		76130:1
+107661	Skillful Tiger Opal	교묘한 호랑이 오팔	575		76130:1
+107662	Splendid Tiger Opal	뛰어난 호랑이 오팔	575		76130:1
+107663	Stalwart Tiger Opal	옹골진 호랑이 오팔	575		76130:1
+107665	Tenuous Tiger Opal	얄팍한 호랑이 오팔	575		76130:1
+107666	Wicked Tiger Opal	부정한 호랑이 오팔	575		76130:1
+107667	Willful Tiger Opal	고의의 호랑이 오팔	575		76130:1
+122661	Ornate Band	화려한 고리	575		52188:1,76133:1,76130:1,76134:1
+122662	Shadowfire Necklace	어둠불 목걸이	575		52188:1,76135:1,76137:1,76136:1
+122663	Scrying Roguestone	수정점 강탈석	575		76135:1
+122674	Delicate Serpent's Eye	섬세한 운룡의 눈	575		76734:1
+122675	Bold Serpent's Eye	굵은 운룡의 눈	575		76734:1
+122676	Brilliant Serpent's Eye	찬란한 운룡의 눈	575		76734:1
+122677	Sparkling Serpent's Eye	반짝거리는 운룡의 눈	575		76734:1
+122678	Solid Serpent's Eye	단단한 운룡의 눈	575		76734:1
+122679	Subtle Serpent's Eye	미묘한 운룡의 눈	575		76734:1
+122680	Smooth Serpent's Eye	매끄러운 운룡의 눈	575		76734:1
+122681	Rigid Serpent's Eye	강도 높은 운룡의 눈	575		76734:1
+122682	Quick Serpent's Eye	쾌속의 운룡의 눈	575		76734:1
+122683	Precise Serpent's Eye	정교한 운룡의 눈	575		76734:1
+122684	Fractured Serpent's Eye	부서진 운룡의 눈	575		76734:1
+122685	Flashing Serpent's Eye	번쩍이는 운룡의 눈	575		76734:1
+130655	Tense Roguestone	조밀한 강탈석	575		76135:1
+130656	Assassin's Roguestone	암살자의 강탈석	575		76135:1
+136269	Resplendent Serpent's Eye	반들반들한 운룡의 눈	575		
+136270	Lucent Serpent's Eye	반짝이는 운룡의 눈	575		
+136272	Willful Serpent's Eye	고의의 운룡의 눈	575		
+136273	Tense Serpent's Eye	조밀한 운룡의 눈	575		
+136274	Assassin's Serpent's Eye	암살자의 운룡의 눈	575		
+136275	Mysterious Serpent's Eye	신비한 운룡의 눈	575		
+106947	Rigid River's Heart	강도 높은 강의 심장	600		76138:1
+106948	Stormy River's Heart	휘몰아치는 강의 심장	600		76138:1
+106949	Sparkling River's Heart	반짝거리는 강의 심장	600		76138:1
+106950	Solid River's Heart	단단한 강의 심장	600		76138:1
+106953	Misty Wild Jade	안개 어린 거친 비취	600		76139:1
+106954	Piercing Wild Jade	꿰뚫는 거친 비취	600		76139:1
+106955	Lightning Wild Jade	번개의 거친 비취	600		76139:1
+106956	Sensei's Wild Jade	스승의 거친 비취	600		76139:1
+106957	Effulgent Wild Jade	눈부시게 빛나는 거친 비취	600		76139:1
+106958	Zen Wild Jade	참선의 거친 비취	600		76139:1
+106960	Balanced Wild Jade	균형 잡힌 거친 비취	600		76139:1
+106961	Vivid Wild Jade	선명한 거친 비취	600		76139:1
+106962	Turbid Wild Jade	농밀한 거친 비취	600		76139:1
+107693	Accurate Imperial Amethyst	정밀한 황제의 자수정	600		76141:1
+107694	Defender's Imperial Amethyst	파수병의 황제의 자수정	600		76141:1
+107695	Etched Imperial Amethyst	새김눈 황제의 자수정	600		76141:1
+107696	Glinting Imperial Amethyst	예리하게 빛나는 황제의 자수정	600		76141:1
+107697	Guardian's Imperial Amethyst	수호자의 황제의 자수정	600		76141:1
+107698	Mysterious Imperial Amethyst	신비한 황제의 자수정	600		76141:1
+107699	Purified Imperial Amethyst	정화된 황제의 자수정	600		76141:1
+107700	Retaliating Imperial Amethyst	보복의 황제의 자수정	600		76141:1
+107701	Shifting Imperial Amethyst	아른거리는 황제의 자수정	600		76141:1
+107702	Sovereign Imperial Amethyst	최상급 황제의 자수정	600		76141:1
+107703	Timeless Imperial Amethyst	변함없는 황제의 자수정	600		76141:1
+107704	Veiled Imperial Amethyst	가리어진 황제의 자수정	600		76141:1
+107705	Bold Primordial Ruby	굵은 태고의 루비	600		76131:1
+107706	Brilliant Primordial Ruby	찬란한 태고의 루비	600		76131:1
+107707	Delicate Primordial Ruby	섬세한 태고의 루비	600		76131:1
+107708	Flashing Primordial Ruby	번쩍이는 태고의 루비	600		76131:1
+107709	Precise Primordial Ruby	정교한 태고의 루비	600		76131:1
+107710	Fractured Sun's Radiance	부서진 태양의 광휘	600		76142:1
+107711	Mystic Sun's Radiance	신비로운 태양의 광휘	600		76142:1
+107712	Quick Sun's Radiance	쾌속의 태양의 광휘	600		76142:1
+107713	Smooth Sun's Radiance	매끄러운 태양의 광휘	600		76142:1
+107714	Subtle Sun's Radiance	미묘한 태양의 광휘	600		76142:1
+107715	Adept Vermilion Onyx	숙련의 주홍 마노	600		76140:1
+107716	Artful Vermilion Onyx	솜씨의 주홍 마노	600		76140:1
+107717	Champion's Vermilion Onyx	용사의 주홍 마노	600		76140:1
+107718	Crafty Vermilion Onyx	오밀조밀한 주홍 마노	600		76140:1
+107719	Deadly Vermilion Onyx	아주 날카로운 주홍 마노	600		76140:1
+107720	Deft Vermilion Onyx	기교의 주홍 마노	600		76140:1
+107721	Fierce Vermilion Onyx	이글거리는 주홍 마노	600		76140:1
+107722	Fine Vermilion Onyx	우수한 주홍 마노	600		76140:1
+107723	Inscribed Vermilion Onyx	문자가 새겨진 주홍 마노	600		76140:1
+107724	Keen Vermilion Onyx	서슬 푸른 주홍 마노	600		76140:1
+107725	Lucent Vermilion Onyx	반짝이는 주홍 마노	600		76140:1
+107726	Polished Vermilion Onyx	광택나는 주홍 마노	600		76140:1
+107727	Potent Vermilion Onyx	마력이 담긴 주홍 마노	600		76140:1
+107728	Reckless Vermilion Onyx	무모의 주홍 마노	600		76140:1
+107729	Resolute Vermilion Onyx	결의의 주홍 마노	600		76140:1
+107730	Resplendent Vermilion Onyx	반들반들한 주홍 마노	600		76140:1
+107731	Skillful Vermilion Onyx	교묘한 주홍 마노	600		76140:1
+107732	Splendid Vermilion Onyx	뛰어난 주홍 마노	600		76140:1
+107733	Stalwart Vermilion Onyx	옹골진 주홍 마노	600		76140:1
+107734	Tenuous Vermilion Onyx	얄팍한 주홍 마노	600		76140:1
+107735	Wicked Vermilion Onyx	부정한 주홍 마노	600		76140:1
+107736	Willful Vermilion Onyx	고의의 주홍 마노	600		76140:1
+107737	Energized Wild Jade	활력의 거친 비취	600		76139:1
+107738	Forceful Wild Jade	강인한 거친 비취	600		76139:1
+107739	Jagged Wild Jade	톱니모양 거친 비취	600		76139:1
+107740	Nimble Wild Jade	빈틈없는 거친 비취	600		76139:1
+107742	Puissant Wild Jade	권력의 거친 비취	600		76139:1
+107743	Radiant Wild Jade	눈부신 거친 비취	600		76139:1
+107744	Regal Wild Jade	제왕의 거친 비취	600		76139:1
+107745	Shattered Wild Jade	으스러진 거친 비취	600		76139:1
+107746	Steady Wild Jade	한결같은 거친 비취	600		76139:1
+107753	Agile Primal Diamond	민첩한 원시 다이아몬드	600		76132:1
+107754	Austere Primal Diamond	간결한 원시 다이아몬드	600		76132:1
+107756	Burning Primal Diamond	불타는 원시 다이아몬드	600		76132:1
+107757	Destructive Primal Diamond	파괴의 원시 다이아몬드	600		76132:1
+107758	Effulgent Primal Diamond	눈부시게 빛나는 원시 다이아몬드	600		76132:1
+107759	Ember Primal Diamond	잿불의 원시 다이아몬드	600		76132:1
+107760	Enigmatic Primal Diamond	불가사의의 원시 다이아몬드	600		76132:1
+107762	Eternal Primal Diamond	영원의 원시 다이아몬드	600		76132:1
+107763	Fleet Primal Diamond	광속의 원시 다이아몬드	600		76132:1
+107764	Forlorn Primal Diamond	절망의 원시 다이아몬드	600		76132:1
+107765	Impassive Primal Diamond	무감각의 원시 다이아몬드	600		76132:1
+107766	Powerful Primal Diamond	강력한 원시 다이아몬드	600		76132:1
+107767	Reverberating Primal Diamond	반향의 원시 다이아몬드	600		76132:1
+107768	Revitalizing Primal Diamond	부흥의 원시 다이아몬드	600		76132:1
+122664	Heart of the Earth	대지의 심장	600		52188:1,76139:2,76734:6
+122665	Roguestone Shadowband	강탈석 어둠고리	600		52188:1,76135:6,76734:6
+122666	Lord's Signet	군주의 인장 반지	600		52188:1,76131:2,76734:6
+122667	Lionsfall Ring	사자의 몰락 반지	600		52188:1,76142:2,76734:6
+122668	Band of Blood	피의 고리	600		52188:1,76140:2,76734:6
+122669	Reflection of the Sea	바다의 투영	600		52188:1,76138:2,76734:6
+122670	Golembreaker Amulet	골렘파괴자 아뮬렛	600		52188:1,76136:6,76734:6
+122671	Widow Chain	과부의 사슬	600		52188:1,76134:6,76734:6
+122672	Skymage Circle	하늘마법사 원형목걸이	600		52188:1,76141:2,76734:6
+122673	Tiger Opal Pendant	호랑이 오팔 펜던트	600		52188:1,76130:6,76734:6
+130657	Assassin's Imperial Amethyst	암살자의 황제의 자수정	600		76141:1
+130658	Tense Imperial Amethyst	조밀한 황제의 자수정	600		76141:1
+131593	River's Heart	강의 심장	600		76138:3
+131686	Primordial Ruby	태고의 루비	600		76131:3
+131688	Wild Jade	거친 비취	600		76139:3
+131690	Vermilion Onyx	주홍 마노	600		76140:3
+131691	Imperial Amethyst	황제의 자수정	600		76141:3
+131695	Sun's Radiance	태양의 광휘	600		76142:3
+131897	Jade Owl	비취 올빼미	600		76139:3,76061:3
+131898	Sapphire Cub	새끼 사파이어 표범	600		76138:3,76061:3
+140050	Serpent's Heart	운룡의 심장	600		
+140060	Primal Diamond	원시 다이아몬드	600		
+131759	Secrets of the Stone	돌의 비밀	605		76061:3
+120045	Jeweled Onyx Panther	보석 박힌 흑마노 표범	615		83089:1,83088:1,83087:1,83090:1
+121841	Ruby Panther	루비 표범	615		83092:1,76131:20,72104:4,76734:2
+121842	Sapphire Panther	사파이어 표범	615		83092:1,76138:20,72104:4,76734:2
+121843	Sunstone Panther	태양석 표범	615		83092:1,76142:20,72104:4,76734:2
+121844	Jade Panther	비취 표범	615		83092:1,76139:20,72104:4,76734:2
+]==]},
+{id=773,name="Inscription",ko="주문각인",icon="INTERFACE\\ICONS\\INV_INSCRIPTION_TRADESKILL01",tiers={{id=45357,step=1,cap=75,level=0},{id=45358,step=2,cap=150,level=0},{id=45359,step=3,cap=225,level=0},{id=45360,step=4,cap=300,level=0},{id=45361,step=5,cap=375,level=0},{id=45363,step=6,cap=450,level=0},{id=86008,step=7,cap=525,level=0},{id=110417,step=8,cap=600,level=0}},recipes=[==[
+51005	Milling	제분	1		
+52738	Ivory Ink	Ivory Ink	15		39151:1
+45382	Scroll of Stamina	체력의 두루마리	35		39354:1,37101:1
+48114	Scroll of Intellect	지능의 두루마리	35		39354:1,37101:1
+48116	Scroll of Spirit	Scroll of Spirit	35		39354:1,37101:1
+58472	Scroll of Agility	민첩성의 두루마리	35		39354:1,37101:2
+58484	Scroll of Strength	힘의 두루마리	35		39354:1,37101:2
+52843	Moonglow Ink	달빛 잉크	45		39151:2
+48248	Scroll of Recall	귀환의 두루마리	60		39354:1,39469:1
+50598	Scroll of Intellect II	지능의 두루마리 II	75		39354:1,39774:1
+50605	Scroll of Spirit II	Scroll of Spirit II	75		39354:1,39774:1
+50612	Scroll of Stamina II	체력의 두루마리 II	75		39354:1,39774:1
+52739	Enchanting Vellum	마법부여 피지	75		39354:2,39469:1
+53462	Midnight Ink	한밤 잉크	75		39334:2
+58289	Glyph of Grace	Glyph of Grace	80		39354:1,39774:3
+58296	Glyph of Charm Woodland Creature	Glyph of Charm Woodland Creature	80		39354:1,39774:3
+58298	Glyph of Stampede	Glyph of Stampede	80		39354:1,39774:3
+58299	Glyph of Revive Pet	Glyph of Revive Pet	80		39354:1,39774:3
+58301	Glyph of Lesser Proportion	문양: 몸집 줄이기	80		39354:1,39774:3
+58303	Glyph of the Porcupine	Glyph of the Porcupine	80		39354:1,39774:3
+58306	Glyph of Conjure Familiar	Glyph of Conjure Familiar	80		39354:1,39774:3
+58308	Glyph of Arcane Language	Glyph of Arcane Language	80		39354:1,39774:3
+58309	Glyph of the Bear Cub	Glyph of the Bear Cub	80		39354:1,39774:3
+58310	Glyph of the Penguin	Glyph of the Penguin	80		39354:1,39774:3
+58312	Glyph of Winged Vengeance	문양: 날개 돋친 복수	80		39354:1,39774:3
+58313	Glyph of Flash of Light	Glyph of Flash of Light	80		39354:1,39774:3
+58314	Glyph of the Mounted King	Glyph of the Mounted King	80		39354:1,39774:3
+58317	Glyph of Shadow Ravens	Glyph of Shadow Ravens	80		39354:1,39774:3
+58318	Glyph of Borrowed Time	Glyph of Borrowed Time	80		39354:1,39774:3
+58323	Glyph of Blurred Speed	Glyph of Blurred Speed	80		39354:1,39774:3
+58326	Glyph of Pick Pocket	Glyph of Pick Pocket	80		39354:1,39774:3
+58337	Glyph of Soul Consumption	Glyph of Soul Consumption	80		39354:1,39774:3
+58342	Glyph of Mystic Shout	Glyph of Mystic Shout	80		39354:1,39774:3
+58343	Glyph of Bloodcurdling Shout	Glyph of Bloodcurdling Shout	80		39354:1,39774:3
+58344	Glyph of Long Charge	Glyph of Long Charge	80		39354:1,39774:3
+58346	Glyph of Unending Rage	Glyph of Unending Rage	80		39354:1,39774:3
+58485	Scroll of Strength II	힘의 두루마리 II	80		39354:1,39774:1
+57703	Hunter's Ink	사냥꾼의 잉크	85		43103:1
+58473	Scroll of Agility II	민첩성의 두루마리 II	85		39354:1,39774:1
+56955	Glyph of Rejuvenation	Glyph of Rejuvenation	90		39354:1,39774:3
+56976	Glyph of Frost Nova	Glyph of Frost Nova	90		39354:1,39774:3
+57004	Glyph of Misdirection	Glyph of Misdirection	90		39354:1,39774:3
+57022	Glyph of Divine Protection	Glyph of Divine Protection	90		39354:1,39774:3
+57114	Glyph of Decoy	Glyph of Decoy	90		39354:1,39774:3
+57194	Glyph of Power Word: Shield	Glyph of Power Word: Shield	90		39354:1,39774:3
+92026	Vanishing Powder	사라지는 가루	90		39774:1
+56963	Glyph of Nature's Grasp	Glyph of Nature's Grasp	95		39354:1,39774:3
+57162	Glyph of Enraged Speed	Glyph of Enraged Speed	95		39354:1,39774:3
+57239	Glyph of Flame Shock	Glyph of Flame Shock	95		39354:1,39774:3
+57259	Glyph of Siphon Life	Glyph of Siphon Life	95		39354:1,39774:3
+57704	Lion's Ink	사자의 잉크	95		39338:2
+56961	Glyph of Maul	Glyph of Maul	100		39354:1,39774:3
+56978	Glyph of Momentum	Glyph of Momentum	100		39354:1,39774:3
+57009	Glyph of Tame Beast	Glyph of Tame Beast	100		39354:1,39774:3
+57027	Glyph of Holy Wrath	Glyph of Holy Wrath	100		39354:1,39774:3
+48121	Glyph of Entangling Roots	Glyph of Entangling Roots	105		39354:1,43116:3
+56995	Glyph of Camouflage	Glyph of Camouflage	105		39354:1,43116:3
+57119	Glyph of Evasion	Glyph of Evasion	105		39354:1,39774:3
+57158	Glyph of Gag Order	Glyph of Gag Order	105		39354:1,39774:3
+57196	Glyph of Psychic Scream	Glyph of Psychic Scream	105		39354:1,39774:3
+57246	Glyph of the Lakestrider	Glyph of the Lakestrider	105		39354:1,39774:3
+57266	Glyph of Healthstone	Glyph of Healthstone	105		39354:1,39774:3
+58286	Glyph of Aquatic Form	Glyph of Aquatic Form	105		39354:1,43116:3
+58288	Glyph of Blooming	Glyph of Blooming	105		39354:1,43116:3
+58311	Glyph of Contemplation	Glyph of Contemplation	105		39354:1,43116:3
+58315	Glyph of Seal of Blood	Glyph of Seal of Blood	105		39354:1,43116:3
+58320	Glyph of Shackle Undead	문양: 언데드 속박	105		39354:1,43116:3
+58325	Glyph of Pick Lock	Glyph of Pick Lock	105		39354:1,43116:3
+58332	Glyph of the Spectral Wolf	문양: 유령 늑대	105		39354:1,43116:3
+58336	Glyph of Unending Breath	Glyph of Unending Breath	105		39354:1,43116:3
+58345	Glyph of Gushing Wound	문양: 상처 출혈	105		39354:1,43116:3
+59326	Glyph of Ghost Wolf	Glyph of Ghost Wolf	105		39354:1,43116:3
+67600	Glyph of Ferocious Bite	Glyph of Ferocious Bite	105		39354:1,39774:3
+107907	Glyph of Shadow	문양: 어둠	105		39354:1,43116:3
+57029	Glyph of Illumination	Glyph of Illumination	110		39354:1,43116:3
+57120	Glyph of Recovery	Glyph of Recovery	110		39354:1,43116:3
+57184	Glyph of Fade	Glyph of Fade	110		39354:1,43116:3
+57163	Glyph of Hamstring	Glyph of Hamstring	115		39354:1,43116:3
+57238	Glyph of Fire Nova	Glyph of Fire Nova	115		39354:1,43116:3
+57265	Glyph of Health Funnel	Glyph of Health Funnel	115		39354:1,43116:3
+56945	Glyph of Healing Touch	Glyph of Healing Touch	120		39354:1,43116:3
+56971	Glyph of Loose Mana	Glyph of Loose Mana	120		39354:1,43116:3
+56997	Glyph of Mending	Glyph of Mending	120		39354:1,43116:3
+48247	Mysterious Tarot	무작위 카드	125		39354:1,43115:1
+57030	Glyph of Double Jeopardy	Glyph of Double Jeopardy	125		39354:1,43116:3
+57121	Glyph of Expose Armor	Glyph of Expose Armor	125		39354:1,43116:3
+57186	Glyph of Inner Sanctum	Glyph of Inner Sanctum	125		39354:1,43116:3
+57706	Dawnstar Ink	새벽별 잉크	125		43104:1
+58565	Mystic Tome	신비한 고서	125		39354:10,43115:5
+61288	Minor Inscription Research	Minor Inscription Research	125		39354:2,39469:1
+94401	Glyph of Cat Form	Glyph of Cat Form	125		39354:1,43116:3
+94403	Glyph of Faerie Fire	Glyph of Faerie Fire	125		39354:1,43116:3
+57157	Glyph of Rude Interruption	Glyph of Rude Interruption	130		39354:1,43116:3
+57240	Glyph of Wind Shear	Glyph of Wind Shear	130		39354:1,43116:3
+57262	Glyph of Fear	Glyph of Fear	130		39354:1,43116:3
+58307	Glyph of the Monkey	Glyph of the Monkey	130		39354:1,43116:3
+58324	Glyph of Distract	Glyph of Distract	130		39354:1,43116:3
+58328	Glyph of Poisons	Glyph of Poisons	130		39354:1,43116:3
+58331	Glyph of Healing Storm	Glyph of Healing Storm	130		39354:1,43116:3
+58340	Glyph of Eye of Kilrogg	Glyph of Eye of Kilrogg	130		39354:1,43116:3
+56951	Glyph of Savagery	Glyph of Savagery	135		39354:1,43116:3
+56973	Glyph of Blink	Glyph of Blink	135		39354:1,43116:3
+57005	Glyph of Explosive Trap	Glyph of Explosive Trap	135		39354:1,43116:3
+57031	Glyph of Divinity	Glyph of Divinity	140		39354:1,43116:3
+57123	Glyph of Garrote	Glyph of Garrote	140		39354:1,43116:3
+57188	Glyph of Inner Fire	Glyph of Inner Fire	140		39354:1,43116:3
+57167	Glyph of Hoarse Voice	Glyph of Hoarse Voice	145		39354:1,43116:3
+57245	Glyph of Telluric Currents	Glyph of Telluric Currents	145		39354:1,43116:3
+57269	Glyph of Imp Swarm	Glyph of Imp Swarm	145		39354:1,43116:3
+57707	Jadefire Ink	비취불꽃 잉크	145		39339:2
+59475	Tome of the Dawn	새벽의 고서	150		39354:10,43117:5
+59478	Book of Survival	생존의 경전	150		39354:10,43117:5
+59480	Strange Tarot	이상한 카드	150		39354:1,43117:2
+56948	Glyph of the Orca	문양: 범고래	155		39354:1,43118:3
+57007	Glyph of No Escape	Glyph of No Escape	155		39354:1,43118:3
+57032	Glyph of the Luminous Charger	문양: 영롱한 군마	155		39354:1,43118:3
+58287	Glyph of the Chameleon	Glyph of the Chameleon	155		39354:1,43118:3
+58302	Glyph of Fireworks	Glyph of Fireworks	155		39354:1,43118:3
+58316	Glyph of Fire From the Heavens	문양: 천공의 불길	155		39354:1,43118:3
+58319	Glyph of Levitate	Glyph of Levitate	155		39354:1,43118:3
+58321	Glyph of Reflective Shield	Glyph of Reflective Shield	155		39354:1,43118:3
+58329	Glyph of Astral Recall	Glyph of Astral Recall	155		39354:1,43118:3
+58330	Glyph of Far Sight	Glyph of Far Sight	155		39354:1,43118:3
+58333	Glyph of Totemic Encirclement	Glyph of Totemic Encirclement	155		39354:1,43118:3
+58338	Glyph of Curse of Exhaustion	Glyph of Curse of Exhaustion	155		39354:1,43118:3
+58339	Glyph of Enslave Demon	Glyph of Enslave Demon	155		39354:1,43118:3
+59315	Glyph of Dash	Glyph of Dash	155		39354:1,43118:3
+94404	Glyph of the Predator	Glyph of the Predator	155		39354:1,43118:3
+94405	Glyph of Recklessness	Glyph of Recklessness	155		39354:1,43118:3
+95215	Glyph of the Treant	Glyph of the Treant	155		39354:1,43118:3
+95710	Glyph of Rapid Teleportation	Glyph of Rapid Teleportation	155		39354:1,43118:3
+50614	Scroll of Stamina III	체력의 두루마리 III	160		39354:2,43118:1
+56974	Glyph of Evocation	Glyph of Evocation	160		39354:1,43118:3
+112451	Glyph of Afterlife	Glyph of Afterlife	160		39354:1,43118:3
+50606	Scroll of Spirit III	Scroll of Spirit III	165		39354:2,43118:1
+57125	Glyph of Gouge	Glyph of Gouge	165		39354:1,43118:3
+57197	Glyph of Renew	Glyph of Renew	165		39354:1,43118:3
+50599	Scroll of Intellect III	지능의 두루마리 III	170		39354:2,43118:1
+57249	Glyph of Lava Lash	Glyph of Lava Lash	170		39354:1,43118:3
+57271	Glyph of Shadow Bolt	Glyph of Shadow Bolt	170		39354:1,43118:3
+57708	Royal Ink	제왕의 잉크	170		43105:1
+56953	Glyph of Rebirth	Glyph of Rebirth	175		39354:1,43118:3
+57161	Glyph of Die by the Sword	Glyph of Die by the Sword	175		39354:1,43118:3
+58486	Scroll of Strength III	힘의 두루마리 III	175		39354:2,43118:1
+56981	Glyph of Cone of Cold	Glyph of Cone of Cold	180		39354:1,43118:3
+56994	Glyph of Aspects	Glyph of Aspects	180		39354:1,43118:3
+58476	Scroll of Agility III	민첩성의 두루마리 III	180		39354:2,43118:1
+57020	Glyph of Final Wrath	Glyph of Final Wrath	185		39354:1,43118:3
+57200	Glyph of Dispel Magic	Glyph of Dispel Magic	185		39354:1,43118:3
+92579	Glyph of Blind	Glyph of Blind	185		39354:1,43118:3
+57129	Glyph of Hemorraghing Veins	Glyph of Hemorraghing Veins	190		39354:1,43118:3
+57241	Glyph of Frost Shock	Glyph of Frost Shock	190		39354:1,43118:3
+57165	Glyph of Hold the Line	Glyph of Hold the Line	195		39354:1,43118:3
+57277	Glyph of Falling Meteor	Glyph of Falling Meteor	195		39354:1,43118:3
+57709	Celestial Ink	하늘빛 잉크	195		39340:2
+59484	Tome of Kings	왕의 고서	200		39354:10,43119:5
+59486	Royal Guide of Escape Routes	탈출의 왕도	200		39354:10,43119:5
+59487	Arcane Tarot	신비한 카드	200		39354:1,43119:2
+56956	Glyph of Prowl	Glyph of Prowl	205		39354:1,43120:3
+57000	Glyph of Deterrence	Glyph of Deterrence	205		39354:1,43120:3
+58297	Glyph of Aspect of the Pack	Glyph of Aspect of the Pack	205		39354:1,43120:3
+58327	Glyph of Safe Fall	Glyph of Safe Fall	205		39354:1,43120:3
+59387	Certificate of Ownership	소유권 증명서	205		39354:1,43120:2
+50616	Scroll of Stamina IV	체력의 두루마리 IV	210		39354:2,43120:1
+57023	Glyph of Consecration	Glyph of Consecration	210		39354:1,43120:3
+50607	Scroll of Spirit IV	Scroll of Spirit IV	215		39354:2,43120:1
+57131	Glyph of Redirect	Glyph of Redirect	215		39354:1,43120:3
+57201	Glyph of Smite	Glyph of Smite	215		39354:1,43120:3
+60336	Scroll of Recall II	귀환의 두루마리 II	215		39354:1,43120:1
+50600	Scroll of Intellect IV	지능의 두루마리 IV	220		39354:2,43120:1
+57242	Glyph of Healing Stream Totem	Glyph of Healing Stream Totem	220		39354:1,43120:3
+57270	Glyph of Havoc	Glyph of Havoc	220		39354:1,43120:3
+57710	Fiery Ink	불꽃 잉크	220		43106:1
+56959	Glyph of Guided Stars	Glyph of Guided Stars	225		39354:1,43120:3
+58487	Scroll of Strength IV	힘의 두루마리 IV	225		39354:2,43120:1
+112437	Glyph of Nimble Brew	Glyph of Nimble Brew	225		39354:1,43120:3
+56979	Glyph of Ice Block	Glyph of Ice Block	230		39354:1,43120:3
+57001	Glyph of Disengage	Glyph of Disengage	230		39354:1,43120:3
+58478	Scroll of Agility IV	민첩성의 두루마리 IV	230		39354:2,43120:1
+57024	Glyph of Avenging Wrath	Glyph of Avenging Wrath	235		39354:1,43120:3
+57183	Glyph of Purify	Glyph of Purify	235		39354:1,43120:3
+57132	Glyph of Shiv	Glyph of Shiv	240		39354:1,43120:3
+57244	Glyph of Totemic Recall	Glyph of Totemic Recall	240		39354:1,43120:3
+57154	Glyph of Hindering Strikes	Glyph of Hindering Strikes	245		39354:1,43120:3
+57274	Glyph of Soulstone	Glyph of Soulstone	245		39354:1,43120:3
+57711	Shimmering Ink	희미하게 빛나는 잉크	245		39341:2
+59489	Fire Eater's Guide	불꽃 마술사의 길잡이	250		39354:10,43121:5
+59490	Book of Stars	점술서	250		39354:10,43121:5
+59491	Shadowy Tarot	어둠의 카드	250		39354:1,43121:2
+50617	Scroll of Stamina V	체력의 두루마리 V	255		39354:2,43122:1
+64258	Glyph of Cyclone	Glyph of Cyclone	255		39354:1,43122:3
+64259	Glyph of Binding Heal	Glyph of Binding Heal	255		39354:1,43122:3
+64260	Glyph of Disguise	문양: 변장	255		39354:1,43122:3
+64261	Glyph of Deluge	문양: 물길	255		39354:1,43122:3
+64262	Glyph of Shamanistic Rage	Glyph of Shamanistic Rage	255		39354:1,43122:3
+71101	Glyph of Counterspell	Glyph of Counterspell	255		39354:1,43122:3
+94406	Glyph of Bull Rush	Glyph of Bull Rush	255		39354:1,43122:3
+50608	Scroll of Spirit V	Scroll of Spirit V	260		39354:2,43122:1
+112457	Glyph of Fortifying Brew	Glyph of Fortifying Brew	260		39354:1,43122:3
+127625	Glyph of Lightspring	Glyph of Lightspring	260		39354:1,43122:3
+50601	Scroll of Intellect V	지능의 두루마리 V	265		39354:2,43122:1
+56957	Glyph of Shred	Glyph of Shred	265		39354:1,43122:3
+57002	Glyph of Freezing Trap	Glyph of Freezing Trap	265		39354:1,43122:3
+57025	Glyph of Blinding Light	Glyph of Blinding Light	270		39354:1,43122:3
+57210	Glyph of Icebound Fortitude	Glyph of Icebound Fortitude	270		39354:1,43122:3
+58488	Scroll of Strength V	힘의 두루마리 V	270		39354:2,43122:1
+57185	Glyph of Fear Ward	Glyph of Fear Ward	275		39354:1,43122:3
+57216	Glyph of Shifting Presences	Glyph of Shifting Presences	275		39354:1,43122:3
+58480	Scroll of Agility V	민첩성의 두루마리 V	275		39354:2,43122:1
+57251	Glyph of Water Shield	Glyph of Water Shield	280		39354:1,43122:3
+64266	Glyph of Death Coil	Glyph of Death Coil	280		39354:1,43122:3
+96284	Glyph of Dark Succor	Glyph of Dark Succor	280		39354:1,43122:3
+57219	Glyph of Icy Touch	Glyph of Icy Touch	285		39354:1,43122:3
+57133	Glyph of Sprint	Glyph of Sprint	290		39354:1,43122:3
+57156	Glyph of Bloodthirst	Glyph of Bloodthirst	290		39354:1,43122:3
+57213	Glyph of Death Grip	Glyph of Death Grip	290		39354:1,43122:3
+57712	Ink of the Sky	하늘의 잉크	290		43107:1
+59493	Stormbound Tome	폭풍결속의 고서	290		39354:10,43123:8
+59494	Manual of Clouds	구름술사의 설명서	290		39354:10,43123:8
+59502	Darkmoon Card	다크문 카드	290		39354:1,43123:5
+57209	Glyph of the Geist	문양: 외눈깨비	295		39354:1,43124:3
+57215	Glyph of Death's Embrace	Glyph of Death's Embrace	295		39354:1,43124:3
+57217	Glyph of Horn of Winter	문양: 겨울의 뿔피리	295		39354:1,43124:3
+57228	Glyph of Death Gate	Glyph of Death Gate	295		39354:1,43124:3
+57229	Glyph of Path of Frost	Glyph of Path of Frost	295		39354:1,43124:3
+57230	Glyph of Resilient Grip	Glyph of Resilient Grip	295		39354:1,43124:3
+57713	Ethereal Ink	에테르 잉크	295		39342:2
+58347	Glyph of Mighty Victory	문양: 위대한 승리	295		39354:1,43124:3
+50618	Scroll of Stamina VI	체력의 두루마리 VI	300		39354:2,43122:1
+112450	Glyph of Leer of the Ox	Glyph of Leer of the Ox	300		39354:1,43124:3
+50609	Scroll of Spirit VI	Scroll of Spirit VI	305		39354:2,43122:1
+57026	Glyph of Word of Glory	Glyph of Word of Glory	305		39354:1,43124:3
+57221	Glyph of Pestilence	Glyph of Pestilence	305		39354:1,43124:3
+57236	Glyph of Purge	Glyph of Purge	305		39354:1,43124:3
+50602	Scroll of Intellect VI	지능의 두루마리 VI	310		39354:2,43124:1
+57122	Glyph of Feint	Glyph of Feint	310		39354:1,43124:3
+57226	Glyph of Pillar of Frost	Glyph of Pillar of Frost	310		39354:1,43124:3
+56952	Glyph of Pounce	Glyph of Pounce	315		39354:1,43124:3
+58489	Scroll of Strength VI	힘의 두루마리 VI	315		39354:2,43124:1
+59338	Glyph of Unholy Command	Glyph of Unholy Command	315		39354:1,43124:3
+56991	Glyph of Arcane Power	Glyph of Arcane Power	320		39354:1,43124:3
+57008	Glyph of Pathfinding	Glyph of Pathfinding	320		39354:1,43124:3
+57187	Glyph of Holy Nova	Glyph of Holy Nova	320		39354:1,43124:3
+57714	Darkflame Ink	어둠불꽃 잉크	320		43108:1
+58481	Scroll of Agility VI	민첩성의 두루마리 VI	320		39354:2,43124:1
+57168	Glyph of Sweeping Strikes	Glyph of Sweeping Strikes	325		39354:1,43124:3
+59339	Glyph of Outbreak	Glyph of Outbreak	325		39354:1,43124:3
+112442	Glyph of Life Cocoon	Glyph of Life Cocoon	325		39354:1,43124:3
+56984	Glyph of Mana Gem	Glyph of Mana Gem	330		39354:1,43124:3
+57275	Glyph of Carrion Swarm	Glyph of Carrion Swarm	330		39354:1,43124:3
+57224	Glyph of Foul Menagerie	문양: 타락의 군대	335		39354:1,43124:3
+57252	Glyph of Cleansing Waters	Glyph of Cleansing Waters	335		39354:1,43124:3
+94402	Glyph of Fae Silence	Glyph of Fae Silence	335		39354:1,43124:3
+56972	Glyph of Arcane Explosion	Glyph of Arcane Explosion	340		39354:1,43124:3
+57033	Glyph of Devotion Aura	Glyph of Devotion Aura	340		39354:1,43124:3
+59495	Hellfire Tome	지옥불 고서	340		39354:10,43125:6
+59496	Book of Clever Tricks	지혜로운 속임수의 경전	340		39354:10,43125:6
+57113	Glyph of Ambush	Glyph of Ambush	345		39354:1,43124:3
+57715	Ink of the Sea	바다의 잉크	345		39343:2
+59340	Glyph of Corpse Explosion	Glyph of Corpse Explosion	345		39354:1,43124:3
+57172	Glyph of Raging Wind	Glyph of Raging Wind	350		39354:1,43124:3
+57227	Glyph of Vampiric Blood	Glyph of Vampiric Blood	350		39354:1,43124:3
+59503	Greater Darkmoon Card	상급 다크문 카드	350		39354:1,43125:3,21886:3
+50619	Scroll of Stamina VII	체력의 두루마리 VII	355		39354:2,43126:1
+56943	Glyph of Frenzied Regeneration	Glyph of Frenzied Regeneration	355		39354:1,43124:3
+56965	Glyph of Stars	문양: 별	355		39354:1,43126:3
+56990	Glyph of Remove Curse	Glyph of Remove Curse	355		39354:1,43126:3
+57003	Glyph of Ice Trap	Glyph of Ice Trap	355		39354:1,43124:3
+57153	Glyph of Bloody Healing	Glyph of Bloody Healing	355		39354:1,43126:3
+57192	Glyph of Holy Fire	Glyph of Holy Fire	355		39354:1,43124:3
+57222	Glyph of Mind Freeze	Glyph of Mind Freeze	355		39354:1,43124:3
+57253	Glyph of Thunderstorm	Glyph of Thunderstorm	355		39354:1,43126:3
+57257	Glyph of Hand of Gul'dan	Glyph of Hand of Gul'dan	355		39354:1,43124:3
+58322	Glyph of Dark Archangel	Glyph of Dark Archangel	355		39354:1,43126:3
+58341	Glyph of Soulwell	문양: 영혼의 샘	355		39354:1,43126:3
+60337	Scroll of Recall III	귀환의 두루마리 III	355		39354:1,43126:1
+64255	Glyph of Victorious Throw	Glyph of Victorious Throw	355		39354:1,43126:3
+64312	Glyph of Intimidating Shout	Glyph of Intimidating Shout	355		39354:1,43126:3
+68166	Glyph of Thunder Strike	문양: 천둥번개	355		39354:1,43126:3
+50610	Scroll of Spirit VII	Scroll of Spirit VII	360		39354:2,43126:1
+112440	Glyph of Paralysis	Glyph of Paralysis	360		39354:1,43126:3
+50603	Scroll of Intellect VII	지능의 두루마리 VII	365		39354:2,43126:1
+112452	Glyph of Sparring	Glyph of Sparring	365		39354:1,43126:3
+57716	Snowfall Ink	눈사태 잉크	370		43109:2
+58490	Scroll of Strength VII	힘의 두루마리 VII	370		39354:2,43126:1
+112454	Glyph of Detox	Glyph of Detox	370		39354:1,43126:3
+58482	Scroll of Agility VII	민첩성의 두루마리 VII	375		39354:2,43126:1
+64051	Rituals of the New Moon	Rituals of the New Moon	375		39354:10,43126:5,35627:3
+64053	Twilight Tome	황혼의 마법서	375		39354:10,43126:5,35625:2
+112444	Glyph of Touch of Karma	Glyph of Touch of Karma	375		39354:1,43126:3
+56980	Glyph of Splitting Ice	Glyph of Splitting Ice	380		39354:1,43126:3
+57006	Glyph of Animal Bond	Glyph of Animal Bond	380		39354:1,43126:3
+57036	Glyph of Turn Evil	Glyph of Turn Evil	380		39354:1,43126:3
+57198	Glyph of Scourge Imprisonment	Glyph of Scourge Imprisonment	380		39354:1,43126:3
+57225	Glyph of Strangulate	Glyph of Strangulate	380		39354:1,43126:3
+57248	Glyph of Spiritwalker's Grace	Glyph of Spiritwalker's Grace	380		39354:1,43126:3
+62162	Glyph of the Master Shapeshifter	Glyph of the Master Shapeshifter	380		39354:1,43126:3
+71102	Glyph of Eternal Resolve	Glyph of Eternal Resolve	380		39354:1,43126:3
+112458	Glyph of Targeted Expulsion	Glyph of Targeted Expulsion	385		39354:1,43126:3
+124451	Glyph of Zen Meditation	Glyph of Zen Meditation	385		39354:1,43126:3
+124463	Glyph of Fortuitous Spheres	Glyph of Fortuitous Spheres	385		39354:1,43126:3
+56944	Glyph of Omens	Glyph of Omens	390		39354:1,43126:3
+56946	Glyph of Hurricane	Glyph of Hurricane	390		39354:1,43126:3
+56947	Glyph of Innervate	Glyph of Innervate	390		39354:1,43126:3
+56949	Glyph of Efflorescence	Glyph of Efflorescence	390		39354:1,43126:3
+56950	Glyph of the Stag	Glyph of the Stag	390		39354:1,43126:3
+56954	Glyph of Regrowth	문양: 재생	390		39354:1,43126:3
+56958	Glyph of Skull Bash	Glyph of Skull Bash	390		39354:1,43126:3
+56960	Glyph of Stampede	Glyph of Stampede	390		39354:1,43126:3
+56975	Glyph of Combustion	Glyph of Combustion	390		39354:1,43126:3
+56983	Glyph of Rapid Displacement	Glyph of Rapid Displacement	390		39354:1,43126:3
+56986	Glyph of Crittermorph	문양: 동물변이	390		39354:1,43126:3
+56987	Glyph of Polymorph	Glyph of Polymorph	390		39354:1,43126:3
+56988	Glyph of Icy Veins	Glyph of Icy Veins	390		39354:1,43126:3
+56989	Glyph of Spellsteal	Glyph of Spellsteal	390		39354:1,43126:3
+56996	Glyph of Liberation	Glyph of Liberation	390		39354:1,43126:3
+56998	Glyph of Distracting Shot	Glyph of Distracting Shot	390		39354:1,43126:3
+56999	Glyph of Endless Wrath	Glyph of Endless Wrath	390		39354:1,43126:3
+57010	Glyph of Snake Trap	Glyph of Snake Trap	390		39354:1,43126:3
+57011	Glyph of Aimed Shot	Glyph of Aimed Shot	390		39354:1,43126:3
+57012	Glyph of Mend Pet	Glyph of Mend Pet	390		39354:1,43126:3
+57014	Glyph of Solace	Glyph of Solace	390		39354:1,43126:3
+57019	Glyph of Focused Shield	Glyph of Focused Shield	390		39354:1,43126:3
+57021	Glyph of the Harsh Word	Glyph of the Harsh Word	390		39354:1,43126:3
+57028	Glyph of Templar's Verdict	Glyph of Templar's Verdict	390		39354:1,43126:3
+57034	Glyph of Blessed Life	Glyph of Blessed Life	390		39354:1,43126:3
+57035	Glyph of Light of Dawn	Glyph of Light of Dawn	390		39354:1,43126:3
+57112	Glyph of Shadow Walk	Glyph of Shadow Walk	390		39354:1,43126:3
+57115	Glyph of Blade Flurry	Glyph of Blade Flurry	390		39354:1,43126:3
+57116	Glyph of Sharp Knives	Glyph of Sharp Knives	390		39354:1,43126:3
+57117	Glyph of Recuperate	Glyph of Recuperate	390		39354:1,43126:3
+57124	Glyph of Detection	Glyph of Detection	390		39354:1,43126:3
+57126	Glyph of Hemorrhage	Glyph of Hemorrhage	390		39354:1,43126:3
+57127	Glyph of Smoke Bomb	Glyph of Smoke Bomb	390		39354:1,43126:3
+57128	Glyph of Cheap Shot	Glyph of Cheap Shot	390		39354:1,43126:3
+57130	Glyph of Kick	Glyph of Kick	390		39354:1,43126:3
+57152	Glyph of Shield Slam	Glyph of Shield Slam	390		39354:1,43126:3
+57155	Glyph of Heavy Repercussions	Glyph of Heavy Repercussions	390		39354:1,43126:3
+57159	Glyph of Blitz	Glyph of Blitz	390		39354:1,43126:3
+57160	Glyph of Mortal Strike	Glyph of Mortal Strike	390		39354:1,43126:3
+57164	Glyph of Resonating Power	Glyph of Resonating Power	390		39354:1,43126:3
+57170	Glyph of Victory Rush	Glyph of Victory Rush	390		39354:1,43126:3
+57181	Glyph of Circle of Healing	Glyph of Circle of Healing	390		39354:1,43126:3
+57189	Glyph of Lightwell	Glyph of Lightwell	390		39354:1,43126:3
+57190	Glyph of Mass Dispel	Glyph of Mass Dispel	390		39354:1,43126:3
+57191	Glyph of Psychic Horror	Glyph of Psychic Horror	390		39354:1,43126:3
+57193	Glyph of Weakened Soul	Glyph of Weakened Soul	390		39354:1,43126:3
+57195	Glyph of Spirit of Redemption	Glyph of Spirit of Redemption	390		39354:1,43126:3
+57199	Glyph of Mind Blast	Glyph of Mind Blast	390		39354:1,43126:3
+57202	Glyph of Prayer of Mending	Glyph of Prayer of Mending	390		39354:1,43126:3
+57207	Glyph of Anti-Magic Shell	Glyph of Anti-Magic Shell	390		39354:1,43126:3
+57208	Glyph of Unholy Frenzy	Glyph of Unholy Frenzy	390		39354:1,43126:3
+57211	Glyph of Chains of Ice	문양: 얼음 결계	390		39354:1,43126:3
+57214	Glyph of Death and Decay	Glyph of Death and Decay	390		39354:1,43126:3
+57220	Glyph of Enduring Infection	Glyph of Enduring Infection	390		39354:1,43126:3
+57223	Glyph of Army of the Dead	Glyph of Army of the Dead	390		39354:1,43126:3
+57232	Glyph of Unstable Earth	Glyph of Unstable Earth	390		39354:1,43126:3
+57233	Glyph of Chain Lightning	Glyph of Chain Lightning	390		39354:1,43126:3
+57234	Glyph of Spirit Walk	Glyph of Spirit Walk	390		39354:1,43126:3
+57235	Glyph of Capacitor Totem	Glyph of Capacitor Totem	390		39354:1,43126:3
+57237	Glyph of Fire Elemental Totem	Glyph of Fire Elemental Totem	390		39354:1,43126:3
+57243	Glyph of Healing Wave	Glyph of Healing Wave	390		39354:1,43126:3
+57247	Glyph of Grounding Totem	Glyph of Grounding Totem	390		39354:1,43126:3
+57250	Glyph of Chaining	Glyph of Chaining	390		39354:1,43126:3
+57258	Glyph of Conflagrate	Glyph of Conflagrate	390		39354:1,43126:3
+57260	Glyph of Verdant Spheres	Glyph of Verdant Spheres	390		39354:1,43126:3
+57261	Glyph of Nightmares	Glyph of Nightmares	390		39354:1,43126:3
+57263	Glyph of Felguard	문양: 지옥수호병	390		39354:1,43126:3
+57264	Glyph of Demon Training	Glyph of Demon Training	390		39354:1,43126:3
+57267	Glyph of Subtlety	Glyph of Subtlety	390		39354:1,43126:3
+57268	Glyph of Curse of the Elements	Glyph of Curse of the Elements	390		39354:1,43126:3
+57276	Glyph of Unstable Affliction	Glyph of Unstable Affliction	390		39354:1,43126:3
+59559	Glyph of Denounce	Glyph of Denounce	390		39354:1,43126:3
+59560	Glyph of Dazing Shield	Glyph of Dazing Shield	390		39354:1,43126:3
+59561	Glyph of Immediate Truth	Glyph of Immediate Truth	390		39354:1,43126:3
+61677	Glyph of Frostfire Bolt	Glyph of Frostfire Bolt	390		39354:1,43126:3
+94000	Glyph of Inferno Blast	Glyph of Inferno Blast	390		39354:1,43126:3
+95825	Glyph of Protector of the Innocent	Glyph of Protector of the Innocent	390		39354:1,43126:3
+61117	Master's Inscription of the Axe	지배자의 도끼의 새김무늬	395		43127:1
+61118	Master's Inscription of the Crag	지배자의 바위의 새김무늬	395		43127:1
+61119	Master's Inscription of the Pinnacle	지배자의 봉우리의 새김무늬	395		43127:1
+61120	Master's Inscription of the Storm	지배자의 폭풍의 새김무늬	395		43127:1
+50620	Scroll of Stamina VIII	체력의 두루마리 VIII	405		39354:2,43126:1
+50611	Scroll of Spirit VIII	Scroll of Spirit VIII	410		39354:2,43126:1
+50604	Scroll of Intellect VIII	지능의 두루마리 VIII	415		39354:2,43126:1
+58491	Scroll of Strength VIII	힘의 두루마리 VIII	420		39354:2,43126:1
+58483	Scroll of Agility VIII	민첩성의 두루마리 VIII	425		39354:2,43126:1
+59497	Iron-bound Tome	무쇠 결속의 고서	425		39354:10,43127:5,43102:1
+59498	Faces of Doom	운명의 얼굴	425		39354:10,43127:5,43102:1
+61177	Northrend Inscription Research	Northrend Inscription Research	425		39354:5,43126:3,43127:1
+69385	Runescroll of Fortitude	인내의 룬두루마리	425		39354:5,43127:1
+64246	Glyph of Mirrored Blades	Glyph of Mirrored Blades	430		39354:1,39774:3
+64247	Glyph of Totemic Vigor	Glyph of Totemic Vigor	430		39354:1,39774:3
+64248	Glyph of Life Tap	Glyph of Life Tap	430		39354:1,39774:3
+64249	Glyph of Scatter Shot	Glyph of Scatter Shot	430		39354:1,43116:3
+64250	Glyph of Crimson Banish	문양: 진홍빛 추방	430		39354:1,43116:3
+64251	Glyph of Inquisition	Glyph of Inquisition	430		39354:1,43116:3
+64252	Glyph of Shield Wall	Glyph of Shield Wall	430		39354:1,43116:3
+64253	Glyph of Master's Call	Glyph of Master's Call	430		39354:1,43118:3
+64254	Glyph of Holy Shock	Glyph of Holy Shock	430		39354:1,43120:3
+64256	Glyph of Barkskin	Glyph of Barkskin	430		39354:1,43120:3
+64257	Glyph of Deep Freeze	Glyph of Deep Freeze	430		39354:1,43120:3
+64268	Glyph of Survival Instincts	Glyph of Survival Instincts	430		39354:1,43124:3
+64270	Glyph of Wild Growth	Glyph of Wild Growth	430		39354:1,43124:3
+64271	Glyph of Chimera Shot	Glyph of Chimera Shot	430		39354:1,43124:3
+64273	Glyph of Tranquilizing Shot	Glyph of Tranquilizing Shot	430		39354:1,43124:3
+64274	Glyph of Water Elemental	Glyph of Water Elemental	430		39354:1,43124:3
+64275	Glyph of Slow	Glyph of Slow	430		39354:1,43124:3
+64276	Glyph of Illusion	Glyph of Illusion	430		39354:1,43124:3
+64277	Glyph of Beacon of Light	Glyph of Beacon of Light	430		39354:1,43124:3
+64278	Glyph of Hammer of the Righteous	Glyph of Hammer of the Righteous	430		39354:1,43124:3
+64279	Glyph of Divine Storm	Glyph of Divine Storm	430		39354:1,43124:3
+64280	Glyph of Dispersion	Glyph of Dispersion	430		39354:1,43124:3
+64281	Glyph of Leap of Faith	Glyph of Leap of Faith	430		39354:1,43124:3
+64282	Glyph of Penance	Glyph of Penance	430		39354:1,43124:3
+64283	Glyph of Mind Spike	Glyph of Mind Spike	430		39354:1,43124:3
+64284	Glyph of Vendetta	Glyph of Vendetta	430		39354:1,43124:3
+64285	Glyph of Killing Spree	Glyph of Killing Spree	430		39354:1,43124:3
+64286	Glyph of Stealth	Glyph of Stealth	430		39354:1,43124:3
+64287	Glyph of Thunder	Glyph of Thunder	430		39354:1,43124:3
+64288	Glyph of Feral Spirit	Glyph of Feral Spirit	430		39354:1,43124:3
+64289	Glyph of Riptide	Glyph of Riptide	430		39354:1,43124:3
+64291	Glyph of Drain Life	Glyph of Drain Life	430		39354:1,43124:3
+64294	Glyph of Ember Tap	Glyph of Ember Tap	430		39354:1,43124:3
+64295	Glyph of Whirlwind	Glyph of Whirlwind	430		39354:1,43124:3
+64296	Glyph of Death From Above	Glyph of Death From Above	430		39354:1,43124:3
+64297	Glyph of Dancing Rune Weapon	Glyph of Dancing Rune Weapon	430		39354:1,43124:3
+64298	Glyph of Dark Simulacrum	Glyph of Dark Simulacrum	430		39354:1,43124:3
+64300	Glyph of Tranquil Grip	Glyph of Tranquil Grip	430		39354:1,43124:3
+64302	Glyph of Spell Reflection	Glyph of Spell Reflection	430		39354:1,43124:3
+64303	Glyph of Cloak of Shadows	Glyph of Cloak of Shadows	430		39354:1,43124:3
+64304	Glyph of Aspect of the Cheetah	Glyph of Aspect of the Cheetah	430		39354:1,43126:3
+64305	Glyph of Divine Plea	Glyph of Divine Plea	430		39354:1,43126:3
+64307	Glyph of Stampeding Roar	Glyph of Stampeding Roar	430		39354:1,43126:3
+64308	Glyph of the Alabaster Shield	Glyph of the Alabaster Shield	430		39354:1,43126:3
+64309	Glyph of Focused Mending	Glyph of Focused Mending	430		39354:1,43126:3
+64310	Glyph of Tricks of the Trade	Glyph of Tricks of the Trade	430		39354:1,43126:3
+64311	Glyph of Unending Resolve	Glyph of Unending Resolve	430		39354:1,43126:3
+64313	Glyph of Might of Ursoc	Glyph of Might of Ursoc	430		39354:1,43126:3
+64314	Glyph of Mirror Image	Glyph of Mirror Image	430		39354:1,43126:3
+64315	Glyph of Deadly Momentum	Glyph of Deadly Momentum	430		39354:1,43126:3
+64316	Glyph of Hex	Glyph of Hex	430		39354:1,43126:3
+64317	Glyph of Demonic Circle	Glyph of Demonic Circle	430		39354:1,43126:3
+64318	Glyph of Demon Hunting	Glyph of Demon Hunting	430		39354:1,43124:3
+94711	Glyph of Vanish	Glyph of Vanish	430		39354:1,43124:3
+98398	Glyph of Armors	Glyph of Armors	430		39354:1,43126:3
+101057	Glyph of Lightning Shield	Glyph of Lightning Shield	430		39354:1,43126:3
+86004	Blackfallow Ink	흑갈색 잉크	440		61979:2
+124452	Glyph of Renewing Mists	Glyph of Renewing Mists	445		39354:1,43126:3
+126801	Glyph of Fetch	Glyph of Fetch	445		39354:1,43116:3
+59504	Darkmoon Card of the North	극지의 다크문 카드	450		39354:1,43127:6,35625:1
+89368	Scroll of Intellect IX	지능의 두루마리 IX	450		39354:2,61978:1
+124453	Glyph of Spinning Crane Kick	Glyph of Spinning Crane Kick	450		39354:1,43126:3
+89373	Scroll of Protection IX	보호의 두루마리 IX	455		39354:2,61978:1
+124442	Glyph of Aspect of the Beast	Glyph of Aspect of the Beast	455		39354:1,43126:3
+86609	Mysterious Fortune Card	수수께끼의 행운 카드	460		39354:1,61978:1
+89371	Scroll of Spirit IX	Scroll of Spirit IX	460		39354:2,61978:1
+124459	Glyph of Mind Flay	Glyph of Mind Flay	460		39354:1,43120:3
+89372	Scroll of Stamina IX	체력의 두루마리 IX	465		39354:2,61978:1
+124445	Glyph of Fists of Fury	Glyph of Fists of Fury	465		39354:1,43126:3
+86644	Origami Slime	수액 종이접기	470		39354:3
+89369	Scroll of Strength IX	힘의 두루마리 IX	470		39354:2,61978:1
+89815	Glyph of Colossus Smash	Glyph of Colossus Smash	470		39354:1,61978:3
+124455	Glyph of Surging Mist	Glyph of Surging Mist	470		39354:1,43126:3
+89370	Scroll of Agility IX	민첩성의 두루마리 IX	475		39354:2,61978:1
+92027	Dust of Disappearance	Dust of Disappearance	475		61978:1
+124456	Glyph of Touch of Death	Glyph of Touch of Death	475		39354:1,43126:3
+86005	Inferno Ink	지옥불 잉크	480		61980:2
+86645	Origami Rock	돌 종이접기	480		39354:3
+86616	Book of Blood	피의 책	485		39354:10,61981:3,52329:6
+86640	Lord Rottington's Pressed Wisp Book	로팅턴 경의 압착된 위습 책	485		39354:10,52329:20
+86375	Swiftsteel Inscription	신속의 강철 새김무늬	490		61978:4
+86401	Lionsmane Inscription	사자갈기 새김무늬	490		61978:4
+86402	Inscription of the Earth Prince	대지 왕자의 새김무늬	490		61978:4
+86403	Felfire Inscription	지옥불 새김무늬	490		61978:4
+86646	Origami Beetle	딱정벌레 종이접기	490		39354:3
+112462	Glyph of Crackling Tiger Lightning	문양: 짜릿한 호랑이 번개	490		39354:1,43126:3
+112469	Glyph of Fighting Pose	문양: 전투 자세	495		39354:1,43126:3
+86648	Key to the Planes	차원의 열쇠	500		39354:10,61981:2,52326:2,52328:2,52327:2
+112463	Glyph of Flying Serpent Kick	Glyph of Flying Serpent Kick	500		39354:1,43126:3
+85785	Runescroll of Fortitude II	인내의 룬두루마리 II	505		39354:5,61981:5
+86649	Runed Staff	룬새김 지팡이	515		79740:1,61981:8,52329:24,52325:6,62323:1
+86641	Dungeoneering Guide	던전공학 안내서	520		39354:10,61981:8,52329:24,52326:6
+86642	Divine Companion	성스러운 지침서	520		39354:10,61981:8,52329:24,52328:6
+86643	Battle Tome	전투 마법서	520		39354:10,61981:8,52329:24,52325:6
+86615	Darkmoon Card of Destruction	파괴의 다크문 카드	525		39354:1,61981:10,52329:30
+86652	Rosethorn Staff	장미 가시 지팡이	525		79740:1,61981:12,52329:36,52326:12,67319:1
+86653	Silver Inlaid Staff	은세공 지팡이	525		79740:1,61981:12,52329:36,52328:12,67335:1
+86654	Forged Documents	위조한 서류	525		39354:1,61978:1
+89244	Forged Documents	위조한 서류	525		39354:1,61978:1
+111645	Ink of Dreams	꿈의 잉크	535		79251:2
+111646	Starlight Ink	별빛 잉크	535		79253:2
+112883	Tome of the Clear Mind	맑은 정신의 마법서	540		39354:1,79254:1
+127016	Tiger Fang Inscription	호랑이 송곳니 새김무늬	550		39354:1,79254:3
+127017	Tiger Claw Inscription	호랑이 발톱 새김무늬	550		39354:1,79254:3
+127018	Crane Wing Inscription	학날개 새김무늬	550		39354:1,79254:3
+127019	Ox Horn Inscription	소뿔 새김무늬	550		39354:1,79254:3
+111908	Inscribed Fan	문자가 새겨진 부채	570		39354:1,79254:5,76061:1
+111917	Rain Poppy Staff	빗방울 백일홍 지팡이	570		79740:1,79254:8,76061:2,72237:3
+111920	Ghost Iron Staff	유령무쇠 지팡이	570		79740:1,79254:8,76061:2,72096:3
+57037	Glyph of Focused Wrath	Glyph of Focused Wrath	595		39354:1,79254:3
+112264	Glyph of the Falling Avenger	Glyph of the Falling Avenger	595		39354:1,79254:3
+112265	Glyph of Righteous Retreat	Glyph of Righteous Retreat	595		39354:1,79254:3
+112266	Glyph of Bladed Judgment	Glyph of Bladed Judgment	595		39354:1,79254:3
+112429	Glyph of Crow Feast	Glyph of Crow Feast	595		39354:1,79254:3
+112430	Glyph of Burning Anger	문양: 불타는 분노	595		39354:1,79254:3
+112460	Glyph of Zen Flight	Glyph of Zen Flight	595		39354:1,79254:3
+112461	Glyph of Water Roll	Glyph of Water Roll	595		39354:1,79254:3
+112464	Glyph of Honor	문양: 예	595		39354:1,79254:3
+112465	Glyph of Jab	Glyph of Jab	595		39354:1,79254:3
+112466	Glyph of Rising Tiger Kick	문양: 호랑이차기	595		39354:1,79254:3
+112468	Glyph of Spirit Roll	Glyph of Spirit Roll	595		39354:1,79254:3
+119481	Glyph of the Battle Healer	Glyph of the Battle Healer	595		39354:1,79254:3
+122015	Glyph of Incite	Glyph of Incite	595		39354:1,79254:3
+122030	Glyph of Mass Exorcism	Glyph of Mass Exorcism	595		39354:1,79254:3
+123781	Glyph of the Blazing Trail	문양: 불길의 흔적	595		39354:1,79254:3
+124443	Glyph of Black Ice	Glyph of Black Ice	595		39354:1,79254:3
+124444	Glyph of Breath of Fire	Glyph of Breath of Fire	595		39354:1,79254:3
+124446	Glyph of Clash	Glyph of Clash	595		39354:1,79254:3
+124447	Glyph of Enduring Healing Sphere	Glyph of Enduring Healing Sphere	595		39354:1,79254:3
+124448	Glyph of Rapid Rolling	Glyph of Rapid Rolling	595		39354:1,79254:3
+124449	Glyph of Guard	Glyph of Guard	595		39354:1,79254:3
+124450	Glyph of Mana Tea	Glyph of Mana Tea	595		39354:1,79254:3
+124454	Glyph of Spinning Fire Blossom	Glyph of Spinning Fire Blossom	595		39354:1,79254:3
+124457	Glyph of Transcendence	Glyph of Transcendence	595		39354:1,79254:3
+124460	Glyph of Vampiric Embrace	Glyph of Vampiric Embrace	595		39354:1,79254:3
+124461	Glyph of Shadow Word: Death	Glyph of Shadow Word: Death	595		39354:1,79254:3
+124466	Glyph of the Heavens	문양: 천상 거닐기	595		39354:1,79254:3
+126153	Glyph of Confession	Glyph of Confession	595		39354:1,79254:3
+126687	Glyph of Holy Resurrection	Glyph of Holy Resurrection	595		39354:1,79254:3
+126696	Glyph of the Val'kyr	문양: 발키르	595		39354:1,79254:3
+126701	Glyph of Direction	Glyph of Direction	595		39354:1,79254:3
+126704	Glyph of Marking	Glyph of Marking	595		39354:1,79254:3
+126800	Glyph of Shadowy Friends	문양: 어둠의 동료	595		39354:1,79254:3
+131152	Glyph of the Cheetah	문양: 치타	595		39354:1,43118:3
+132167	Glyph of Blackout Kick	Glyph of Blackout Kick	595		39354:1,43126:3
+135535	Glyph of Supernova	Glyph of Supernova	595		39354:1,79254:3
+135561	Glyph of Gateway Attunement	Glyph of Gateway Attunement	595		39354:1,43116:3
+146638	Crafted Malevolent Gladiator's Medallion of Tenacity	제작된 극악무도한 검투사의 불굴 메달	595		
+148266	Glyph of the Skeleton	문양: 해골	595		
+148270	Glyph of the Unbound Elemental	문양: 속박 풀린 정령	595		
+148271	Glyph of Evaporation	문양: 증발	595		
+148274	Glyph of Pillar of Light	문양: 빛의 기둥	595		
+148275	Glyph of Angels	문양: 천사	595		
+148276	Glyph of the Sha	문양: 샤	595		
+148278	Glyph of Inspired Hymns	문양: 격려의 찬가	595		
+148281	Glyph of Spirit Raptors	문양: 랩터 정령	595		
+148282	Glyph of Lingering Ancestors	문양: 머무는 고대의 영혼	595		
+148292	Glyph of the Weaponmaster	문양: 무기의 달인	595		
+111909	Inscribed Jade Fan	문자가 새겨진 비취빛 부채	600		79333:1,79255:3,79731:5
+111910	Inscribed Red Fan	문자가 새겨진 붉은색 부채	600		79333:1,79255:3,79731:5
+111918	Inscribed Crane Staff	문자가 새겨진 학의 지팡이	600		79339:1,79255:20,79731:20,76061:5
+111919	Inscribed Serpent Staff	문자가 새겨진 용의 지팡이	600		79339:1,79255:20,79731:20,76061:5
+111921	Inscribed Tiger Staff	문자가 새겨진 호랑이의 지팡이	600		79342:1,79255:20,79731:20,76061:5
+112045	Runescroll of Fortitude III	인내의 룬두루마리 III	600		39354:5,79254:10
+126994	Greater Ox Horn Inscription	상급 소뿔 새김무늬	600		39354:1,79255:3
+126995	Greater Crane Wing Inscription	상급 학날개 새김무늬	600		39354:1,79255:3
+126996	Greater Tiger Claw Inscription	상급 호랑이 발톱 새김무늬	600		39354:1,79255:3
+126997	Greater Tiger Fang Inscription	상급 호랑이 송곳니 새김무늬	600		39354:1,79255:3
+127020	Secret Tiger Fang Inscription	비밀 호랑이 송곳니 새김무늬	600		39354:1,79254:3
+127021	Secret Tiger Claw Inscription	비밀 호랑이 발톱 새김무늬	600		39354:1,79254:3
+127023	Secret Crane Wing Inscription	비밀 학날개 새김무늬	600		39354:1,79254:3
+127024	Secret Ox Horn Inscription	비밀 소뿔 새김무늬	600		39354:1,79254:3
+127378	Commissioned Painting	주문받은 그림	600		87812:1,39354:10,76061:5,79255:5
+127391	Engraved Jade Disk	글이 새겨진 비취 원반	600		87815:1,76061:4,79255:10
+127475	Incarnadine Ink	진홍빛 잉크	600		87828:2,76061:1,79255:1
+127481	Inscribed Monument	글이 새겨진 기념석	600		88807:1,76061:6,79255:1
+128922	Portrait of Madam Goya	마님 고야의 초상화	600		88808:1,76061:5,79255:6
+111830	Darkmoon Card of Mists	안개의 다크문 카드	605		39354:1,79255:10,79731:1
+112996	Scroll of Wisdom	지혜의 두루마리	605		39354:1,79254:3
+126988	Origami Crane	학 종이접기	605		39354:1,79254:4
+126989	Origami Frog	개구리 종이접기	605		39354:1,79254:4
+127007	Yu'lon Kite	위론 연	605		39354:1,79254:4
+127009	Chi-ji Kite	츠지 연	605		39354:1,79254:4
+130407	Mystery of the Mists	안개의 신비	605		39354:1,79255:10,76061:10
+]==]},
+{id=356,name="Fishing",ko="낚시",icon="INTERFACE\\ICONS\\TRADE_FISHING",tiers={{id=7620,step=1,cap=75,level=1},{id=7731,step=2,cap=150,level=1},{id=7732,step=3,cap=225,level=1},{id=18248,step=4,cap=300,level=1},{id=33095,step=5,cap=375,level=1},{id=51294,step=6,cap=450,level=1},{id=88868,step=7,cap=525,level=1},{id=110410,step=8,cap=600,level=1}},recipes=[==[
+7738	Fishing Poles	낚싯대	1		
+43308	Find Fish	물고기 찾기	1		
+131474	Fishing	낚시	1		
+131476	Fishing	낚시	1		
+131490	Fishing	낚시	1		
+]==]},
+{id=794,name="Archaeology",ko="고고학",icon="INTERFACE\\ICONS\\TRADE_ARCHAEOLOGY",tiers={{id=78670,step=1,cap=75,level=0},{id=88961,step=2,cap=150,level=0},{id=89718,step=3,cap=225,level=0},{id=89719,step=4,cap=300,level=0},{id=89720,step=5,cap=375,level=0},{id=89721,step=6,cap=450,level=0},{id=89722,step=7,cap=525,level=0},{id=110393,step=8,cap=600,level=0}},recipes=[==[
+74268	Track Archaeology Chests	고고학 궤짝 추적	1		
+80451	Survey	조사	1		
+92806	Survey Mastery	조사 숙련	1		
+92807	Survey Mastery	조사 숙련	1		
+92808	Survey Mastery	조사 숙련	1		
+92809	Survey Mastery	조사 숙련	1		
+92810	Survey Mastery	조사 숙련	1		
+92811	Survey Mastery	조사 숙련	1		
+92812	Survey Mastery	조사 숙련	1		
+86857	Pewter Drinking Cup	땜납 잔	525		
+86864	Ceramic Funeral Urn	도자기 유골단지	525		
+86865	Worn Hunting Knife	낡은 사냥용 손칼	525		
+86866	Bone Gaming Dice	놀이용 뼈 주사위	525		
+88180	Stone Gryphon	돌 그리핀	525		
+88181	Silver Neck Torc	은 목걸이	525		
+88262	Zandalari Voodoo Doll	잔달라 부두 인형	525		
+88907	Fetish of Hir'eek	히르이크의 우상	525		
+88908	Lizard Foot Charm	도마뱀 발 부적	525		
+88909	Wooden Whistle	나무 호루라기	525		
+88910	Belt Buckle with Anvilmar Crest	앤빌마 문장이 달린 허리띠 죔쇠	525		
+88929	Black Trilobite	검은 삼엽충	525		
+88930	Beautiful Preserved Fern	아름답게 보존된 고사리	525		
+89009	Highborne Pyxis	명가 보석함	525		
+89012	Inlaid Ivory Comb	세공된 상아 빗	525		
+89014	Scandalous Silk Nightgown	불미스러운 비단 잠옷	525		
+89693	Fossilized Hatchling	새끼 화석 랩터	525		
+89696	Cloak Clasp with Antlers	사슴뿔 달린 망토걸이	525		
+89701	Jade Asp with Ruby Eyes	루비 눈 박힌 비취 독사	525		
+89711	Feathered Gold Earring	깃털 달린 금귀걸이	525		
+89717	Moltenfist's Jeweled Goblet	몰튼피스트의 보석박힌 술잔	525		
+89890	Eerie Smolderthorn Idol	으스스한 가시불꽃 우상	525		
+89891	Cinnabar Bijou	진사 장신구	525		
+89893	Coin from Eldre'Thalas	엘드레탈라스 동전	525		
+89894	Shattered Glaive	부서진 넓은날창	525		
+89895	Twisted Ammonite Shell	뒤틀린 국석 껍질	525		
+89896	Green Dragon Ring	녹색용 반지	525		
+90410	Notched Sword of Tunadil the Redeemer	구원자 투나딜의 새김검	525		
+90411	Bodacious Door Knocker	과감한 문고리	525		
+90412	Boot Heel with Scrollwork	소용돌이 장식 신발굽	525		
+90413	Golden Chamber Pot	황금 요강	525		
+90415	Winged Helm of Corehammer	코어해머의 날개 투구	525		
+90419	Ironstar's Petrified Shield	아이언스타의 석화 방패	525		
+90420	Skull-Shaped Planter	해골모양 화분	525		
+90421	Bracelet of Jade and Coins	비취 장식 팔찌	525		
+90423	Gahz'rilla Figurine	가즈릴라 조각상	525		
+90429	Atal'ai Scepter	아탈라이 홀	525		
+90432	Devilsaur Tooth	데빌사우루스 이빨	525		
+90433	Insect in Amber	벌레 박힌 호박석	525		
+90451	Kaldorei Amphora	칼도레이 항아리	525		
+90452	Ancient Shark Jaws	고대 상어 턱뼈	525		
+90453	Hairpin of Silver and Malachite	은과 공작석 머리핀	525		
+90458	Delicate Music Box	정밀한 음악 상자	525		
+90464	Highborne Soul Mirror	명가의 영혼 거울	525		
+90493	Druid and Priest Statue Set	드루이드와 사제 조각상	525		
+90504	Dented Shield of Horuz Killcrow	호루즈 킬크로우의 긁힌 방패	525		
+90506	Scorched Staff of Shadow Priest Anund	어둠 사제 아눈드의 그을린 지팡이	525		
+90509	Scepter of Charlga Razorflank	서슬깃 차를가의 홀	525		
+90518	Mithril Chain of Angerforge	앵거포지의 미스릴 목걸이	525		
+90519	Skull Staff of Shadowforge	섀도포지의 해골 지팡이	525		
+90521	Clockwork Gnome	노움 태엽돌이	525		
+90553	Chalice of the Mountain Kings	산왕의 성배	525		
+90558	Tooth with Gold Filling	금 씌운 이빨	525		
+90581	Drakkari Sacrificial Knife	드라카리 제물용 손칼	525		
+90608	Zin'rokh, Destroyer of Worlds	진로크 - 세상의 파괴자	525		
+90609	String of Small Pink Pearls	작은 분홍 진주 목띠	525		
+90610	Chest of Tiny Glass Animals	소형 유리 동물이 담긴 상자	525		
+90611	Cracked Crystal Vial	금이 간 수정 약병	525		
+90612	Scepter of Xavius	자비우스의 홀	525		
+90614	Kaldorei Wind Chimes	칼도레이 풍경	525		
+90616	Queen Azshara's Dressing Gown	아즈샤라 여왕의 화장복	525		
+90617	Feathered Raptor Arm	깃털 달린 랩터 팔	525		
+90618	Vicious Ancient Fish	흉포한 고대 물고기	525		
+90619	Fossilized Raptor	화석 랩터	525		
+90622	Tiny Bronze Scorpion	소형 청동 전갈	525		
+90720	Maul of Stone Guard Mur'og	투사 멀오그의 쇠망치	525		
+90728	Gray Candle Stub	회색 양초 토막	525		
+90730	Rusted Steak Knife	녹슨 스테이크 칼	525		
+90732	Scepter of Nekros Skullcrusher	네크로스 스컬크러셔의 홀	525		
+90734	Fierce Wolf Figurine	섬뜩한 늑대 입상	525		
+90831	Fiendish Whip	기괴한 채찍	525		
+90832	Tile of Glazed Clay	유약 기와	525		
+90833	Skull Drinking Cup	해골 잔	525		
+90843	Headdress of the First Shaman	최초 주술사의 머리장식	525		
+90853	Anklet with Golden Bells	황금 종 발찌	525		
+90860	Carved Harp of Exotic Wood	진귀한 나무로 조각한 하프	525		
+90861	Strange Silver Paperweight	이상한 은 문진	525		
+90864	Scepter of the Nathrezim	나스레짐의 홀	525		
+90968	Baroque Sword Scabbard	바로크식 칼집	525		
+90974	Fine Crystal Candelabra	고급 수정 가지촛대	525		
+90975	Dignified Portrait	위엄 깃든 초상화	525		
+90983	Arrival of the Naaru	나루의 도착	525		
+90984	The Last Relic of Argus	마지막 아르거스 유물	525		
+90987	Plated Elekk Goad	도금된 엘레크 몰이막대	525		
+90988	Intricate Treasure Chest Key	복잡한 보물 상자 열쇠	525		
+90997	Nifflevar Bearded Axe	니플바르 미늘 도끼	525		
+91008	Scramseax	예검	525		
+91012	Flint Striker	부싯돌	525		
+91014	Fanged Cloak Pin	송곳니 망토 핀	525		
+91084	Thorned Necklace	가시 목걸이	525		
+91089	Proto-Drake Skeleton	원시비룡 뼈	525		
+91132	Imprint of a Kraken Tentacle	크라켄 촉수 탁본	525		
+91133	Spidery Sundial	거미 해시계	525		
+91170	Scepter of Nezar'Azret	네자르아즈렛의 홀	525		
+91188	Infested Ruby Ring	들끓는 루비 반지	525		
+91191	Gruesome Heart Box	섬뜩한 심장 상자	525		
+91197	Six-Clawed Cornice	여섯 발톱 돌림띠	525		
+91209	Ewer of Jormungar Blood	요르문가르 피 단지	525		
+91211	Vizier's Scrawled Streamer	고위관료가 휘갈겨 쓴 띠	525		
+91214	Blessing of the Old God	고대 신의 축복	525		
+91215	Puzzle Box of Yogg-Saron	요그사론의 수수께끼 상자	525		
+91219	Silver Kris of Korl	코를의 은크리스	525		
+91221	Warmaul of Burningeye	버닝아이의 전쟁망치	525		
+91223	Spiked Gauntlets of Anvilrage	앤빌레이지의 가시 건틀릿	525		
+91224	Word of Empress Zoe	여제 조이의 전언	525		
+91225	Scepter of Bronzebeard	브론즈비어드의 홀	525		
+91226	The Innkeeper's Daughter	여관주인의 딸	525		
+91227	Staff of Sorcerer-Thane Thaurissan	마술사 영주 타우릿산의 지팡이	525		
+91757	Tyrande's Favorite Doll	티란데가 아끼던 인형	525		
+91761	Bones of Transformation	변신의 뼈	525		
+91762	Carcanet of the Hundred Magi	마도사 백 인의 목걸이	525		
+91766	Silver Scroll Case	은 두루마리 함	525		
+91769	Umbra Crescent	초승달 본그림자	525		
+91773	Wisp Amulet	위습 아뮬렛	525		
+91775	Castle of Sand	모래성	525		
+91779	Cat Statue with Emerald Eyes	에메랄드 눈이 달린 고양이 조각상	525		
+91780	Soapstone Scarab Necklace	비누돌 스카라베 목걸이	525		
+91782	Tiny Oasis Mosaic	아주 작은 오아시스 모자이크	525		
+91785	Engraved Scimitar Hilt	글이 새겨진 시미터 칼자루	525		
+91790	Canopic Jar	유골 단지	525		
+91792	Sketch of a Desert Palace	사막 궁전의 밑그림	525		
+91793	Pipe of Franclorn Forgewright	프랑클론 포지라이트의 담뱃대	525		
+92137	Crawling Claw	기어가는 손	525		
+92139	Staff of Ammunae	아뮤내의 지팡이	525		
+92145	Pendant of the Scarab Storm	딱정벌레 폭풍 펜던트	525		
+92148	Scepter of Azj'Aqir	아즈아퀴르의 홀	525		
+92163	Scimitar of the Sirocco	열풍의 시미터	525		
+92168	Ring of the Boy Emperor	소년 황제의 반지	525		
+93440	Dwarven Baby Socks	드워프 아기 양말	525		
+93441	Necklace with Elune Pendant	엘룬 그림이 달린 목걸이	525		
+93442	Shard of Petrified Wood	석화된 나무 조각	525		
+93443	Strange Velvet Worm	이상하게 보들보들한 벌레	525		
+93444	Fine Bloodscalp Dinnerware	고급 붉은머리 식기	525		
+98533	Extinct Turtle Shell	멸종된 거북 등딱지	525		
+98556	Haunted War Drum	귀신 들린 전쟁 북	525		
+98560	Ancient Amber	고대 호박석	525		
+98569	Vrykyl Drinking Horn	브리쿨 뿔잔	525		
+98582	Pterrordax Hatchling	새끼 테러닥스	525		
+98588	Voodoo Figurine	부두교 조각상	525		
+73979	Searching for Artifacts	유물 수색	5000		
+113968	Pandaren Tea Set	판다렌 다기 세트	5000		
+113971	Pandaren Game Board	판다렌 놀이판	5000		
+113972	Twin Stein Set of Brewfather Quan Tou Kuo	양조대부 취앤 토우 쿠오의 쌍둥이 잔	5000		
+113973	Walking Cane of Brewfather Ren Yun	양조대부 런 윈의 보행 지팡이	5000		
+113974	Empty Keg of Brewfather Xin Wo Yin	양조대부 신 워 인의 빈 맥주통	5000		
+113975	Carved Bronze Mirror	조각된 청동 거울	5000		
+113976	Gold-Inlaid Porcelain Funerary Figurine	금으로 세공된 장례의식용 도자기 조각상	5000		
+113977	Apothecary Tins	연금술 그릇	5000		
+113978	Pearl of Yu'lon	위론의 진주	5000		
+113979	Standard of Niuzao	니우짜오의 깃발	5000		
+113980	Umbrella of Chi-Ji	츠지의 우산	5000		
+113981	Spear of Xuen	쉬엔의 창	5000		
+113982	Manacles of Rebellion	반란의 수갑	5000		
+113983	Cracked Mogu Runestone	금이 간 모구 마법석	5000		
+113984	Terracotta Arm	토우 팔	5000		
+113985	Petrified Bone Whip	석화된 뼈 채찍	5000		
+113986	Thunder King Insignia	천둥왕 휘장	5000		
+113987	Edicts of the Thunder King	천둥왕의 칙령	5000		
+113988	Iron Amulet	강철 아뮬렛	5000		
+113989	Warlord's Branding Iron	장군의 낙인	5000		
+113990	Mogu Coin	모구 동전	5000		
+113991	Worn Monument Ledger	낡은 기념물 장부	5000		
+113992	Quilen Statuette	기렌 조각상	5000		
+113993	Anatomical Dummy	인체 표본	5000		
+]==]},
+}
+end

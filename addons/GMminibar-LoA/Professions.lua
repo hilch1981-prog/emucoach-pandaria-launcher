@@ -11,33 +11,42 @@ function A:ProfessionState(skill)
  end
  return 0,0
 end
-function A:CreateProfessions()
- local f=N:Frame('Professions',self:L('professions'),1080,700);N:Menu(f);f.profession=self.data.professions[1]
- N:Icon(f,'Interface\\Icons\\Trade_Engineering',14,-9,30);f.title:ClearAllPoints();f.title:SetPoint('TOPLEFT',54,-17)
- N:Text(f,self:L('professionHint'),18,-47,1000,true)
- f.professionPanel=CreateFrame('Frame',nil,f);f.professionPanel:SetPoint('TOPLEFT',15,-72);f.professionPanel:SetSize(190,608);N:Panel(f.professionPanel,true);N:Text(f.professionPanel,self:L('professions'),10,-10,170)
- f.recipePanel=CreateFrame('Frame',nil,f);f.recipePanel:SetPoint('TOPLEFT',215,-72);f.recipePanel:SetSize(427,608);N:Panel(f.recipePanel,true);N:Text(f.recipePanel,self:L('craftedItems'),10,-10,407)
- f.search=N:Edit(f.recipePanel,10,-32,298);N:Button(f.recipePanel,self:L('search'),318,-32,99,25,function()f:Refresh()end)
- f.search:SetScript('OnEnterPressed',function(e)e:ClearFocus();f:Refresh()end)
- f.only=N:Check(f.recipePanel,self:L('onlyKnown'),10,-68,function()f:Refresh()end);f.only.label:SetWidth(155)
- f.hide=N:Check(f.recipePanel,self:L('hideKnown'),218,-68,function()f:Refresh()end);f.hide.label:SetWidth(170)
- f.recipes=N:List(f.recipePanel,2,-102,423,496,36);f.recipes:SetBackdrop(nil)
- f.buttons={}
- for i,p in ipairs(self.data.professions)do
-  local b=N:Card(f.professionPanel,self:DataName(p),p.icon,10,-34-(i-1)*39,170,35)
-  b.label:SetWidth(127);b.label:ClearAllPoints();b.label:SetPoint('TOPLEFT',9,-5);b.label:SetFontObject(GameFontHighlightSmall)
-  b.icon:SetSize(23,23);b.icon:ClearAllPoints();b.icon:SetPoint('RIGHT',-6,0)
-  b:SetScript('OnClick',function()f.profession=p;f.selected=nil;f:Refresh()end);f.buttons[i]={button=b,prof=p}
+-- Retain expanded recipe tables only for the profession being browsed.
+function A:DecodeRecipes(p)
+ local rows={}
+ for line in p.recipes:gmatch('[^\n]+')do
+  local id,name,ko,skill,rank,materials=strsplit('\t',line)
+  local reagents={}
+  for item,n in (materials or ''):gmatch('(%d+):(%d+)')do reagents[#reagents+1]={tonumber(item),tonumber(n)}end
+  rows[#rows+1]={id=tonumber(id),name=name,ko=ko,skill=tonumber(skill),rank=rank,reagents=reagents}
  end
- local panel=CreateFrame('Frame',nil,f);f.detailPanel=panel;panel:SetPoint('TOPLEFT',652,-72);panel:SetSize(412,608);N:Panel(panel,true)
- f.skillName=N:Text(panel,'',15,-15,337)
- f.skillState=N:Text(panel,'',15,-44,337,true)
+ return rows
+end
+function A:CreateProfessions()
+ local f=N:Frame('Professions',self:L('professions'));N:Menu(f);f.profession=self.data.professions[1]
+ f.title:SetWidth(105)
+ local options={}
+ for i,p in ipairs(self.data.professions)do options[i]={value=p,label=A:DataName(p)}end
+ f.professionDrop=N:DropDown(f,125,-12,211,options,function(p)
+  if p then f.profession=p;f.selected=nil;f.feedback:SetText('');f.materials:SetText('');f:Refresh()end
+ end,14)
+ N:Hint(f.professionDrop,self:L('professions'),self:L('professionHint'))
+ f.skillState=N:Text(f,'',348,-19,177,true)
+ f.recipePanel=CreateFrame('Frame',nil,f);f.recipePanel:SetPoint('TOPLEFT',14,-45);f.recipePanel:SetSize(284,554);N:Panel(f.recipePanel,true)
+ f.search=N:Edit(f.recipePanel,9,-10,190);N:Hint(f.search,self:L('craftedItems'))
+ N:Button(f.recipePanel,self:L('search'),204,-10,71,25,function()f.search:ClearFocus();f:Refresh()end)
+ f.search:SetScript('OnEnterPressed',function(e)e:ClearFocus();f:Refresh()end)
+ f.only=N:Check(f.recipePanel,self:L('onlyKnown'),8,-42,function()f:Refresh()end);f.only.label:SetWidth(95)
+ f.hide=N:Check(f.recipePanel,self:L('hideKnown'),130,-42,function()f:Refresh()end);f.hide.label:SetWidth(120)
+ f.recipes=N:List(f.recipePanel,1,-71,282,481,39);f.recipes:SetBackdrop(nil)
+ local panel=CreateFrame('Frame',nil,f);f.detailPanel=panel;panel:SetPoint('TOPLEFT',304,-45);panel:SetSize(286,554);N:Panel(panel,true)
+ f.skillName=N:Text(panel,'',12,-13,260)
  f.tiers={}
  for i=1,8 do
-  local y=-75-(i-1)*36
-  local label=N:Text(panel,'',14,y,116,true)
-  local b=N:Button(panel,self:L('train'),130,y+6,109,27,nil,true)
-  local max=N:Button(panel,self:L('maximize'),245,y+6,109,27,nil,true)
+  local y=-40-(i-1)*36
+  local label=N:Text(panel,'',12,y,78,true)
+  local b=N:Button(panel,self:L('train'),94,y,81,27,nil,true)
+  local max=N:Button(panel,self:L('maximize'),178,y,98,27,nil,true)
   self:SecureAction(b,function()
    local t=b.tier;if not t then return end
    local rank,cap=A:ProfessionState(f.profession.id)
@@ -53,18 +62,18 @@ function A:CreateProfessions()
   end)
   f.tiers[i]={label=label,learn=b,max=max}
  end
- f.all=N:Button(panel,self:L('recipePicker'),14,-442,340,26,function()
+ f.all=N:Button(panel,self:L('recipePicker'),11,-339,264,26,function()
   if A:Combat()then return end
   f.search:SetText('');f.only:SetChecked(false);f.hide:SetChecked(true);f:Refresh();f.feedback:SetText(A:L('utilityPickerNote'))
  end)
- f.learn=N:Button(panel,self:L('learn'),14,-480,164,26,nil,true)
+ f.learn=N:Button(panel,self:L('learn'),11,-371,129,26,nil,true)
  self:SecureAction(f.learn,function()
   local r=f.selected;if r and not A:Known(r.id)then A:Send('.learn '..r.id);f.feedback:SetText(A:L('pending'))end
  end)
- f.unlearn=N:Button(panel,self:L('unlearn'),191,-480,163,26,nil,true)
+ f.unlearn=N:Button(panel,self:L('unlearn'),146,-371,129,26,nil,true)
  self:SecureAction(f.unlearn,function()local r=f.selected;if r and A:Known(r.id)then A:Send('.unlearn '..r.id);f.feedback:SetText(A:L('pending'))end end)
- f.feedback=N:Text(panel,'',15,-518,339,true)
- f.materials=N:Text(panel,'',15,-560,380,true);f.materials:SetHeight(38)
+ f.feedback=N:Text(panel,'',12,-407,260,true);f.feedback:SetMaxLines(3)
+ f.materials=N:Text(panel,'',12,-458,260,true);f.materials:SetHeight(84);f.materials:SetJustifyV('TOP')
  f.recipes.render=function(b,r)
   b.icon:SetTexture(GetSpellTexture(r.id)or f.profession.icon)
   b.title:SetText((A:Known(r.id)and '|cff5ee799'or '|cffffffff')..A:DataName(r)..'|r\n'..'ID '..r.id..', '..A:L(A:Known(r.id)and 'learned'or 'unlearned'))
@@ -83,9 +92,11 @@ function A:CreateProfessions()
   if A:Combat()then return end
   local p=self.profession;local rank,cap=A:ProfessionState(p.id)
   self.skillName:SetText(A:DataName(p));self.skillState:SetText(A:L('liveSkill')..': '..rank..' / '..cap)
-  for _,entry in ipairs(self.buttons)do
-   local r,c=A:ProfessionState(entry.prof.id);entry.button.label:SetText(A:DataName(entry.prof)..'\n'..(c>0 and ('|cff5ee799'..r..'/'..c..'|r')or A:L('unlearned')))
+  for _,option in ipairs(options)do
+   local r,c=A:ProfessionState(option.value.id)
+   option.label=A:DataName(option.value)..'  '..(c>0 and (r..'/'..c)or A:L('unlearned'))
   end
+  self.professionDrop:SetValue(p,true)
   for i,t in ipairs(self.tiers)do
    local tier=p.tiers[i];t.learn.tier=tier;t.max.tier=tier
    if tier then
@@ -95,9 +106,11 @@ function A:CreateProfessions()
    elseif not A:Combat()then t.label:Hide();t.learn:Hide();t.max:Hide()end
   end
   local q=A:Trim(self.search:GetText()):lower();local rows={}
-  for _,r in ipairs(p.recipes)do
-   local known=A:Known(r.id)
-   if (q==''or tostring(r.id)==q or r.name:lower():find(q,1,true)or r.ko:find(q,1,true))and (not self.only:GetChecked()or known)and (not self.hide:GetChecked()or not known)then rows[#rows+1]=r end
+  if self.currentSkill~=p.id then self.currentSkill=p.id;self.currentRecipes=A:DecodeRecipes(p)end
+  local only,hide=self.only:GetChecked(),self.hide:GetChecked()
+  for _,r in ipairs(self.currentRecipes)do
+   local known=(only or hide)and A:Known(r.id)
+   if (q==''or tostring(r.id)==q or r.name:lower():find(q,1,true)or r.ko:find(q,1,true))and (not only or known)and (not hide or not known)then rows[#rows+1]=r end
   end
   self.recipes:SetData(rows);A:SetSecureEnabled(self.learn,self.selected and not A:Known(self.selected.id));A:SetSecureEnabled(self.unlearn,self.selected and A:Known(self.selected.id))
  end

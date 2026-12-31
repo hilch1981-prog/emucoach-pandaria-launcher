@@ -48,7 +48,7 @@ sealed partial class Hub {
       var b=compact[c.Id];var a=releaseChoices[c.Id];var label=releaseBadges[c.Id];
       var item=states==null?null:states.FirstOrDefault(s=>s.Channel==c);
       string versions=InstallState.Text(b.State)+"    설치  "+b.From+"    →    받을 버전  "+b.To;
-      if(BotPair.Has(c))versions+="    ·    내장  "+b.Included;
+      if(c.IsAddon)versions+="    ·    내장  "+b.Included;
       if(!versionCheck&&item!=null&&item.FixCount>0)versions+="    ·    DB 수정 "+item.FixCount+"건";
       a.Detail=versions;a.AccessibleDescription=b.AccessibleDescription;a.Invalidate();
       label.Text=b.Badge;label.ForeColor=b.Ink;

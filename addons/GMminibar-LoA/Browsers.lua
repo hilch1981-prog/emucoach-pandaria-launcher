@@ -25,47 +25,99 @@ function A:CatalogRow(kind,ref)
  end
  return r
 end
-function A:IsInternalItem(name)
- local s=tostring(name or ''):lower()
- for _,p in ipairs({'^!','^%*','template','^monster %- ','^zz','^old%d','^old%[','^old[%s_%-:]','^test[%s_%-:]','^qa[%s_%-:]','^deprecated','^unused','^placeholder','^%[ph%]','^%[test%]','^%[unused%]','^%[deprecated%]','^%[dnd%]','^%[internal%]'})do if s:find(p)then return true end end
- return tostring(name):sub(1,3)=='OLD'
-end
+-- Filter compact records without building result tables or asking the game
+-- for icons. CatalogRow is only needed for visible rows and non-ref clients.
 function A:SearchCatalog(kind,query,options,callback)
- local chunks=self.data[kind]or {};query=self:Trim(query):lower();options=options or {}
+ local items=kind=='items'
+ if not self:RequireData(items and 'Items'or 'Spells')then callback({},0);return end
+ local chunks=self.data[kind];query=self:Trim(query):lower();options=options or {}
  self.searches=self.searches or {};local token={};self.searches[kind]=token
- local ci,pos,results=1,1,{};local exact=tonumber(query)
+ local exact=tonumber(query)
+ local byName=query~='' and not exact
+ local players=not items and options.playerOnly and not exact and self.data.playerRefs
+ local ci,pos,offset,index,results=1,1,1,1,{}
+ local needle=exact and (tostring(exact)..'\t')or byName and query
+ local fold=byName and query:find('[a-z]')
+ local haystack,hit
+ local minLevel,maxLevel=options.minLevel or 0,options.maxLevel or math.huge
+ local function matches(chunk,start,meta)
+  if items then
+   -- Five bytes per record: level (two nibbles), quality + internal
+   -- flag, item class and subclass. Filter before touching either name.
+   local a,b,quality,class,sub=meta:byte(offset,offset+4)
+   local level=(a-48)*16+b-48
+   if level<minLevel or level>maxLevel then return false end
+   if quality>=56 and options.hideInternal and not exact then return false end
+   quality=(quality-48)%8;class=class-48;sub=sub-48
+   if (options.class and class~=options.class) or (options.subclass and sub~=options.subclass)
+    or (options.quality and quality~=options.quality) or (options.qualities and options.qualities[quality]==false)
+    or (options.types and options.types[class]==false)then return false end
+   if not byName and not exact and not options.ids then return true end
+  end
+  local id,en,ko,lev=chunk:match('^(%d+)\t([^\t]*)\t([^\t]*)\t(%d+)\t',start)
+  id=tonumber(id)
+  if not id or (exact and id~=exact) or (options.ids and not options.ids[id])then return false end
+  if not items then
+   lev=tonumber(lev)
+   if lev<minLevel or lev>maxLevel or (players and en:find('DND',1,true))then return false end
+   if options.class and bit.band(A.data.playerSpellClasses[id]or 0,options.class)==0 then return false end
+   if options.hideKnown and A:Known(id)then return false end
+  end
+  return not byName or en:lower():find(query,1,true) or ko:lower():find(query,1,true)
+ end
  local function step()
   if A.searches[kind]~=token then return end
+  local limit=debugprofilestop and debugprofilestop()+2
   local count=0
-  while ci<=#chunks and count<1800 do
-   local chunk=chunks[ci];local finish=chunk:find('\n',pos,true)
-   if not finish then ci=ci+1;pos=1
+  while count<2400 do
+   local ref,chunk,start,meta
+   local candidate=true
+   if players then
+    ref=players[index];if not ref then break end
+    chunk=chunks[math.floor(ref/BASE)];start=ref%BASE;index=index+1
    else
-    local start=pos;local id,en,ko,lev=chunk:sub(pos,finish-1):match('^(%d+)\t([^\t]*)\t([^\t]*)\t([^\t]*)\t')
-    pos=finish+1;count=count+1;id=tonumber(id);lev=tonumber(lev)or 0
-    local mask=(A.data.playerSpellClasses or {})[id]or 0
-    local match=id and (query==''or exact==id or (not exact and (en:lower():find(query,1,true)or ko:lower():find(query,1,true))))
-    match=match and (not options.maxLevel or lev<=options.maxLevel)and (not options.minLevel or lev>=options.minLevel)
-    if match and kind=='spells'then
-     match=(not options.class or bit.band(mask,options.class)>0)and (not options.hideKnown or not A:Known(id))and (not options.ids or options.ids[id])
-     if options.playerOnly and not exact then match=match and mask>0 and not en:find('DND',1,true)end
+    chunk=chunks[ci];if not chunk then break end
+    -- Reject entire chunks with no literal match. Resolve individual
+    -- columns only for rows with a hit, including Korean substring search.
+    if needle then
+     if pos==1 then haystack=fold and chunk:lower()or chunk;hit=nil end
+     if not hit or hit<pos then hit=haystack:find(needle,pos,true)end
     end
-    if match then
-     local ref=ci*BASE+start;local r
-     if kind=='items'then
-      r=A:CatalogRow(kind,ref)
-      match=(not options.class or r.class==options.class)and (not options.subclass or r.subclass==options.subclass)
-       and (not options.quality or r.quality==options.quality)and (not options.ids or options.ids[id])
-       and (not options.types or options.types[r.class]~=false)and (not options.qualities or options.qualities[r.quality]~=false)
-       and (not options.hideInternal or exact or not A:IsInternalItem(en))
-     end
-     if match then results[#results+1]=options.refs and ref or r or A:CatalogRow(kind,ref)end
+    if needle and not hit then
+     pos=#chunk+1;candidate=false
+    else
+     start=pos;ref=ci*BASE+pos
+     meta=items and A.data.itemFilters[ci]
+     pos=chunk:find('\n',pos,true)+1
+     candidate=not needle or hit<pos
     end
    end
+   if candidate and matches(chunk,start,meta)then
+    results[#results+1]=options.refs and ref or A:CatalogRow(kind,ref)
+    if exact then ci=#chunks+1;break end
+   end
+   if not players and pos>#chunk then
+    ci=ci+1;pos=1;offset=1
+    if limit and debugprofilestop()>=limit then break end
+   elseif items then offset=offset+5 end
+   count=count+1
+   if limit and count%128==0 and debugprofilestop()>=limit then break end
   end
-  if ci<=#chunks then GMMPanda.Timer(.01,step)else callback(results,#results)end
+  if (players and players[index]) or (not players and chunks[ci])then
+   A.Timer(0,step)
+  else
+   A.searches[kind]=nil;callback(results,#results)
+  end
  end
  step()
+end
+local function cancelHiddenSearch(f,kind)
+ f:HookScript('OnHide',function()
+  if A.searches and A.searches[kind]then A.searches[kind]=nil;f.searchPending=true end
+ end)
+ f:HookScript('OnShow',function()
+  if f.searchPending then f.searchPending=nil;f:Search()end
+ end)
 end
 local icons={'INV_Sword_27','Spell_Holy_SealOfMight','INV_Weapon_Bow_07','INV_ThrowingKnife_04','Spell_Holy_PowerWordShield','Spell_Deathknight_ClassIcon','Spell_Nature_BloodLust','INV_Staff_13','Spell_Nature_Drowsy','Ability_Monk_ChiWave','Ability_Druid_Maul'}
 local function panel(f,x,y,w,h,title)
@@ -78,35 +130,46 @@ local function tooltip(b,kind,id)
  GameTooltip:Show()
 end
 function A:CreateSpells()
- local f=N:Frame('Spells',self:L('spells'),1080,700);N:Menu(f)
+ local f=N:Frame('Spells',self:L('spells'));N:Menu(f)
+ cancelHiddenSearch(f,'spells')
  local _,_,cid=UnitClass('player');f.classMask=2^((cid or 1)-1);f.classes={}
- f.classPanel=panel(f,14,-43,170,638,'class');f.listPanel=panel(f,194,-43,502,638,'spellQuery');f.detailPanel=panel(f,706,-43,350,638,'spellInfo')
- local p=f.listPanel;f.search=N:Edit(p,12,-32,397);f.searchButton=N:Button(p,self:L('search'),419,-32,73,26,function()f:Search()end)
- N:Text(p,self:L('searchFilters'),12,-75,240)
- N:Text(p,self:L('minLevel'),12,-101,82,true);f.minimum=N:Edit(p,95,-94,50,'0');f.minimum:SetNumeric(true)
- N:Text(p,self:L('maxLevel'),155,-101,82,true);f.maximum=N:Edit(p,238,-94,50,'90');f.maximum:SetNumeric(true)
- f.mine=N:Check(p,self:L('myLevel'),10,-125,function()f:Search()end);f.mine.label:SetWidth(133)
- f.hide=N:Check(p,self:L('hideKnown'),175,-125,function()f:Search()end);f.hide.label:SetWidth(175)
- f.reset=N:Button(p,self:L('clear'),412,-125,78,24,function()f.utilityMode=nil;f.utilitySpellIDs=nil;f.search:SetText('');f.minimum:SetText('0');f.maximum:SetText('90');f.mine:SetChecked(false);f.hide:SetChecked(false);f.classMask=nil;f:Search()end)
+ f.title:SetWidth(142);f.title:SetMaxLines(1)
+ local classes={{label=self:L('all'),value=false}}
+ for id=1,#icons do classes[#classes+1]={label=A:L('class'..id),value=2^(id-1)}end
+ local function choose(mask)
+  f.utilityMode=nil;f.utilitySpellIDs=nil;f.classMask=mask or nil;f:Search()
+ end
+ f.classDrop=N:DropDown(f,165,-12,145,classes,choose,12)
+ N:Hint(f.classDrop,self:L('class'))
+ N:Button(f,self:L('myClass'),316,-12,92,25,function()choose(2^((cid or 1)-1))end)
+ N:Button(f,self:L('professions'),414,-12,108,25,function()A:Show('Professions')end)
+ f.listPanel=panel(f,14,-109,300,490);f.detailPanel=panel(f,320,-109,270,490,'spellInfo')
+ local p=f.listPanel;f.search=N:Edit(f,16,-45,218);N:Hint(f.search,self:L('spellQuery'))
+ f.searchButton=N:Button(f,self:L('search'),239,-45,65,25,function()f:Search()end)
+ N:Text(f,self:L('minLevel'),318,-52,74,true);f.minimum=N:Edit(f,396,-45,43,'0');f.minimum:SetNumeric(true)
+ N:Text(f,self:L('maxLevel'),452,-52,77,true);f.maximum=N:Edit(f,536,-45,50,'90');f.maximum:SetNumeric(true)
+ f.mine=N:Check(f,self:L('myLevel'),15,-76,function()f:Search()end);f.mine.label:SetWidth(152)
+ f.hide=N:Check(f,self:L('hideKnown'),200,-76,function()f:Search()end);f.hide.label:SetWidth(180)
+ f.reset=N:Button(f,self:L('clear'),502,-76,84,24,function()f.utilityMode=nil;f.utilitySpellIDs=nil;f.search:SetText('');f.minimum:SetText('0');f.maximum:SetText('90');f.mine:SetChecked(false);f.hide:SetChecked(false);f.classMask=nil;f:Search()end)
  for _,e in ipairs({f.search,f.minimum,f.maximum})do e:SetScript('OnEnterPressed',function(s)s:ClearFocus();f:Search()end)end
- f.list=N:List(p,2,-152,498,480,44);f.list:SetBackdrop(nil)
+ f.list=N:List(p,1,-1,298,488,42);f.list:SetBackdrop(nil)
  f.list.resolve=function(ref)return A:CatalogRow('spells',ref)end
  f.list.render=function(b,r)
   local known=A:Known(r.id);b.icon:SetTexture(GetSpellTexture(r.id)or r.icon or 'Interface\Icons\INV_Misc_QuestionMark')
   b.title:SetText((known and '|cff55bbff'or '|cffffffff')..A:SpellName(r)..'|r\n|cff9fcce5'..(known and '['..A:L('known')..'], 'or '')..'ID: '..r.id..', '..A:L('learnLevel')..': '..(r.level>0 and r.level or A:L('baseTalent'))..'|r')
  end
  for _,b in ipairs(f.list.rows)do b:SetScript('OnEnter',function(s)if s.entry then tooltip(s,'spell',s.entry.id)end end);b:SetScript('OnLeave',function()GameTooltip:Hide()end)end
- local d=f.detailPanel;f.spellIcon=N:Icon(d,'Interface\Icons\INV_Misc_QuestionMark',12,-43,40);f.spellName=N:Text(d,self:L('select'),62,-46,272);f.spellName:SetHeight(45)
- f.detail=N:Text(d,'',13,-102,324,true);f.detail:SetHeight(155);f.detail:SetJustifyV('TOP')
- f.learn=N:Button(d,self:L('learn'),14,-276,322,29,nil,true)
+ local d=f.detailPanel;f.spellIcon=N:Icon(d,'Interface\Icons\INV_Misc_QuestionMark',12,-36,34);f.spellName=N:Text(d,self:L('select'),52,-31,204);f.spellName:SetHeight(45)
+ f.detail=N:Text(d,'',13,-84,244,true);f.detail:SetHeight(113);f.detail:SetJustifyV('TOP')
+ f.learn=N:Button(d,self:L('learn'),12,-202,120,26,nil,true)
  self:SecureAction(f.learn,function()local r=f.selected;if r and not A:Known(r.id)and A:Send('.learn '..r.id)then f.feedback:SetText(A:L('pending'))end end)
- f.unlearn=N:Button(d,self:L('unlearn'),211,-311,125,23,nil,true)
+ f.unlearn=N:Button(d,self:L('unlearn'),138,-202,120,26,nil,true)
  self:SecureAction(f.unlearn,function()local r=f.selected;if r and A:Known(r.id)then A:Send('.unlearn '..r.id);f.feedback:SetText(A:L('pending'))end end)
- f.feedback=N:Text(d,'',14,-340,322,true);f.feedback:SetHeight(32)
- f.ranks=N:Text(d,self:L('rank'),14,-380,322,true);f.rankButtons={}
+ f.feedback=N:Text(d,'',13,-236,244,true);f.feedback:SetHeight(41)
+ f.ranks=N:Text(d,self:L('rank'),13,-282,244,true);f.rankButtons={}
  for i=1,6 do
-  local b=N:Choice(d,'','Interface\\Icons\\INV_Misc_Book_09',14,-406-(i-1)*30,322,26,function(s)if s.entry then f:Select(s.entry)end end)
-  b.icon:Hide();b.label:SetWidth(302);f.rankButtons[i]=b
+  local b=N:Choice(d,'','Interface\\Icons\\INV_Misc_Book_09',12,-304-(i-1)*29,246,26,function(s)if s.entry then f:Select(s.entry)end end)
+  b.icon:Hide();b.label:SetWidth(228);f.rankButtons[i]=b
  end
  function f:Select(r)
   self.selected=r;if not r then self.spellName:SetText(A:L('select'));self.detail:SetText('');self.spellIcon:SetTexture(nil);self.ranks:SetText(A:L('rank'));self.feedback:SetText('');A:SetSecureEnabled(self.learn,false);A:SetSecureEnabled(self.unlearn,false);for _,b in ipairs(self.rankButtons)do b:Hide()end;return end
@@ -127,21 +190,15 @@ function A:CreateSpells()
   local lo,hi=tonumber(self.minimum:GetText()),tonumber(self.maximum:GetText())
   if not lo or not hi or lo<0 or hi>90 or lo>hi then self.feedback:SetText(A:L('badLevels'));return end
   self.search:ClearFocus();self:Select(nil);self.list:SetData({});self.list.status:SetText(A:L('search')..'…')
-  self.title:SetText(A:L('spells')..(self.utilityMode and ', '..A:L(self.utilityMode=='gm'and 'gmskills'or self.utilityMode=='talents'and 'talents'or 'myclass')or ''))
-  for _,b in ipairs(self.classes)do b:SetSelected(b.mask==self.classMask)end
+  self.title:SetText(A:L(self.utilityMode and (self.utilityMode=='gm'and 'gmskills'or self.utilityMode=='talents'and 'talents'or 'myclass')or 'spells'))
+  self.classDrop:SetValue(self.classMask,true)
   A:SearchCatalog('spells',self.search:GetText(),{refs=true,playerOnly=not self.utilitySpellIDs and self.utilityMode~='gm',ids=self.utilitySpellIDs,class=self.classMask,hideKnown=self.hide:GetChecked(),minLevel=lo,maxLevel=self.mine:GetChecked()and math.min(hi,UnitLevel('player'))or hi},function(rows)self.list:SetData(rows);self.feedback:SetText(self.utilityMode and A:L(self.utilityMode=='talents'and 'talentPickerNote'or 'utilityPickerNote')or '')end)
  end
- local function classButton(label,mask,icon,i,click)
-  local b=N:Choice(f.classPanel,label,'Interface\\Icons\\'..icon,11,-38-i*36,148,32,click or function()f.utilityMode=nil;f.utilitySpellIDs=nil;f.classMask=mask;f:Search()end);b.mask=mask;f.classes[#f.classes+1]=b
- end
- classButton(self:L('all'),nil,'INV_Misc_Book_09',0)
- for id,icon in ipairs(icons)do classButton(A:L('class'..id),2^(id-1),icon,id)end
- classButton(self:L('professions'),-1,'INV_Misc_Gear_01',13,function()A:Show('Professions')end)
- N:Button(f.classPanel,self:L('myClass'),11,-598,148,26,function()f.utilityMode=nil;f.utilitySpellIDs=nil;f.classMask=2^((cid or 1)-1);f:Search()end)
  f:Search()
 end
 function A:OpenUtilityPicker(mode)
  if self:Combat()then self:Print(self:L('combat'),true);return end
+ if not self:RequireData(mode=='professions'and 'Professions'or 'Spells')then return end
  if mode=='professions'then self:Show('Professions');self.frames.Professions.feedback:SetText(self:L('utilityPickerNote'));return end
  self:Show('Spells');local f=self.frames.Spells;local _,_,cid=UnitClass('player')
  f.utilityMode=mode;f.utilitySpellIDs=nil;f.classMask=nil
@@ -154,26 +211,28 @@ function A:OpenUtilityPicker(mode)
  f.search:SetText('');f.minimum:SetText('0');f.maximum:SetText('90');f.mine:SetChecked(mode=='class');f.hide:SetChecked(false);f:Search()
 end
 function A:CreateItems()
- local f=N:Frame('Items',self:L('items'),1080,700);N:Menu(f);f.category={};f.expanded={};f.categoryButtons={};f.qualities={}
- N:Icon(f,'Interface\\Icons\\INV_Misc_Bag_08',14,-9,30);f.title:ClearAllPoints();f.title:SetPoint('TOPLEFT',54,-17)
- N:Text(f,self:L('itemHint'),18,-47,1030,true);N:Text(f,self:L('category'),18,-78,205)
- f.categoryScroll=CreateFrame('ScrollFrame',nil,f,'UIPanelScrollFrameTemplate');f.categoryScroll:SetPoint('TOPLEFT',16,-96);f.categoryScroll:SetSize(205,565)
- f.categoryChild=CreateFrame('Frame',nil,f.categoryScroll);f.categoryChild:SetSize(178,565);f.categoryScroll:SetScrollChild(f.categoryChild)
+ local f=N:Frame('Items',self:L('items'));N:Menu(f);f.category={};f.expanded={};f.categoryButtons={};f.qualities={}
+ cancelHiddenSearch(f,'items')
+ f.title:SetWidth(100)
+ N:Text(f,self:L('category'),18,-52,148)
+ N:Text(f,self:L('nameid'),110,-19,84,true)
+ f.categoryScroll=CreateFrame('ScrollFrame',nil,f,'UIPanelScrollFrameTemplate');f.categoryScroll:SetPoint('TOPLEFT',16,-76);f.categoryScroll:SetSize(149,514)
+ f.categoryChild=CreateFrame('Frame',nil,f.categoryScroll);f.categoryChild:SetSize(149,514);f.categoryScroll:SetScrollChild(f.categoryChild)
  f.categoryScroll:EnableMouseWheel(true);f.categoryScroll:SetScript('OnMouseWheel',function(s,d)s:SetVerticalScroll(math.max(0,math.min(s:GetVerticalScrollRange(),s:GetVerticalScroll()-d*69)))end)
- N:Text(f,self:L('nameid'),246,-76,80,true);f.search=N:Edit(f,330,-69,401)
- N:Button(f,self:L('search'),740,-69,70,24,function()f:Search()end)
- f.reset=N:Button(f,self:L('clear'),819,-69,70,24,function()f.category={};f.categoryLabel=nil;f.search:SetText('');f.qualities={};f.minimum:SetText('0');f.maximum:SetText('90');f.mine:SetChecked(false);for _,b in ipairs(f.filterChecks)do b:SetChecked(true)end;f:Search();f:RefreshCategories()end)
- f.advancedButton=N:Button(f,self:L('advanced'),898,-69,160,24,function()f.advancedVisible=not f.advancedVisible;f:LayoutFilters()end)
- f.currentLabel=N:Text(f,'',246,-109,810,true)
- f.filters=CreateFrame('Frame',nil,f);f.filters:SetPoint('TOPLEFT',246,-105);f.filters:SetSize(810,88);f.filterChecks={}
- N:Text(f.filters,self:L('quality'),0,-9,65,true)
+ f.search=N:Edit(f,195,-12,185);N:Hint(f.search,self:L('nameid'),self:L('itemHint'))
+ N:Button(f,self:L('search'),385,-12,65,25,function()f:Search()end)
+ f.reset=N:Button(f,self:L('clear'),455,-12,68,25,function()f.category={};f.categoryLabel=nil;f.search:SetText('');f.qualities={};f.minimum:SetText('0');f.maximum:SetText('90');f.mine:SetChecked(false);for _,b in ipairs(f.filterChecks)do b:SetChecked(true)end;f:Search();f:RefreshCategories()end)
+ f.advancedButton=N:Button(f,self:L('advanced'),451,-45,137,24,function()f.advancedVisible=not f.advancedVisible;f:LayoutFilters()end)
+ f.currentLabel=N:Text(f,'',199,-51,247,true);f.currentLabel:SetMaxLines(1)
+ f.filters=CreateFrame('Frame',nil,f);f.filters:SetPoint('TOPLEFT',196,-74);f.filters:SetSize(393,86);f.filterChecks={}
+
  for q=0,7 do
-  local b=N:Check(f.filters,self:L('quality'..q),66+q*92,-3,function(on)f.qualities[q]=on;f:Search()end);b.label:SetWidth(66);b:SetChecked(true);f.filterChecks[#f.filterChecks+1]=b
+  local b=N:Check(f.filters,self:L('quality'..q),(q%4)*98,-math.floor(q/4)*26,function(on)f.qualities[q]=on;f:Search()end);b.label:SetWidth(66);b:SetChecked(true);f.filterChecks[#f.filterChecks+1]=b
  end
- N:Text(f.filters,self:L('minLevel'),0,-44,70,true);f.minimum=N:Edit(f.filters,72,-36,48,'0');f.minimum:SetNumeric(true)
- N:Text(f.filters,self:L('maxLevel'),133,-44,70,true);f.maximum=N:Edit(f.filters,205,-36,48,'90');f.maximum:SetNumeric(true)
- f.mine=N:Check(f.filters,self:L('myLevel'),274,-36,function()f:Search()end)
- f.list=N:List(f,238,-123,826,556,48,2);f.list:SetBackdrop(nil);f.list.resolve=function(ref)return A:CatalogRow('items',ref)end
+ N:Text(f.filters,self:L('minLevel'),3,-62,66,true);f.minimum=N:Edit(f.filters,71,-55,41,'0');f.minimum:SetNumeric(true)
+ N:Text(f.filters,self:L('maxLevel'),122,-62,68,true);f.maximum=N:Edit(f.filters,192,-55,41,'90');f.maximum:SetNumeric(true)
+ f.mine=N:Check(f.filters,self:L('myLevel'),240,-55,function()f:Search()end);f.mine.label:SetWidth(123)
+ f.list=N:List(f,190,-73,406,528,42,1);f.list:SetBackdrop(nil);f.list.resolve=function(ref)return A:CatalogRow('items',ref)end
  f.list.render=function(b,r)
   local _,_,_,hex=GetItemQualityColor(r.quality);b.icon:SetTexture(r.icon or 'Interface\Icons\INV_Misc_QuestionMark')
   b.title:SetText('|c'..(hex or 'ffffffff')..A:DataName(r)..'|r\n|cff9fcce5ID: '..r.id..', '..A:L('level')..' '..r.level..', iLv '..r.itemlevel..'|r')
@@ -200,9 +259,12 @@ function A:CreateItems()
  function f:LayoutFilters()
   if self.advancedVisible then self.filters:Show()else self.filters:Hide()end
   self.advancedButton:SetText(A:L(self.advancedVisible and 'hideAdvanced'or 'advanced'))
-  self.currentLabel:ClearAllPoints();self.currentLabel:SetPoint('TOPLEFT',246,self.advancedVisible and -176 or -109)
-  local h=self.advancedVisible and 489 or 556;self.list:ClearAllPoints();self.list:SetPoint('TOPLEFT',238,self.advancedVisible and -190 or -123);self.list:SetHeight(h)
-  self.list.perPage=self.advancedVisible and 16 or 20
+  local y=self.advancedVisible and 162 or 73
+  local h=601-y
+  local first=(self.list.page-1)*self.list.perPage
+  self.list:ClearAllPoints();self.list:SetPoint('TOPLEFT',190,-y);self.list:SetHeight(h)
+  self.list.perPage=math.floor((h-62)/42)
+  self.list.page=math.floor(first/self.list.perPage)+1
   for _,b in ipairs({self.list.prev,self.list.next,self.list.status})do local _,_,_,x=b:GetPoint();b:ClearAllPoints();b:SetPoint('TOPLEFT',x,-h+(b==self.list.status and 25 or 30))end
   self.list:Refresh()
  end
@@ -220,14 +282,14 @@ function A:CreateItems()
     end
    end
   end
-  self.categoryChild:SetHeight(math.max(565,#nodes*23+8))
+  self.categoryChild:SetHeight(math.max(514,#nodes*23+8))
   for i,r in ipairs(nodes)do
    local b=self.categoryButtons[i]
-   if not b then b=N:Choice(self.categoryChild,'',nil,2,-(i-1)*23,174,21,function(s)
+   if not b then b=N:Choice(self.categoryChild,'',nil,2,-(i-1)*23,146,21,function(s)
     if s.node.root then local k=s.node.root;f.expanded[k]=not f.expanded[k];f:RefreshCategories()
     else f.category=s.node.category;f.categoryLabel=s.node.label;f:Search();f:RefreshCategories()end
-   end);b.icon:Hide();b.label:SetWidth(158);self.categoryButtons[i]=b end
-   b.node=r;b.label:SetText(r.label);b:SetSelected(r.category and ((r.category.group and self.category.group==r.category.group)or (not r.category.group and not self.category.group and r.category.class==self.category.class and r.category.subclass==self.category.subclass and r.category.other==self.category.other)));b:Show()
+   end);b.icon:Hide();b.label:SetWidth(132);b.label:SetMaxLines(1);self.categoryButtons[i]=b end
+   b.node=r;b.label:SetText(r.label);N:Hint(b,r.label);b:SetSelected(r.category and ((r.category.group and self.category.group==r.category.group)or (not r.category.group and not self.category.group and r.category.class==self.category.class and r.category.subclass==self.category.subclass and r.category.other==self.category.other)));b:Show()
   end
   for i=#nodes+1,#self.categoryButtons do self.categoryButtons[i]:Hide()end
  end
@@ -245,6 +307,8 @@ function A:CreateItems()
 end
 local refreshQueued=false
 local function refreshSpells()
+ local spells,prof=A.frames.Spells,A.frames.Professions
+ if not (spells and spells:IsShown() or prof and prof:IsShown())then return end
  if refreshQueued then return end;refreshQueued=true
  A:After(.2,function()
   refreshQueued=false;local f=A.frames.Spells

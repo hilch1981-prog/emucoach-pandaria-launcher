@@ -10,7 +10,7 @@ static class BotPair {
   internal static bool Has(E81Channel c){return c!=null&&(c.Id=="chat"||c.Id=="control");}
   internal static readonly Version Control=new Version(1,3,0), Chat=new Version(5,2,0);
   internal static bool Prefer(E81Channel c,Version cached,Version bundled){
-    return Has(c)&&bundled!=null&&(cached==null||cached<bundled);
+    return c!=null&&c.IsAddon&&bundled!=null&&(cached==null||cached<bundled);
   }
   internal static string Guide(ReleaseStatus[] states){
     const string normal="봇 제어와 봇 대화를 게임 안에서 모두 켜세요.";
@@ -35,7 +35,7 @@ partial class Core {
   internal readonly HashSet<string> EmbeddedChoice=new HashSet<string>();
   static readonly Dictionary<string,Version> bundledVersions=new Dictionary<string,Version>();
   internal static Version BundledVersion(E81Channel c){
-    if(!BotPair.Has(c))return null;
+    if(c==null||!c.IsAddon)return null;
     lock(bundledVersions){
       Version v;
       if(bundledVersions.TryGetValue(c.Id,out v))return v;
@@ -52,7 +52,7 @@ partial class Core {
   }
   internal static Dictionary<string,byte[]> BundledFiles(E81Channel c){
     var files=ListOf("A/").Where(x=>x[0].StartsWith(c.Folder+"/",StringComparison.Ordinal)).ToDictionary(x=>x[0],x=>BuiltIn(x[1]));
-    if(!BotPair.Has(c))return files;
+    if(!c.IsAddon)return files;
     string rel=c.Folder+"/"+c.Folder+".toc";
     if(!files.ContainsKey(rel)||files.Keys.Any(x=>!E81Bundle.Allowed(c,x)))throw new InvalidDataException(c.Title+" 내장본 경로가 잘못되었습니다.");
     var text=E81Bundle.Utf.GetString(files[rel]).TrimStart('\uFEFF');
