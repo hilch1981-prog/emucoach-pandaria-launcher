@@ -38,21 +38,23 @@ partial class Main {
                         }
                     }catch(ArgumentException){}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}
                 }
-                LaunchChat("--community-window");
+                LaunchChat("--community-window",client);
             }
         }catch(Exception){Say("통합 채팅을 열지 못했습니다. 게임은 계속 실행할 수 있습니다.",true);}
         finally{if(!IsDisposed && activePage==bCommunity)AccentPage(previous);}
     }
 
-    static void LaunchChat(string args){
-        using(Process.Start(new ProcessStartInfo(Application.ExecutablePath,args){
+    static void LaunchChat(string args,string selected=null){
+        var start=new ProcessStartInfo(Application.ExecutablePath,args){
             UseShellExecute=false,WorkingDirectory=Discovery.AppBase
-        })){}
+        };
+        if(!string.IsNullOrEmpty(selected))start.EnvironmentVariables[GameChatFont.ClientVariable]=selected;
+        using(Process.Start(start)){}
     }
     void StartChat(Process game,string path){
         try{
             if(game==null || !ChatOptions.Load().Enabled || !Discovery.ValidExe(path))return;
-            LaunchChat("--overlay "+game.Id+" "+game.StartTime.ToUniversalTime().Ticks);
+            LaunchChat("--overlay "+game.Id+" "+game.StartTime.ToUniversalTime().Ticks,path);
         }catch(Exception){Say("통합 채팅 실행 실패 · 게임은 계속 실행됩니다.",true);}
     }
 

@@ -292,9 +292,13 @@ static class LauncherTests {
       profile.Game.Locked=true;profile.FontSize=24;
       profile=jsonView.Deserialize<ChatOverlay.Appearance>(jsonView.Serialize(profile));
       Test(profile.FontSize==24&&profile.Game.Locked&&!profile.Desktop.Locked,"separate game lock and shared font size");
+      using(var face=ChatOverlay.GameChatFont.Load(null))
+      using(var font=face.Create(13))
+        Test(!face.Loaded && font.Size==13 && font.Bold,"game font unavailable keeps existing fallback");
+      Test(!a.GetManifestResourceNames().Any(n=>n.EndsWith(".ttf",StringComparison.OrdinalIgnoreCase)),"game font not bundled");
       CheckDbRepair();
       CheckChannelLog();
-      Test(a.GetName().Version.ToString()=="3.9.7.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.9.8.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');

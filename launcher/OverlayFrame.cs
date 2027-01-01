@@ -11,6 +11,7 @@ namespace ChatOverlay {
             gold=Color.FromArgb(255,194,47),muted=Color.FromArgb(197,191,172);
         readonly JadeButton up=new JadeButton("위로","up"),down=new JadeButton("아래로","down"),latest=new JadeButton("맨 아래로","latest");
         readonly Label prefix=new Label();
+        GameChatFont chatFace;
         Font channelFont,headerFont;
         int channelPixels,headerPixels;
         static readonly Color clearKey=Color.FromArgb(1,0,2);
@@ -29,7 +30,7 @@ namespace ChatOverlay {
             if(channelPixels==pixels&&log.LineHeight==step)return;
             channelPixels=pixels;
             var old=channelFont;
-            channelFont=new Font("Malgun Gothic",pixels,FontStyle.Bold,GraphicsUnit.Pixel);
+            channelFont=chatFace.Create(pixels);
             log.SetMetrics(channelFont,step);
             prefix.Font=entry.Font=channelFont;
             if(old!=null)old.Dispose();
@@ -73,6 +74,9 @@ namespace ChatOverlay {
         }
         void BuildView(){
             DoubleBuffered=true;ResizeRedraw=true;
+            string exe=Environment.GetEnvironmentVariable(GameChatFont.ClientVariable);
+            if(game!=null)try{exe=game.MainModule.FileName;}catch(System.ComponentModel.Win32Exception){}
+            chatFace=GameChatFont.Load(exe);
             view=Appearance.Load(nick);
             box=game==null?view.Desktop:view.Game;
             saveLater.Tick+=delegate{SaveView();};
@@ -164,7 +168,7 @@ namespace ChatOverlay {
             Put(settings,smaller,91,36,29,31,"글자 작게");
             Put(settings,fontScale,125,36,90,31,"10~24 · 좌우 방향키로도 조절");
             Put(settings,larger,0,36,29,31,"글자 크게");
-            Put(settings,fontValue,0,36,36,31);
+            Put(settings,fontValue,0,36,36,31,chatFace.Loaded?"게임 기본 글꼴 · 2002L":"게임 기본 글꼴을 확인할 수 없어 맑은 고딕 사용 중");
             Put(settings,defaultFont,0,36,62,31,"게임 기본 채팅 크기로 복원");
             scale.BackColor=ink;
             scale.Changed=delegate(int v){
@@ -318,6 +322,7 @@ namespace ChatOverlay {
         void DisposeView(){
             SaveView();saveLater.Dispose();presenceTimer.Dispose();hints.Dispose();iconMenu.Dispose();
             smallText.Dispose();if(headerFont!=null)headerFont.Dispose();if(channelFont!=null)channelFont.Dispose();
+            chatFace.Dispose();
         }
         protected override void OnPaint(PaintEventArgs e){
             base.OnPaint(e);
