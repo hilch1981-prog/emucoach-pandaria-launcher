@@ -57,6 +57,16 @@ namespace ChatOverlay {
             using(var p=new Pen(c,Icon=="settings"?1.6f:2.9f)){
                 p.StartCap=p.EndCap=LineCap.Round;
                 switch(Icon){
+                    case "lock":
+                        p.Width=1.8f;
+                        if(Active)g.DrawArc(p,-4,-8,8,9,180,180);
+                        else g.DrawArc(p,-4,-8,9,9,165,165);
+                        g.DrawLine(p,-4,-4,-4,-1);
+                        if(Active)g.DrawLine(p,4,-4,4,-1);
+                        using(var fill=new SolidBrush(c))g.FillRectangle(fill,-7,-2,14,10);
+                        g.FillEllipse(Brushes.Black,-2,0,4,4);
+                        g.FillRectangle(Brushes.Black,-1,3,2,3);
+                        break;
                     case "users":
                         g.DrawEllipse(p,-6,-7,7,7);g.DrawArc(p,-9,2,13,10,186,168);
                         g.DrawArc(p,1,-6,6,6,-75,150);g.DrawArc(p,2,2,7,9,-80,76);break;
@@ -74,6 +84,7 @@ namespace ChatOverlay {
     }
     sealed class JadeScale : Control {
         internal int Percent=95;
+        internal int Minimum=55,Maximum=100,Step=5;
         internal Action<int> Changed;
         public JadeScale(){
             DoubleBuffered=true;Cursor=Cursors.Hand;AccessibleName="불투명도";TabStop=true;
@@ -83,11 +94,11 @@ namespace ChatOverlay {
             return key==Keys.Left||key==Keys.Right||base.IsInputKey(key);
         }
         protected override void OnKeyDown(KeyEventArgs e){
-            if(e.KeyCode==Keys.Left||e.KeyCode==Keys.Right)Changed(Percent+(e.KeyCode==Keys.Left?-5:5));
+            if(e.KeyCode==Keys.Left||e.KeyCode==Keys.Right)Changed(Percent+(e.KeyCode==Keys.Left?-Step:Step));
             base.OnKeyDown(e);
         }
         void Slide(int x){
-            Changed(55+5*(int)Math.Round(9.0*(x-9)/Math.Max(1,Width-18)));
+            Changed(Minimum+Step*(int)Math.Round((double)(Maximum-Minimum)/Step*(x-9)/Math.Max(1,Width-18)));
         }
         protected override void OnMouseDown(MouseEventArgs e){
             if(e.Button==MouseButtons.Left){Capture=true;Focus();Slide(e.X);}
@@ -99,7 +110,7 @@ namespace ChatOverlay {
         }
         protected override void OnPaint(PaintEventArgs e){
             var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
-            int x=9+(Width-18)*(Percent-55)/45,y=Height/2;
+            int x=9+(Width-18)*(Percent-Minimum)/(Maximum-Minimum),y=Height/2;
             using(var p=new Pen(Color.FromArgb(88,75,61),4))g.DrawLine(p,9,y,Width-9,y);
             using(var p=new Pen(Color.FromArgb(215,157,69),4))g.DrawLine(p,9,y,x,y);
             g.FillEllipse(Brushes.PaleGoldenrod,x-6,y-6,12,12);

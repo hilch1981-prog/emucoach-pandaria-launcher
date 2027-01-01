@@ -9,6 +9,7 @@ using System.Web.Script.Serialization;
 
 namespace ChatOverlay {
     internal sealed class LayoutBox {
+        public bool Locked;
         public int X=-1,Y=-1,Width=568,Height=256;
         internal bool Valid(){
             return X>=-1&&X<=10000&&Y>=-1&&Y<=10000&&Width>=380&&Width<=760&&Height>=250&&Height<=580;
@@ -16,6 +17,8 @@ namespace ChatOverlay {
     }
     internal sealed class Appearance {
         public LayoutBox Game=new LayoutBox(),Desktop=new LayoutBox();
+        internal const int DefaultSize=13,MinSize=10,MaxSize=24;
+        public int FontSize=DefaultSize;
         public int Opacity=100;
         public bool Notices=true;
         public Dictionary<string,string> Blocked=new Dictionary<string,string>();
@@ -32,6 +35,7 @@ namespace ChatOverlay {
                 var file=FileFor(nick);
                 if(!File.Exists(file)||new FileInfo(file).Length>65536)return new Appearance();
                 var v=new JavaScriptSerializer{MaxJsonLength=65536,RecursionLimit=6}.Deserialize<Appearance>(File.ReadAllText(file,Encoding.UTF8));
+                if(v!=null&&(v.FontSize<MinSize||v.FontSize>MaxSize))v.FontSize=DefaultSize;
                 if(v!=null && v.Game!=null && v.Desktop!=null && v.Game.Valid() && v.Desktop.Valid() &&
                    v.Opacity>=55 && v.Opacity<=100 && v.Blocked!=null && v.Blocked.Count<=256 &&
                    v.Blocked.All(x=>Regex.IsMatch(x.Key,@"\A[A-F0-9]{64}\z") && x.Value!=null &&

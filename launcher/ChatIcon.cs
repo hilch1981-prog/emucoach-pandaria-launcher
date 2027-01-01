@@ -85,7 +85,7 @@ namespace ChatOverlay {
             SuspendLayout();
             try{
                 iconOnly=collapsed=small;
-                title.Visible=count.Visible=selfName.Visible=options.Visible=fold.Visible=close.Visible=!small;
+                title.Visible=count.Visible=selfName.Visible=positionLock.Visible=options.Visible=fold.Visible=close.Visible=!small;
                 if(small){
                     chatIcon.UpdateBadge(unread,online);
                     chatIcon.Visible=true;chatIcon.BringToFront();
