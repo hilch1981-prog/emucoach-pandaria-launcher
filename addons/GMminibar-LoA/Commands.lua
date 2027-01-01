@@ -312,6 +312,86 @@ local function utilityClick(button,mouse,foreign)
  if foreign and not (e.self and not e.maxSkills)and not (e.toggle and not UnitIsPlayer('target'))then A:Print(A:L('selfTargetFail'),true);return end
  A:ExecuteAction(e,mouse,button.travelName)
 end
+-- WOW Legends hatchling 26119, menu 47000/6. Last four replace retired Wrath ranks.
+A.mainWindows.Phoenix=true
+function A:CreatePhoenix()
+ local list={34410,29235,16609,24425,22888,15366,65761,64582,68882,66065,1459,20217,1126,21562}
+ local ko=A:L('phoenix')=='버프류'
+ local function tr(k,e)return ko and k or e end
+ local f=cardMenu('Phoenix','phoenix')
+ f.title:SetText(tr('불사조 버프','Phoenix buffs'))
+ local note=N:Text(f,'',pad,-footer-5,width-2*pad,true)
+ local count=N:Text(f,'',pad,-top,width-2*pad,true)
+ local active,owned={},{}
+ local busy=false
+ local function refresh()
+  wipe(active)
+  for i=1,40 do
+   local name,_,_,_,_,_,_,_,_,_,id=UnitBuff('player',i)
+   if not name then break end
+   if id then active[id]=true end
+  end
+  local n=0
+  for i,id in ipairs(list)do
+   local b=f.cards[i]
+   if active[id]then n=n+1 end
+   b.state:SetText(active[id]and tr('|cff70ef92적용 중|r','|cff70ef92On|r')or tr('|cffaaa697적용|r','|cffaaa697Apply|r'))
+  end
+  count:SetText(tr('본인 전용    ·    GM Lv.6    ·    적용 중  ','Self only    ·    GM Lv.6    ·    Active  ')..n..' / '..#list)
+ end
+ local function run(ids,remove)
+  if busy then return end
+  local i=0
+  busy=true
+  local function step()
+   if not f:IsVisible()or A:Locked()or not A:SelfTargeted()or UnitIsDeadOrGhost('player')then
+    busy=false;note:SetText(tr('중단됨 · 전투 밖에서 본인을 선택하세요.','Stopped. Select yourself out of combat.'));return
+   end
+   refresh()
+   repeat i=i+1 until not ids[i]or (remove and active[ids[i]] and (#ids==1 or owned[ids[i]]))or (not remove and not active[ids[i]])
+   local id=ids[i]
+   if not id then
+    busy=false;note:SetText(tr('클릭으로 적용 또는 해제 · 전체 해제는 이 창에서 추가한 버프만 해제합니다.','Click to toggle. Clear removes only buffs added here.'));return
+   end
+   note:SetText((remove and tr('해제 요청  ','Removing  ')or tr('적용 요청  ','Applying  '))..(GetSpellInfo(id)or id)..'   '..i..' / '..#ids)
+   if not A:Send((remove and '.unaura 'or '.aura ')..id,'phoenix')then busy=false;return end
+   if remove then owned[id]=nil else owned[id]=true end
+   A:After(.65,step)
+  end
+  step()
+ end
+ local function action(text,x,w,fn)
+  local b=N:Button(f,text,x,-12,w,25)
+  A:SecureAction(b,fn)
+  return b
+ end
+ action(tr('전체 적용','Apply all'),164,106,function()run(list,false)end)
+ action(tr('전체 해제','Clear mine'),278,106,function()run(list,true)end)
+ local sickness=action(tr('부활 후유증 제거','Clear sickness'),392,136,function()
+  if not busy and not A:Locked()then A:Send('.unaura 15007','phoenix')end
+ end)
+ N:Hint(sickness,GetSpellInfo(15007)or '15007','.unaura 15007')
+ for i,id in ipairs(list)do
+  local name,_,icon=GetSpellInfo(id)
+  local x=pad+((i-1)%2)*(cardWidth+gap)
+  local y=-top-26-math.floor((i-1)/2)*70
+  local b=N:Card(f,name or tostring(id),icon,x,y,cardWidth,62,false,28)
+  f.cards[i]=b
+  b.label:ClearAllPoints();b.label:SetPoint('TOPLEFT',14,-12)
+  b.state=N:Text(b,'',14,-35,74,true)
+  N:Text(b,'|cffad9c79'..id..(i>10 and tr('  ·  판다리아','  ·  MoP')or '')..'|r',92,-35,142,true)
+  N:Hint(b,name or tostring(id),tr('본인에게 적용 · 다시 클릭하면 해제','Click to toggle on yourself')..'\nGM Lv.6   .aura '..id)
+  A:SecureAction(b,function()refresh();run({id},active[id])end)
+ end
+ f:HookScript('OnShow',refresh)
+ f:HookScript('OnHide',function()f:UnregisterEvent('UNIT_AURA')end)
+ f:HookScript('OnShow',function()f:RegisterUnitEvent('UNIT_AURA','player')end)
+ f:RegisterUnitEvent('UNIT_AURA','player')
+ f:HookScript('OnEvent',function(_,event,unit)if event=='UNIT_AURA' and unit=='player'then refresh()end end)
+ note:SetText(tr('버프를 클릭하면 적용되고 다시 클릭하면 해제됩니다. 전체 적용은 기존 버프를 건너뜁니다.','Click to toggle. Apply all skips active buffs.'))
+ refresh()
+end
+
 function A:CreateUtilities()
  local f=cardMenu('Utilities','utilities')
  f.note=N:Text(f,self:L('selfOther'),pad+4,-footer-5,width-2*pad-8,true)
@@ -1299,6 +1379,51 @@ do
  for _,word in ipairs({'reload','gmkr','gmbar','gmminibar','gmmop','gmcmd'}) do
   commands['/'..compose(word)]='/'..word
  end
+ -- A slash command typed in Latin keys must stay usable in Korean mode.
+ -- Recover the typed keys from the visible word, so no state can go stale.
+ for _,k in ipairs(vowel)do if #k==1 then jamo[compose(k)]=k end end
+ local function typedKeys(word)
+  local keys=''
+  while word~='' do
+   local head,k=splitLast(word)
+   if k=='' then
+    local c=word:sub(-1)
+    if c:byte()>=128 then return end
+    head,k=word:sub(1,-2),c
+   end
+   word,keys=head,k..keys
+  end
+  return keys
+ end
+ local function registered(command)
+  command=command:upper()
+  if (hash_ChatTypeInfoList and hash_ChatTypeInfoList[command]) or (hash_SlashCmdList and hash_SlashCmdList[command])
+    or (hash_EmoteTokenList and hash_EmoteTokenList[command]) then return true end
+  -- Commands of other addons reach the tables above only after the chat
+  -- box parses a line. Read the source lists; never import them here.
+  for _,list in ipairs({SlashCmdList or {},ChatTypeInfo or {}})do
+   for name in pairs(list)do
+    local i=1
+    local tag=_G['SLASH_'..tostring(name)..i]
+    while tag do
+     if tag:upper()==command then return true end
+     i=i+1;tag=_G['SLASH_'..tostring(name)..i]
+    end
+   end
+  end
+  return false
+ end
+ -- '/ㅔ' and '/파티' are commands and stay Korean. '/ㅔㅁㄱ쇼' is not,
+ -- while its keys '/party' are. Only the first word is ever changed.
+ local function slash(text)
+  local word=text:match('^/([^%s]+)$')
+  local keys=word and typedKeys(word)
+  if not keys then return text end
+  local korean='/'..keys:gsub('%a+',compose)
+  if registered(korean)then return korean end
+  if registered('/'..keys)then return '/'..keys end
+  return korean
+ end
  local button,active,mode,observed,press,lastChange,held,lastRelease
  local function native(e)
   local lang=e.GetInputLanguage and e:GetInputLanguage()
@@ -1352,6 +1477,11 @@ do
     local k=s:sub(-1)
     if IsShiftKeyDown then k=IsShiftKeyDown() and k:upper() or k:lower() end
     result=prefix..compose(keys..k)
+    if old:match('^/[^%s]*$')then
+     -- A word already turned back into Latin keys continues as typed.
+     local typed=typedKeys(old:sub(2))
+     result=typed and slash('/'..typed..k) or result
+    end
     result=commands[result] or result
    elseif #old-#s==3 and s==old:sub(1,-4) then
     local prefix,keys=splitLast(old)

@@ -1582,10 +1582,17 @@ partial class ReleaseTests {
     var pair=new[]{controlStep,chatStep};
     Test(BotPair.Guide(pair).Contains("선택해 설치"),"offer both addons on a clean client");
     controlStep.Installed=BotPair.Control;
-    Test(BotPair.Guide(pair).Contains("봇 대화")&&BotPair.Guide(pair).Contains("공쳇"),"offer absent chat without automatic install");
+    Test(BotPair.Guide(pair).Contains("봇 대화")&&BotPair.Guide(pair).Contains("공개 채널"),"offer absent chat without automatic install");
     chatStep.Installed=new Version(5,1,4);
     Test(BotPair.Guide(pair).Contains("5.3.0"),"explain missing bridge when chat lags");
     chatStep.Installed=BotPair.Chat;
+    Test(BotPair.Guide(pair).Contains("파티 연동은 지원")&&BotPair.Guide(pair).Contains("대화 탭"),"legacy pair still supports party speech");
+    controlStep.Installed=BotPair.ChatTabControl;
+    Test(BotPair.Guide(pair).Contains("5.5.0"),"new control needs a matching chat tab");
+    chatStep.Installed=BotPair.ChatTabChat;controlStep.Installed=BotPair.Control;
+    Test(BotPair.Guide(pair).Contains("1.6.0"),"new chat needs a matching control tab");
+    controlStep.Installed=BotPair.ChatTabControl;
+    Test(!BotPair.Guide(pair).Contains("갱신")&&BotPair.Detail(ctrlChannel,pair).Contains("/봇 대화"),"current pair guide");
     Test(BotPair.Guide(pair).Contains("게임 안에서")&&BotPair.Detail(ctrlChannel,pair).Contains("확인할 수 없습니다"),"file state is distinct from in-game enablement");
     Test(BotPair.Prefer(talkChannel,new Version(5,1,4),BotPair.Chat)&&BotPair.Prefer(ctrlChannel,null,BotPair.Control),"prefer newer embedded bot files offline");
     Test(!BotPair.Prefer(ctrlChannel,BotPair.Control,BotPair.Control)&&!BotPair.Prefer(talkChannel,new Version(5,3,1),BotPair.Chat),"never shadow same or newer signed cache");

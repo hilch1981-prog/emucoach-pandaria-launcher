@@ -9,6 +9,8 @@ using System.Linq;
 static class BotPair {
   internal static bool Has(E81Channel c){return c!=null&&(c.Id=="chat"||c.Id=="control");}
   internal static readonly Version Control=new Version(1,5,1), Chat=new Version(5,3,0);
+  // The existing command bridge still works on earlier builds. The chat tab needs both new APIs.
+  internal static readonly Version ChatTabControl=new Version(1,6,0), ChatTabChat=new Version(5,5,0);
   internal static bool Prefer(E81Channel c,Version cached,Version bundled){
     return c!=null&&c.IsAddon&&bundled!=null&&(cached==null||cached<bundled);
   }
@@ -21,13 +23,15 @@ static class BotPair {
     if(chat.Issue=="클라이언트 연결 필요"||control.Issue=="클라이언트 연결 필요")return "게임 폴더를 연결하면 봇 애드온을 확인합니다.";
     if(control.Installed==null&&chat.Installed==null)return "봇 대화와 봇 제어를 선택해 설치하세요.";
     if(control.Installed==null)return "봇 제어를 선택해 설치하면 파티 연동이 가능합니다.";
-    if(chat.Installed==null)return "봇 대화를 선택해 설치하면 공쳇을 쓸 수 있습니다.";
+    if(chat.Installed==null)return "봇 대화를 설치하면 지역 공개 채널에서 봇의 말을 볼 수 있습니다.";
     if(control.Missing||chat.Missing||control.Modified||chat.Modified)return "두 봇 애드온의 파일과 복구 선택을 확인하세요.";
     if(control.Installed<Control||chat.Installed<Chat)return "파티 연동에는 제어 1.5.1과 대화 5.3.0 이상이 필요합니다.";
+    if(control.Installed<ChatTabControl||chat.Installed<ChatTabChat)
+      return "파티 연동은 지원합니다. 게임 안에서 대화 탭을 쓰려면 제어 1.6.0과 대화 5.5.0 이상으로 갱신하세요.";
     return normal;
   }
   internal static string Detail(E81Channel c,ReleaseStatus[] states){
-    return !Has(c)?"":Guide(states)+"\n공쳇은 /봇대화 상태, 파티와 소형 바는 /봇 설정에서 확인하세요.\n게임 안에서 실제로 켜져 있는지는 런처에서 확인할 수 없습니다.";
+    return !Has(c)?"":Guide(states)+"\n공개 채널은 /봇대화 상태, 대화 탭은 /봇 대화, 파티 연동은 /봇 설정에서 확인하세요.\n게임 안에서 실제로 켜져 있는지는 런처에서 확인할 수 없습니다.";
   }
 }
 

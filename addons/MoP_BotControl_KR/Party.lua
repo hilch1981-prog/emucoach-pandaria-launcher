@@ -34,15 +34,19 @@ end
 local hints,pending={},nil
 local choice={["add tank"]="TANK",["add healer"]="HEALER",["add dps"]="DAMAGER",
     ["tank by spec"]="TANK",["healer by spec"]="HEALER",["dps by spec"]="DAMAGER"}
-function L.onPick(kind,k,bot,branch)
+function L.onPick(kind,k,bot,branch,to)
     pending=nil
-    if kind=="selected" and bot and C.forgetFlags then C.forgetFlags(bot) end
+    -- 돌아온 메뉴가 전체 읽기의 답처럼 보일 수 있다.
+    if k=="back" and (to==nil or to=="selected") then C.backAt=GetTime();C.backMixed=nil;C.backBot=bot or UnitGUID("target") end
+    if kind=="party" and C.menuPicked then C.menuPicked(k) end
+    local key=kind=="selected" and bot and (k:match("^flee") or k:match("^follow") or k:match("^aggressive"))
+    if key and C.forgetFlags then C.forgetFlags(bot,key) end
     local role
     if kind=="role" and k:match("^add ") then role=choice[k]
     elseif kind=="spec" and L.spec[k] then role=choice[branch] end
     if not role then return end
     local s=C.snapshot()
-    if s.block or s.n>=5 then return end
+    if s.block or s.raid or s.n>=5 then return end
     local prior={}
     for _,m in ipairs(s.rows) do
         if not m.guid then return end
@@ -60,7 +64,7 @@ local function applyRoles(s)
     end
     for guid in pairs(hints) do if not present[guid] then hints[guid]=nil end end
     if pending then
-        if s.block or GetTime()>pending.untilAt or s.n<pending.count or s.n>pending.count+1 then
+        if s.block or s.raid or GetTime()>pending.untilAt or s.n<pending.count or s.n>pending.count+1 then
             pending=nil
         elseif #fresh>0 then
             local m=fresh[1]
@@ -79,8 +83,10 @@ local function applyRoles(s)
 end
 local function inspect(s,m)
     local list={}
-    local function mark(reason)
+    local function mark(reason,busy)
         list[#list+1]=reason
+        -- 공격을 미룰 까닭은 회복과 인원뿐이다. 싸우는 중이라는 것은 까닭이 아니다.
+        if not busy then s.hold=s.hold or m.name.." · "..reason end
         s.reasons[#s.reasons+1]=m.name.." · "..reason
     end
     if m.combat then s.combat=true end
@@ -88,7 +94,7 @@ local function inspect(s,m)
     elseif m.offline then mark("접속 끊김")
     elseif m.dead then mark("사망")
     else
-        if m.combat then mark("전투 중") end
+        if m.combat then mark("전투 중",true) end
         if not m.hp then mark("생명력 미확인")
         elseif m.hp<65 then mark("생명력 "..C.percent(m.hp)) end
         local needsMana=m.role=="HEALER" or m.me or m.role=="NONE"
@@ -110,13 +116,13 @@ function C.snapshot()
     local raid=IsInRaid() and true or false
     local n=raid and GetNumGroupMembers() or (GetNumSubgroupMembers()+1)
     local inst,home=grouped(LE_PARTY_CATEGORY_INSTANCE),grouped(LE_PARTY_CATEGORY_HOME)
-    local s={kind=kind,raid=raid,n=n,inst=inst,overlap=inst and home,leader=UnitIsGroupLeader("player"),bots=0,
+    local s={kind=kind,raid=raid,n=n,inst=inst,overlap=inst and home,leader=UnitIsGroupLeader("player") or inst and home and UnitIsGroupLeader("player",LE_PARTY_CATEGORY_HOME) or false,bots=0,
         zone=inside and (title or areas[kind]) or (GetRealZoneText() or "필드"),
         area=areas[kind] or "기타 지역",rows={},counts={TANK=0,HEALER=0,DAMAGER=0,NONE=0},classes={},reasons={}}
-    if s.overlap then s.block="일반 파티와 인스턴스 파티가 겹칩니다."
-    elseif raid or kind=="raid" then s.block="공격대에서는 준비 상태만 확인하세요."
-    elseif kind~="party" and kind~="none" then s.block=s.area.."에서는 파티 제어를 사용할 수 없습니다."
-    elseif n>5 then s.block="5인 이하 파티에서만 요청할 수 있습니다." end
+    -- 공격대에서도 서버는 같은 명령을 받는다(5인 공격대로 확인). 전장과 투기장만 모두 막는다.
+    if kind=="pvp" or kind=="arena" then s.block=s.area.."에서는 파티 제어를 사용할 수 없습니다."
+    elseif s.overlap then s.soft=true;s.block="파티가 둘로 겹칩니다. 한쪽에서 나가세요. ‘후퇴 꺼’ 같은 끄기는 됩니다."
+    elseif kind~="party" and kind~="none" and kind~="raid" then s.soft=true;s.block=s.area.."에서는 끄기 지시만 됩니다." end
     local ids={}
     for i=1,n do
         local u=raid and "raid"..i or (i==1 and "player" or "party"..(i-1))
@@ -174,7 +180,8 @@ function C.pause(key,s)
     elseif key=="resume" then
         C.rest=nil
         local ready=C.snapshot()
-        C.notice("수동 휴식 해제 · "..C.status(ready).." · 공격은 직접 요청하세요.","휴식 해제 · "..C.brief(ready))
+        local off=C.release(ready)
+        C.notice("휴식 해제 · "..off..C.status(ready).." · 공격은 직접 요청하세요.","휴식 해제 · "..off..C.brief(ready))
     end
     C.refresh()
 end

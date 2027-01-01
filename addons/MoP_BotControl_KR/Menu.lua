@@ -80,6 +80,8 @@ local function pick(id)
     local e=shown[id]
     if not e then return end
     picked=GetTime()
+    local order=C.menuPick(f.kind,e.key)
+    if order then f:Hide();C.send(order);return end
     local kind=e.key=="development" and "advanced" or e.key=="party management" and "role" or
         e.key and (e.key:match(" by spec$") or e.key=="talent management") and "spec" or
         e.key~="back" and f.kind or nil
@@ -155,7 +157,12 @@ events:SetScript("OnEvent",function(_,e)
         end
     elseif e=="GOSSIP_SHOW" then
         local items=options()
-        local kind=C.db.gameMenu~=true and items and mine(items)
+        local kind=items and mine(items)
+        -- 물은 뒤에 다른 봇을 골랐다. 앞 봇의 메뉴를 새 봇의 이름으로 보여 주지 않는다.
+        if kind=="selected" and not (C.batching and C.batching()) and C.strayAnswer() then
+            live=false;C.closeBotMenu();CloseGossip();return
+        end
+        if C.db.gameMenu==true then kind=nil end
         if not kind then
             live=false
             C.closeBotMenu()

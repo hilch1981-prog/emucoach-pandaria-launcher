@@ -7,8 +7,8 @@ local pale="|cffaec5d1"
 local warn="|cffffa778"
 local W=340
 -- Each tab is only as tall as its content. The top edge stays where it is.
-local heights={party=306,dungeon=344,plan=298,bots=344,history=318,settings=349}
-local H=349
+local heights={party=306,dungeon=344,plan=298,bots=344,history=318,settings=349,chat=232}
+local H=375
 local function rect(f,x,y,w,h,r,g,b,a,layer)
     local t=f:CreateTexture(nil,layer or "BACKGROUND")
     t:SetPoint("TOPLEFT",x,-y);t:SetSize(w,h)
@@ -123,7 +123,12 @@ local function button(f,x,y,w,h,label,fn,help,pic)
     b:SetNormalFontObject("GameFontHighlight")
     b:SetText(label)
     b:SetScript("OnClick",function(self)
-        if self.reason then C.notice(self.reason);C.refresh();return end
+        -- 지시 단추는 마지막으로 그린 뒤에 사정이 바뀔 수 있다. 보낼지는 누른 순간에 다시 본다.
+        if self.reason and not self.key then
+            -- 대화 탭의 이유는 창 아래 줄에만 쓴다.
+            if self.quiet then C.feedback=self.reason;C.feedbackAt=GetTime() else C.notice(self.reason) end
+            C.refresh();return
+        end
         fn(self)
     end)
     b.info=help
@@ -144,12 +149,13 @@ local function button(f,x,y,w,h,label,fn,help,pic)
         -- from a plain button, whose state is not known.
         local c=reason and {.05,.078,.093,.15,.21,.24,.5,.56,.6} or
             active=="off" and {.27,.105,.10,.86,.42,.36,1,.84,.8} or
+            active=="idle" and {.085,.1,.11,.24,.28,.3,.62,.67,.7} or
             active=="ask" and {.20,.16,.07,.92,.70,.30,1,.90,.66} or
             active and {.05,.33,.33,.38,.90,.84,1,.95,.80} or {.09,.165,.205,.27,.43,.48,.95,.965,.98}
         b:SetBackdropColor(c[1],c[2],c[3],1);b:SetBackdropBorderColor(c[4],c[5],c[6],1)
         font:SetTextColor(c[7],c[8],c[9])
         if b.pic then b.pic:SetAlpha(reason and .35 or 1) end
-        if b.mark then if active then b.mark:Show() else b.mark:Hide() end end
+        if b.mark then if active and active~="idle" then b.mark:Show() else b.mark:Hide() end end
     end
     return b
 end
@@ -213,12 +219,12 @@ small.caption="소형";rect(small,8,13,9,2,.95,.85,.6,1,"OVERLAY")
 local shut=button(main,307,6,25,22,"×",function() C.hide() end)
 shut.caption="닫기"
 local panels,tabs={},{}
-local order={"party","dungeon","bots","plan","history","settings"}
-local names={"파티","던전","상태","구성","내역","설정"}
+local order={"party","dungeon","bots","chat","plan","history","settings"}
+local names={"파티","던전","상태","대화","구성","내역","설정"}
 for i,tab in ipairs(order) do
     local value=tab
-    local b=button(main,8+(i-1)*54,34,54,24,names[i],function() C.open(value) end)
-    b.mark=rect(b,6,20,42,2,.96,.78,.42,1,"OVERLAY");b.mark:Hide()
+    local b=button(main,8+(i-1)*46,34,48,24,names[i],function() C.open(value) end)
+    b.mark=rect(b,6,20,36,2,.96,.78,.42,1,"OVERLAY");b.mark:Hide()
     tabs[value]=b
     local panel=CreateFrame("Frame",nil,main)
     panel:SetPoint("TOPLEFT",8,-62);panel:SetSize(324,heights[tab]-86)
@@ -389,7 +395,10 @@ end
 local function drawBots(s)
     local botList={}
     for _,m in ipairs(s.rows) do if m.bot and not m.me then botList[#botList+1]=m end end
-    set(botsTitle,amber.."파티 봇  "..#botList.."명|r   "..pale.."초상화로 고르면 상태를 읽습니다.|r")
+    local total=#botList
+    -- 네 줄뿐이므로 고른 봇이 뒤에 있으면 마지막 줄에 보인다.
+    for i=#botRows+1,total do if botList[i].guid==UnitGUID("target") then botList[#botRows]=botList[i] end end
+    set(botsTitle,amber.."파티 봇  "..total.."명|r   "..pale..(total>#botRows and "네 명까지 보입니다. 다른 봇은 초상화로 고르세요.|r" or "초상화로 고르면 상태를 읽습니다.|r"))
     for i,row in ipairs(botRows) do
         local m=botList[i]
         local name,value="",""
@@ -401,11 +410,148 @@ local function drawBots(s)
             elseif flags then
                 value="따라오기 "..stateLabel(flags.follow).."   후퇴 "..stateLabel(flags.flee).."   선공 "..stateLabel(flags.aggressive)
                     .."   "..pale..C.ago(flags.time).."|r"
-            else value=pale.."미확인|r" end
+            else
+                local parts,any={},false
+                for _,v in ipairs({{"따라오기","follow"},{"후퇴","flee"},{"선공","aggressive"}}) do
+                    local k=m.guid and C.known(m.guid,v[2])
+                    any=any or k
+                    parts[#parts+1]=v[1].." "..(not k and pale.."모름|r" or stateLabel(k.v)..(k.seen and "" or pale.."(요청함)|r"))
+                end
+                value=any and table.concat(parts,"  ") or pale.."모름|r"
+            end
         elseif i==1 then name="봇 없음";value="봇 추가에서 필요한 역할을 선택하세요." end
         set(row[1],name);set(row[2],value)
     end
     set(botHint,s.block or "명령을 보내면 고른 봇의 상태를 다시 읽습니다. 한 번에 읽으려면 빠른 단추의 봇 읽기를 누르세요.")
+end
+
+-- 봇 대화 애드온의 설정. 값과 동작은 그 애드온이 맡고 여기서는 단추만 그린다.
+-- 처음에는 분위기 단추 세 개와 자주 쓰는 것만 보이고, 나머지는 같은 창 안에서 펼친다.
+local talk=panels.chat
+local talkBox=CreateFrame("Frame",nil,talk)
+talkBox:SetPoint("TOPLEFT",0,0);talkBox:SetSize(324,289)
+local talkNone=text(talk,12,60,300,60,"봇 대화 5.5.0 이상을 켜면 여기서 설정할 수 있습니다.")
+talkNone:SetJustifyH("CENTER")
+local function talkApi()
+    local bridge=BotChatKRBridge81
+    return type(bridge)=="table" and type(bridge.chat)=="table" and type(bridge.chat.mood)=="function" and bridge.chat or nil
+end
+local talkPage="main"
+local pageHigh={main=232,more=375,words=375}
+local function talkDo(name,value)
+    local api=talkApi()
+    if api then api[name](value) end
+    C.refresh()
+end
+local function turn(page) talkPage=page;heights.chat=pageHigh[page];C.refresh() end
+local pages={}
+for k in pairs(pageHigh) do
+    pages[k]=CreateFrame("Frame",nil,talkBox)
+    pages[k]:SetPoint("TOPLEFT",0,0);pages[k]:SetSize(324,289)
+end
+block(talkBox,0,0,324,28,{.93,.75,.42})
+local talkLamp=icon(talkBox,10,7,15,"unknown")
+local talkState=text(talkBox,28,2,196,24,nil,"GameFontHighlightSmall")
+local talkJoin=button(talkBox,230,2,92,24,"채널 입장",function() talkDo("join") end,"기본 공개 채널에 다시 들어가고 이 채팅창에 표시합니다.")
+local moods={}
+for i,v in ipairs({{"quiet","조용히","잡담은 아주 가끔만 하고, 도와 달라는 말과 결과는 그대로 합니다. 길드 잡담과 전투 뒤 이야기는 끕니다."},
+    {"normal","보통","기본 설정입니다."},{"loud","왁자지껄","공개 채널과 파티의 잡담이 자주 나옵니다."}}) do
+    local id=v[1]
+    local b=button(pages.main,(i-1)*109,33,106,30,v[2],function() talkDo("mood",id) end,v[3].." AI 설정과 대화 종류는 바꾸지 않습니다.")
+    b.id=id;b.quiet=true;moods[i]=b
+end
+local talkOpts={}
+local function option(page,x,y,w,id,label,help)
+    local b=button(pages[page],x,y,w,25,"",function()
+        if id=="auto" then C.toggleAuto();C.refresh() elseif id=="aid" then C.toggleAid();C.refresh() else talkDo("toggle",id) end
+    end,help)
+    b.id,b.label,b.caption,b.quiet=id,label,label,true;talkOpts[#talkOpts+1]=b
+end
+option("main",0,68,161,"on","봇 대화 전체","봇의 말을 모두 켜거나 끕니다. 봇의 말은 내 화면에만 보입니다.")
+option("main",163,68,161,"state","파티 상태 알림","파티 봇이 실제 생명력과 마나, 생존기, 치유 결과를 확인하고 말합니다. 전투 중에도 나옵니다.")
+option("main",0,95,161,"auto","자동 요청","치유 성기사의 신의 가호와 치유 주술사의 마나 해일 토템을 전투마다 봇당 한 번 대신 요청합니다. 내 대상이 없으면 요청하지 않습니다.")
+option("main",163,95,161,"aid","구조 단추","봇마다 치유를 요청하는 단추 줄입니다. 전투 밖에서만 켜고 끕니다.")
+option("more",0,33,161,"ambient","공개 채널","봇들이 공개 채널과 길드에서 나누는 대화입니다.")
+option("more",163,33,161,"party","파티 대화","파티 봇의 잡담과 대답입니다. 켜면 파티에 쓴 글을 봇 한 명에게 귓속말로 전달합니다.")
+option("more",0,60,161,"tale","전투 뒤 이야기","전투에서 실제로 본 것을 파티 봇이 두세 줄로 이야기합니다.")
+option("more",163,60,161,"partyAI","파티 AI 대답","서버 AI가 파티 봇의 대답을 만듭니다. 끄면 준비된 대답을 씁니다.")
+option("more",0,87,107,"guild","길드 잡담","길드에 가입했을 때 길드 봇의 잡담을 섞습니다.")
+option("more",109,87,107,"user","내 말 전달","내 공개 채널과 길드 글을 봇 한 명에게 귓속말로 전달해 AI 대답을 받습니다. 개인 정보는 입력하지 마세요.")
+option("more",218,87,106,"llm","봇끼리 AI","준비된 질문을 봇에게 귓속말로 보내 AI 대답을 대화에 섞습니다.")
+local more=pages.more
+local slower=button(more,0,114,28,25,"−",function() talkDo("step",-1) end,"봇들이 더 자주 말합니다.")
+slower.caption="간격 줄이기"
+local talkGap=text(more,29,114,266,25,nil,"GameFontHighlightSmall");talkGap:SetJustifyH("CENTER")
+local faster=button(more,296,114,28,25,"+",function() talkDo("step",1) end,"봇들이 더 뜸하게 말합니다.")
+faster.caption="간격 늘리기"
+text(more,3,140,320,19,"나오는 대화 종류  "..pale.."·  눌러서 켜고 끕니다.|r","GameFontHighlightSmall")
+local talkKinds={}
+for i=1,15 do
+    local b=button(more,((i-1)%4)*82,160+math.floor((i-1)/4)*25,78,23,"",function(self) talkDo("kind",self.kind) end)
+    b:GetFontString():SetFontObject("GameFontHighlightSmall")
+    talkKinds[i]=b
+end
+local talkAll=button(more,246,235,78,23,"모두 켜기",function() talkDo("kind") end,"꺼 둔 종류를 모두 다시 켭니다.")
+talkAll:GetFontString():SetFontObject("GameFontHighlightSmall")
+talkJoin.quiet=true;talkAll.quiet=true
+button(pages.main,0,122,161,25,"명령어 보기",function() turn("words") end,"파티에 쓰면 알아듣는 말을 봅니다.")
+button(pages.main,163,122,161,25,"자세히",function() turn("more") end,"채널, 길드, AI, 간격, 대화 종류를 정합니다.")
+button(more,0,262,324,25,"간단히",function() turn("main") end,"자주 쓰는 설정만 봅니다.")
+button(pages.words,0,262,324,25,"돌아가기",function() turn("main") end,"대화 설정으로 돌아갑니다.")
+local wordRows
+local function drawWords()
+    if wordRows then return end
+    local data=BotChatKRBridge81.commands
+    if type(data)~="table" then return end
+    wordRows=true
+    local y=32
+    local function row(a,b,c,color)
+        text(pages.words,4,y,58,17,(color or amber)..a.."|r","GameFontHighlightSmall")
+        text(pages.words,64,y,196,17,b,"GameFontHighlightSmall")
+        text(pages.words,262,y,62,17,c,"GameFontHighlightSmall");y=y+17
+    end
+    row("말","봇이 실제로 움직이는 것","되돌리기",green)
+    for _,v in ipairs(data.moves) do row(v[1],v[2],v[3]=="없음" and pale.."-|r" or v[3]) end
+    y=y+6
+    row("말","확인하거나 막기만 하는 것","되돌리기",green)
+    for _,v in ipairs(data.checks) do row(v[1],v[2],v[3]=="없음" and pale.."-|r" or v[3]) end
+    text(pages.words,4,y+4,320,17,pale..data.note.."|r","GameFontHighlightSmall")
+end
+local function drawTalk()
+    local api=talkApi()
+    local v=api and api.view()
+    visible(talkBox,v);visible(talkNone,not v)
+    if not v then return end
+    for k,p in pairs(pages) do visible(p,k==talkPage) end
+    if talkPage=="words" then drawWords() end
+    picture(talkLamp,not v.on and "unknown" or v.shown and "on" or "ask")
+    set(talkState,not v.on and "봇 대화가 꺼져 있습니다." or not v.id and warn..(v.busy and "공개 채널에 들어가는 중" or "공개 채널에 없습니다.").."|r" or
+        not v.shown and warn.."공개 채널을 보는 채팅창이 없습니다.|r" or
+        "공개 채널 /"..v.id.."   "..pale..(v.bots and "말할 봇 "..v.bots.."명" or "봇 찾는 중").."|r")
+    talkJoin:paint(v.on and not v.shown,not v.on and "봇 대화 전체를 먼저 켜세요." or v.shown and "이미 들어가 있습니다." or nil)
+    local mood=api.moodNow()
+    for _,b in ipairs(moods) do b:paint(b.id==mood) end
+    v.auto=C.db.autoAid~=false;v.aid=C.db.aidBar~=false
+    local needsParty={partyAI=true,state=true,tale=true}
+    for _,b in ipairs(talkOpts) do
+        local on=v[b.id]
+        local own=b.id=="auto" or b.id=="aid"
+        set(b,b.label.."  ·  "..yn(on))
+        b:paint(on or "idle",not own and (needsParty[b.id] and not v.party and "파티 대화를 먼저 켜세요." or b.id~="on" and not v.on and "봇 대화 전체를 먼저 켜세요.")
+            or b.id=="aid" and C.db.quickBar==false and "설정에서 빠른 단추를 먼저 켜세요." or nil)
+    end
+    set(talkGap,"봇끼리 대화  ·  약 "..(v.gap<60 and v.gap.."초" or v.gap%60==0 and (v.gap/60).."분" or math.floor(v.gap/60).."분 "..(v.gap%60).."초").."마다")
+    local missing
+    local list=api.kinds()
+    for i,b in ipairs(talkKinds) do
+        local k=list[i]
+        visible(b,k)
+        if k then
+            b.kind=k.name;set(b,k.name);b:paint(k.on or "idle")
+            missing=missing or not k.on
+        end
+    end
+    talkAll:paint(nil,not missing and "꺼 둔 종류가 없습니다." or nil)
 end
 
 local preview=frame("MoPBotPreview81",506,308,0,0)
@@ -534,14 +680,15 @@ local function drawSettings(d)
     for i,v in ipairs(labels) do set(opts[i],v) end
     local link=L.legacy() and "이전 봇 대화가 메뉴 번역을 맡습니다. 5.2.0 이상으로 갱신하세요." or
         (C.linked() and "내 파티 대화에서 엠탐, 쉬자, 가자, 상태, 공격 등을 인식합니다." or "파티 대화는 봇 대화 5.2.0 이상을 켜고 연동을 선택하세요.")
-    set(settingInfo,pale.."버전 1.5.1|r")
+    set(settingInfo,pale.."버전 1.6.0|r")
     set(settingHelp,link.."\n/봇 소형 · 휴식 · 재개 · 상태 · 확인 · 복구\n"..pale.."진단은 가린 문구 유형만 저장하며 보내지 않습니다.|r")
 end
 local function drawMini(s,d,last)
     local n=#d.favorites
     local w=math.floor(328/n)
     miniState:SetWidth(C.edit and 174 or 222)
-    set(miniState,C.edit and "눌러서 변경 · 4~6개" or last or (s.wait and warn.."대기 · "..s.wait.."|r" or green.."봇 "..s.bots.."명 · "..(UnitName("target") or "대상 없음").."|r"))
+    local flee=C.fleeing(s)
+    set(miniState,C.edit and (flee>0 and warn.."후퇴 켜짐 "..flee.."명|r · 편집 중" or "눌러서 변경 · 4~6개") or flee>0 and warn.."후퇴 켜짐 "..flee.."명|r · "..(last and not last:find("후퇴 켜",1,true) and last or warn.."풀려면 ‘후퇴 꺼’|r") or last or (s.wait and warn.."대기 · "..s.wait.."|r" or green.."봇 "..s.bots.."명 · "..(UnitName("target") or "대상 없음").."|r"))
     set(miniEdit,C.edit and "완료" or "편집")
     visible(fewer,C.edit);visible(more,C.edit)
     for i,b in ipairs(favorites) do
@@ -553,6 +700,7 @@ local function drawMini(s,d,last)
                 b:SetWidth(w-2);b.columns=n
                 b:GetFontString():SetWidth(w-6)
             end
+            b.key=id
             set(b,C.actions[id].short)
             b:paint(C.edit,not C.edit and C.guard(id,s) or nil)
         end
@@ -592,6 +740,7 @@ function C.refresh(s)
     elseif d.tab=="plan" then drawPlan(s,d)
     elseif d.tab=="bots" then drawBots(s)
     elseif d.tab=="history" then drawLog()
+    elseif d.tab=="chat" then drawTalk()
     else drawSettings(d) end
     for _,b in ipairs(controls) do
         if b:IsVisible() then b:paint(b.key=="attack" or b.lit,C.guard(b.key,s,b.dungeon)) end
@@ -601,11 +750,29 @@ function C.refresh(s)
     if d.tab=="bots" then guidance=C.guard("selected",s) or ("선택한 봇  ·  "..(UnitName("target") or "미확인"))
     elseif d.tab=="plan" then guidance="목표를 바꿔도 파티원은 그대로입니다."
     elseif d.tab=="settings" then guidance="메뉴 표시는 다음에 여는 메뉴부터 바뀝니다."
+    elseif d.tab=="chat" then
+        local api=talkApi();local v=api and api.view()
+        guidance=v and v.on and not v.id and v.note or "봇의 말은 내 화면에만 보입니다."
+        -- 채널에 들어가지 못한 까닭은 여기에만 나온다. 이 탭에서는 후퇴 경고보다 먼저 적는다.
+        if v and v.on and not v.id then fresh="후퇴 켜짐 "..C.fleeing(s).."명 · "..v.note;if C.fleeing(s)==0 then fresh=v.note end end
     elseif d.tab=="history" then guidance="봇 설정은 요청 뒤 60초 안에 확인합니다."
     elseif d.tab=="dungeon" then guidance=UnitName("target") and ("현재 대상  ·  "..UnitName("target")) or "다음 전투를 요청하려면 적을 선택하세요." end
     if s.block then guidance=nil;why=s.block end
-    picture(infoIcon,(fresh or guidance) and "unknown" or why and "alert" or "on")
-    set(info,fresh or guidance or (why and warn.."공격 보류  ·  "..why.."|r" or green.."선택한 적에게 공격 요청 가능|r"))
+    local flee,sure=C.fleeing(s)
+    if flee>0 then
+        -- 다른 안내가 나와도 후퇴가 켜져 있다는 말은 남는다.
+        local head=warn.."후퇴 켜짐 "..flee.."명"..(sure and "" or "(요청함)")
+        guidance=nil
+        if fresh and not fresh:find("후퇴 켜",1,true) then fresh=head.."|r · "..fresh
+        elseif not fresh then
+            local off=C.guard("fleeOff",s)
+            fresh=head..(off and " · 지금 못 누름 · "..off or " · 풀려면 ‘공격’이나 ‘후퇴 꺼’").."|r"
+        end
+    end
+    local all=C.guard("fleeOff",s)
+    picture(infoIcon,flee>0 and "alert" or (fresh or guidance) and "unknown" or why and "alert" or "on")
+    set(info,fresh or guidance or
+        (why and warn..(all and "지금 못 누름  ·  " or "공격 보류  ·  ")..why.."|r" or green.."선택한 적에게 공격 요청 가능|r"))
 end
 local points={TOP=1,TOPLEFT=1,TOPRIGHT=1,BOTTOM=1,BOTTOMLEFT=1,BOTTOMRIGHT=1,LEFT=1,RIGHT=1,CENTER=1}
 local function position(f,store,dy)

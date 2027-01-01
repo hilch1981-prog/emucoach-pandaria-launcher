@@ -145,12 +145,74 @@ function L.preview()
     local rows={}
     local data=L.settings().missing
     if type(data)~="table" then return "" end
-    local owner=L.owners.MoP_BotControl_KR and "봇 제어 1.5.1" or "봇 대화 5.3.0"
+    local owner=L.owners.MoP_BotControl_KR and "봇 제어 1.6.0" or "봇 대화 5.5.0"
     for k,n in pairs(data) do
         rows[#rows+1]=owner.." · "..k.." · "..n.."회"
     end
     table.sort(rows)
     return table.concat(rows,"\n")
+end
+-- 짧은 끄기 말. 문장 전체가 아래 낱말로만 이루어질 때만 명령이 된다.
+local topics={{"후퇴","fleeOff"},{"따라오기","followOff"},{"따라다니기","followOff"},{"따라다니","followOff"},
+    {"따라오","followOff"},{"따라와","followOff"},{"선공","aggroOff"},{"공격태세","aggroOff"}}
+local offs={"꺼","끄기","끄자","끄","끔","그만","멈춰","멈추","중지","중단","정지","종료","끝","해제","취소","풀어","풀기","풀자","풀","금지"}
+local nots={"하지마","하지말","지마","지말","말고","말자"}
+local fills={"해줘","해주세요","하자","하세요","해","하기","좀","줘","주세요","줘요","줄래","세요","요","라","자","이제","다들","다","모두","전부","빨리","제발","지금","봐","봐요"}
+local lead={"이제","다들","모두","전부","빨리","제발","지금","봇들","봇","얘들아","그만","좀"}
+local function starts(s,w) return s:sub(1,#w)==w end
+-- 끄라는 낱말은 꼭 하나여야 한다. 취소 금지, 그만 꺼, 끄지 마처럼 겹치면 뜻이 뒤집힐 수 있다.
+local function rest(s,off)
+    if s=="" then return off end
+    if not off then
+        for _,list in ipairs({offs,nots}) do
+            for _,w in ipairs(list) do if starts(s,w) and rest(s:sub(#w+1),true) then return true end end
+        end
+    end
+    for _,w in ipairs(fills) do if starts(s,w) and rest(s:sub(#w+1),off) then return true end end
+    return false
+end
+local function flat(text)
+    return (text:gsub("%s+",""):gsub("…",""):gsub("ㅡ",""):gsub("[~!%.,;]+",""))
+end
+function L.off(text)
+    if type(text)~="string" or #text>90 or text:find("?",1,true) or text:find("？",1,true) then return end
+    local s=flat(text)
+    local stop=false
+    local again=true
+    while again do
+        again=false
+        for _,w in ipairs(lead) do
+            if starts(s,w) then s=s:sub(#w+1);stop=stop or w=="그만";again=true;break end
+        end
+    end
+    for _,t in ipairs(topics) do
+        if starts(s,t[1]) then
+            local tail=s:sub(#t[1]+1)
+            for _,w in ipairs({"","를","을","는","은","도"}) do
+                if starts(tail,w) and rest(tail:sub(#w+1),stop) then return t[2] end
+            end
+        end
+    end
+end
+-- 알아듣지 못한 지시에 붙이는 안내. 끄려는 사람에게 ‘후퇴’를 치라고 하지 않는다.
+function L.hint(text)
+    if type(text)~="string" or text:find("?",1,true) or text:find("？",1,true) then return end
+    for _,w in ipairs({"았","었","했","워","졌","껐","켰","됐","줬","렸","났"}) do if text:find(w,1,true) then return end end
+    local s=flat(text)
+    local function has(...)
+        for i=1,select("#",...) do if s:find(select(i,...),1,true) then return true end end
+    end
+    local no=has("지마","지말","말고","말아","말자","금지")
+    -- 끄지 마, 취소 금지: 그대로 두라는 말이므로 끄는 법을 알려 주지 않는다.
+    if no and has("꺼","끄","해제","취소","풀","멈","그만","중지","중단","정지","종료","끝") then return end
+    if has("취소") and has("꺼","끄","해제") then return end
+    local off=no or has("꺼","끄","끔","그만","해제","취소","풀","멈","중지","중단","정지","종료","끝")
+    if has("후퇴") then return off and "후퇴를 끄려면 ‘후퇴 꺼’라고만 말해 주세요." or "‘후퇴’ 또는 ‘후퇴 꺼’라고만 말해 주세요." end
+    if has("따라") then return off and "따라오기를 끄려면 ‘따라오기 꺼’라고만 말해 주세요." or "‘따라와’ 또는 ‘따라오기 꺼’라고만 말해 주세요." end
+    if has("선공","공격태세") then return off and "선공을 끄려면 ‘선공 꺼’라고만 말해 주세요." or "‘선공 켜’ 또는 ‘선공 꺼’라고만 말해 주세요." end
+    if has("멈춰","기다려") then return "쉬게 하려면 ‘쉬자’라고만 말해 주세요." end
+    if has("공격") and off then return "싸움을 멈추려면 ‘후퇴’라고만 말해 주세요." end
+    if has("공격") then return "공격하려면 적을 고르고 ‘공격’이라고만 말해 주세요." end
 end
 function L.options(s)
     local d=L.settings()
@@ -206,7 +268,10 @@ local function follow(i)
     elseif k=="party management" then kind="role"
     elseif k:match(" by spec$") or k=="talent management" then kind="spec"
     elseif k=="back" then kind=kind=="role" and "party" or active.parent or kind end
-    if L.onPick then L.onPick(active.kind,k,active.bot,active.role) end
+    local menu=active
+    if L.onPick then L.onPick(menu.kind,k,menu.bot,menu.role,kind) end
+    -- 여기서 다른 요청을 보냈으면 이 메뉴는 이미 끝났다.
+    if active~=menu then return end
     local role=active.role
     if active.kind=="role" and kind=="spec" then role=k end
     if kind~="spec" then role=nil end

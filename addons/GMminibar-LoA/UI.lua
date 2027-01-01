@@ -204,11 +204,13 @@ function N:Frame(key,title,width,height)
  return f
 end
 -- A heading, when present, belongs immediately above its first action.
+A.locales.koKR.phoenix='버프류'
+A.locales.enUS.phoenix='Buffs'
 local menu={
  {'settings','Settings'},
  {'bags','BagPanel','menuInventory'},{'bank','Bank'},{'lookupItem','Items'},
  {'travel','Travel','menuTravel'},{'island','Island'},{'recall','TravelBack'},
- {'questPanel','QuestPanel','menuCharacter'},{'spells','Spells'},{'professions','Professions'},
+ {'questPanel','QuestPanel','menuCharacter'},{'spells','Spells'},{'professions','Professions'},{'phoenix','Phoenix'},
  {'utilities','Utilities','menuTools'},{'commands','Commands'},
 }
 local pad,gap,heading=12,6,38
