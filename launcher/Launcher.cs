@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.9.9.0")]
-[assembly:AssemblyFileVersion("3.9.9.0")]
+[assembly:AssemblyVersion("3.9.10.0")]
+[assembly:AssemblyFileVersion("3.9.10.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -653,22 +653,30 @@ partial class Main : LauncherWindow {
   }
   void LoadIni() {
     bgFile = Path.Combine(root, "launcher_bg.jpg");
+    client=null;
+    bool linked=false;
     if (File.Exists(Ini)) {
       try {
         var kv = ServerFiles.Settings(Ini);
         string c = ServerFiles.Value(kv, "client", "");
         string bg = ServerFiles.Value(kv, "background", "");
         if (c.Length > 0) {
+          linked=true;
           var path = Path.GetFullPath(Path.Combine(root, c));
-          if (Discovery.ValidExe(path)) client = path;
+          client=Discovery.ClientAt(path);
+          if(client!=null&&!ServerFiles.SamePath(path,client)){
+            try{
+              if(DirectInstall.MigrateGameLink(root,c,client))runtime.Log("기존 게임 연결을 같은 폴더의 Wow.exe로 변경했습니다.");
+              else runtime.Log("기존 설정 파일을 유지하고 같은 폴더의 Wow.exe를 사용합니다.");
+            }catch(Exception e){runtime.Log("Wow.exe 경로 저장 보류  "+e.GetType().Name);}
+          }
         }
         if (bg.Length > 0 && !bg.StartsWith(@"\\") && File.Exists(Path.Combine(root, bg))) bgFile = Path.Combine(root, bg);
       } catch (Exception x) { runtime.Log("launcher.ini 열기 실패  " + x.Message); }
     }
-    if (client == null) client = FindClient();
+    if (!linked) client = Discovery.Game(root);
   }
   static bool Is548(string exe) { return Discovery.ValidExe(exe); }
-  string FindClient() { return Discovery.Game(root); }
   void Pick() { OpenHub(0); }
   void StartGame(long session,bool withChat) {
     if(opening||releaseWriting||!CheckPlay(session))return;
@@ -704,6 +712,7 @@ partial class Main : LauncherWindow {
   bool Run(string f, string cwd, string args = "", bool game = false, bool withChat = false) {
     try {
       var start=game?GameBinary.LaunchInfo(f):new ProcessStartInfo(f, args) { WorkingDirectory = cwd, UseShellExecute = true };
+      if(game)f=start.FileName;
       using (var p = Process.Start(start)) {
         if(game){
           if(p==null)throw new InvalidOperationException("선택한 게임의 실행을 확인할 수 없습니다.");

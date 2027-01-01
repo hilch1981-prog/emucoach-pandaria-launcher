@@ -32,8 +32,8 @@ sealed class LaunchCheck {
       if(v.EnabledAI&&!v.Ai)return Stop(BeforeStart.InstallModel,"AI 대화가 켜져 있지만 로컬 AI 모델이 준비되지 않았습니다. 간편 설치에서 모델을 설치하세요.");
     }
     if(game){
-      if(v.Game==Present.No)return Stop(BeforeStart.MissingGame,"게임을 설치하거나 기존 게임 폴더를 선택하세요.");
-      if(v.Game!=Present.Yes)return Stop(BeforeStart.Failed,"게임 파일을 확인할 수 없습니다. 실행 파일과 Data 폴더를 확인하세요.");
+      if(v.Game==Present.No)return Stop(BeforeStart.MissingGame,"게임을 설치하거나 32비트 Wow.exe가 있는 게임 폴더를 선택하세요.");
+      if(v.Game!=Present.Yes)return Stop(BeforeStart.Failed,"게임 파일을 확인할 수 없습니다. 빌드 18414의 32비트 Wow.exe와 Data 폴더를 확인하세요.");
       if(v.Model==Present.Checking)return Stop(BeforeStart.Checking,"AI 대화 설정과 모델을 확인 중입니다.");
       if(v.Model==Present.Failed)return Stop(BeforeStart.Failed,"AI 대화 설정이나 모델을 확인할 수 없습니다. 월드 설정을 확인하세요.",3);
     }

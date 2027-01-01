@@ -1,5 +1,8 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -31,7 +34,7 @@ static class DirectInstall {
     if(Directory.Exists(path)||File.Exists(path))
       throw new IOException(Path.GetFileName(path)+" 폴더가 이미 있습니다. ‘폴더 선택’으로 연결하거나 다른 곳에 설치하세요.");
     if(path.Length>(server?MaxServerPath:142))throw new IOException("더 짧은 설치 경로를 선택하세요. 예를 들어 D:\\Pandaria를 사용할 수 있습니다.");
-    if(Discovery.IsServer(parent)||Discovery.ClientAt(parent)!=null)throw new IOException("기존 서버나 게임 내부에는 새로 설치하지 않습니다. 상위 폴더를 선택하세요.");
+    if(Discovery.IsServer(parent)||Discovery.GameFolder(parent))throw new IOException("기존 서버나 게임 내부에는 새로 설치하지 않습니다. 상위 폴더를 선택하세요.");
     SafeFiles.NoLinks(parent,ArchiveSource.Cache(parent));
     return path;
   }
@@ -134,6 +137,32 @@ static class DirectInstall {
       throw new IOException("한국어 게임 자료와 로컬 접속 설정을 확인할 수 없습니다.");
     foreach(string id in E81Channel.AddonIds)
       if(task.Addon(id,false)!=0)throw new IOException(E81Channel.For(id).Title+" 설치를 확인하지 못했습니다.");
+  }
+  // Keep the chosen directory, relative paths, comments, BOM and line endings.
+  // A read-only or ambiguous INI cannot make the game fall back to x64.
+  internal static bool MigrateGameLink(string root,string prior,string exe){
+    if(string.IsNullOrWhiteSpace(prior)||!Discovery.ValidExe(exe)||
+       !Discovery.GameFiles.Contains(Path.GetFileName(prior),StringComparer.OrdinalIgnoreCase))return false;
+    var old=Path.GetFullPath(Path.Combine(root,prior));
+    if(ServerFiles.SamePath(old,exe)||!ServerFiles.SamePath(Path.GetDirectoryName(old),Path.GetDirectoryName(exe))||
+       InstallState.CheckGameFiles(exe,false)!=Present.Yes)return false;
+    string ini=Path.Combine(root,"launcher.ini");
+    SafeFiles.NoLinks(root,ini);
+    var raw=File.ReadAllBytes(ini);
+    var utf8=new UTF8Encoding(false,true);
+    var text=utf8.GetString(raw);
+    var keys=Regex.Matches(text,@"(?im)^(?:\uFEFF)?[ \t]*client[ \t]*=[ \t]*""?");
+    if(keys.Count!=1)return false;
+    int start=keys[0].Index+keys[0].Length;
+    if(!text.Substring(start).StartsWith(prior,StringComparison.Ordinal)||
+       ServerFiles.Value(ServerFiles.Settings(ini),"client","")!=prior)return false;
+    int length=Path.GetFileName(prior).Length,offset=start+prior.Length-length;
+    var updated=text.Remove(offset,length).Insert(offset,Discovery.GameExe);
+    var snapshot=new Snapshot(root,null);
+    snapshot.Save(ini);
+    if(!raw.SequenceEqual(File.ReadAllBytes(ini)))throw new IOException("게임 연결이 변경되어 기존 설정을 유지했습니다.");
+    SafeFiles.Atomic(ini,utf8.GetBytes(updated));
+    return true;
   }
   // A new client was configured in its staging folder. Save the final path only after publication.
   internal static void Remember(string root,string exe) {

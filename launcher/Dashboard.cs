@@ -522,8 +522,7 @@ partial class Main {
     text.AppendLine("게임 설정  ·  "+game);
     if(profile!=null)text.AppendLine(profile+GameConnection.AuxiliaryReport(client,runtime.Problem==null?runtime.Auth.Port:0));
     if (Is548(client)) {
-      var kind=GameBinary.Inspect(client);
-      text.AppendLine("선택 파일  ·  "+GameBinary.Summary(kind));
+      text.AppendLine("선택 파일  ·  "+GameBinary.Summary(client));
       int running;
       text.AppendLine("실행 확인  ·  "+Language.RunningSummary(client,out running));
       var since=runtime.Auth.Since;
@@ -532,7 +531,7 @@ partial class Main {
       text.AppendLine(trace.Report());
       var nowConnected=TcpOwners.AtCheck(running,runtime.Auth,runtime.World);
       if(nowConnected!=null)text.AppendLine(nowConnected);
-      guidance=trace.Advice(GameBinary.Bundled(kind))+Environment.NewLine+
+      guidance=trace.Advice()+Environment.NewLine+
         "선택한 게임 폴더의 최근 15분 기록입니다. 서버 준비만으로 로그인 성공을 확인할 수 없습니다.";
     }
     if(startupExit!=null)text.AppendLine(startupExit);

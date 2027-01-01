@@ -87,7 +87,7 @@ static partial class Client18414 {
     return true;
   }
   internal static long Seed(string dir,string cache,string source,ZipArchive legacy,WorkReport work){
-    string local=Discovery.ValidExe(source)?Path.GetDirectoryName(source):null;
+    string local=Discovery.KnownClient(source)?Path.GetDirectoryName(source):null;
     var zip=ZipData(legacy);
     var journal=new StringBuilder(Header);
     long reused=0;
@@ -167,7 +167,7 @@ static partial class Client18414 {
     }
     using(var hold=LockCache(parent,cache)){
       string stage=SafeFiles.Stage(parent);
-      string fresh=Path.Combine(stage,"payload"),file=Path.Combine(target,"Wow-64.exe");
+      string fresh=Path.Combine(stage,"payload"),file=Path.Combine(target,Discovery.GameExe);
       bool published=false;
       try{
         Directory.CreateDirectory(fresh);
@@ -184,7 +184,7 @@ static partial class Client18414 {
         // Use the existing profile writer for both default and custom ports.
         foreach(var pin in Prefs)File.Delete(pin.FileIn(fresh));
         var task=new Core(work){Root=root??ArchiveSource.Cache(parent),StandaloneGame=root==null,RepairAddons=true};
-        DirectInstall.PrepareGame(task,Path.Combine(fresh,"Wow-64.exe"),file,work,committing);
+        DirectInstall.PrepareGame(task,Path.Combine(fresh,Discovery.GameExe),file,work,committing);
         work.Check();
         if(root!=null&&WorldOptions.Read(ini)!=iniBefore)
           throw new IOException("설치 중 게임 연결 설정이 변경되어 기존 연결을 유지합니다. 다시 확인하세요.");

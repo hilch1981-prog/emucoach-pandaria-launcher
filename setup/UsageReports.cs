@@ -192,11 +192,11 @@ sealed class UsageReports : IDisposable {
   string launched,prior;
   long playSession,observedSession;
   int authPort;
-  bool checking,knownGame,mismatch,ready,unverified;
+  bool checking,mismatch,ready,unverified;
   DateTime requested,next;
   int attemptId;
   void ResetGameLocked(){
-    launched=null;prior=null;knownGame=false;attemptId++;next=DateTime.MinValue;
+    launched=null;prior=null;attemptId++;next=DateTime.MinValue;
   }
   internal void Game(string executable,DateTime time,int port,long session){
     lock(sync){
@@ -225,19 +225,13 @@ sealed class UsageReports : IDisposable {
       int pass=attemptId,port=authPort;
       string file=launched;
       DateTime since=requested;
-      bool inspect=!knownGame;
       ThreadPool.QueueUserWorkItem(delegate{
         try{
-          var type=inspect?GameBinary.Inspect(file):GameBinary.Kind.Unknown;
           var trace=LoginTrace.Read(file,DateTime.Now,since,port);
           var events=trace.Events();
           string key=trace.AttemptTicks.ToString(CultureInfo.InvariantCulture)+"/"+string.Join(",",events);
           lock(sync){
             if(pass!=attemptId||!DetailedUnsafe)return;
-            if(inspect&&type!=GameBinary.Kind.Unknown){
-              knownGame=true;
-              EnqueueLocked(GameBinary.Bundled(type)?"game_zip":"game_other");
-            }
             if(events.Length>0&&key!=prior){
               prior=key;
               foreach(var e in events)EnqueueLocked(e);

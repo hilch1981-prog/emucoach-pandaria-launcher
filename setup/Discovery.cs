@@ -25,24 +25,54 @@ static partial class Discovery {
       if(IsServer(x))return x;
     return null;
   }
-  // Keep the standard clients first. Both sources of the v4 ZIP ship the SF names.
+  internal const string GameExe="Wow.exe";
+  internal const string MissingGameExe="빌드 18414의 32비트 Wow.exe와 Data 폴더가 필요합니다. 간편 설치에서 게임 폴더를 선택하거나 클라이언트를 설치하세요.";
+  // Recognize older names for saved links, running-game locks and media reuse only.
   internal static readonly string[] GameFiles = {
-    "Wow-64.exe","Wow.exe","Mists of Pandaria.exe",
+    GameExe,"Wow-64.exe","Mists of Pandaria.exe",
     "Wow-SF-64.exe","Wow-SF.exe","Wow-SF_wod-64.exe","Wow-SF_wod.exe"
   };
-  internal static bool ValidExe(string path) {
+  internal static bool KnownClient(string path) {
     try {
-      if(!File.Exists(path) || !GameFiles.Contains(Path.GetFileName(path),StringComparer.OrdinalIgnoreCase))return false;
+      if(!File.Exists(path)||!GameFiles.Contains(Path.GetFileName(path),StringComparer.OrdinalIgnoreCase))return false;
       var f=FileVersionInfo.GetVersionInfo(path);
       return f.FileMajorPart==5 && f.FileMinorPart==4 && f.FileBuildPart==8 && f.FilePrivatePart==18414 &&
              Directory.Exists(Path.Combine(Path.GetDirectoryName(path),"Data"));
     }catch{return false;}
   }
+  // Do not accept a renamed 64-bit image as Wow.exe. A version resource is
+  // shared by both builds. Locally customized x86 clients need no pinned hash.
+  internal static bool ValidExe(string path) {
+    if(!KnownClient(path)||!String.Equals(Path.GetFileName(path),GameExe,SafeFiles.Ci))return false;
+    try {
+      if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)return false;
+      using(var file=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
+      using(var reader=new BinaryReader(file)){
+        if(file.Length<64||reader.ReadUInt16()!=0x5a4d)return false;
+        file.Position=60;
+        int header=reader.ReadInt32();
+        if(header<64||header>file.Length-26)return false;
+        file.Position=header;
+        if(reader.ReadUInt32()!=0x4550||reader.ReadUInt16()!=0x14c)return false;
+        file.Position=header+20;
+        int size=reader.ReadUInt16(),flags=reader.ReadUInt16();
+        return size>=2 && file.Length-file.Position>=size && (flags&0x2002)==2 && reader.ReadUInt16()==0x10b;
+      }
+    }catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
+  }
+  internal static bool GameFolder(string dir) {
+    return !String.IsNullOrWhiteSpace(dir)&&Directory.Exists(Path.Combine(dir,"Data"))&&
+           GameFiles.Any(name=>File.Exists(Path.Combine(dir,name)));
+  }
   internal static string ClientAt(string folder) {
     if(string.IsNullOrWhiteSpace(folder))return null;
-    if(File.Exists(folder))return ValidExe(folder)?folder:null;
-    if(!Directory.Exists(Path.Combine(folder,"Data")))return null;
-    return GameFiles.Select(n=>Path.Combine(folder,n)).FirstOrDefault(ValidExe);
+    // Even a stale link to a removed Wow-64.exe must stay in the same folder.
+    if(!Directory.Exists(folder)){
+      if(!GameFiles.Contains(Path.GetFileName(folder),StringComparer.OrdinalIgnoreCase))return null;
+      folder=Path.GetDirectoryName(Path.GetFullPath(folder));
+    }
+    string file=Path.Combine(folder,GameExe);
+    return ValidExe(file)?file:null;
   }
   static readonly Regex skip=new Regex(@"^(?:backup.*|백업.*|.*백업|(?:KO_Patch|System Volume Information|Windows|Program Files.*|AppData|Users|ProgramData|PerfLogs|\.git|node_modules|\.pandaria-.*|\.p[a-f0-9]{12}|work|test|old|__MACOSX|data|database|repack|interface|cache|maps|mmaps|vmaps|dbc|addons|logs|bin|boot|crashes))$",RegexOptions.IgnoreCase);
   static readonly Regex relevant=new Regex(@"(wow|판다리아|팬더리아|pandaria|emucoach|mop|18414|5[._]4[._]8|클라이언트|서버|client|server|game|게임|블리자드|warcraft|^다운로드|downloads)",RegexOptions.IgnoreCase);
@@ -68,7 +98,6 @@ static partial class Discovery {
   static int Score(string c) {
     int value=c.IndexOf("EmuCoach",StringComparison.OrdinalIgnoreCase)>=0?50:0;
     if(Language.Installed(Path.GetDirectoryName(c)))value+=100;
-    if(Path.GetFileName(c).EndsWith("-64.exe",SafeFiles.Ci))value+=5;
     return value;
   }
   internal static string FindIn(string dir,int depth) {
@@ -118,8 +147,7 @@ static partial class Discovery {
       foreach(var c in Children(d,true).Take(18))yield return c;
     }
   }
-  // A named file can be a renamed copy of the same installation. Compare
-  // bytes and check siblings that ClientAt would normally rank below it.
+  // Offer a single playable x86 image per folder. Do not fingerprint local games.
   internal static string[] Alternatives(string game,IEnumerable<string> discovered,WorkReport work,Dictionary<string,string> labels=null,int authPort=0){
     return Candidates(game,discovered,work,labels,authPort,null);
   }
@@ -129,7 +157,7 @@ static partial class Discovery {
     return OpenCandidates(game,Language.OpenClients(),work,labels,authPort);
   }
   internal static string[] OpenCandidates(string game,IEnumerable<string> files,WorkReport work,Dictionary<string,string> labels,int authPort){
-    var live=new HashSet<string>(files.Where(f=>!String.IsNullOrWhiteSpace(f)&&!ServerFiles.SamePath(game,f)),StringComparer.OrdinalIgnoreCase);
+    var live=new HashSet<string>(files.Where(f=>KnownClient(f)&&!ServerFiles.SamePath(game,f)),StringComparer.OrdinalIgnoreCase);
     if(live.Count==0)return new string[0];
     return Candidates(game,live,work,labels,authPort,live);
   }
@@ -137,31 +165,25 @@ static partial class Discovery {
     var options=new List<string>();
     var proven=new List<string>();
     var listed=new List<string>();
-    string current=null;
-    if(labels!=null&&ValidExe(game))GameBinary.Identify(game,true,out current);
-    var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-    var dirs=new[]{game}.Concat(discovered).Where(c=>!String.IsNullOrWhiteSpace(c)).Select(Path.GetDirectoryName);
+    // A running legacy client identifies its folder, not the process we will launch.
+    string current=string.IsNullOrWhiteSpace(game)?null:Path.GetDirectoryName(game);
+    var dirs=discovered.Where(c=>!String.IsNullOrWhiteSpace(c)).Select(Path.GetDirectoryName);
     foreach(var folder in dirs.Distinct(StringComparer.OrdinalIgnoreCase)){
       LoginTrace.Record? record=null;
-      foreach(string name in GameFiles.Where(n=>!GameConnection.IsSF(n))){
-        work.Check();
-        string candidate=Path.Combine(folder,name);
-        if(live!=null&&!live.Contains(candidate))continue;
-        if(!seen.Add(candidate)||ServerFiles.SamePath(candidate,game)||!ValidExe(candidate))continue;
-        if(InstallState.CheckGameFiles(candidate,false)!=Present.Yes)continue;
-        string fingerprint;
-        var kind=GameBinary.Identify(candidate,labels!=null,out fingerprint);
-        if(!GameBinary.Alternative(kind))continue;
-        if(labels!=null){
-          if(!record.HasValue)record=LoginTrace.FolderRecord(candidate,DateTime.Now,authPort);
-          string history=record==LoginTrace.Record.Entered?"폴더에 로컬 입장 기록 · ":
-            record==LoginTrace.Record.Characters?"폴더에 로컬 캐릭터 목록 기록 · ":"";
-          labels[candidate]=(live!=null?"실행 중 · ":"")+history+GameBinary.Comparison(current,fingerprint);
-        }
-        if(record==LoginTrace.Record.Entered)proven.Add(candidate);
-        else if(record==LoginTrace.Record.Characters)listed.Add(candidate);
-        else options.Add(candidate);
+      work.Check();
+      string candidate=Path.Combine(folder,GameExe);
+      if(ServerFiles.SamePath(folder,current)||!ValidExe(candidate))continue;
+      if(InstallState.CheckGameFiles(candidate,false)!=Present.Yes)continue;
+      if(labels!=null){
+        if(!record.HasValue)record=LoginTrace.FolderRecord(candidate,DateTime.Now,authPort);
+        string history=record==LoginTrace.Record.Entered?"폴더에 로컬 입장 기록 · ":
+          record==LoginTrace.Record.Characters?"폴더에 로컬 캐릭터 목록 기록 · ":"";
+        string activity=live==null?"":live.Contains(candidate)?"실행 중 · ":"같은 폴더의 다른 파일 실행 중 · ";
+        labels[candidate]=activity+history+"Wow.exe · 32비트";
       }
+      if(record==LoginTrace.Record.Entered)proven.Add(candidate);
+      else if(record==LoginTrace.Record.Characters)listed.Add(candidate);
+      else options.Add(candidate);
     }
     return proven.Concat(listed).Concat(options).ToArray();
   }
@@ -322,30 +344,30 @@ static class Language {
   internal static bool Matches(string folder,Item item,bool audit){
     return Verify(Path.Combine(folder,item.Name),item,audit);
   }
-  // One session only. A cache hit can skip a repeated launch check, never an
-  // installation, a locale change, or the hash of a file being copied.
-  static readonly Dictionary<string,string> verified=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+  // The on-disk client can include user MPQ patches. An existing file does
+  // not need to match the stock archive's length or digest. A known streaming
+  // bitmap with missing blocks is incomplete even when the file is preallocated.
+  internal static bool LocalArchive(string dir,Item item){
+    var f=new FileInfo(Path.Combine(dir,item.Name));
+    if(!f.Exists||f.Length==0||(f.Attributes&FileAttributes.ReparsePoint)!=0)return false;
+    if(f.Length!=item.WithMap)return true;
+    using(var stream=f.Open(FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
+    using(var reader=new BinaryReader(stream)){
+      stream.Position=stream.Length-24;
+      return reader.ReadUInt32()!=0x33767470||FullMap(stream,item);
+    }
+  }
   internal static string Stamp(string file){
     var f=new FileInfo(file);
     if(!f.Exists||(f.Attributes&FileAttributes.ReparsePoint)!=0)return null;
     return f.Length+"/"+f.LastWriteTimeUtc.Ticks+"/"+f.CreationTimeUtc.Ticks;
   }
-  internal static bool ProfileMatch(string folder,Item item,bool reuse){
-    string file=Path.Combine(folder,item.Name);
-    string before=Stamp(file),stored;
-    if(before==null)return false;
-    lock(verified){
-      if(reuse&&verified.TryGetValue(file,out stored)&&stored==before)return true;
-      verified.Remove(file);
-    }
-    if(!Matches(folder,item,false)||before!=Stamp(file))return false;
-    lock(verified){
-      if(verified.Count>=128)verified.Clear();
-      verified[file]=before;
-    }
-    return true;
+  internal static bool Installed(string dir){
+    if(string.IsNullOrEmpty(dir))return false;
+    string target=Folder(dir);
+    try{return Directory.Exists(target)&&Items.All(i=>LocalArchive(target,i));}
+    catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
   }
-  internal static bool Installed(string dir){return !string.IsNullOrEmpty(dir)&&Complete(Folder(dir));}
   static IEnumerable<string> Locations(string dir) {
     if(string.IsNullOrWhiteSpace(dir))yield break;
     foreach(string p in new[]{Folder(dir),Path.Combine(dir,"koKR"),dir})
@@ -355,14 +377,14 @@ static class Language {
     return Locations(dir).FirstOrDefault(Complete);
   }
   // A partial source can repair an existing installation. The actual missing
-  // set is recalculated by hash in Core, before copying or changing the locale.
+  // set is recalculated in Core. Verify the source of every new copy.
   internal static string Supplement(string dir,string target){
     return Locations(dir).FirstOrDefault(p=>Items.Any(i=>CorrectSize(p,i))&&
-      Items.All(i=>CorrectSize(p,i)||target!=null&&CorrectSize(target,i)));
+      Items.All(i=>CorrectSize(p,i)||target!=null&&LocalArchive(target,i)));
   }
   internal static string Missing(string dir,string target){
     var source=Locations(dir).OrderByDescending(p=>Items.Count(i=>File.Exists(Path.Combine(p,i.Name)))).FirstOrDefault();
-    var needed=Items.Where(i=>target==null||!CorrectSize(target,i)).ToArray();
+    var needed=Items.Where(i=>target==null||!LocalArchive(target,i)).ToArray();
     var absent=needed.Where(i=>source==null||!File.Exists(Path.Combine(source,i.Name))).ToArray();
     var wrong=needed.Where(i=>source!=null&&File.Exists(Path.Combine(source,i.Name))&&!CorrectSize(source,i)).ToArray();
     if(absent.Length==Items.Length)
@@ -439,7 +461,7 @@ static class Language {
         try{
           if(!Executables.Contains(p.ProcessName))continue;
           string file=p.MainModule.FileName;
-          if(!p.HasExited&&new DriveInfo(Path.GetPathRoot(file)).DriveType==DriveType.Fixed&&Discovery.ValidExe(file))
+          if(!p.HasExited&&new DriveInfo(Path.GetPathRoot(file)).DriveType==DriveType.Fixed&&Discovery.KnownClient(file))
             known.Add(file);
         }catch(Exception){ /* An inaccessible or exited process is not a candidate. */ }
       }
@@ -462,7 +484,7 @@ static class Language {
             if(!Executables.Contains(p.ProcessName))continue;
             string file=p.MainModule.FileName;
             if(ServerFiles.SamePath(file,selected)){current=same?0:p.Id;same=true;}
-            else if(Discovery.ValidExe(file)){
+            else if(Discovery.KnownClient(file)){
               if(ServerFiles.SamePath(Path.GetDirectoryName(file),Path.GetDirectoryName(selected)))folder=true;
               else other=true;
             }

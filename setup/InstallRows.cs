@@ -48,7 +48,7 @@ partial class Studio {
     if(at>0)l.Text=folder.Substring(0,at+1)+"\r\n"+folder.Substring(at+1);
   }
   protected string PickLocation(bool server,string current){
-    return Folder(server?"기존 MOPPREMIUM 또는 서버 7z 파일이 있는 폴더를 선택하세요.":"게임 실행 파일과 Data가 있는 폴더를 선택하세요.",current);
+    return Folder(server?"기존 MOPPREMIUM 또는 서버 7z 파일이 있는 폴더를 선택하세요.":"32비트 Wow.exe와 Data가 있는 폴더를 선택하세요.",current);
   }
   protected async Task<string> ResolveFolder(bool server,string path,WorkReport w){
     string[] found=await Task.Run(()=>Discovery.InFolder(server,path,w));
@@ -62,8 +62,14 @@ static partial class Discovery {
     if(!Directory.Exists(dir))return new string[0];
     string path=SafeFiles.Full(dir);
     string immediate=server?Normalize(path):ClientAt(path);
-    if(!server&&immediate==null&&Path.GetFileName(path).Equals("Data",SafeFiles.Ci))
-      immediate=ClientAt(Path.GetDirectoryName(path));
+    if(!server&&immediate==null){
+      if(Path.GetFileName(path).Equals("Data",SafeFiles.Ci)){
+        path=Path.GetDirectoryName(path);
+        immediate=ClientAt(path);
+      }
+      if(immediate==null&&(GameFolder(path)||Directory.Exists(Path.Combine(path,"Data"))))
+        throw new InvalidDataException(MissingGameExe);
+    }
     if(immediate==null)return Scan(!server,path,w);
     if(server)ServerFiles.RequireBase(immediate,false);
     return new[]{immediate};

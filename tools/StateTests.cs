@@ -9,6 +9,63 @@ partial class ReleaseTests {
     try{fn();return false;}
     catch(InvalidDataException){return true;}catch(IOException){return true;}
   }
+  // Self-contained PE fixtures. No game binaries are copied into source or launched.
+  static void Wow32Tests(string scratch){
+    string root=Directory.CreateDirectory(Path.Combine(scratch,"wow-pick")).FullName;
+    string dir=Directory.CreateDirectory(Path.Combine(root,"한글판 18414")).FullName;
+    string data=Directory.CreateDirectory(Path.Combine(dir,"Data")).FullName;
+    string wow=Path.Combine(dir,"Wow.exe"),other=Path.Combine(dir,"Wow-64.exe");
+    using(var compiler=System.CodeDom.Compiler.CodeDomProvider.CreateProvider("CSharp")){
+      Action<string,string> stub=(name,arch)=>{
+        var options=new System.CodeDom.Compiler.CompilerParameters {
+          GenerateExecutable=true,OutputAssembly=name,CompilerOptions="/platform:"+arch
+        };
+        var compiled=compiler.CompileAssemblyFromSource(options,
+          "[assembly:System.Reflection.AssemblyFileVersion(\"5.4.8.18414\")] class Fixture {static void Main(){}}");
+        if(compiled.Errors.HasErrors)throw new Exception("Could not compile test PE: "+compiled.Errors[0].ErrorText);
+      };
+      stub(other,"x64");
+      Test(Discovery.KnownClient(other)&&!Discovery.ValidExe(other)&&Discovery.GameFolder(dir),
+           "recognize other processes but never launch the x64 image");
+      Test(Discovery.ClientAt(dir)==null&&IoBlocked(()=>GameBinary.LaunchInfo(other))&&
+           IoBlocked(()=>Discovery.InFolder(false,dir,new WorkReport())),"no fallback for a 64-only folder");
+      File.Copy(other,wow);
+      Test(!Discovery.ValidExe(wow)&&IoBlocked(()=>GameBinary.LaunchInfo(wow)),"a renamed x64 executable is not x86");
+      File.Delete(wow);
+      stub(wow,"x86");
+    }
+    foreach(string file in new[]{dir,wow,other,Path.Combine(dir,"Wow-SF-64.exe"),Path.Combine(dir,"Mists of Pandaria.exe")}){
+      var start=GameBinary.LaunchInfo(file);
+      Test(Discovery.ClientAt(file)==wow&&start.FileName==wow&&start.WorkingDirectory==dir&&
+           start.Arguments=="-noautolaunch64bit","same-folder Wow.exe only for "+Path.GetFileName(file));
+    }
+    Test(Discovery.FindIn(root,2)==wow&&Discovery.InFolder(false,data,new WorkReport()).Single()==wow&&
+         Discovery.ClientAt(Path.Combine(dir,"unknown.exe"))==null,"scan, Data selection and unrelated files");
+    string ini=Path.Combine(root,"launcher.ini"),saved=@"한글판 18414\Wow-64.exe";
+    string original="# keep\nclient = \""+saved+"\"\r\nbackground=keep.png\n";
+    File.WriteAllText(ini,original,new UTF8Encoding(true));
+    var source=File.ReadAllBytes(ini);
+    Test(!DirectInstall.MigrateGameLink(root,saved,wow)&&File.ReadAllBytes(ini).SequenceEqual(source),"incomplete data does not rewrite the link");
+    foreach(string file in new[]{"base-Win.MPQ","expansion4.MPQ","world.MPQ","interface.MPQ"})
+      using(var s=File.Create(Path.Combine(data,file)))s.SetLength(1048576);
+    var running=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+    Test(Discovery.OpenCandidates(null,new[]{other},new WorkReport(),running,3724).SequenceEqual(new[]{wow})&&
+         running[wow].Contains("다른 파일 실행 중"),"running x64 shows the x86 sibling without claiming that Wow.exe is running");
+    Test(Discovery.OpenCandidates(other,new[]{wow},new WorkReport(),running,3724).Length==0,
+         "legacy link and x86 sibling are not separate game folders");
+    Test(DirectInstall.MigrateGameLink(root,saved,wow)&&
+         File.ReadAllBytes(ini).SequenceEqual(Encoding.UTF8.GetBytes("\uFEFF"+original.Replace("Wow-64.exe","Wow.exe"))),
+         "migration preserves relative path, quotes, BOM, other keys and mixed newlines");
+    Test(!DirectInstall.MigrateGameLink(root,saved,wow)&&DirectInstall.SameSavedClient(root,wow)&&
+         File.ReadAllBytes(Directory.GetFiles(Path.Combine(root,"KO_Patch"),"launcher.ini",SearchOption.AllDirectories).Single()).SequenceEqual(source),
+         "migration writes once and backs up the original exact INI");
+    File.WriteAllText(ini,"client="+saved+"\nclient=another\\Wow-64.exe\n");
+    Test(!DirectInstall.MigrateGameLink(root,saved,wow),"ambiguous settings are not overwritten");
+    File.Delete(other);
+    Test(Discovery.ClientAt(other)==wow&&GameBinary.LaunchInfo(wow).FileName==wow,"stale x64 path resolves when only Wow.exe exists");
+    File.Delete(wow);
+    Test(IoBlocked(()=>GameBinary.LaunchInfo(wow)),"recheck after Wow.exe disappears");
+  }
   static void KoreanClientTests(string scratch){
     Test(Client18414.ToolVersion=="1.0.15"&&E81Feed.Trusted(new Uri(Client18414.ToolUrl))&&
       Client18414.ToolUrl.EndsWith("/v1.0.15/WoWClientRebuilder_x64_Release.zip"),"approved tool release only");
@@ -114,7 +171,7 @@ partial class ReleaseTests {
     var tiny=new Language.Item{Name="probe.bin",Size=bytes.Length,Build=18414,Hash=ServerFiles.Hash(new MemoryStream(bytes))};
     var file=Path.Combine(scratch,tiny.Name);
     File.WriteAllBytes(file,bytes);
-    Test(Language.Matches(scratch,tiny,true)&&Language.ProfileMatch(scratch,tiny,false),"complete raw data without a bitmap");
+    Test(Language.Matches(scratch,tiny,true)&&Language.LocalArchive(scratch,tiny),"complete raw data without a bitmap");
     using(var output=new BinaryWriter(File.Open(file,FileMode.Append,FileAccess.Write))){
       output.Write(new byte[]{255,3});
       output.Write(0x33767470);output.Write(3);output.Write(tiny.Build);output.Write(tiny.Size);output.Write(16384);
@@ -124,7 +181,7 @@ partial class ReleaseTests {
     packet[bytes.Length+1]=255;File.WriteAllBytes(file,packet);
     Test(Language.Verify(file,tiny,false),"ignore padding bits outside the last block");
     packet[bytes.Length]=254;File.WriteAllBytes(file,packet);
-    Test(!Language.CorrectSize(scratch,tiny)&&!Language.Matches(scratch,tiny,true),"preallocated cache with one missing block is incomplete");
+    Test(!Language.CorrectSize(scratch,tiny)&&!Language.Matches(scratch,tiny,true)&&!Language.LocalArchive(scratch,tiny),"preallocated cache with one missing block is incomplete");
     packet[bytes.Length]=255;packet[0]=1;File.WriteAllBytes(file,packet);
     Test(!Language.Verify(file,tiny,false),"complete bitmap never overrides a wrong SHA-256");
     packet[0]=0;packet[bytes.Length+2]=0;File.WriteAllBytes(file,packet);
@@ -600,8 +657,8 @@ partial class ReleaseTests {
     Test(Package.Client.Bytes==total&&DirectInstall.RequiredSpace(false,total)>=total+24927088212L,
       "space accounts for both ZIP and uncompressed v4 files");
     Test(Discovery.GameFiles.Contains("Wow-SF-64.exe")&&Discovery.GameFiles.Contains("Wow-SF.exe")&&
-      Array.IndexOf(Discovery.GameFiles,"Wow-SF-64.exe")<Array.IndexOf(Discovery.GameFiles,"Wow-SF.exe")&&
-      Discovery.GameFiles[0]=="Wow-64.exe","standard client and v4 SF priority");
+      Discovery.GameFiles.Contains("Wow-64.exe")&&Discovery.GameFiles[0]=="Wow.exe",
+      "x86 launch with legacy names retained for running-game locks");
     Test(IoBlocked(()=>ArchiveSource.CheckReply(200,"text/html",null,total,0,total))&&
       IoBlocked(()=>ArchiveSource.CheckReply(200,"application/json",null,total,0,total))&&
       IoBlocked(()=>ArchiveSource.CheckReply(206,"application/zip","bytes 8-15/16",8,7,16))&&
@@ -684,14 +741,14 @@ partial class ReleaseTests {
     Test(stages(missingRealm+end)=="login_ok,world_link_failed"&&
       stages(missingRealm+connectAgain+stamp+"ClientConnection Completed: COP_CONNECT code=AUTH_FAILED result=FALSE\r\n")=="login_ok,world_link_failed",
       "a closed session or an explicit connection failure ends the realm selection");
-    Test(new LoginTrace().Advice(false).Contains("일반판 찾기")&&new LoginTrace().Events().Length==0,
+    Test(new LoginTrace().Advice().Contains("일반판 찾기")&&new LoginTrace().Events().Length==0,
       "no trace offers a folder comparison without attributing an error to the account");
     Test(stages(afterSelection)=="login_ok,world_ok,characters"&&check(afterSelection).Contains("캐릭터 목록 수신"),
       "18414: explicitly selecting a realm after a missing preferred realm can succeed on one local login");
     Test(stages(missingRealm+cancelChoice+listReceived.Substring((head+auth).Length))=="login_ok,world_link_failed"&&
       !stages(missingRealm+end+connectAgain+listReceived.Substring((head+auth).Length)).Contains("world_ok"),
       "a stale realm reply or a closed login connection cannot override a failed choice");
-    Test(LoginTrace.Parse(missingRealm,when,when.AddMinutes(-1),3724).Advice(false).Contains("월드를 선택"),
+    Test(LoginTrace.Parse(missingRealm,when,when.AddMinutes(-1),3724).Advice().Contains("월드를 선택"),
       "a missing preferred realm is distinct from a rejected account");
     string historyDir=SafeFiles.Stage(Path.GetTempPath());
     try{
@@ -755,10 +812,10 @@ partial class ReleaseTests {
       !check(handoff.Replace("13:43:59","13:41:59")).Contains("캐릭터 로그인 완료"),
       "no character success inferred across attempts, unrelated operations, stale logs or other endpoints");
     var waitTrace=LoginTrace.Parse(pending,when.AddSeconds(45),when.AddMinutes(-1),3724);
-    Test(waitTrace.Advice(false).Contains("월드 지연 조회")&&waitTrace.Report().Contains("인증 응답 대기")&&
+    Test(waitTrace.Advice().Contains("월드 지연 조회")&&waitTrace.Report().Contains("인증 응답 대기")&&
       string.Join(",",waitTrace.Events())=="login_ok,auth_wait","local world auth waits need a liveness check, not a failure or port mismatch");
     Test(!LoginTrace.Parse(pending,when,when.AddMinutes(-1),3724).Report().Contains("지연")&&
-      !LoginTrace.Parse(pending+success,when.AddSeconds(45),when.AddMinutes(-1),3724).Advice(false).Contains("월드 지연 조회")&&
+      !LoginTrace.Parse(pending+success,when.AddSeconds(45),when.AddMinutes(-1),3724).Advice().Contains("월드 지연 조회")&&
       !LoginTrace.Parse(pending+end,when.AddSeconds(45),when.AddMinutes(-1),3724).Report().Contains("응답 대기"),
       "brief, completed or closed authentication must not show as stalled");
     Test(stages(pending)=="login_ok"&&stages(pending+success)=="login_ok,world_ok"&&
@@ -818,26 +875,26 @@ partial class ReleaseTests {
     Test(prompt.Report().Contains("Battle.net 계정 요구")&&prompt.Report().Contains("대상 미확인")&&
       !prompt.Report().Contains("LOGIN_CONVERSION_REQUIRED")&&!prompt.Report().Contains("계정 이름 미인식")&&
       !prompt.Events().Any(),"Battle.net conversion prompt without destination must not blame account, password or server");
-    Test(prompt.Advice(false).Contains("연결 미확인")&&prompt.Advice(false).Contains("실행 파일")&&
-      prompt.Advice(true).Contains("일반판 찾기"),"no account recreation or password retry for conversion prompt");
+    Test(prompt.Advice().Contains("연결 미확인")&&prompt.Advice().Contains("실행 파일")&&
+      prompt.Advice().Contains("일반판 찾기"),"no account recreation or password retry for conversion prompt");
     Test(!prompt.Report().Contains("실패 응답")&&!prompt.Report().Contains("서버 거부")&&
-      prompt.Advice(false).Contains("입력하지 마세요")&&
-      !LoginTrace.Parse(start+conversion,when.AddMinutes(16),DateTime.MinValue,3724).Advice(false).Contains("Battle.net"),
+      prompt.Advice().Contains("입력하지 마세요")&&
+      !LoginTrace.Parse(start+conversion,when.AddMinutes(16),DateTime.MinValue,3724).Advice().Contains("Battle.net"),
       "local conversion warning is not a server reply, never suggest entering a real Battle.net password");
     var afterSocket=LoginTrace.Parse(head+conversion,when,DateTime.MinValue,3724);
     Test(afterSocket.Report().Contains("포트 일치")&&afterSocket.Report().Contains("Battle.net 계정 요구")&&
-      !afterSocket.Advice(false).Contains("연결 미확인")&&!afterSocket.Events().Contains("login_ok"),
+      !afterSocket.Advice().Contains("연결 미확인")&&!afterSocket.Events().Contains("login_ok"),
       "a confirmed socket is distinct from an unconfirmed destination when Battle.net is requested");
-    Test(LoginTrace.Parse(head.Replace("3724","23764")+conversion,when,DateTime.MinValue,3724).Advice(false).Contains("내 서버로 연결")&&
+    Test(LoginTrace.Parse(head.Replace("3724","23764")+conversion,when,DateTime.MinValue,3724).Advice().Contains("내 서버로 연결")&&
       !check(start+conversion+head+auth).Contains("Battle.net")&&!check(head+missingName).Contains("Battle.net"),
       "wrong port has priority and fresh or unrelated attempts do not inherit conversion advice");
     Test(check((head+missingName).Replace("12/30","12-30")).Contains("계정 이름 미인식"),"hyphenated login timestamps");
     Test(check(head+missingName).Contains("계정 이름 미인식") &&
-      LoginTrace.Parse(head+missingName,when,DateTime.MinValue,3724).Advice(false).Contains("로그인 점검") &&
+      LoginTrace.Parse(head+missingName,when,DateTime.MinValue,3724).Advice().Contains("로그인 점검") &&
       !check(head+missingName).Contains("LOGIN_UNKNOWN_ACCOUNT"),"unknown name is distinct and redacted");
     Test(!check(head+prefix+"LOGIN_STATE_DISCONNECTED result: LOGIN_BADPASSWORD\n").Contains("계정 이름 미인식"),
       "wrong password is not a missing account");
-    Test(!LoginTrace.Parse(start+response+"127.0.0.1:3725\r\n"+missingName,when,DateTime.MinValue,3724).Advice(false).Contains("이메일"),
+    Test(!LoginTrace.Parse(start+response+"127.0.0.1:3725\r\n"+missingName,when,DateTime.MinValue,3724).Advice().Contains("이메일"),
       "a mismatched login port takes priority over account advice");
     Test(check(start+denied+head+auth).Contains("로그인 인증 완료")&&!check(start+denied+head+auth).Contains("실패 응답"),
       "fresh successful attempt supersedes prior failure");
@@ -864,8 +921,8 @@ partial class ReleaseTests {
       "only known responses become fixed Korean descriptions");
     Test(check(head+auth+success+chars+end+first).Contains("연결 시도 단계")&&!check(head+auth+success+chars+end+first).Contains("포트 일치"),
       "failed retry does not inherit a verified destination");
-    Test(LoginTrace.Parse(start+denied,when,DateTime.MinValue,3724).Advice(true).Contains("일반판 찾기")&&
-      LoginTrace.Parse(head+auth+stamp+"ClientConnection Completed: COP_AUTHENTICATE code=AUTH_FAILED result=FALSE\n",when,DateTime.MinValue,3724).Advice(true).Contains("월드"),
+    Test(LoginTrace.Parse(start+denied,when,DateTime.MinValue,3724).Advice().Contains("일반판 찾기")&&
+      LoginTrace.Parse(head+auth+stamp+"ClientConnection Completed: COP_AUTHENTICATE code=AUTH_FAILED result=FALSE\n",when,DateTime.MinValue,3724).Advice().Contains("월드"),
       "diagnostic action follows the failed stage even for the ZIP");
     string local=check(head+end);
     Test(local.Contains("로그인 포트 일치")&&local.Contains("로그인 인증 완료 전")&&local.Contains("연결 종료 기록"),"log: disconnected before login despite valid config");
@@ -981,8 +1038,8 @@ partial class ReleaseTests {
           "ClientConnection Completed: COP_AUTHENTICATE code=AUTH_OK result=TRUE\n"+
           time+"ClientConnection Completed: COP_GET_CHARACTERS code=44 result=TRUE\nprivate_IGNORED");
         r.Game(file,start,3724,instance);r.Poll(true,false,instance);wait(r);
-        Test(messages.Skip(2).SequenceEqual(new[]{"game_start","game_other","login_ok","world_ok","characters"}),
-          "only fixed codes from the selected local session reach sender");
+        Test(messages.Skip(2).SequenceEqual(new[]{"game_start","login_ok","world_ok","characters"}),
+          "only session stages, no local executable fingerprint or unverified package type");
         messages.Clear();
         r.Poll(false,false,instance,true);r.Poll(false,false,instance,true);wait(r);
         Test(messages.SequenceEqual(new[]{"world_unverified"}),"one response warning, not repeated per timer tick");
@@ -1033,26 +1090,22 @@ partial class ReleaseTests {
       Directory.CreateDirectory(data);
       var once=Path.Combine(Directory.CreateDirectory(Path.Combine(scratch,"WTF")).FullName,"RunOnce.wtf");
       var extra=Path.Combine(data,"realmlist.wtf");
-      string selectedDigest,copyDigest,changedDigest,skippedDigest;
-      Test(GameBinary.LaunchArguments("wOw.ExE",GameBinary.Kind.Original32)=="-noautolaunch64bit"&&
-        GameBinary.LaunchArguments("Wow-64.exe",GameBinary.Kind.Original64)==""&&
-        GameBinary.LaunchArguments("Wow.exe",GameBinary.Kind.Bundle32)==""&&
-        GameBinary.LaunchArguments("Wow.exe",GameBinary.Kind.Other)==""&&
-        GameBinary.LaunchArguments("Wow.exe",GameBinary.Kind.Unknown)==""&&
-        GameBinary.LaunchArguments("Custom.exe",GameBinary.Kind.Original32)=="",
-        "only the verified original Wow.exe stays 32-bit without switching to its 64-bit sibling");
-      string firstFile=Path.Combine(scratch,"sample-a.bin"),nextFile=Path.Combine(scratch,"sample-b.bin");
-      File.WriteAllText(firstFile,"sample1");
-      File.Copy(firstFile,nextFile);
-      GameBinary.Identify(firstFile,true,out selectedDigest);
-      GameBinary.Identify(nextFile,true,out copyDigest);
-      File.WriteAllText(nextFile,"sample2");
-      GameBinary.Identify(nextFile,true,out changedDigest);
-      GameBinary.Identify(nextFile,false,out skippedDigest);
-      Test(GameBinary.Comparison(selectedDigest,copyDigest)=="현재와 같은 파일"&&
-        GameBinary.Comparison(selectedDigest,changedDigest)=="현재와 다른 파일"&&
-        GameBinary.Comparison(selectedDigest,skippedDigest)=="파일 비교 불가",
-        "explicit alternate search identifies renamed copies and distinguishes equal lengths without claiming compatibility");
+      Wow32Tests(scratch);
+      string customRoot=Directory.CreateDirectory(Path.Combine(scratch,"modded")).FullName;
+      string localDir=Directory.CreateDirectory(Language.Folder(customRoot)).FullName;
+      foreach(var item in Language.Items)
+        File.WriteAllBytes(Path.Combine(localDir,item.Name),new byte[]{77,80,81,26,1});
+      Test(Language.Installed(customRoot)&&!Language.Complete(localDir),
+           "local custom archives do not have to match the stock installation");
+      var customMpq=Language.Items.First();
+      string customFile=Path.Combine(localDir,customMpq.Name);
+      using(var held=new FileStream(customFile,FileMode.Open,FileAccess.Read,FileShare.None))
+        Test(Language.Installed(customRoot),"ordinary local MPQs do not require reading for a digest");
+      Test(!Language.Matches(localDir,customMpq,true),"custom data is not trusted for a new download or repair");
+      File.WriteAllBytes(customFile,new byte[0]);
+      Test(!Language.Installed(customRoot),"zero-byte archive is incomplete");
+      File.Delete(customFile);
+      Test(!Language.Installed(customRoot),"missing archive is still detected");
       Test(GameConnection.AuxiliaryReport(exe,3724)==""&&!File.Exists(once)&&!File.Exists(extra),
         "absent optional client profiles are normal and left absent");
       const string onceText="SET gxWindow \"1\"\r\nSET realmlist \"127.0.0.1:23764\"\r\n";

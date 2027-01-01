@@ -86,11 +86,10 @@ static class AccountStore {
       int port=rt.Auth.Port;
       var route=GameConnection.Read(file);
       var trace=LoginTrace.Read(file,DateTime.Now,rt.Auth.Since,port);
-      var kind=GameBinary.Inspect(file);
       return state+"\n\n선택한 게임의 최근 접속 기록  ·  입력한 계정과 다를 수 있습니다.\n"+
-        "선택 파일  ·  "+GameBinary.Summary(kind)+"\n실행 확인  ·  "+Language.RunningSummary(file)+"\n"+
+        "선택 파일  ·  "+GameBinary.Summary(file)+"\n실행 확인  ·  "+Language.RunningSummary(file)+"\n"+
         route.RouteReport(port,true)+GameConnection.AuxiliaryReport(file,port,true)+"\n"+trace.Report()+"\n\n"+
-        (route.Local(port)?trace.Advice(GameBinary.Bundled(kind)):
+        (route.Local(port)?trace.Advice():
           "접속 설정이 이 서버와 일치하지 않습니다. 게임을 닫고 간편 설치에서 게임 폴더와 ‘내 서버로 연결’을 확인하세요.");
     }catch(Exception){return state+"\n게임 설정을 확인할 수 없습니다. 간편 설치에서 게임 폴더를 확인하세요.";}
   }

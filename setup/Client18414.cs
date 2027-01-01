@@ -103,9 +103,8 @@ static partial class Client18414 {
           throw new InvalidDataException("게임 원본 확인값이 달라 설치하지 않았습니다.  "+item.Path);
       }
     }
-    string exe=Path.Combine(dir,"Wow-64.exe");
-    if(!Discovery.ValidExe(exe)||!Discovery.ValidExe(Path.Combine(dir,"Wow.exe"))||
-       GameBinary.Inspect(exe)!=GameBinary.Kind.Original64||InstallState.CheckGame(exe)!=Present.Yes)
+    string exe=Path.Combine(dir,Discovery.GameExe),companion=Path.Combine(dir,"Wow-64.exe");
+    if(!Discovery.ValidExe(exe)||!Discovery.KnownClient(companion)||InstallState.CheckGame(exe)!=Present.Yes)
       throw new InvalidDataException("한국어판 5.4.8 빌드 18414를 확인하지 못했습니다.");
   }
 }

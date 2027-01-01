@@ -61,6 +61,7 @@ sealed class Welcome:Studio {
           string exe=Discovery.ClientAt(p),path=Discovery.Normalize(p);
           if(path!=null){ServerFiles.RequireBase(path,false);detected=path;}
           if(exe!=null){pickedGame=true;game=exe;}
+          else if(path==null&&(Discovery.GameFolder(p)||Discovery.KnownClient(p)))throw new IOException(Discovery.MissingGameExe);
         }
         RefreshFiles();
       }catch(Exception x){Error(x);}
@@ -116,7 +117,7 @@ sealed class Welcome:Studio {
     ShowPresence(serverRow,Present.Checking);ShowPresence(clientRow,Present.Checking);
     koPresence.Text="확인 중…";koPresence.ForeColor=Ui.Quiet;
     RenderFolder(serverRow.Path,ok?root:null,"새로 받으려면 ‘서버 설치’  ·  기존 서버나 7z 두 개가 있는 폴더는 ‘폴더 선택’");
-    RenderFolder(clientRow.Path,has?Path.GetDirectoryName(file):null,"한국어판은 ‘클라이언트 설치’  ·  5.4.8 빌드 18414 게임이 있으면 ‘폴더 선택’");
+    RenderFolder(clientRow.Path,has?Path.GetDirectoryName(file):null,"한국어판은 ‘클라이언트 설치’  ·  기존 게임은 Wow.exe와 Data가 있는 폴더 선택");
     note.Text="서버에는 한글 패치와 로컬 AI를, 게임에는 GM 미니바, 봇 대화, 봇 제어를 설치합니다.\n"+
       (ok?"‘런처 열기’를 누르면 설치 상태를 확인하고 필요한 항목을 적용할 수 있습니다.":"‘서버 설치’에서 설치 위치를 확인한 뒤 ‘설치 시작’을 누르세요.");
     go.Enabled=false;
@@ -166,8 +167,8 @@ sealed class Welcome:Studio {
           if(detected!=null){
             string ini=Path.Combine(detected,"launcher.ini");
             if(File.Exists(ini)){
-              string c=Path.Combine(detected,ServerFiles.Value(ServerFiles.Settings(ini),"client",""));
-              if(Discovery.ValidExe(c))return c;
+              string c=ServerFiles.Value(ServerFiles.Settings(ini),"client","");
+              if(!string.IsNullOrWhiteSpace(c))return Discovery.ClientAt(Path.Combine(detected,c));
             }
             var near=Discovery.Game(detected);if(near!=null)return near;
           }

@@ -26,7 +26,7 @@ sealed partial class Hub {
     serverLink.Visible=rt.WorldProblem!=null;
     ShowPresence(clientRow,presence.Game);
     bool gameOk=HasGame;
-    RenderFolder(clientRow.Path,gameOk?Path.GetDirectoryName(game):null,"클라이언트를 설치하면 GM 미니바, 봇 대화, 봇 제어도 함께 설치됩니다.");
+    RenderFolder(clientRow.Path,gameOk?Path.GetDirectoryName(game):null,"Wow.exe와 Data가 있는 폴더를 선택하세요. 새로 설치하면 애드온 3종도 함께 받습니다.");
     settingsLink.Visible=gameOk;
     koSummary.Text=InstallState.Text(presence.Korean);
     koSummary.ForeColor=InstallState.Ink(presence.Korean);

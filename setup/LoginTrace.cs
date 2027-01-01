@@ -312,7 +312,7 @@ sealed class LoginTrace {
     }
     return "게임 응답  ·  "+route+Environment.NewLine+head+attempt.ToString("HH:mm:ss",CultureInfo.InvariantCulture)+"  ·  "+step+(closed&&stage!=Stage.Entering&&stage!=Stage.Entered&&stage!=Stage.Characters?" · 연결 종료 기록":"");
   }
-  internal string Advice(bool bundled){
+  internal string Advice(){
     if(stage==Stage.Missing)
       return "게임에서 로그인한 직후 F5로 다시 확인하세요. 그래도 기록이 없으면 ‘일반판 찾기’에서 전에 접속한 폴더를 확인하세요.";
     if(stage==Stage.Old||stage==Stage.Unrecognized||stage==Stage.Unavailable)
@@ -327,7 +327,7 @@ sealed class LoginTrace {
       if(selectRealm)return "로그인 인증은 완료됐습니다. 게임에서 서버 목록을 열어 사용할 월드를 선택하세요.";
       if(conversionRequired)return (where==Destination.Match?"이 PC 로그인 포트에 연결한 뒤 Battle.net 계정 요구가 기록됐습니다.":
         "로컬 로그인 서버 연결 미확인 · 게임에서 Battle.net 계정을 요구했습니다.")+
-        " 실제 Battle.net 정보는 입력하지 마세요. 게임을 닫고 홈 F5 → 일반판 찾기에서 이 서버에 접속했던 18414 실행 파일을 선택한 뒤 ‘연결 저장’을 누르세요.";
+        " 실제 Battle.net 정보는 입력하지 마세요. 게임을 닫고 홈 F5 → 일반판 찾기에서 접속했던 게임 폴더의 Wow.exe 실행 파일을 선택한 뒤 ‘연결 저장’을 누르세요.";
       if(unknownName)return (where==Destination.Match?"이 PC의 로그인 포트에 연결했습니다.":"실제 연결 대상은 확인되지 않았습니다.")+
         " 게임에 저장된 이메일 대신 계정 이름을 입력하고 ‘계정 생성 → 로그인 점검’에서 확인하세요.";
       if(errorGroup=="계정 입력 확인")return "런처에서 만든 계정 이름과 비밀번호를 다시 확인하세요. 계정 정보는 문의에 적지 마세요.";
@@ -338,68 +338,28 @@ sealed class LoginTrace {
       if(failureCode=="character_list_failed")return "캐릭터 목록을 받지 못했습니다. 서버 로그에서 같은 시각의 월드와 캐릭터 DB 오류를 확인하세요.";
       if(failureCode=="character_entry_failed")return "캐릭터 입장에 실패했습니다. 월드 지연 조회와 같은 시각의 월드 로딩 기록을 확인하세요.";
       if(worldFailed||loginPassed)return "로그인 이후의 실패 기록입니다. 월드 포트와 월드 서버 기록을 확인하세요.";
-      if(where==Destination.Unknown)return (attempted==Destination.Unknown?"실제 로그인 대상은 확인되지 않았습니다. ":"게임에서 서버에 연결했는지 확인되지 않았습니다. ")+(bundled?"위 ‘일반판 찾기’로 다른 18414 게임을 선택해 보세요.":"실행한 게임 폴더와 화면의 오류 번호를 확인하세요.");
+      if(where==Destination.Unknown)return (attempted==Destination.Unknown?"실제 로그인 대상은 확인되지 않았습니다. ":"게임에서 서버에 연결했는지 확인되지 않았습니다. ")+"실행한 게임 폴더와 화면의 오류 번호를 확인하세요. F5 → 일반판 찾기에서 다른 게임 폴더를 선택할 수 있습니다.";
     }
     if(stage==Stage.Authenticating||stage==Stage.Socket||stage==Stage.Failed)
-      return (bundled?"위 ‘일반판 찾기’로 보유한 다른 18414 게임을 비교할 수 있습니다.":"실행한 게임 폴더와 런처에서 만든 아이디를 확인하세요.");
+      return "실행한 게임 폴더와 런처에서 만든 아이디를 확인하세요. F5 → 일반판 찾기에서 다른 게임 폴더를 선택할 수 있습니다.";
     if(stage==Stage.Authenticated||stage==Stage.Realms||stage==Stage.Connecting||stage==Stage.World)
       return "로그인 이후 단계입니다. 서버 목록과 월드가 같은 포트를 쓰는지 확인하세요.";
     return "최근 시도의 기록입니다. 현재 접속 여부는 실시간 지도에서 확인하세요.";
   }
 }
 
-// Identify the two original programs and four verified v4 programs. An
-// identical filename, build number or file size alone does not prove identity.
 static class GameBinary {
-  internal enum Kind { Unknown, Other, Bundle32, Bundle64, Original32, Original64 }
-  internal static bool Bundled(Kind kind){return kind==Kind.Bundle32||kind==Kind.Bundle64;}
-  internal static bool Alternative(Kind kind){return kind!=Kind.Unknown&&!Bundled(kind);}
-  // The stock x86 launcher delegates to a sibling Wow-64.exe by default.
-  // Do not send its switch to a different executable or a custom client.
-  internal static string LaunchArguments(string file,Kind kind){
-    return kind==Kind.Original32&&String.Equals(Path.GetFileName(file),"Wow.exe",StringComparison.OrdinalIgnoreCase)
-      ?"-noautolaunch64bit":"";
+  internal static string Summary(string path){
+    return Discovery.ValidExe(path)?"Wow.exe · 32비트 · 빌드 18414":"Wow.exe 확인 필요";
   }
+  // Wow.exe can hand the game over to its x64 sibling. Always request the
+  // x86 process, including for existing clients with customized resources.
   internal static System.Diagnostics.ProcessStartInfo LaunchInfo(string file){
-    string path=Path.GetFullPath(file);
-    var kind=String.Equals(Path.GetFileName(path),"Wow.exe",StringComparison.OrdinalIgnoreCase)?Inspect(path):Kind.Unknown;
-    return new System.Diagnostics.ProcessStartInfo(path,LaunchArguments(path,kind)){
+    var path=Discovery.ClientAt(file);
+    if(path==null)throw new InvalidDataException(Discovery.MissingGameExe);
+    path=Path.GetFullPath(path);
+    return new System.Diagnostics.ProcessStartInfo(path,"-noautolaunch64bit"){
       WorkingDirectory=Path.GetDirectoryName(path),UseShellExecute=true
     };
-  }
-  internal static Kind Inspect(string file){
-    string ignored;
-    return Identify(file,false,out ignored);
-  }
-  // Only fingerprint other builds on an explicit search for alternatives.
-  // The normal F5 check retains its length filter.
-  internal static Kind Identify(string file,bool compare,out string fingerprint){
-    fingerprint=null;
-    try{
-      var info=new FileInfo(file);
-      SafeFiles.NoLinks(info.DirectoryName,info.FullName);
-      bool knownLength=info.Length==20915760||info.Length==13154864;
-      if(!knownLength&&(!compare||info.Length==0||info.Length>32*1024*1024))return Kind.Other;
-      fingerprint=ServerFiles.Hash(file);
-      if(!knownLength)return Kind.Other;
-      switch(fingerprint){
-        case "2767411F0EF18BEDDD104AFF73323029714463DFA0F8BA07E09DA27248C96246":return Kind.Original64;
-        case "16FED3C2E5FF7DD260B213251C393DFF8635D8AB43D9558871B8B2D1D715C45D":return Kind.Original32;
-        case "2BD6074BA70FA59703F358B75D08D8554A9E7DD9B3AFEBE1EA480DB988F37256":
-        case "D103CBBDBA990174ACECBADB29B4D68C1E27B5E395B902EE3737C907E2912C15":return Kind.Bundle64;
-        case "A750BE1F3ED673D0DB54695676948186F50EB34830DD080E7AE302F2D3E90C32":
-        case "12E14EE5F5FAC2E9FF7374C4C34F7F43988D30E0AC9ACBD2DB8AACECA69A1AF6":return Kind.Bundle32;
-        default:return Kind.Other;
-      }
-    }catch(Exception){return Kind.Unknown;}
-  }
-  internal static string Comparison(string selected,string candidate){
-    if(String.IsNullOrEmpty(selected)||String.IsNullOrEmpty(candidate))return "파일 비교 불가";
-    return selected==candidate?"현재와 같은 파일":"현재와 다른 파일";
-  }
-  internal static string Summary(Kind kind){
-    if(kind==Kind.Original64||kind==Kind.Original32)return "18414 원본과 동일 · "+(kind==Kind.Original64?"64":"32")+"비트";
-    return kind==Kind.Bundle64?"설치 ZIP과 동일 · 64비트":kind==Kind.Bundle32?"설치 ZIP과 동일 · 32비트":
-      kind==Kind.Other?"다른 실행 파일 · 호환 여부 미확인":"확인 불가";
   }
 }

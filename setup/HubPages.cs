@@ -13,7 +13,7 @@ sealed partial class Hub {
   Btn newKoreanGame;
   void Client(Panel p){
     var top=Box(p,0,0,780,125,Design.Card);
-    L(top,"게임 실행 파일",17,6,293,34,17,Ui.White,true);
+    L(top,"Wow.exe  ·  32비트 실행",17,6,293,34,17,Ui.White,true);
     gameMeta=L(top,"",313,9,447,30,14,Ui.Teal,true);gameMeta.TextAlign=ContentAlignment.MiddleRight;
     gameFull=PathLabel(top,game,"연결된 게임이 없습니다. 자동으로 찾거나 직접 선택하세요.",17,41,742,31);
     B(top,"자동 찾기","check",2,13,78,128,40,FindGame,14);
@@ -54,29 +54,26 @@ sealed partial class Hub {
   }
   void ClientLanguagePending(){
     clientCheckPending=HasGame;
-    ClientSource(GameBinary.Kind.Unknown,clientCheckPending);
+    ClientSource(clientCheckPending);
     if(!clientCheckPending){
       ClientLanguage("게임 선택 대기",Ui.Quiet,"빌드 18414의 게임을 선택하세요.",
         "게임 실행 파일을 선택하거나 이 화면에 끌어 놓으면 한글 자료를 확인합니다.",false);
     }else ClientLanguage("확인 중…",Design.Sub,"한국어 파일과 설정을 확인하고 있습니다.",
        "한글 자료가 확인되면 표시 언어와 설치 언어를 한국어로 맞춥니다.",source!=null);
   }
-  void ClientSource(GameBinary.Kind kind,bool checking=false){
-    bool bundle=GameBinary.Bundled(kind);
-    bool install=!checking&&(bundle||!HasGame);
-    newKoreanGame.Visible=install;
-    clientEdition.Width=install?579:740;
+  void ClientSource(bool checking){
+    newKoreanGame.Visible=!checking;
+    clientEdition.Width=checking?740:579;
     clientEdition.Text=checking?"선택한 게임의 실행 파일 확인 중…":
       !HasGame?"한국어판을 새로 설치하거나 위에서 보유한 게임을 선택하세요.":
-      bundle?"기존 ZIP 실행 파일  ·  로그인이 끊기면 ‘일반판 찾기’를 이용하세요.":
-      GameBinary.Summary(kind)+"  ·  접속 결과는 로그인 시도 후 홈에서 F5로 확인하세요.";
-    clientEdition.ForeColor=bundle?Ui.Gold:Design.Clear;
+      "기존 MPQ 패치를 유지합니다. 새 한국어판은 별도 폴더에 설치합니다.";
+    clientEdition.ForeColor=Design.Clear;
     Tips.SetToolTip(clientEdition,clientEdition.Text);
   }
   void ClientLanguageResult(Core job){
     clientCheckPending=false;
     if(job.KoreanCustom>0){
-      ClientLanguage("복구 확인 필요",Ui.Red,"원본과 다른 한글 파일 "+job.KoreanCustom+"개  ·  변경 전",
+      ClientLanguage("복구 확인 필요",Ui.Red,"비었거나 미완료인 파일 "+job.KoreanCustom+"개  ·  변경 전",
         "‘연결 저장’을 눌러 복구할 목록을 확인하세요. 동의하면 기존 파일을 백업한 뒤 복구합니다.",true);
     }else if(job.KoreanDownloads>0){
       ClientLanguage("한국어 설치 예정",Ui.Gold,"받을 파일 "+job.KoreanDownloads+"개  ·  약 "+KoreanMedia.Amount(job.KoreanTransfer),
@@ -89,7 +86,7 @@ sealed partial class Hub {
         "‘연결 저장’을 누르면 기존 자료를 그대로 사용하고 게임 언어를 한국어로 설정합니다.",false);
     }else{
       ClientLanguage("한국어 적용됨",Ui.Teal,"표시 언어와 설치 언어 모두 한국어입니다.",
-        "한글 자료와 언어 설정을 확인했습니다. 게임 시작 시에도 자동으로 확인합니다.",false);
+        "한글 파일과 언어 설정을 확인했습니다. 기존 MPQ는 원본과 달라도 유지합니다.",false);
     }
   }
   void ClientLanguageFailed(Exception error){
@@ -170,12 +167,13 @@ sealed partial class Hub {
     if(Confirm(note+"\n\n이 게임의 Errors 폴더를 열까요?"))Browse(dir);
   }
   void PickGame(){
-    var p=FilePick("판다리아 5.4.8 게임 실행 파일","게임 실행 파일|"+string.Join(";",Discovery.GameFiles),game??Path.GetDirectoryName(root));
+    var p=FilePick("판다리아 5.4.8 · Wow.exe 선택","32비트 게임 실행 파일|"+Discovery.GameExe,game??Path.GetDirectoryName(root));
     if(p!=null)GameChosen(p);
   }
   void GameChosen(string p){
-    if(!Discovery.ValidExe(p))throw new IOException("빌드 18414 게임 실행 파일과 Data 폴더가 필요합니다.");
-    game=p;source=null;
+    var selected=Discovery.ClientAt(p);
+    if(selected==null)throw new IOException(Discovery.MissingGameExe);
+    game=selected;source=null;
     Sync();Status(easy?"게임 경로를 선택했습니다. 파일을 확인합니다.":"게임 경로 선택 완료  ·  연결 저장을 눌러 주세요.");
   }
   void ChooseKo(string existing){
@@ -215,7 +213,7 @@ sealed partial class Hub {
         w.Check();
         if(live.Length!=0){
           bool more=false;
-          string active=PickList(live,"실행 중인 다른 게임  ·  5.4.8 (18414)",true,labels,()=>more=true);
+          string active=PickList(live,"실행 중인 게임 폴더  ·  Wow.exe 연결",true,labels,()=>more=true);
           if(!more){
             if(active==null){Status("선택을 취소했습니다. 기존 게임을 유지합니다.");return;}
             GameChosen(active);
@@ -234,7 +232,7 @@ sealed partial class Hub {
       });
       w.Check();
       if(standard&&all.Length==0){
-        Info("다른 일반판을 찾지 못했습니다. 기존 연결을 유지합니다.\n\n보유한 5.4.8 빌드 18414 게임이 있으면 ‘파일 선택’을 누르세요. 새 한국어판은 ‘간편 설치 → 클라이언트 설치’에서 별도 폴더에 설치할 수 있습니다. 로그인 호환 여부는 게임에서 확인하세요.");
+        Info("다른 일반판을 찾지 못했습니다. 기존 연결을 유지합니다.\n\n빌드 18414의 32비트 Wow.exe가 있다면 ‘파일 선택’을 누르세요. 새 한국어판은 ‘간편 설치 → 클라이언트 설치’에서 별도 폴더에 설치할 수 있습니다. 로그인 호환 여부는 게임에서 확인하세요.");
         Status("기존 게임 연결을 유지합니다.");return;
       }
       string p=PickList(all,standard?"다른 게임 선택  ·  로그인 호환 여부는 접속 후 확인":"빌드 18414 게임 선택",standard,labels);
@@ -292,7 +290,7 @@ sealed partial class Hub {
       path=await ResolveFolder(server,folder,w);
       if(path==null)return;
       if(!server){
-        if(InstallState.CheckGameFiles(path,false)!=Present.Yes)throw new IOException("빌드 18414 실행 파일과 게임 공통 자료가 있는 폴더를 선택하세요.");
+        if(InstallState.CheckGameFiles(path,false)!=Present.Yes)throw new IOException("빌드 18414의 32비트 Wow.exe와 게임 공통 자료가 있는 폴더를 선택하세요.");
         profileNote=await Task.Run(()=>Core.LinkProfile(root,path,w,true,0,null,()=>Invoke(new Action(NoCancel))));
         home.ResetView();
       }
@@ -307,7 +305,7 @@ sealed partial class Hub {
     if(!joined)return;
     if(gameFull!=null){
     bool ok=HasGame;
-    SetPath(gameFull,game,"게임을 찾지 못했습니다. 자동 찾기 또는 파일 선택을 이용하세요.");
+    SetPath(gameFull,game,"Wow.exe를 찾지 못했습니다. 자동 찾기 또는 파일 선택을 이용하세요.");
     string connection="";
     if(ok)try{connection=GameConnection.Read(game).Summary(rt.Auth.Port);}catch(Exception){connection="접속 설정 확인 불가";}
     gameMeta.Text=ok?connection:"연결 대기";

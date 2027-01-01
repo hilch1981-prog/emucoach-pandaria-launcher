@@ -25,7 +25,7 @@ partial class Main {
     if(currentHub!=null&&focus==null&&!resume&&currentHub.CanChangePage(index))return;
     if(!Navigate())return;
     runtime.Reload(false);RefreshStatus();
-    if(!Discovery.ValidExe(client))client=FindClient();
+    if(!Discovery.ValidExe(client))LoadIni();
     var hub=new Hub(this,index){AfterSwap=resume};
     if(focus=="@bots"||focus=="@placement")hub.BotWorkspace(focus=="@placement");
     else if(focus=="@alternate")hub.Shown+=(s,e)=>hub.FindAlternate();

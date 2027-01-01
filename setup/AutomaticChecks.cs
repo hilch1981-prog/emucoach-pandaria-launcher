@@ -61,12 +61,8 @@ sealed partial class Hub {
       }else{
         var c=Selection(false);c.CacheOnly=true;c.Journal=delegate{};
         previewWork=c.Work;
-        // A full language check can read over a gigabyte. Give the user
-        // the executable identity first without declaring the locale valid.
-        var edition=await Task.Run(()=>GameBinary.Inspect(c.ClientExe));
-        if(Outdated(key))return;
         if(page==4){
-          ClientSource(edition);
+          ClientSource(false);
           IProgress<string> languageProgress=new Progress<string>(label=>{
             if(!Outdated(key)&&page==4&&clientCheckPending&&previewWork==c.Work)
               koDetail.Text=label;

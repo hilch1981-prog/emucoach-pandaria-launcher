@@ -6,12 +6,12 @@ using System.Linq;
 // Install, link, game settings and launch share the Korean profile.
 // An idle update does not scan for language archives. Previews never write.
 partial class Core {
-  bool autoProfile,quickProfile,cachedProfile,clientSettings;
+  bool autoProfile,clientSettings;
   internal bool KoreanSettingsPending {get;private set;}
   internal int KoreanFilesPending {get{return needed.Count;}}
   internal const string MissingLanguage="한국어 게임 자료를 모두 확인하지 못했습니다. 게임 설정을 확인하세요.";
-  internal void ClientDefaults(bool remember,bool quick=false){
-    autoProfile=true;quickProfile=quick;
+  internal void ClientDefaults(bool remember){
+    autoProfile=true;
     On.Add("local");
     if(remember)On.Add("remember");
   }
@@ -29,7 +29,7 @@ partial class Core {
       string saved=ServerFiles.Value(ServerFiles.Settings(Ini),"client","");
       if(!string.IsNullOrEmpty(saved)){
         string file=Path.Combine(Root,saved);
-        if(Discovery.ValidExe(file))yield return Path.GetDirectoryName(file);
+        if(Discovery.KnownClient(file))yield return Path.GetDirectoryName(file);
       }
     }
     string near=Discovery.Game(Root);
@@ -126,29 +126,29 @@ partial class Core {
       string file=Path.Combine(dir,item.Name);
       SafeFiles.NoLinks(Client,file);
       try{
-        bool valid=autoProfile&&!CheckOnly?Language.ProfileMatch(dir,item,cachedProfile):Language.Matches(dir,item,CheckOnly);
-        if(valid)continue;
+        if(Language.LocalArchive(dir,item))continue;
         if(File.Exists(file)){
+          // Only an explicitly requested repair of an empty or incomplete
+          // file needs a backup checksum. Normal launch never hashes it.
+          if(!clientSettings)throw new InvalidDataException("한국어 파일이 비어 있거나 다운로드가 덜 됐습니다. 기존 파일을 유지했습니다. 게임 설정에서 복구하세요.\n"+item.Name);
           string stamp=Language.Stamp(file);
           string current=CompleteFileHash(file);
           if(stamp==null||Language.Stamp(file)!=stamp)throw new IOException("한국어 파일이 변경되었습니다.");
           beforeStamp[item]=stamp;
-          if(!clientSettings&&current!=item.OldCache)
-            throw new InvalidDataException("기존 한국어 자료 중 확인되지 않은 파일이 있습니다. 원본을 유지했습니다.\n간편 설치 → 게임 설정에서 복구 내용을 확인하고 ‘연결 저장’을 누르세요.\n"+item.Name);
           beforeKorean[item]=current;
         }
         needed.Add(item);
       }
       catch(IOException){throw new IOException(item.Name+" 자료가 사용 중이거나 변경되었습니다. 게임을 종료하고 점검을 다시 눌러 주세요.");}
     }
-    if(needed.Count==0){Checked.Add("한국어 게임 자료 24개 검증");return;}
+    if(needed.Count==0){Checked.Add("기존 한국어 자료 24개 확인 · 사용자 파일 유지");return;}
     PlanKorean(Client,needed,dir);
     Change("한국어 화면과 음성  ·  "+KoreanSummary,false);
-    if(KoreanCustom>0)Change("원본과 다른 한국어 파일 복구  ·  "+string.Join(", ",beforeKorean.Where(p=>p.Value!=p.Key.OldCache).Select(p=>p.Key.Name)),false);
+    if(KoreanCustom>0)Change("비었거나 미완료인 한국어 파일 복구  ·  "+string.Join(", ",beforeKorean.Where(p=>p.Value!=p.Key.OldCache).Select(p=>p.Key.Name)),false);
   }
   void PrepareKorean(){
     if(needed.Count==0)return;
-    if(KoreanCustom>0&&!approvedRepair)throw new InvalidOperationException("수정된 한국어 자료는 복구 확인 후 적용할 수 있습니다.");
+    if(KoreanCustom>0&&!approvedRepair)throw new InvalidOperationException("비었거나 미완료인 한국어 자료는 복구 확인 후 적용할 수 있습니다.");
     long files=needed.Sum(i=>i.WithMap);
     long originals=beforeKorean.Keys.Sum(i=>new FileInfo(Path.Combine(Language.Folder(Client),i.Name)).Length);
     bool same=Path.GetPathRoot(Client).Equals(Path.GetPathRoot(Root),SafeFiles.Ci);
@@ -206,12 +206,11 @@ partial class Core {
           }
           CheckKoreanTarget(item,file,true);
           Backup.Commit(temp,file);saved.Add(item);
-          if(!Language.ProfileMatch(dir,item,false))
+          if(!Language.Matches(dir,item,false))
             throw new IOException("설치된 한글 자료를 확인할 수 없습니다. "+item.Name);
         }finally{if(File.Exists(temp))File.Delete(temp);}
       }
-      if(On.Contains("locale")&&(!Language.Installed(Client)||
-           autoProfile&&Language.Items.Any(item=>!Language.ProfileMatch(dir,item,true))))
+      if(On.Contains("locale")&&!Language.Installed(Client))
         throw new IOException("한국어 화면과 음성 파일을 확인하지 못했습니다. 언어 설정을 유지합니다.");
       if(originalWtf!=WorldOptions.Read(ConfigFile))
         throw new IOException("자료 확인 중 Config.wtf가 바뀌었습니다. 게임을 종료하고 다시 확인하세요.");
@@ -266,11 +265,7 @@ partial class Core {
       if(!GameConnection.Parse(proposed).Local(port))
         throw GameConnection.Parse(proposed).MarkRouteFault(new InvalidDataException("다른 서버의 접속 설정이 있어 이 PC로 연결할 수 없습니다. 기존 파일을 유지했습니다. 다른 게임 폴더를 선택하거나 원래 설정을 확인하세요."),port);
     }
-    bool installed=Language.Installed(Client);
     KoreanSettingsPending=Language.Config(originalWtf,true,false,port)!=originalWtf;
-    // Cache only unchanged files checked during this process. New sources,
-    // configuration changes, and normal installation always verify full bytes.
-    cachedProfile=quickProfile&&installed&&!KoreanSettingsPending&&Language.Config(originalWtf,false,local,port)==originalWtf;
     On.Add("locale");
   }
   internal static string ConnectGame(string root,string file,WorkReport w,bool remember,int expectedPort){
@@ -279,7 +274,7 @@ partial class Core {
   internal static string LinkProfile(string root,string file,WorkReport w,bool remember,int expectedPort,Func<string,bool> accept,Action committing){
     if(InstallState.CheckGameFiles(file,false)!=Present.Yes)throw new IOException("빌드 18414 실행 파일과 게임 공통 자료를 확인하세요.");
     var job=new Core(w){Root=root,ClientExe=file};
-    job.ClientDefaults(remember,true);
+    job.ClientDefaults(remember);
     job.Inspect();w.Check();
     if(expectedPort!=0&&job.Rt.Auth.Port!=expectedPort)throw new IOException("서버의 로그인 포트가 변경되었습니다. 다시 확인하세요.");
     if(job.NeedsChanges){
