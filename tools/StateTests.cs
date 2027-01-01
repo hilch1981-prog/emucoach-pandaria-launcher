@@ -1119,6 +1119,7 @@ partial class ReleaseTests {
       var once=Path.Combine(Directory.CreateDirectory(Path.Combine(scratch,"WTF")).FullName,"RunOnce.wtf");
       var extra=Path.Combine(data,"realmlist.wtf");
       Wow32Tests(scratch);
+      Test(MiniBarView.Stock(new[]{"gm\t4","gm visible\t4","wp show\t6"})&&!MiniBarView.Stock(new[]{"gm\t4","gm visible\t4","wp show\t7"})&&!MiniBarView.Stock(new[]{"gm\t4"}),"GM display policy preserves custom and incomplete command sets");
       string customRoot=Directory.CreateDirectory(Path.Combine(scratch,"modded")).FullName;
       string localDir=Directory.CreateDirectory(Language.Folder(customRoot)).FullName;
       foreach(var item in Language.Items)

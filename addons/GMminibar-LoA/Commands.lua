@@ -188,8 +188,43 @@ function A:ReviveAllies(single,mouse)
  end
  step(1)
 end
+-- The server owns this state. Never flip a saved button value before a reply.
+local modeCheck
+local function readMode(first,second)
+ local request=modeCheck
+ if not request then return end
+ local s=A:Trim(type(first)=='string' and first or second):gsub('|c%x%x%x%x%x%x%x%x',''):gsub('|r',''):lower()
+ local on=s=='gm mode is on' or s=='gm 모드: 켬'
+ if not on and s~='gm mode is off' and s~='gm 모드: 끔' then return end
+ A.toggles.gm=on
+ if request.phase=='read' then
+  request.phase='queued';request.goal=not on
+  A:After(0,function()
+   if modeCheck~=request then return end
+   request.phase='write'
+   if not A:SendUtility(request.entry,request.goal and '.gm on' or '.gm off',request.mouse) then modeCheck=nil end
+  end)
+ elseif request.phase=='write' and request.goal==on then
+  modeCheck=nil
+  A:Print(A:L(on and 'staffViewOn' or 'staffViewOff'))
+ end
+end
+for _,event in ipairs({'CHAT_MSG_SYSTEM','UI_INFO_MESSAGE','UI_ERROR_MESSAGE'})do A:On(event,readMode)end
+A:On('PLAYER_LEAVING_WORLD',function()modeCheck=nil end)
+local function toggleView(entry,mouse)
+ if modeCheck then return end
+ if A.EntryBusy and A:EntryBusy() then A:Print(A:L('trCheck'),true);return end
+ local request={phase='read',entry=entry,mouse=mouse}
+ modeCheck=request
+ if not A:SendUtility(entry,'.gm',mouse) then modeCheck=nil;return end
+ A:After(5,function()
+  if modeCheck==request then modeCheck=nil;A:Print(A:L('staffViewLimit'),true)end
+ end)
+end
+function A:ViewBusy()return modeCheck~=nil end
 function A:ExecuteAction(entry,mouse,name)
  if not entry then return end
+ if entry.key=='gm' then toggleView(entry,mouse);return end
  if entry.key=='revive' then
   if name then
    if self:ValidName(name)then self:SendUtility(entry,'.revive '..name,mouse)end
@@ -604,12 +639,12 @@ event activelist	6	run	진행 중 이벤트
 event start	6	input	이벤트 시작	#event_id
 event stop	6	input	이벤트 종료	#event_id
 freeze	4	run	플레이어 동결	[#player] [#duration]
-gm	4	run	GM 모드	[on/off]
+gm	8	run	관리자 시야	[on/off]
 gm chat	3	toggle	GM 채팅	[on/off]
 gm fly	4	run	비행 모드	[on/off]
 gm ingame	0	run	접속 중인 GM	
 gm list	6	run	GM 목록	
-gm visible	4	toggle	GM 공개 설정	on/off
+gm visible	8	toggle	GM 공개 설정	on/off
 gmannounce	5	input	GM 공지	$announcement
 gmnameannounce	5	input	이름 포함 GM 공지	$announcement
 gmnotify	6	input	GM 화면 알림	$notification
@@ -1001,7 +1036,7 @@ wp add	7	run	경로 지점 추가
 wp event	6	input	경로 이벤트	$subcommand
 wp load	6	input	경로 불러오기	$pathid
 wp reload	7	input	경로 다시 불러오기	$pathid
-wp show	6	input	경로 표시	$option
+wp show	8	input	경로 표시	$option
 wp unload	6	run	경로 해제	
 wpgps	7	run	경로 좌표 기록	
 ]=]

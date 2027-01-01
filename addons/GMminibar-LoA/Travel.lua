@@ -67,6 +67,7 @@ local function nextStep(log,here)
  return i,steps[i]
 end
 local flight,gate
+function A:EntryBusy()return gate~=nil end
 local function status(key,notify)
  local text=A:L(key)
  local f=A.frames.Travel
@@ -256,11 +257,13 @@ end)
 A:On('PLAYER_LOGOUT',function()restore(gate)end)
 local function directRequest(send,p)
  local key=owner()
+ if A.ViewBusy and A:ViewBusy()then endParty(p);status('trCheck');return end
  if not key or gate or GMMPandaDB.entryRestore and GMMPandaDB.entryRestore[key]then endParty(p);status('trFailed',true);return end
  local g={phase='query',owner=key,send=send,party=p}
  gate=g;status('trCheck')
  A:After(5,function()
-  if gate==g and g.phase~='moving' and g.phase~='restore'then abort(g)end
+  if gate==g and g.phase=='query'then gate=nil;endParty(g.party);status('staffViewLimit',true)
+  elseif gate==g and g.phase~='moving' and g.phase~='restore'then abort(g)end
  end)
  A:After(15,function()if gate==g then restore(g)end end)
  SendChatMessage('.gm','SAY')
@@ -436,7 +439,11 @@ end
 local function blocked()
  return A:Locked() or A:Combat() or UnitAffectingCombat and UnitAffectingCombat('player')
 end
+local function restricted(r)
+ return (r.kind=='zone' or r.kind=='flight') and A:TravelRegion(r).area==5146
+end
 function A:Teleport(r,direct,withParty)
+ if r and restricted(r)then status('trSea',true);return end
  if not r or not r.map or not r.x or not r.y or not r.z then return end
  if blocked()then status('combat',true);return end
  if flight or gate or partyTrip then status('backBusy',true);return end
@@ -502,24 +509,45 @@ end
 
 -- One lightweight index per open travel panel. A choice keeps its original
 -- database ID; merging the display never merges favorites or difficulties.
-local types={'city','zone','flight','dungeon','raid','battleground'}
-local factionTabs={city=true,zone=true,flight=true}
+local types={'city','flight','level','zone','dungeon','raid','battleground','special'}
+-- Suggested outdoor leveling bands in MoP, independent of entry restrictions.
+local bands={
+ [323]={1,10},[291]={1,10},[328]={1,10},[296]={1,10},[281]={1,10},[314]={1,10},[283]={1,10},[310]={1,10},
+ [286]={10,20},[289]={10,20},[292]={10,20},[317]={10,20},[322]={10,20},[332]={10,15},[282]={10,20},[311]={10,20},
+ [327]={15,20},[290]={20,25},[321]={20,25},[316]={20,25},[331]={20,25},[294]={25,30},[335]={25,30},[318]={25,30},
+ [334]={30,35},[315]={30,35},[297]={30,35},[293]={30,35},[313]={35,40},[299]={35,40},[295]={35,40},
+ [312]={40,45},[298]={40,45},[325]={44,48},[300]={45,50},[287]={45,50},[326]={47,51},[301]={50,55},
+ [284]={50,55},[329]={52,54},[333]={54,60},[302]={55,60},[337]={58,63},[338]={60,64},[342]={62,65},
+ [340]={64,67},[343]={65,68},[339]={67,70},[341]={67,70},[346]={68,72},[355]={68,72},[351]={71,75},
+ [354]={73,75},[353]={74,77},[347]={76,78},[349]={77,80},[350]={77,80},[288]={80,82},
+ [411]={82,83},[303]={83,84},[320]={84,85},[363]={85,86},[365]={86,87},[367]={86,87},[362]={87,88},[364]={88,89},
+ [366]={89,90},[368]={90,90},[361]={90,90}
+}
+local capitals={[277]=true,[278]=true,[279]=true,[280]=true,[305]=true,[306]=true,[307]=true,[308]=true}
+local shortcuts={['taxi:1195']={'battleground','trFront'},['taxi:1018']={'special','trTemple'},['spp:368']={'special','trIsles'},['spp:348']={'battleground','trOutdoor'}}
+local factionTabs={city=true,zone=true,flight=true,level=true}
 local colors={alliance='|cff75baff',horde='|cffff7768',neutral='|cff9ae7ad',trUnknown='|cffc5cbd1'}
 local function factionTag(r)
- if not factionTabs[r.kind] or r.id=='spp:406' then return end
+ if (not factionTabs[r.kind] and r.section~='trFront') or r.id=='spp:406' then return end
  local key=colors[r.faction] and r.faction or 'trUnknown'
  return colors[key]..A:L(key)..'|r'
 end
-local labels={city='city',zone='trField',flight='trFlight',dungeon='trDungeon',raid='raid',battleground='battleground'}
+local labels={city='city',zone='trField',flight='trFlight',dungeon='trDungeon',raid='raid',battleground='trPvP',level='trLevel',special='trSpecial'}
 local lands={'Eastern Kingdoms','Kalimdor','Outland','Northrend','Pandaria'}
 local eras={'trClassic','trBC','trLK','trCata','trMoP'}
 local function normalize(s)return (s:lower():gsub("[%s%,%:%-%.%(%)']",""))end
 local function placeName(en,ko)return A:DataName({name=en,ko=ko})end
 local function subheading(kind)
  if kind=='dungeon'or kind=='raid'then return 'trExpansion' end
- return kind=='battleground'and 'battleground'or 'trLand'
+ return (kind=='battleground'or kind=='special')and 'type'or 'trLand'
 end
 local function makeIndex(f)
+ local side=(UnitFactionGroup('player')or ''):lower()
+ local areaBands={}
+ for id,band in pairs(bands)do
+  local region=(A.data.travelRegions or {})['spp:'..id]
+  if region and region.area then areaBands[region.area]=band end
+ end
  local index,landIndex,kindIndex,byTitle={},{},{},{}
  for i,name in ipairs(lands)do landIndex[name]=i end
  for i,kind in ipairs(types)do kindIndex[kind]=i end
@@ -532,12 +560,17 @@ local function makeIndex(f)
   local order=landIndex[m.continent]or 6
   local section=order==6 and A:L('trOther')or land
   local group=r.id
-  local level=A:TravelLevel(r)
+  local id=tonumber(r.id:match('^spp:(%d+)$'))
+  local band=bands[id] or (kind=='flight' and r.id~='taxi:1195' and areaBands[m.area])
+  local attack=capitals[id] and (side=='alliance' or side=='horde') and r.faction~=side
+  local link=attack and {'battleground','trAttack'} or shortcuts[r.id]
+  local level=r.id=='taxi:1195' and 90 or band and band[1] or A:TravelLevel(r)
   if e then
    local era=r.difficulty==2 and e.heroic or e.era
    order=era+1;section=A:L(eras[order])
    group=r.id:match('^portal:%d+')..':'..r.instance..':'..r.map..':'..r.x..':'..r.y..':'..r.z..':'..r.o
-  elseif kind=='battleground'then section=name;order=1 end
+  elseif r.section then section=A:L(r.section);order=2
+  elseif kind=='battleground'then section=A:L('battleground');order=1 end
   local title=name
   if r.id=='spp:406'then title=A:L('island')
   elseif kind=='city'then title=name:gsub('^%(얼라이언스%)%s*',''):gsub('^%(호드%)%s*','')
@@ -552,9 +585,10 @@ local function makeIndex(f)
   local mode=e and A:L(diffKeys[r.difficulty]or 'normal')or ''
   local tag=factionTag(r)
   local words=table.concat({r.name,r.ko,land,zone,m.continent,m.zone,section,title,A:L(labels[kind]),tag and A:L(r.faction) or '',mode,
-   (r.players or 0)>0 and tostring(r.players)..'인'or '',A:TravelLabel(r),tostring(level)},' ')
+   (r.players or 0)>0 and tostring(r.players)..'인'or '',A:TravelLabel(r),tostring(level),kind=='flight' and A:L('trHubSearch') or '',
+   link and A:L(link[2]) or '',kind=='zone' and band and A:L('trLevel') or ''},' ')
   local d={r=r,g=group,name=title,kind=kind,key=key,sub=section,order=order,land=land,zone=zone,
-   words=normalize(words),tag=tag,mode=mode,level=level,part=part}
+   closed=restricted(r),band=band,link=link,attack=attack,words=normalize(words),tag=tag,mode=mode,level=level,part=part}
   index[#index+1]=d
   local first=byTitle[part]
   if first and first~=group then byTitle[part]=true else byTitle[part]=group end
@@ -578,6 +612,7 @@ local function remember(f)
  GMMPandaDB.travelView=state
 end
 local function resetEntry(f)
+ f.pendingCity=nil
  f.access:SetChecked(false)
  f.party:SetChecked(false);f.party:Hide()
  f.scope:SetText(A:L('trScope'))
@@ -596,6 +631,8 @@ local function grouped(f)
  local all=#terms>0 or fav
  f.global=all and true or false
  local flightTab=not all and f.category=='flight'
+ local leveling=not all and f.category=='level'
+ local lv=UnitLevel('player')
  local mine=not all and factionTabs[f.category] and f.factionOnly:GetChecked()
  local side=(UnitFactionGroup('player')or ''):lower()
  local sub
@@ -604,11 +641,14 @@ local function grouped(f)
  local total=0
  for _,d in ipairs(f.index)do
   local r=d.r
-  if (all or d.kind==f.category and r.id~='spp:406') and (not fav or GMMPandaDB.favorites[r.id])
+  local linked=not all and d.link and d.link[1]==f.category
+  local inRange=d.kind=='zone' and d.band and lv>=d.band[1] and lv<=d.band[2]
+  if (all or linked or leveling and d.kind=='zone' and d.band and (not f.inRange:GetChecked() or inRange)
+     or d.kind==f.category and r.id~='spp:406') and (not fav or GMMPandaDB.favorites[r.id])
     and (not mine or r.faction=='neutral'or r.faction==side) and hasWords(d,terms)then
-   local part=all and d.kind or d.sub
+   local part=all and d.kind or linked and A:L(d.link[2]) or d.sub
    if not counts[part]then
-    local v={id=part,name=all and A:L(labels[d.kind])or part,n=0,order=all and d.key or d.order}
+    local v={id=part,name=all and A:L(labels[d.kind])or part,n=0,order=all and d.key or linked and 3 or d.order}
     sections[#sections+1]=v;counts[part]=v
    end
    if not seen[d.g]then total=total+1;seen[d.g]={}end
@@ -619,7 +659,7 @@ local function grouped(f)
     end
     local row=groups[d.g]
     if not row then
-     row={d=d,parts={},rank=all and d.key or d.order}
+     row={d=d,parts={},rank=all and d.key or leveling and d.level or counts[part].order}
      rows[#rows+1]=row;groups[d.g]=row
     end
     row.parts[#row.parts+1]=d
@@ -675,6 +715,7 @@ local function travelTip(b)
  local r=d.r
  GameTooltip:SetOwner(b,'ANCHOR_RIGHT');GameTooltip:SetText(A:TravelLabel(r),1,.82,0)
  GameTooltip:AddLine(A:L(labels[d.kind])..' · '..d.land..' · '..d.zone,1,1,1,true)
+ if d.closed then GameTooltip:AddLine(A:L('trSea'),1,.45,.35,true)end
  if d.tag then GameTooltip:AddLine(A:L('faction')..'  '..d.tag,1,1,1)end
  if r.kind=='dungeon' then
   local info=entrance(r)
@@ -694,6 +735,10 @@ local function choose(b,mouse)
   GMMPandaDB.favorites[r.id]=not GMMPandaDB.favorites[r.id] or nil
   if f.favorite:GetChecked()then f:RefreshList(f.offset)else f:Paint()end
   return
+ end
+ if d.closed then status('trSea',true);return end
+ if d.attack and (f.pendingCity~=r.id or GetTime()>f.deadline)then
+  f.pendingCity=r.id;f.deadline=GetTime()+5;status('trDanger',true);return
  end
  local direct=f.armed and r.kind=='dungeon'
  local withParty=direct and f.party:GetChecked()
@@ -742,15 +787,15 @@ local function paintRow(p,row,global)
  local above=d.level>UnitLevel('player')
  local details={}
  if global then details[#details+1]='|cffe8c878'..A:L(labels[d.kind])..'|r'end
- if d.kind~='dungeon' and d.kind~='battleground'then
-  details[#details+1]=(above and '|cffff7668'or '')..'Lv.'..d.level..(above and '|r'or '')
+ if d.kind~='city' and d.kind~='dungeon' and (d.kind~='battleground' or r.section)then
+  details[#details+1]=(above and '|cffff7668'or '')..'Lv.'..d.level..(d.band and d.band[2]~=d.level and '–'..d.band[2] or '')..(above and '|r'or '')
  end
  if not d.duplicate or d.kind=='battleground'then details[#details+1]=d.land end
  if d.zone~='' and d.zone~=d.name and d.kind~='zone' and not d.name:find(d.zone,1,true)then details[#details+1]=d.zone end
  if d.duplicate then details[#details+1]=('%.0f, %.0f'):format(r.x,r.y)end
  p.faction:SetText(d.tag or '')
  p.name:SetWidth(d.tag and 237 or width);p.sub:SetWidth(width)
- p.name:SetText(d.name);p.sub:SetText('|cffc5cbd1'..table.concat(details,' · ')..'|r')
+ p.name:SetText(d.closed and '|cffaaaaaa'..d.name..' · '..A:L('trClosed')..'|r' or d.attack and '|cffff6666'..d.name..' · '..A:L('trAttack')..'|r' or d.name);p.sub:SetText('|cffc5cbd1'..table.concat(details,' · ')..'|r')
  if inst then
   p.go.choice=nil;p.go:Hide();p.star:Hide()
  else
@@ -787,20 +832,20 @@ function A:CreateTravel()
  f.searchPrompt=N:Text(f.search,A:L('trAll'),8,-6,194,true)
  f.searchPrompt:SetTextColor(.65,.68,.7)
  N:Button(f,A:L('clear'),337,-12,75,25,function()
-  clearInput(f);f.area=nil;f.factionOnly:SetChecked(false)
+  clearInput(f);f.inRange:SetChecked(true);f.area=nil;f.factionOnly:SetChecked(false)
   f.category='city';f.sections={};f.offsets={};f:RefreshList(0)
  end)
  f.favorite=N:Check(f,A:L('trFav'),420,-12,function()f.filter=nil;f:RefreshList()end)
  f.favorite.label:SetWidth(77)
  for i,key in ipairs(types)do
-  f.tabs[key]=selectButton(f,16+(i-1)*96,-45,92,27,'|cffffdb68'..A:L(labels[key])..'|r',function()
+  f.tabs[key]=selectButton(f,16+(i-1)*72,-45,69,27,'|cffffdb68'..A:L(labels[key])..'|r',function()
    clearInput(f);f.category=key;f:RefreshList()
   end)
  end
  f.heading=N:Text(f,'',20,-86,132)
  f.path=N:Text(f,'',162,-86,280)
  f.count=N:Text(f,'',454,-87,126,true);f.count:SetJustifyH('RIGHT')
- for i=1,7 do
+ for i=1,#types+1 do
   local b=selectButton(f,16,-108-(i-1)*35,134,31,'',function(s)
    if f.global then f.filter=s.key else f.sections[f.category]=s.key;f.area=nil end
    f.search:ClearFocus();f:RefreshList(0)
@@ -810,6 +855,8 @@ function A:CreateTravel()
   f.nav[i]=b
  end
  f.zoneDrop=N:DropDown(f,160,-108,231,{},function(v)f.area=v;f:RefreshList(0)end)
+ f.inRange=N:Check(f,A:L('trInRange'),161,-106,function()f:RefreshList(0)end)
+ f.inRange:SetChecked(true)
  f.factionOnly=N:Check(f,A:L('trMine'),400,-106,function()f:RefreshList(0)end)
  f.factionOnly.label:SetWidth(133);f.factionOnly:SetChecked(prev.mine or false)
  local function partyNote(on)
@@ -854,6 +901,7 @@ function A:CreateTravel()
   self.results=rows
   local hasDungeon=false
   for _,row in ipairs(rows)do if row.d.kind=='dungeon'then hasDungeon=true;break end end
+  if not self.global and self.category=='level' then self.inRange:Show()else self.inRange:Hide()end
   if flightTab then self.zoneDrop:Show()else self.zoneDrop:Hide()end
   if not self.global and factionTabs[self.category]then self.factionOnly:Show()else self.factionOnly:Hide()end
   if hasDungeon then self.access:Show();self.scope:Show()else self.access:Hide();self.scope:Hide()end
@@ -900,6 +948,7 @@ function A:CreateTravel()
   resetEntry(f);f.editToken=f.editToken+1;remember(f)
  end)
  f:HookScript('OnShow',function()f:ApplyQuery();f:RefreshList()end)
+ A:On('PLAYER_LEVEL_UP',function()A:After(.5,function()if f:IsShown() and f.category=='level' then f:RefreshList(0)end end)end)
  A:On('PLAYER_LOGOUT',function()remember(f)end)
  f:RefreshList()
 end

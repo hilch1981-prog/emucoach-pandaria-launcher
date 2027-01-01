@@ -105,4 +105,25 @@ GMMPanda.data.entrances={
  [4573]={map=1136,era=4}, -- 오그리마 공성전
  [4920]={map=229,era=0,trigger=1468,x=78.353400,y=-226.841000,z=49.766200,o=4.763000,[1]=48}, -- 검은바위 첨탑 하층
 }
+-- EmuCoach 8.1, build 18414. Outdoor quest givers, not their scenario copies.
+local travel=GMMPanda.data.travel
+local lands={[0]={'Eastern Kingdoms','동부 왕국'},[1]={'Kalimdor','칼림도어'},[530]={'Outland','아웃랜드'},[571]={'Northrend','노스렌드'},[870]={'Pandaria','판다리아'},[1064]={'Pandaria','판다리아'}}
+local function add(key,name,ko,map,x,y,z,level,zone,zoneKo,section,side)
+ local land=lands[map]
+ travel[#travel+1]={id='phoenix:'..key,name=name,ko=ko,map=map,x=x,y=y,z=z,o=0,level=level,
+  continent=land[1],continentKo=land[2],zone=zone,zoneKo=zoneKo,faction=side or 'neutral',
+  kind=(section=='trArena' or section=='trIsles') and 'special' or 'battleground',section=section,source=key}
+end
+add('18471','Ring of Blood','피의 투기장',530,-721.847,7932.32,58.9878,65,'Nagrand','나그란드','trArena')
+add('30007','Amphitheater of Anguish','고뇌의 투기장',571,5792.44,-3018.4,286.389,75,"Zul'Drak",'줄드락','trArena')
+add('46935','Crucible of Carnage','대학살의 도가니',0,-4204.6,-5103.08,25.642,84,'Twilight Highlands','황혼의 고원','trArena')
+add('63315','Arena of Annihilation','파멸의 투기장 · 야외',870,3600.11,540.788,616.064,90,'Kun-Lai Summit','쿤라이 봉우리','trArena')
+add('IsleofThunder','Isle of Thunder','천둥의 섬',1064,6572.66,5708.67,16.377,90,'Pandaria','판다리아','trIsles')
+add('GurubashiArena','Gurubashi Arena','구루바시 투기장',0,-13277.4,127.372,26.1418,30,'Cape of Stranglethorn','가시덤불 곶','trOutdoor')
+add('TheMaul','The Maul','혈투의 전장 투기장',1,-3739.86,1093.8,131.969,40,'Feralas','페랄라스','trOutdoor')
+add('Twinbraid','Lion’s Landing','사자의 상륙지',870,-887.398,-1108.35,24.3048,90,'Krasarang Wilds','크라사랑 밀림','trFront','alliance')
+travel[#travel+1]={id='spp:411',name='Deepholm',ko='심원의 영지',map=646,x=915.004,y=503.842,z=-49.23,o=0,
+ level=82,continent='Maelstrom',continentKo='혼돈의 소용돌이',zone='Deepholm',zoneKo='심원의 영지',area=5042,
+ faction='neutral',kind='zone',source='EmuCoach 8.1 game_tele:Deepholm'}
+
 end

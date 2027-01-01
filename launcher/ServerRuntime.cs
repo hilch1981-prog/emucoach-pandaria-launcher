@@ -434,6 +434,7 @@ sealed class ServerRuntime {
           throw new InvalidDataException(ServerFiles.World + "의 SHA-256이 다릅니다. 실행을 중단합니다.");
         // Every launcher path, including maintenance and test starts, must
         // prepare the character DB against the same validated executable.
+        MiniBarView.BeforeWorld(this);
         TransientParties.Prepare(this);
         Poll();
         if(Issue!=null||!World.Off||!Sql.Ready||!Auth.Ready)

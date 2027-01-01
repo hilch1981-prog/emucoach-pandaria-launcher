@@ -94,6 +94,12 @@ static class AccountStore {
     }catch(Exception){return state+"\n게임 설정을 확인할 수 없습니다. 간편 설치에서 게임 폴더를 확인하세요.";}
   }
   internal static AccountInfo Save(string root,AccountInfo prior,string password,bool gm){
+    return Change(root,prior,password,gm,false);
+  }
+  internal static AccountInfo Limit(string root,AccountInfo prior){
+    return Change(root,prior,null,true,true);
+  }
+  static AccountInfo Change(string root,AccountInfo prior,string password,bool gm,bool limit){
     if(prior==null)throw new ArgumentException("계정 이름을 다시 확인하세요.");
     string name=Canonical(prior.Name);
     if(prior.Exists&&!string.IsNullOrEmpty(password))throw new IOException("권한 변경에는 비밀번호가 필요하지 않습니다.");
@@ -118,7 +124,21 @@ static class AccountStore {
           throw new IOException("캐릭터 목록을 준비하지 못했습니다.");
       }
       int realm=current.Realm;
-      if(gm&&current.Level<MiniBar){
+      if(gm&&(limit||current.Level<MiniBar)){
+        string problem=MiniBarView.SchemaProblem(rt,db,realm,current.Id);
+        if(problem!=null)throw new IOException(problem);
+      }
+      if(limit){
+        if(!current.Exists||current.Online||current.Level<=MiniBar||current.Worlds!=1||
+           (current.Scope>=0&&current.Global>=0)||current.Level>9)
+          throw new IOException("로그아웃한 단일 월드의 8·9등급 계정만 전환할 수 있습니다. 중복 권한은 보존합니다.");
+        if(db.Query("SELECT a.id FROM auth.account_access a JOIN auth.account b ON b.id=a.id WHERE a.id<>"+id+
+          " AND a.RealmID IN (-1,"+realm+") AND a.gmlevel=9 AND NOT EXISTS(SELECT 1 FROM auth.account_access s WHERE s.id=a.id AND s.RealmID="+realm+" AND s.gmlevel<9) LIMIT 1 FOR UPDATE",1).Count==0)
+          throw new IOException("다른 9등급 관리자 계정이 없어 기존 권한을 유지했습니다.");
+        MiniBarView.ArchiveRole(root,current);
+        if(db.One("UPDATE auth.account_access SET RealmID="+realm+",gmlevel="+MiniBar+" WHERE id="+id+" AND RealmID="+(current.Scope<0?-1:realm)+
+          " AND gmlevel="+current.Level+"; SELECT ROW_COUNT()")!="1")throw new IOException("기존 등급이 바뀌어 전환을 취소했습니다.");
+      }else if(gm&&current.Level<MiniBar){
         // Grant only on the selected realm. Do not lower an existing higher level.
         db.Exec("INSERT INTO auth.account_access (id,gmlevel,RealmID) VALUES ("+id+","+MiniBar+","+realm+
           ") ON DUPLICATE KEY UPDATE gmlevel=GREATEST(gmlevel,"+MiniBar+")");
@@ -128,7 +148,7 @@ static class AccountStore {
         db.Exec("DELETE FROM auth.account_access WHERE id="+id+" AND RealmID IN (-1,"+realm+")");
       }
       var result=Read(rt,db,name,true);
-      if(result.Id!=id||result.Level!=(gm?Math.Max(MiniBar,current.Level):0))throw new IOException("권한을 확인하지 못해 변경을 취소했습니다.");
+      if(result.Id!=id||result.Level!=(limit?MiniBar:gm?Math.Max(MiniBar,current.Level):0)||limit&&(result.Scope!=MiniBar||result.Global>=0))throw new IOException("권한을 확인하지 못해 변경을 취소했습니다.");
       if(!prior.Exists&&db.One("SELECT COUNT(*) FROM auth.account a JOIN auth.realmcharacters r ON r.acctid=a.id WHERE a.id="+id+
         " AND BINARY a.username='"+name+"' AND a.sha_pass_hash='"+hash+"' AND r.realmid="+realm)!="1")
         throw new IOException("로그인 계정과 월드 연결을 확인하지 못해 생성을 취소했습니다.");

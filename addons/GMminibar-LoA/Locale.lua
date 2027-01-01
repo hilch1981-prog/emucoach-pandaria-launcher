@@ -5,7 +5,7 @@ local EN={
  empty='No results',pending='Request sent. Waiting for server/client confirmation.',combat='The game blocks this one during combat (bar size, position and key bindings).',invalid='Invalid command or input.',selfTargetFail='Another target is selected. Click your own portrait and try again.',unavailable='This action is not available.',loaded='Pandaria edition loaded.',wrongVersion='This addon requires 5.4.8 / Interface 50400.',
  selfOther='Left: self, Right: selected player / enter name',enterName='Enter the player name',apply='Apply',cancel='Cancel',notFound='Select an online player nearby. No command was sent.',
  drag='Drag here to move the mini bar',scaleUp='Increase size by 5%',scaleDown='Decrease size by 5%',bindings='Key binding',bindHint='Press a key combination. Escape cancels; Delete clears.',
- repair='Repair items',cooldown='Reset cooldowns',combatStop='Stop combat',unstuck='Unstuck character',dismount='Dismount',demorph='Restore appearance',waterwalk='Water walking',save='Save character',revive='Resurrect',gm='GM mode',god='Invulnerability',stealth='Stealth',kill='Kill target',fly='Flight',speed='Movement speed',on='ON',off='OFF',unknown='Unknown',
+ repair='Repair items',cooldown='Reset cooldowns',combatStop='Stop combat',unstuck='Unstuck character',dismount='Dismount',demorph='Restore appearance',waterwalk='Water walking',save='Save character',revive='Resurrect',gm='Staff view',god='Invulnerability',stealth='Stealth',kill='Kill target',fly='Flight',speed='Movement speed',on='ON',off='OFF',unknown='Unknown',
  up1='Level +1',down1='Level -1',up10='Level +10',down10='Level -10',explore='Reveal maps',taxi='Unlock flight paths',gold='Add 1,000 gold',cast='Instant cast',power='No power cost',access='Ignore instance requirements',gmskills='Learn GM spells',crafts='Learn professions / recipes',myclass='Learn class spells',talents='Learn talents',summon='Summon player',appear='Teleport to player',respawn='Respawn nearby',maxskill='Maximize skills',recipes='Learn all recipes',expansion='Account expansion',difficulty='Difficulty',normal='Normal',heroic='Heroic',mythic='Mythic',legacy='Legacy',dungeon='Dungeon',raid='Raid',battleground='Battleground',city='City',zone='Zone',inn='Inn',flight='Flight master',classhall='Class hall',outdoor='Outdoor entrance',favorite='Favorite',move='Teleport',recall='Return',continent='Continent',destination='Destination',faction='Faction',neutral='Neutral',
  skill='Skill',train='Learn rank',maximize='Maximize skill',professionRank='Profession rank',reagents='Reagents in bags',required='Required',liveSkill='Current skill',onlyKnown='Learned only',recipeRanks='Recipe ranks',
  bagSlots='Equipped bags (drag a bag here)',free='Free slots',money='Money',sort='Sort bags',nativeBags='Default bags',bank='Bank',
@@ -18,7 +18,7 @@ local KO={title='GM MINI BAR, 판다리아 / 애뮬코치',menu='GM 메뉴',util
  search='검색',nameid='이름 또는 ID',all='전체',previous='이전',next='다음',level='레벨',myLevel='내 레벨 이하',hideKnown='습득한 주문 제외',known='습득',learn='스킬 습득',unlearn='습득 취소',learned='습득 완료',unlearned='미습득',rank='주문 단계',select='목록에서 선택하세요.',id='ID',class='클래스',quality='품질',count='수량',add='아이템 추가',itemlevel='아이템 레벨',detail='상세 정보',
  empty='검색 결과 없음',pending='요청을 보냈습니다. 서버, 클라이언트 응답 후 반영됩니다.',combat='이 기능만 게임이 전투 중에 막습니다. 전투가 끝난 뒤 사용하세요.',invalid='올바르지 않은 명령 또는 입력입니다.',selfTargetFail='나에게 쓰는 명령인데 다른 대상이 선택되어 있습니다. 왼쪽 위 내 초상화를 클릭한 뒤 다시 누르세요.',unavailable='현재 사용할 수 없는 기능입니다.',loaded='판다리아 버전을 불러왔습니다.',wrongVersion='판다리아 5.4.8 / Interface 50400 전용입니다.',
  selfOther='왼쪽: 본인, 오른쪽: 선택 플레이어 / 이름 입력',enterName='캐릭터 이름 입력',apply='적용',cancel='취소',notFound='근처의 온라인 플레이어를 선택하세요. 명령을 보내지 않았습니다.',drag='여기를 잡고 미니바를 이동하세요',scaleUp='크기 5% 확대',scaleDown='크기 5% 축소',bindings='단축키 설정',bindHint='조합키를 누르세요. ESC: 취소 / Delete: 해제',
- repair='아이템 수리',cooldown='재사용 시간 초기화',combatStop='전투 중지',unstuck='캐릭터 탈출',dismount='탈것 내리기',demorph='외형 복원',waterwalk='수면 보행',save='캐릭터 저장',revive='부활',gm='GM 모드',god='무적',stealth='은신',kill='대상 즉사',fly='비행 모드',speed='이동 속도',on='ON',off='OFF',unknown='확인 전',
+ repair='아이템 수리',cooldown='재사용 시간 초기화',combatStop='전투 중지',unstuck='캐릭터 탈출',dismount='탈것 내리기',demorph='외형 복원',waterwalk='수면 보행',save='캐릭터 저장',revive='부활',gm='관리자 시야',god='무적',stealth='은신',kill='대상 즉사',fly='비행 모드',speed='이동 속도',on='ON',off='OFF',unknown='확인 전',
  up1='레벨 1 상승',down1='레벨 1 감소',up10='레벨 10 상승',down10='레벨 10 감소',explore='지도 개방',taxi='비행 경로 해제',gold='1000 골드 추가',cast='즉시 시전',power='자원 소모 해제',access='인던 입장 조건 해제',gmskills='GM 스킬 습득',crafts='전문기술 / 조리법 배우기',myclass='직업 주문 배우기',talents='특성 배우기',summon='대상 소환',appear='대상으로 순간이동',respawn='주변 리스폰',maxskill='숙련도 최대',recipes='모든 조리법 배우기',expansion='계정 확장팩 수준',difficulty='난이도',normal='일반',heroic='영웅',mythic='신화',legacy='이전 확장팩',dungeon='던전',raid='공격대',battleground='전장',city='도시',zone='지역',inn='여관',flight='비행 조련사',classhall='직업 전당',outdoor='외부 입구',favorite='즐겨찾기',move='순간이동',recall='이전 위치',continent='대륙',destination='목적지',faction='진영',neutral='중립',
  skill='숙련도',train='등급 습득',maximize='숙련 최대',professionRank='숙련 등급',reagents='가방 내 재료',required='필요',liveSkill='현재 숙련도',onlyKnown='습득만',recipeRanks='조리법 단계',
  bagSlots='장착 가방 (가방을 끌어다 놓으세요)',free='빈칸',money='소지금',sort='가방 정렬',nativeBags='기본 가방',bank='은행',find='조건 찾기',complete='조건 완료',start='시작 위치',finish='종료 위치',party='파티원 적용',questMissing='퀘스트 목록에서 퀘스트를 선택하세요.',locationUnknown='서버 위치 정보가 없습니다. 퀘스트 지도 또는 서버 검색을 이용하세요.',openMap='퀘스트 지도',targetQuest='선택 퀘스트',serverLookup='서버 검색',questID='퀘스트 ID',
@@ -156,7 +156,13 @@ local questLabels={
 }
 for key,v in pairs(questLabels)do EN[key]=v[1];KO[key]=v[2]end
 local travelText={
- trField={'Field','필드'},trFlight={'Flight','비행 지점'},trDungeon={'5-player','5인 던전'},
+ trField={'Field','필드'},trFlight={'Hubs','마을·거점'},
+ trLevel={'Leveling','추천 사냥터'},trSpecial={'Quests','특수 퀘스트'},trPvP={'PvP','PvP'},
+ trArena={'Arena quests','투기장 퀘스트'},trIsles={'Islands','섬 지역'},trTemple={'Temple','사원'},
+ trFront={'War camps','전쟁 거점'},trOutdoor={'World PvP','야외 PvP'},trAttack={'Enemy cities','대도시 침공'},
+ trClosed={'Unavailable','이동 제한'},trSea={'Vashj’ir outdoor travel is disabled on EmuCoach 8.1.','EmuCoach 8.1에서 바쉬르 야외 지역 이동이 제한됩니다.'},
+ trDanger={'Hostile city! Click again within 5 seconds to travel.','적대 도시입니다. 이동하려면 5초 안에 같은 곳을 다시 클릭하세요.'},
+ trInRange={'My level','적정 레벨만'},trHubSearch={'Flight village outpost','비행 지점 마을 거점'},trDungeon={'5-player','5인 던전'},
  trMine={'My faction + neutral','내 진영 + 중립'},trUnknown={'Unverified','미확인'},
  trAll={'All destinations','전체 검색'},trLand={'Continent','대륙·권역'},trOther={'Other','기타 지역'},
  trExpansion={'Expansion','확장팩'},trFav={'Favorites','즐겨찾기'},trPlace={'%d places','%d곳'},
@@ -188,6 +194,12 @@ local travelText={
 for key,v in pairs(travelText)do EN[key]=v[1];KO[key]=v[2]end
 EN.reviveHint=EN.reviveClick..'\nRight-click for the selected ally only or enter a name without a target.'
 KO.reviveHint=KO.reviveClick..'\n우클릭  ·  선택한 아군만 부활, 대상이 없으면 이름 입력'
+KO.staffViewOn='관리자 시야 켜짐 · 평소 숨은 스폰 지점과 트리거가 보일 수 있습니다.'
+KO.staffViewOff='일반 시야로 돌아왔습니다.'
+KO.staffViewLimit='GM 모드를 확인하지 못했습니다. 시야 제한 서버에서는 8등급부터 가능합니다.'
+EN.staffViewOn='Staff view enabled. Hidden spawns and triggers may be visible.'
+EN.staffViewOff='Normal view restored.'
+EN.staffViewLimit='GM mode unconfirmed. Restricted servers require level 8.'
 function A:L(key)
  local code=GMMPandaDB and GMMPandaDB.locale or 'auto';if code=='auto' then code=GetLocale() end
  return (self.locales[code] and self.locales[code][key]) or EN[key] or key

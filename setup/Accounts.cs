@@ -19,7 +19,7 @@ partial class Main {
       var dialog=new AccountDialog(root){GameFile=client};
       ShowTab(dialog,bAccount,()=>{
         RefreshStatus();
-        if(dialog.Saved)Say("계정 설정을 저장했습니다. 다음 로그인부터 적용됩니다.");
+        if(dialog.Saved)Say("계정 저장 완료 · 7등급 시야 제한은 월드 재시작 후 적용됩니다.");
       });
     }catch(Exception x){if(!IsDisposed)Say(x.Message,true);}
   }
@@ -55,7 +55,7 @@ sealed class AccountDialog : Studio {
   readonly Panel credentials,existing,roleCard;
   readonly CheckBox role;
   readonly Label state,details,roleHelp,info;
-  readonly Btn save;
+  readonly Btn save,limitRole;
   readonly Button retry;
   int revision;
   AccountInfo current;
@@ -89,8 +89,10 @@ sealed class AccountDialog : Studio {
     existing.Paint+=(s,e)=>{Ui.Glyph(e.Graphics,"auth",21,24,24,Interior.Gold);
       Ui.Rule(e.Graphics,20,109,566,109,Interior.Edge);Ui.Glyph(e.Graphics,"info",24,137,17,Interior.Light);};
     L(existing,"현재 권한",52,15,481,40,17,Interior.Gold,true);
-    details=L(existing,"",21,52,334,45,22,Ui.White,true);
-    B(existing,"로그인 점검","check",2,390,28,180,52,CheckLogin,16).AccessibleName="로그인 점검";
+    details=L(existing,"",21,52,250,45,18,Ui.White,true);
+    limitRole=B(existing,"7등급 전환","gm",1,277,29,141,49,()=>SaveRole(true),15);
+    limitRole.Visible=false;
+    B(existing,"로그인 점검","check",2,426,29,144,49,CheckLogin,15).AccessibleName="로그인 점검";
     info=L(existing,"",47,113,524,63,14,Design.Clear);
     roleCard=Box(this,25,428,590,73,Interior.Bronze);
     role=Put(roleCard,new GoldCheck{Text="GM 권한",Mark="crown",AccessibleName="GM 권한",ForeColor=Ui.White,Font=Ui.F(18,true),
@@ -202,6 +204,8 @@ sealed class AccountDialog : Studio {
     state.ForeColor=Ui.Teal;
     role.Enabled=true;
     role.CheckState=a.Level>=AccountStore.MiniBar?CheckState.Checked:a.Level>0?CheckState.Indeterminate:CheckState.Unchecked;
+    limitRole.Visible=a.Exists&&a.Level>AccountStore.MiniBar&&a.Level<=9;
+    limitRole.Enabled=!a.Online&&a.Worlds==1&&!(a.Global>=0&&a.Scope>=0);
     details.Text=a.Level==0?"일반 계정":"GM "+a.Level+"등급"+(a.Level<AccountStore.MiniBar?"  ·  일부 기능 제한":"");
     info.Text=a.Online?"접속 중입니다. 완전히 로그아웃한 뒤 다시 접속해 주세요.":"이 서버에 등록된 계정입니다. 접속이 안 되면 ‘로그인 점검’을 누르세요.";
     ShowAction();
@@ -221,13 +225,14 @@ sealed class AccountDialog : Studio {
       ready=removing||raising;
       save.Text=removing?"GM 권한 회수":raising?"GM 권한 부여":"권한 저장";
       if(removing)roleHelp.Text="저장하면 GM 권한을 모두 회수하고 일반 계정으로 바꿉니다.";
-      else if(raising)roleHelp.Text="저장하면 이 월드에서 GM 7등급을 부여합니다.";
-      else if(a.Level>=AccountStore.MiniBar)roleHelp.Text="체크를 해제하고 저장하면 GM 권한을 회수합니다.";
+      else if(raising)roleHelp.Text="이 월드의 7등급 · 월드 재시작 후 GM 시야·경로 표시 제한";
+      else if(a.Level>AccountStore.MiniBar)roleHelp.Text="기존 관리자입니다. 제한하려면 로그아웃 후 ‘7등급 전환’을 누르세요.";
+      else if(a.Level>=AccountStore.MiniBar)roleHelp.Text="미니바 7등급 · GM 시야·경로 표시 제한은 월드 재시작 후 적용";
       else if(a.Level>0)roleHelp.Text="체크 후 저장하면 7등급, 해제 후 저장하면 일반 계정이 됩니다.";
       text=ready?"변경한 권한은 다음 로그인부터 적용됩니다.":"변경할 권한을 선택하세요.";
     }else if(a!=null){
       save.Text=gm?"GM 계정 생성":"계정 생성";
-      if(gm)roleHelp.Text="이 월드에서 GM 7등급으로 생성합니다. GM 미니바 사용 가능";
+      if(gm)roleHelp.Text="미니바 7등급 · 월드 재시작 후 GM 시야·경로 표시 제한";
       bool valid=AccountStore.Valid(pass.Text);
       ready=valid&&pass.Text==again.Text;
       text=!valid?"비밀번호도 영문과 숫자로 1~16자까지 입력해 주세요.":again.Text.Length==0?"비밀번호를 한 번 더 입력해 주세요.":
@@ -236,24 +241,27 @@ sealed class AccountDialog : Studio {
     save.AccessibleName=save.Text;
     save.Enabled=ready;save.Invalidate();Status(text,0);
   }
-  async void SaveAccount(){
-    if(Busy||current==null||!save.Enabled)return;
+  void SaveAccount(){SaveRole(false);}
+  async void SaveRole(bool limit){
+    if(Busy||current==null||(limit?!limitRole.Visible||!limitRole.Enabled:!save.Enabled))return;
     Reveal(false);var before=current;
-    bool gm=role.CheckState==CheckState.Checked;
-    if((before.Exists||gm)&&!Confirm(before.Name+" 계정"+(gm?"에 GM 7등급을 부여할까요?":"의 GM "+before.Level+"등급 권한을 회수할까요?")+
-      (before.Exists?"\n비밀번호와 캐릭터는 유지됩니다. 다음 로그인부터 적용됩니다.":"\nGM 미니바를 사용할 수 있는 새 계정이 생성됩니다.")))return;
+    bool gm=limit||role.CheckState==CheckState.Checked;
+    string action=limit?"의 GM "+before.Level+"등급을 이 월드의 7등급으로 낮출까요?":gm?"에 GM 7등급을 부여할까요?":"의 GM "+before.Level+"등급 권한을 회수할까요?";
+    if((before.Exists||gm)&&!Confirm(before.Name+" 계정"+action+
+      (before.Exists?"\n비밀번호와 캐릭터는 유지됩니다. 다음 로그인부터 적용됩니다.":"")+
+      (limit?"\n현재 권한을 백업합니다. 전 월드 권한이 있으면 이 월드 권한으로 바꿉니다.":"")+
+      (gm?"\n\n7등급은 아이템 지급·NPC 삭제·서버 종료 등 관리 권한도 있습니다.\n다음 월드 시작부터 서버 공통 gm, gm visible, wp show 명령은 8등급 이상만 사용합니다.\n7등급은 일반 시야로 시작하며, GM 모드를 이용한 던전 입장 우회는 제한됩니다.":"")))return;
     string secret=before.Exists?null:pass.Text;
     Busy=true;delay.Stop();revision++;save.Working=true;
     who.Enabled=credentials.Enabled=role.Enabled=save.Enabled=CloseButton.Enabled=false;
     Status("계정을 저장하고 있습니다.",-1);
     try{
-      var updated=await Task.Run(()=>AccountStore.Save(root,before,secret,gm)).ConfigureAwait(false);
+      var updated=await Task.Run(()=>limit?AccountStore.Limit(root,before):AccountStore.Save(root,before,secret,gm)).ConfigureAwait(false);
       OnDialog(()=>{
         pass.Clear();again.Clear();
         Busy=false;save.Working=false;who.Enabled=CloseButton.Enabled=true;
         Display(updated);
-        Status((before.Exists?gm?"GM 권한을 부여했습니다.":"GM 권한을 회수했습니다.":gm?"GM 계정을 만들었습니다.":"일반 계정을 만들었습니다.")+
-          (before.Exists?" 다시 로그인해 주세요.":" 게임에 계정 이름을 직접 입력하세요."),100);
+        Status(gm?"7등급 저장 · 월드 재시작 후 다시 로그인하세요.":before.Exists?"GM 권한을 회수했습니다. 다시 로그인해 주세요.":"일반 계정을 만들었습니다. 게임에 계정 이름을 직접 입력하세요.",100);
         CloseButton.Focus();Saved=true;
       });
     }catch(Exception ex){
