@@ -32,7 +32,7 @@ static class Build {
   static void Compile(string output, string icon, IEnumerable<string> resources, params string[] sources) {
     var a = new List<string> { "-nologo", "-codepage:65001", "-optimize+", "-langversion:5", "-target:winexe", "-define:REL", "-win32icon:" + icon, "-out:" + output };
     a.Add("-platform:x64");
-    foreach (var r in new[] { "System.dll", "System.Core.dll", "System.Runtime.Serialization.dll", "System.Security.dll", "System.Xml.dll", "System.Drawing.dll", "System.Windows.Forms.dll", "System.IO.Compression.dll", "System.IO.Compression.FileSystem.dll" }) a.Add("-r:" + r);
+    foreach (var r in new[] { "System.dll", "System.Core.dll", "System.Runtime.Serialization.dll", "System.Security.dll", "System.Web.Extensions.dll", "System.Xml.dll", "System.Drawing.dll", "System.Windows.Forms.dll", "System.IO.Compression.dll", "System.IO.Compression.FileSystem.dll" }) a.Add("-r:" + r);
     a.AddRange(resources.Select(x => "-resource:" + x)); a.AddRange(sources);
     var rsp = Path.Combine(Out, "args.rsp"); File.WriteAllLines(rsp, a.Select(x => "\"" + x.Replace('/', Path.DirectorySeparatorChar) + "\"").ToArray(), new UTF8Encoding(false));
     var p = Process.Start(new ProcessStartInfo(csc, "-noconfig @" + rsp) { UseShellExecute = false }); p.WaitForExit();
@@ -42,7 +42,7 @@ static class Build {
   // Reject a missing or wrongly named embedded image before replacing a working build.
   static void VerifyArtwork(string program) {
     var assembly = System.Reflection.Assembly.ReflectionOnlyLoad(File.ReadAllBytes(program));
-    foreach (var name in new[] { "dungeon.png", "raid.png", "brand-ko.png" }) {
+    foreach (var name in new[] { "dungeon.png", "raid.png", "brand-ko.png", "chat-art.png" }) {
       using (var embedded = assembly.GetManifestResourceStream(name))
       using (var source = File.OpenRead(Path.Combine("launcher", name)))
       using (var hash = SHA256.Create()) {
@@ -75,8 +75,18 @@ static class Build {
 
       Console.WriteLine("2/3 통합 런처를 컴파일합니다.");
       var assets = Directory.GetFiles(Out + "/res","*.gz").Select(x => x + "," + Path.GetFileName(x))
-        .Concat(new[]{"launcher/dungeon.png,dungeon.png","launcher/raid.png,raid.png","launcher/brand-ko.png,brand-ko.png","launcher/names.txt,names.txt","setup/koKR.list,koKR.list","setup/Client18414.list,Client18414.list","setup/World81.tsv,World81.tsv","setup/Shutdown81.r1,Shutdown81.r1","publisher/public.xml,E81.pub"});
+        .Concat(new[]{"launcher/chat-art.png,chat-art.png","launcher/dungeon.png,dungeon.png","launcher/raid.png,raid.png","launcher/brand-ko.png,brand-ko.png","launcher/names.txt,names.txt","setup/koKR.list,koKR.list","setup/Client18414.list,Client18414.list","setup/World81.tsv,World81.tsv","setup/Shutdown81.r1,Shutdown81.r1","publisher/public.xml,E81.pub"});
       var files = new[]{"launcher","setup","patch"}.SelectMany(d => Directory.GetFiles(d,"*.cs")).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
+      // Only the public Firebase web client configuration is embedded in official builds.
+      var lounge=Environment.GetEnvironmentVariable("EC81_LOUNGE_CONFIG");
+      if(!String.IsNullOrEmpty(lounge)){
+        var data=File.ReadAllBytes(lounge);
+        using(var hash=SHA256.Create())
+          if(BitConverter.ToString(hash.ComputeHash(data)).Replace("-","")!="354DD9B2772B00D7A670EFC57F8FFFEC958849626EB495A620E88FB58E37BEFF")
+            throw new InvalidDataException("통합 채팅 공개 설정 파일이 일치하지 않습니다.");
+        File.WriteAllBytes(Path.Combine(Out,"lounge.json"),data);
+        assets=assets.Concat(new[]{Out+"/lounge.json,lounge.json"});
+      }
       Compile(Out + "/launcher.exe","launcher/app.ico",assets,files);
       VerifyArtwork(Out + "/launcher.exe");
       Console.WriteLine("3/3 결과와 SHA-256을 저장합니다.");

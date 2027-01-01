@@ -1,0 +1,55 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+
+namespace ChatOverlay {
+    internal sealed class LayoutBox {
+        public int X=-1,Y=-1,Width=432,Height=286;
+        internal bool Valid(){
+            return X>=-1&&X<=10000&&Y>=-1&&Y<=10000&&Width>=380&&Width<=760&&Height>=250&&Height<=580;
+        }
+    }
+    internal sealed class Appearance {
+        public LayoutBox Game=new LayoutBox(),Desktop=new LayoutBox();
+        public int Opacity=95;
+        public bool Notices=true;
+        public Dictionary<string,string> Blocked=new Dictionary<string,string>();
+        internal static string Key(string id){
+            using(var sha=SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(Cloud.Project+"/"+id))).Replace("-","");
+        }
+        static string FileFor(string nick){
+            return Path.Combine(ChatOptions.Folder,"view-v1-"+Cloud.Project+
+                ".json");
+        }
+        internal static Appearance Load(string nick){
+            try{
+                var file=FileFor(nick);
+                if(!File.Exists(file)||new FileInfo(file).Length>65536)return new Appearance();
+                var v=new JavaScriptSerializer{MaxJsonLength=65536,RecursionLimit=6}.Deserialize<Appearance>(File.ReadAllText(file,Encoding.UTF8));
+                if(v!=null && v.Game!=null && v.Desktop!=null && v.Game.Valid() && v.Desktop.Valid() &&
+                   v.Opacity>=55 && v.Opacity<=100 && v.Blocked!=null && v.Blocked.Count<=256 &&
+                   v.Blocked.All(x=>Regex.IsMatch(x.Key,@"\A[A-F0-9]{64}\z") && x.Value!=null &&
+                        Regex.IsMatch(x.Value,@"\A[가-힣a-zA-Z][가-힣a-zA-Z_0-9]{0,11} #[a-zA-Z0-9_-]{1,5}\z")))return v;
+            }catch(Exception e){
+                if(!(e is IOException || e is InvalidOperationException || e is ArgumentException || e is UnauthorizedAccessException || e is FormatException || e is OverflowException))throw;
+            }
+            return new Appearance();
+        }
+        internal bool Save(string nick){
+            string file=FileFor(nick),tmp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
+            try{
+                Directory.CreateDirectory(ChatOptions.Folder);
+                File.WriteAllText(tmp,new JavaScriptSerializer().Serialize(this),new UTF8Encoding(false));
+                if(File.Exists(file))File.Replace(tmp,file,null);else File.Move(tmp,file);
+                return true;
+            }catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
+            finally{try{if(File.Exists(tmp))File.Delete(tmp);}catch(IOException){}catch(UnauthorizedAccessException){}}
+        }
+    }
+}

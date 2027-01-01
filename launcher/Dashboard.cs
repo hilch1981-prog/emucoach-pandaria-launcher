@@ -272,9 +272,11 @@ partial class Main {
     bCheck=Add("설정 및 관리","gear",4,822,25,112,86,15,"월드 설정, 배경 움직임, 서버 점검과 로그",OpenTools);
     bUpdates=Add("자동 업데이트","refresh",5,951,8,207,35,14,"정식 버전을 자동으로 확인합니다.  Ctrl+U",()=>OpenHub(6));
     bGuide=Add("사용 안내","log",5,1164,8,74,35,14,"설치와 접속 방법, 백업과 복구 안내  F1",()=>OpenHub(5));
+    bCommunity=Add("통합 채팅","",5,289,33,110,40,14,"통합 채팅 설정  Ctrl+J",ChatDialog);
     BuildHome();
     KeyDown += (o,e) => {
-      if (e.Alt&&e.KeyCode==Keys.Home)RefreshHome();
+      if(e.Control&&e.KeyCode==Keys.J&&bCommunity.Enabled)ChatDialog();
+      else if (e.Alt&&e.KeyCode==Keys.Home)RefreshHome();
       else if (e.KeyCode == Keys.F5) OpenDiagnostics(false);
       else if (e.KeyCode == Keys.F1) OpenHub(5);
       else if(e.Control && e.KeyCode == Keys.I)OpenHub(0);
@@ -305,6 +307,7 @@ partial class Main {
     PlacePower(!showStop&&runtime.Busy&&!starting);
     bHome.Enabled=idle;
     bAccount.Enabled=bCheck.Enabled=bMap.Enabled=bHub.Enabled=bGuide.Enabled=bUpdates.Enabled=idle;
+    bCommunity.Enabled=idle&&!releaseWriting&&!switching;
     bGame.Enabled=idle&&ok&&!prompting&&!switching&&!releaseWriting&&!hubOpen&&!recoveryRequired;
     bGame.AccessibleDescription=bGame.Enabled?"설치 파일을 확인하고 게임을 실행합니다.":
       recoveryRequired?"업데이트 복구 상태를 확인하세요.":playGate.Hint??"서버 켜기를 누르고 세 서버가 준비될 때까지 기다리세요.";

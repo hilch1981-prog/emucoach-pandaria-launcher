@@ -191,6 +191,10 @@ partial class Main {
   }
   internal async void SwitchToRelease(E81Info info,bool setup=false,bool resume=false){
     if(phase!=0||switching||releaseWriting||prompting||hubOpen||IsDisposed)return;
+    if(ChatOverlay.Overlay.Running){
+      Say("런처 업데이트 대기 · 채팅창의 ×를 누른 뒤 아이콘을 우클릭해 통합 채팅을 종료하세요.");
+      return;
+    }
     bool small=WindowState==FormWindowState.Minimized;
     try{
       switching=releaseWriting=true;RenderUpdates();Enabled=false;

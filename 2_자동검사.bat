@@ -12,7 +12,7 @@ if not exist "완성\판다리아 통합 런처.exe" (echo 1_빌드.bat를 먼�
 set "QT=검사_%RANDOM%_%RANDOM%"
 if exist "%QT%" (echo 다시 시도하세요. & exit /b 4)
 mkdir "%QT%"
-"%CSC%" -nologo -platform:x64 -target:exe -codepage:65001 -langversion:5 -main:LauncherTests -r:System.Drawing.dll -r:System.Windows.Forms.dll -r:System.IO.Compression.dll -r:System.IO.Compression.FileSystem.dll -r:System.Runtime.Serialization.dll "-out:%QT%\LauncherTests.exe" launcher\*.cs setup\*.cs patch\*.cs tools\LauncherTests.cs
+"%CSC%" -nologo -platform:x64 -target:exe -codepage:65001 -langversion:5 -main:LauncherTests -r:System.Drawing.dll -r:System.Windows.Forms.dll -r:System.IO.Compression.dll -r:System.IO.Compression.FileSystem.dll -r:System.Runtime.Serialization.dll -r:System.Web.Extensions.dll -r:System.Security.dll "-out:%QT%\LauncherTests.exe" launcher\*.cs setup\*.cs patch\*.cs tools\LauncherTests.cs
 if errorlevel 1 (pause & exit /b 5)
 "%QT%\LauncherTests.exe" "%QT%\실험" "%ROOT%" "%CD%\완성"
 set "R=%ERRORLEVEL%"

@@ -199,15 +199,24 @@ static class LauncherTests {
       Test(!File.ReadAllText(test.ExitLog).Contains("Unrelated content") && File.ReadAllText(test.ExitLog).Contains("Unit::RemoveFromWorld"),"persist only shutdown diagnostics");
       File.WriteAllText(logPath,"new session");
       Test(File.ReadAllText(test.ExitLog).Contains("Unit 416"),"preserve previous error even if Server.log is overwritten");
+      Test(ChatOverlay.ChatOptions.Valid("달빛_12")&&!ChatOverlay.ChatOptions.Valid("1달빛")&&!ChatOverlay.ChatOptions.Valid("달빛 #"),"chat nickname checks");
+      Test(ChatOverlay.Cloud.ValidText("안녕하세요!")&&!ChatOverlay.Cloud.ValidText("a\nb")&&!ChatOverlay.Cloud.ValidText(new string('a',201)),"single line chat length and controls");
+      var guard=new ChatOverlay.RepeatGuard();
+      Test(guard.Check("one","Hi 게임",false,true)==0 && guard.Check("one","h i게임",false,true)>0 &&
+           guard.Check("two","Hi 게임",false,true)==0,"duplicate protection respects identity");
+      var box=new ChatOverlay.LayoutBox();
+      Test(box.Valid(),"default chat layout");box.Width=47;
+      Test(!box.Valid(),"icon size never replaces restored chat bounds");
+      Test(ChatOverlay.Appearance.Key("first")!=ChatOverlay.Appearance.Key("second"),"block IDs use full identity");
       string launcher=Path.Combine(build,"판다리아 통합 런처.exe");
       var a=Assembly.Load(File.ReadAllBytes(launcher));
-        foreach(var id in new[]{"dungeon.png","raid.png","brand-ko.png"}){
+        foreach(var id in new[]{"dungeon.png","raid.png","brand-ko.png","chat-art.png"}){
           using(var image=a.GetManifestResourceStream(id)){
             Test(image!=null&&image.Length>8,"packaged UI artwork "+id);
             using(var bitmap=Image.FromStream(image))Test(bitmap.Width>0&&bitmap.Height>0,"packaged UI image decodes "+id);
           }
         }
-      Test(a.GetName().Version.ToString()=="3.8.8.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.9.0.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');

@@ -8,6 +8,9 @@
 *.exe
 *.dll
 *.dpapi
+firebase.public.json
+chat-v1.txt
+view-v1-*.json
 *.pfx
 *.p12
 *.pem
