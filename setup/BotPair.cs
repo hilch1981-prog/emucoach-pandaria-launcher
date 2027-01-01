@@ -27,7 +27,7 @@ static class BotPair {
     if(control.Missing||chat.Missing||control.Modified||chat.Modified)return "두 봇 애드온의 파일과 복구 선택을 확인하세요.";
     if(control.Installed<Control||chat.Installed<Chat)return "파티 연동에는 제어 1.5.1과 대화 5.3.0 이상이 필요합니다.";
     if(control.Installed<ChatTabControl||chat.Installed<ChatTabChat)
-      return "파티 연동은 지원합니다. 게임 안에서 대화 탭을 쓰려면 제어 1.6.0과 대화 5.5.0 이상으로 갱신하세요.";
+      return "파티 연동은 지원합니다. 대화 탭은 제어 1.6.0과 대화 5.5.0부터 지원합니다.";
     return normal;
   }
   internal static string Detail(E81Channel c,ReleaseStatus[] states){

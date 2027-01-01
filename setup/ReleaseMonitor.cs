@@ -24,6 +24,15 @@ sealed class ReleaseStatus {
   internal bool Available {get{return Target!=null&&(Issue==null||Bundled)&&(Installed==null||Target>=Installed);}}
   internal string From {get{return Installed==null?"미설치":Installed.ToString();}}
   internal string To {get{return Target==null?"확인 중":Target.ToString();}}
+  internal static string UpdateHint(ReleaseStatus[] items){
+    if(items==null||items.Length==0||items.Any(s=>!s.Confirmed))return "연결 후 자동으로 다시 확인합니다.";
+    bool launcher=items.Any(s=>s.Channel.Id=="launcher"&&s.Pending);
+    bool addon=items.Any(s=>s.Channel.IsAddon&&s.Pending);
+    if(launcher&&addon)return "런처 갱신 전에는 통합 채팅을, 애드온 갱신 전에는 게임을 종료하세요.";
+    if(launcher)return "런처 갱신 전 통합 채팅을 종료하세요. 말풍선 우클릭 → 통합 채팅 종료";
+    if(addon)return "애드온 갱신 전 게임을 종료하세요. 시작할 때와 10분마다 확인합니다.";
+    return "시작할 때와 10분마다 확인합니다. 사용 중인 파일은 기다렸다가 갱신합니다.";
+  }
   internal string Summary {
     get{
       if(Bundled)return Available?"내장본 선택 가능":"현재 버전 유지";

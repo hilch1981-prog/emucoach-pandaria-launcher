@@ -41,8 +41,7 @@ sealed partial class Hub {
   }
   void RenderPage(){
     networkHint.Text=versionCheck?"최신 배포 정보와 설치 파일을 확인합니다.":
-      states==null||states.Any(s=>!s.Confirmed)?"연결 후 자동으로 다시 확인합니다.":
-      "시작할 때와 10분마다 확인합니다. 사용 중인 파일은 기다렸다가 갱신합니다.";
+      ReleaseStatus.UpdateHint(states);
     if(!versionCheck)networkHint.Text+="\n"+BotPair.Guide(states);
     foreach(var c in E81Channel.All){
       var b=compact[c.Id];var a=releaseChoices[c.Id];var label=releaseBadges[c.Id];
