@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.8.6.0")]
-[assembly:AssemblyFileVersion("3.8.6.0")]
+[assembly:AssemblyVersion("3.8.7.0")]
+[assembly:AssemblyFileVersion("3.8.7.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),

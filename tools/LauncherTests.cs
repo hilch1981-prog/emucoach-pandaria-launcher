@@ -207,7 +207,7 @@ static class LauncherTests {
             using(var bitmap=Image.FromStream(image))Test(bitmap.Width>0&&bitmap.Height>0,"packaged UI image decodes "+id);
           }
         }
-      Test(a.GetName().Version.ToString()=="3.8.6.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.8.7.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');
@@ -286,6 +286,7 @@ static class LauncherTests {
         Test(!(bool)toggle.GetValue(role,null)&&!(bool)enabled.GetValue(save,null),"new account is ordinary until explicitly changed");
         model.GetField("Id",inst).SetValue(entry,1u);display();
         toggle.SetValue(role,true,null);
+        Test(((Control)accountView.GetField("existing",inst).GetValue(ui)).Controls.Cast<Control>().Any(controlItem=>controlItem.AccessibleName=="로그인 점검"&&controlItem.Enabled),"existing account exposes login diagnostic");
         Test(text()=="GM 권한 부여"&&(bool)enabled.GetValue(save,null),"existing account promotion control");
         model.GetField("Global",inst).SetValue(entry,9);display();
         Test((bool)toggle.GetValue(role,null)&&!(bool)enabled.GetValue(save,null),"do not silently lower an existing administrator");

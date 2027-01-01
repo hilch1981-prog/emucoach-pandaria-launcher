@@ -16,7 +16,7 @@ partial class Main {
         ShowTab(wait,bAccount,()=>{if(wait.Accepted)BeginInvoke(new Action(StartForAccount));});
         return;
       }
-      var dialog=new AccountDialog(root);
+      var dialog=new AccountDialog(root){GameFile=client};
       ShowTab(dialog,bAccount,()=>{
         RefreshStatus();
         if(dialog.Saved)Say("계정 설정을 저장했습니다. 다음 로그인부터 적용됩니다.");
@@ -60,12 +60,13 @@ sealed class AccountDialog : Studio {
   int revision;
   AccountInfo current;
   internal bool Saved;
+  internal string GameFile;
   internal void Conceal(){Reveal(false);}
   Btn eye;
   internal AccountDialog(string folder):base("판다리아  ·  계정 생성",640,594){
     root=folder;
     L(this,"계정 생성",24,15,388,46,31,Ui.White,true);
-    L(this,"기존 계정 이름을 입력하면 GM 권한을 바꿀 수 있습니다.",25,60,565,28,15,Design.Sub);
+    L(this,"기존 계정 이름을 입력하면 로그인 점검과 GM 권한 변경이 가능합니다.",25,60,565,28,15,Design.Sub);
     var user=Box(this,25,103,590,110,Design.Card);
     user.Paint+=(s,e)=>{
       Ui.Glyph(e.Graphics,"account",15,13,21,Interior.Gold);
@@ -88,7 +89,8 @@ sealed class AccountDialog : Studio {
     existing.Paint+=(s,e)=>{Ui.Glyph(e.Graphics,"auth",21,24,24,Interior.Gold);
       Ui.Rule(e.Graphics,20,109,566,109,Interior.Edge);Ui.Glyph(e.Graphics,"info",24,137,17,Interior.Light);};
     L(existing,"현재 권한",52,15,481,40,17,Interior.Gold,true);
-    details=L(existing,"",21,52,540,45,22,Ui.White,true);
+    details=L(existing,"",21,52,334,45,22,Ui.White,true);
+    B(existing,"로그인 점검","check",2,390,28,180,52,CheckLogin,16).AccessibleName="로그인 점검";
     info=L(existing,"",47,113,524,63,14,Design.Clear);
     roleCard=Box(this,25,428,590,73,Interior.Bronze);
     role=Put(roleCard,new GoldCheck{Text="GM 권한",Mark="crown",AccessibleName="GM 권한",ForeColor=Ui.White,Font=Ui.F(18,true),
@@ -179,6 +181,19 @@ sealed class AccountDialog : Studio {
       });
     }
   }
+  async void CheckLogin(){
+    if(Busy||current==null||!current.Exists)return;
+    var account=current;
+    string file=GameFile;
+    Busy=true;who.Enabled=existing.Enabled=role.Enabled=save.Enabled=CloseButton.Enabled=false;
+    Status("이 서버의 계정과 선택한 게임의 접속 기록을 확인합니다.",-1);
+    string result;
+    try{result=await Task.Run(()=>AccountStore.Diagnose(root,account,file));}
+    catch(Exception){result="확인하지 못했습니다. 서버 상태와 계정 이름을 다시 확인하세요.";}
+    if(IsDisposed||Disposing)return;
+    Busy=false;who.Enabled=existing.Enabled=role.Enabled=CloseButton.Enabled=true;
+    ShowAction();Info(result);
+  }
   void Display(AccountInfo a){
     Reveal(false);current=a;
     credentials.Visible=credentials.Enabled=!a.Exists;
@@ -188,7 +203,7 @@ sealed class AccountDialog : Studio {
     role.Enabled=true;
     role.CheckState=a.Level>=AccountStore.MiniBar?CheckState.Checked:a.Level>0?CheckState.Indeterminate:CheckState.Unchecked;
     details.Text=a.Level==0?"일반 계정":"GM "+a.Level+"등급"+(a.Level<AccountStore.MiniBar?"  ·  일부 기능 제한":"");
-    info.Text=a.Online?"접속 중입니다. 완전히 로그아웃한 뒤 다시 접속해 주세요.":"비밀번호와 캐릭터는 그대로 유지됩니다.";
+    info.Text=a.Online?"접속 중입니다. 완전히 로그아웃한 뒤 다시 접속해 주세요.":"이 서버에 등록된 계정입니다. 접속이 안 되면 ‘로그인 점검’을 누르세요.";
     ShowAction();
   }
   void ShowAction(){
@@ -238,7 +253,7 @@ sealed class AccountDialog : Studio {
         Busy=false;save.Working=false;who.Enabled=CloseButton.Enabled=true;
         Display(updated);
         Status((before.Exists?gm?"GM 권한을 부여했습니다.":"GM 권한을 회수했습니다.":gm?"GM 계정을 만들었습니다.":"일반 계정을 만들었습니다.")+
-          (before.Exists?" 다시 로그인해 주세요.":" 게임에서 로그인해 주세요."),100);
+          (before.Exists?" 다시 로그인해 주세요.":" 게임에 계정 이름을 직접 입력하세요."),100);
         CloseButton.Focus();Saved=true;
       });
     }catch(Exception ex){

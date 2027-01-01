@@ -727,6 +727,15 @@ partial class ReleaseTests {
     Test(check(start+prefix+"LOGIN_STATE_DISCONNECTED result: LOGIN_BADPASSWORD\n").Contains("계정 입력 확인")&&
       !check(start+prefix+"LOGIN_STATE_DISCONNECTED result: LOGIN_BADPASSWORD\n").Contains("BADPASSWORD"),
       "allowed error group without a raw result, user name or password");
+    string missingName=prefix+"LOGIN_STATE_DISCONNECTED result: LOGIN_UNKNOWN_ACCOUNT\n";
+    Test(check((head+missingName).Replace("12/30","12-30")).Contains("계정 이름 미인식"),"hyphenated login timestamps");
+    Test(check(head+missingName).Contains("계정 이름 미인식") &&
+      LoginTrace.Parse(head+missingName,when,DateTime.MinValue,3724).Advice(false).Contains("로그인 점검") &&
+      !check(head+missingName).Contains("LOGIN_UNKNOWN_ACCOUNT"),"unknown name is distinct and redacted");
+    Test(!check(head+prefix+"LOGIN_STATE_DISCONNECTED result: LOGIN_BADPASSWORD\n").Contains("계정 이름 미인식"),
+      "wrong password is not a missing account");
+    Test(!LoginTrace.Parse(start+response+"127.0.0.1:3725\r\n"+missingName,when,DateTime.MinValue,3724).Advice(false).Contains("이메일"),
+      "a mismatched login port takes priority over account advice");
     Test(check(start+denied+head+auth).Contains("로그인 인증 완료")&&!check(start+denied+head+auth).Contains("실패 응답"),
       "fresh successful attempt supersedes prior failure");
     string first=start+prefix+"LOGIN_STATE_CONNECTING result: LOGIN_FAILED\r\n";

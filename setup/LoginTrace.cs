@@ -18,6 +18,7 @@ sealed class LoginTrace {
   bool awaitingWorld,characterRoute;
   bool closed,badOrder,loginPassed,worldFailed,earlyError;
   string errorStep,errorGroup,priorStep,failureCode;
+  bool unknownName;
   bool reachedWorldAuth,reachedList;
   // These are names of client-side states, not conclusions about the server.
   // Keep every free-form value out of support text and the usage feed.
@@ -39,7 +40,8 @@ sealed class LoginTrace {
     switch(code){
       case "LOGIN_BADVERSION":case "LOGIN_VERSION_MISMATCH":case "AUTH_VERSION_MISMATCH":errorGroup="버전 오류";break;
       case "LOGIN_SERVER_DOWN":case "LOGIN_UNABLETOCONNECT":errorGroup="서버 연결 불가 표시";break;
-      case "LOGIN_UNKNOWN_ACCOUNT":case "LOGIN_INCORRECT_PASSWORD":case "LOGIN_BADUSERNAME":case "LOGIN_BADPASSWORD":errorGroup="계정 입력 확인";break;
+      case "LOGIN_UNKNOWN_ACCOUNT":case "LOGIN_BADUSERNAME":unknownName=true;errorGroup="계정 입력 확인 · 계정 이름 미인식";break;
+      case "LOGIN_INCORRECT_PASSWORD":case "LOGIN_BADPASSWORD":errorGroup="계정 입력 확인";break;
       case "LOGIN_ALREADYONLINE":case "AUTH_ALREADY_ONLINE":errorGroup="이미 접속 중 표시";break;
       default:errorGroup=null;break;
     }
@@ -67,11 +69,11 @@ sealed class LoginTrace {
   }
   const int MaxBytes=65536;
   static readonly Regex State=new Regex(
-    @"\A(?<at>\d{1,2}/\d{1,2} \d{1,2}:\d{2}:\d{2}(?:\.\d{1,3})?)\s+(?:"+
+    @"\A(?<at>\d{1,2}[/-]\d{1,2} \d{1,2}:\d{2}:\d{2}(?:\.\d{1,3})?)\s+(?:"+
     @"LOGIN: state: (?<login>[A-Z_0-9]+) result: (?<result>[A-Z_0-9]+)(?:\s+(?<endpoint>\S+)(?:[ \t]+[^\r\n]*)?)?|"+
     @"ClientConnection (?<action>Initiating|Completed): (?<op>COP_[A-Z_]+) code=(?<code>[A-Z0-9_]+)(?: result=(?<success>TRUE|FALSE))?)\s*\z",
     RegexOptions.CultureInvariant);
-  static readonly string[] Formats={"yyyy M/d H:mm:ss.FFF","yyyy M/d H:mm:ss"};
+  static readonly string[] Formats={"yyyy M/d H:mm:ss.FFF","yyyy M/d H:mm:ss","yyyy M-d H:mm:ss.FFF","yyyy M-d H:mm:ss"};
   static DateTime Stamp(string s,DateTime now){
     // The log omits the year. Compare full dates across New Year's Eve.
     DateTime at;
@@ -274,6 +276,8 @@ sealed class LoginTrace {
     if(stage==Stage.Cancelled)return "취소된 요청입니다. 다시 로그인한 직후 F5로 확인하세요.";
     if(stage==Stage.Begin)return "게임의 연결 응답 기록이 없습니다. 로그인 서버와 실행한 게임 폴더를 확인하세요.";
     if(stage==Stage.Failed){
+      if(unknownName)return (where==Destination.Match?"이 PC의 로그인 포트에 연결했습니다.":"실제 연결 대상은 확인되지 않았습니다.")+
+        " 게임에 저장된 이메일 대신 계정 이름을 입력하고 ‘계정 생성 → 로그인 점검’에서 확인하세요.";
       if(errorGroup=="계정 입력 확인")return "런처에서 만든 계정 이름과 비밀번호를 다시 확인하세요. 계정 정보는 문의에 적지 마세요.";
       if(errorGroup=="이미 접속 중 표시")return "다른 게임 창이나 이전 접속이 남아 있는지 확인한 뒤 다시 시도하세요.";
       if(failureCode=="realm_list_failed")return "로그인 서버에서 서버 목록을 받지 못했습니다. F5에서 서버 목록의 주소와 포트를 확인하세요.";

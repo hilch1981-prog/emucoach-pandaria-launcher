@@ -64,6 +64,33 @@ static class AccountStore {
       return info;
     }
   }
+  internal static string Diagnose(string root,AccountInfo expected,string file){
+    string name=Canonical(expected.Name);
+    var rt=new ServerRuntime(root);
+    string state;
+    using(var db=new LocalDatabase(rt,false)){
+      db.Exec("START TRANSACTION READ ONLY");
+      var current=Read(rt,db,name,false);
+      if(!current.Exists||current.Id!=expected.Id||current.Realm!=expected.Realm)
+        return "계정 또는 월드가 바뀌었습니다. 이름을 다시 입력해 확인하세요.";
+      string seen=db.One("SELECT CASE WHEN CAST(last_login AS CHAR)='0000-00-00 00:00:00' THEN 0 WHEN last_login IS NULL THEN 2 ELSE 1 END FROM auth.account WHERE id="+current.Id);
+      string linked=db.One("SELECT COUNT(*) FROM auth.realmcharacters WHERE acctid="+current.Id+" AND realmid="+current.Realm);
+      state="이 서버에 계정이 등록돼 있습니다.  ·  "+(linked=="1"?"월드 등록 확인":"월드 등록 점검 필요")+
+        "\n마지막 로그인 기록  ·  "+(seen=="1"?"있음":seen=="0"?"없음":"확인 불가");
+      db.Exec("ROLLBACK");db.Check();
+    }
+    if(!rt.Auth.Ready)return state+"\n로그인 서버가 준비되지 않았습니다. 서버를 켜고 다시 확인하세요.";
+    if(string.IsNullOrEmpty(file)||!File.Exists(file))return state+"\n간편 설치에서 사용할 게임 폴더를 선택하세요.";
+    try{
+      int port=rt.Auth.Port;
+      var route=GameConnection.Read(file);
+      var trace=LoginTrace.Read(file,DateTime.Now,rt.Auth.Since,port);
+      return state+"\n\n선택한 게임의 최근 접속 기록  ·  입력한 계정과 다를 수 있습니다.\n"+
+        route.RouteReport(port)+"\n"+trace.Report()+"\n\n"+
+        (route.Local(port)?trace.Advice(GameBinary.Bundled(GameBinary.Inspect(file))):
+          "접속 설정이 이 서버와 일치하지 않습니다. 게임을 닫고 간편 설치에서 게임 폴더와 ‘내 서버로 연결’을 확인하세요.");
+    }catch(Exception){return state+"\n게임 설정을 확인할 수 없습니다. 간편 설치에서 게임 폴더를 확인하세요.";}
+  }
   internal static AccountInfo Save(string root,AccountInfo prior,string password,bool gm){
     if(prior==null)throw new ArgumentException("계정 이름을 다시 확인하세요.");
     string name=Canonical(prior.Name);
@@ -72,6 +99,10 @@ static class AccountStore {
     var rt=new ServerRuntime(root);
     using(var db=new LocalDatabase(rt,false)){
       db.RequireTables("auth","account","account_access","realmcharacters","realmlist");
+      // The 8.1 schema uses a zero timestamp for never logged in. Limit
+      // compatibility to this non-pooled creation session and that exact default.
+      if(!prior.Exists&&db.One("SELECT COUNT(*) FROM information_schema.columns WHERE TABLE_SCHEMA='auth' AND TABLE_NAME='account' AND COLUMN_NAME='last_login' AND COLUMN_DEFAULT='0000-00-00 00:00:00' AND FIND_IN_SET('NO_ZERO_DATE',@@SESSION.sql_mode)>0")=="1")
+        db.Exec("SET SESSION sql_mode=TRIM(BOTH ',' FROM REPLACE(CONCAT(',',@@SESSION.sql_mode,','),',NO_ZERO_DATE,',','))");
       db.Exec("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE; START TRANSACTION");
       var current=Read(rt,db,name,true);
       if(!current.SameAs(prior))throw new IOException("이름이나 GM 권한이 바뀌었습니다. 계정을 다시 확인해 주세요.");
@@ -96,6 +127,9 @@ static class AccountStore {
       }
       var result=Read(rt,db,name,true);
       if(result.Id!=id||result.Level!=(gm?Math.Max(MiniBar,current.Level):0))throw new IOException("권한을 확인하지 못해 변경을 취소했습니다.");
+      if(!prior.Exists&&db.One("SELECT COUNT(*) FROM auth.account a JOIN auth.realmcharacters r ON r.acctid=a.id WHERE a.id="+id+
+        " AND BINARY a.username='"+name+"' AND a.sha_pass_hash='"+hash+"' AND r.realmid="+realm)!="1")
+        throw new IOException("로그인 계정과 월드 연결을 확인하지 못해 생성을 취소했습니다.");
       db.Commit();
       return result;
     }
