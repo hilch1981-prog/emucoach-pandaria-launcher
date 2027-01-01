@@ -139,7 +139,7 @@ partial class Core {
   // installation's own DB is already online. An inspection never starts it.
   internal bool AppliedDatabase(){
     Rt=new ServerRuntime(Root);Rt.Poll();
-    if(Rt.Sql.State==ServiceState.Conflict)throw new IOException("DB 포트가 다른 설치에서 사용 중입니다.");
+    if(Rt.Sql.State==ServiceState.Conflict)throw new IOException(Rt.Issue);
     if(Rt.Sql.Off)return true;
     if(!Rt.Sql.Ready)throw new IOException("데이터베이스 확인 대기");
     On.Add("ko");UseDb();

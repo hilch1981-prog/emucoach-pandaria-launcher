@@ -228,7 +228,12 @@ partial class Main {
     try{
       Buttons();Say("설치 파일 확인 중");Refresh();await Task.Yield();if(IsDisposed)return;
       if(game){if(!CheckPlay(session,true))return;}
-      else{runtime.Reload(true);runtime.Poll();}
+      else{
+        runtime.Reload(true);runtime.Poll();
+        if(!DbPortRepair.Resolve(runtime,text=>Ask(text,true))){
+          Say("DB 포트를 변경하지 않았습니다. 서버 시작을 취소했습니다.");return;
+        }
+      }
       string file=client;
       if(game&&Discovery.ValidExe(file)&&Language.Running(Path.GetDirectoryName(file))){Say("선택한 게임이 이미 실행 중입니다.");return;}
       if(game && Discovery.ValidExe(file)){

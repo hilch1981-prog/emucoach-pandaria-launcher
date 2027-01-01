@@ -68,6 +68,7 @@ partial class Core {
   internal bool CheckReadyDatabase(){
     Snapshot.CheckInterrupted(Root);
     Rt=new ServerRuntime(Root);Rt.Poll();
+    if(Rt.Sql.Blocked)throw new IOException(Rt.Issue);
     if(Rt.Issue!=null||!Rt.Auth.Off&&!Rt.Sql.Ready||!Rt.World.Off&&!Rt.Sql.Ready)
       throw new IOException("한글 패치용 DB를 확인할 수 없습니다. 서버 점검을 확인하세요.");
     On.UnionWith(new[]{"ko","names","botfix","zones","guild","ah"});

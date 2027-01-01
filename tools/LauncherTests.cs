@@ -20,6 +20,31 @@ static class LauncherTests {
     Console.WriteLine("PASS  " + description);
     count++;
   }
+  static void CheckDbRepair(){
+    var enc=Encoding.UTF8;
+    string login="LoginDatabaseInfo = \"127.0.0.1;3306;test;3306;auth\" # 3306\r\n";
+    string prefix="\uFEFF# "+login+"RealmServerPort = 3724\r\n";
+    string world=login+"WorldDatabaseInfo = \"localhost;3306;test;;world\"\n"+
+      "CharacterDatabaseInfo = \"127.0.0.1;3306;test;;characters\"\n";
+    string archive="ArchiveDatabaseInfo = \"127.0.0.1;3306;test;;archive\"\n";
+    Test(enc.GetString(DbPortRepair.Change(enc.GetBytes(prefix+login),false,3306,13306))==
+      prefix+login.Replace(";3306;test",";13306;test"),"only active auth DB port changes");
+    foreach(string value in new[]{world,world+archive})
+      Test(enc.GetString(DbPortRepair.Change(enc.GetBytes(value),true,3306,13306))==value.Replace(";3306;test",";13306;test"),
+        "world DB ports change together, optional archive");
+    foreach(string invalid in new[]{world+login,world+archive.Replace("3306","3310"),
+      world.Replace("localhost","example.invalid"),world.Replace("localhost","localhost=127.0.0.1"),
+      world+archive.Replace("Archive","Foreign"),login}){
+      bool refused=false;
+      try{DbPortRepair.Change(enc.GetBytes(invalid),true,3306,13306);}catch(IOException){refused=true;}
+      Test(refused,"ambiguous or incomplete DB config refused");
+    }
+    string folder=@"C:\게임\서버\mysql\data";
+    Func<string,string> hex=s=>BitConverter.ToString(enc.GetBytes(s)).Replace("-","");
+    Test(Core.MatchesData(hex(@"\\?\"+folder+@"\"),folder),"extended Windows local datadir");
+    Test(!Core.MatchesData(hex(folder+"2"),folder)&&!Core.MatchesData(hex(@"\게임\서버\mysql\data"),folder)&&
+      !Core.MatchesData("zz",folder),"other and invalid datadirs rejected");
+  }
   static void CheckChannelLog() {
     using(var font=new Font("Malgun Gothic",13,FontStyle.Bold,GraphicsUnit.Pixel))
     using(var log=new ChatOverlay.ChannelLog{Width=240,Height=64,BackColor=Color.Black}) {
@@ -255,8 +280,9 @@ static class LauncherTests {
             using(var bitmap=Image.FromStream(image))Test(bitmap.Width>0&&bitmap.Height>0,"packaged UI image decodes "+id);
           }
         }
+      CheckDbRepair();
       CheckChannelLog();
-      Test(a.GetName().Version.ToString()=="3.9.3.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.9.4.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');

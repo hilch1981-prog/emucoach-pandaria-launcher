@@ -99,9 +99,11 @@ partial class Core {
     if(!Rt.Sql.Ready)throw new IOException("로컬 DB가 준비되지 않았습니다.");
     sqlId=Rt.Sql.Pid;sqlStart=Rt.Sql.Since;
     // MySQL for Windows reports this value in the filesystem code page even over a UTF-8 connection.
+    VerifySql();
     string hex=Q("SELECT HEX(@@datadir)");
+    VerifySql();
     if(!MatchesData(hex,Path.Combine(Rt.Db,@"mysql\data")))
-      throw new IOException("이 설치의 DB 폴더를 확인할 수 없습니다. DB 연결과 경로를 확인하세요.");
+      throw new IOException("실행 중인 DB의 데이터 경로가 이 설치와 일치하는지 확인할 수 없습니다. 계정 보호를 위해 중단했습니다. MOPPREMIUM 폴더와 Database\\_Server\\mysql\\data 경로를 확인하세요.");
   }
   internal static bool MatchesData(string hex,string path){
     if(string.IsNullOrEmpty(hex) || hex.Length%2!=0 || hex.Length>32768 ||
@@ -112,6 +114,9 @@ partial class Core {
       try{
         string n=enc.GetString(raw);
         if(n.Contains("\uFFFD")||!enc.GetBytes(n).SequenceEqual(raw)||!Path.IsPathRooted(n))continue;
+        // MySQL can include the extended-length prefix on an absolute Windows drive path.
+        if(n.StartsWith(@"\\?\",StringComparison.Ordinal))n=n.Substring(4);
+        if(n.Length<3||n[1]!=':'||(n[2]!='\\'&&n[2]!='/'))continue;
         if(ServerFiles.SamePath(SafeFiles.Full(n),SafeFiles.Full(path)))return true;
       }catch(ArgumentException){}catch(NotSupportedException){}
     }
