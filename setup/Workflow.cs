@@ -373,7 +373,7 @@ partial class Core {
             }catch(Exception restore){
               throw new IOException("DB 자동 복구를 확인하지 못했습니다. 백업 폴더를 확인하세요. "+Backup.Where+"\n"+restore.Message+"\n"+failure.Message,restore);
             }
-            throw new IOException("DB 수정 전 전체 자료로 복구했습니다. "+failure.Message,failure);
+            throw new IOException("DB 수정 전 전체 자료로 복구했습니다.\n"+failure.Message,failure);
           }
           if(fixes){EndDb();Backup.FinishFix();}
         }

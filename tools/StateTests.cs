@@ -148,6 +148,13 @@ partial class ReleaseTests {
       "an unsupported future migration stops before installation");
     foreach(string header in new[]{"-- requires-launcher: tomorrow","-- requires-launcher: 3.5","-- requires-launcher: 3.5.4\n-- requires-launcher: 3.5.4","-- requires-launcher: 3.5.4.1"})
       Test(Reject(()=>WorldDataFix.MinimumLauncher(file,header+"\n"+sql)),"bad launcher marker rejected");
+    int reads=0,checks=0;
+    Core.RequireFixEngine("0002",WorldDataFix.ArchiveTable,()=>++reads==1?"":"InnoDB",()=>checks++);
+    Test(reads==2&&checks==1,"archive metadata retry only");
+    Core.RequireFixEngine("0002","locales_quest_objective",()=>"MyISAM",()=>{throw new Exception();});
+    foreach(string engine in new string[]{null,"","MyISAM","MEMORY","InnoDB\\nMyISAM"})
+      Test(IoBlocked(()=>Core.RequireFixEngine("0002",WorldDataFix.ArchiveTable,()=>engine,()=>{})),"reject ambiguous or unsupported archive");
+    Test(IoBlocked(()=>Core.RequireFixEngine("0002","pandaria_ko_updates",()=>"MyISAM",()=>{})),"ledger must be transactional");
     Core.CheckArchiveRecord(false,"0");
     Core.CheckArchiveRecord(true,"1");
     Test(IoBlocked(()=>Core.CheckArchiveRecord(false,"1"))&&IoBlocked(()=>Core.CheckArchiveRecord(true,"0"))&&

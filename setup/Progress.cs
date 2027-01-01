@@ -62,7 +62,7 @@ sealed class ActivityView : Control {
     for(int i=0;i<history.Count;i++){
       int y=218+i*40;
       Ui.Rule(g,11,y,Width-12,y,Design.Line);
-      Ui.Dot(g,13,y+20,i==0?Ui.Teal:Ui.Quiet);
+      Ui.Dot(g,13,y+20,history[i].StartsWith("작업 중단",StringComparison.Ordinal)?Ui.Red:i==0?Ui.Teal:Ui.Quiet);
       Ui.T(g,times[i],34,y+1,78,38,14,Ui.Quiet,false,TextFormatFlags.Left,"Consolas");
       Ui.T(g,history[i],113,y,Width-120,40,15,i==0?Ui.White:Design.Sub,i==0);
     }

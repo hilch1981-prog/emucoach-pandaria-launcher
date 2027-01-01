@@ -138,15 +138,28 @@ partial class Core {
     if(rows.Count!=0)throw new InvalidDataException("이미 적용한 번역 또는 DB 수정 일부가 배포본에 없습니다.");
     return result;
   }
+  // Retry metadata reads only. Never replay a migration or CREATE after an ambiguous failure.
+  internal static void RequireFixEngine(string id,string table,Func<string> read,Action recheck){
+    bool strict=table=="pandaria_ko_updates"||table==WorldDataFix.ArchiveTable;
+    string engine=read();
+    if(string.IsNullOrWhiteSpace(engine)){
+      recheck();
+      engine=read();
+    }
+    if(string.Equals(engine,"InnoDB",StringComparison.OrdinalIgnoreCase)||
+       (!strict&&string.Equals(engine,"MyISAM",StringComparison.OrdinalIgnoreCase)))return;
+    string reason=engine==null?"저장 형식 조회 실패":string.IsNullOrWhiteSpace(engine)?"테이블을 찾지 못했습니다":"지원하지 않는 저장 형식입니다";
+    throw new IOException("DB 수정 "+id+" 중단 · "+reason+"\nworld."+table+
+      (strict?" (InnoDB 필요)":" (InnoDB 또는 MyISAM 필요)")+
+      "\n최신 런처로 서버 점검 후 한글/디비오류 패치를 다시 적용하세요. 반복되면 작업 기록을 확인하세요. 테이블을 직접 삭제하지 마세요.");
+  }
   void ApplyWorldFix(string id,byte[] data){
     string sql=E81Bundle.Utf.GetString(data);
     var fix=WorldDataFix.Parse(sql);
     string original=fix.Archive?BeginObjectiveArchive(id):null;
     foreach(string table in fix.Tables.Concat(new[]{"pandaria_ko_updates"})){
-      string engine=Q("SELECT ENGINE FROM information_schema.tables WHERE table_schema='world' AND table_name='"+table+"'");
-      if(!string.Equals(engine,"InnoDB",StringComparison.OrdinalIgnoreCase)&&
-         (table=="pandaria_ko_updates"||!string.Equals(engine,"MyISAM",StringComparison.OrdinalIgnoreCase)))
-        throw new IOException("DB 수정 "+id+" 중단   ·   world."+table+" 테이블과 저장 형식을 확인하세요.");
+      RequireFixEngine(id,table,()=>Q("SELECT ENGINE FROM information_schema.tables WHERE table_schema='world' AND table_name='"+table+"'"),
+        ()=>{VerifySql();System.Threading.Thread.Sleep(250);VerifySql();});
     }
     // InnoDB commits the change and ledger together. A failed check puts
     // NULL into a NOT NULL column in strict mode. The batch exits before COMMIT.
