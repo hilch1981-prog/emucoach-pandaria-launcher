@@ -160,22 +160,10 @@ namespace ChatOverlay {
                 if(iconOnly)chatIcon.UpdateBadge(unread,online);
             }
         }
-        void Segment(string text,Color color,Font font){
-            log.SelectionStart=log.TextLength;log.SelectionLength=0;
-            log.SelectionFont=font;log.SelectionColor=color;log.AppendText(text);
-        }
         void Render(Line line){
-            if(line.Kind==1||line.Kind==4){
-                Segment(line.Sender+"   ",line.Kind==1?gold:Color.FromArgb(229,174,105),bold);
-                Segment(line.Body+"\n",ForeColor,bold);
-            }else{
-                if(line.Kind==2||line.Kind==3)
-                    Segment(line.Kind==2?"＋  ":"−  ",line.Kind==2?mint:Color.FromArgb(243,169,144),smallText);
-                if(line.Kind==0)Segment(line.Body+"\n",Color.FromArgb(255,218,70),bold);
-                else Segment(line.Body+"\n",muted,smallText);
-            }
-            log.SelectionStart=log.TextLength;
-            log.ScrollToCaret();
+            if(line.Kind==1||line.Kind==4)
+                log.Append("[통합 채팅] ["+line.Sender+"]: "+line.Body,ChannelLog.Channel);
+            else log.Append(line.Body,line.Kind==0?Color.Yellow:ChannelLog.Presence);
         }
     }
 }

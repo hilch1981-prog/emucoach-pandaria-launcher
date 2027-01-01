@@ -24,6 +24,7 @@ namespace ChatOverlay {
                 g.SmoothingMode=SmoothingMode.AntiAlias;
                 Bronze.Rim(g,new Rectangle(2,2,Width-4,Height-4),hover&&Enabled,false);
                 g.TranslateTransform(Width/2,Height/2);
+                g.ScaleTransform(Width/34f,Height/34f);
                 using(var b=new LinearGradientBrush(new Rectangle(-12,-10,24,22),
                     !Enabled?Color.DarkKhaki:hover?Color.LightYellow:Color.FromArgb(255,231,58),
                     !Enabled?Color.Olive:Color.FromArgb(183,119,0),90f)){

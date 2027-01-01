@@ -16,7 +16,7 @@ namespace ChatOverlay {
     }
     internal sealed class Appearance {
         public LayoutBox Game=new LayoutBox(),Desktop=new LayoutBox();
-        public int Opacity=95;
+        public int Opacity=100;
         public bool Notices=true;
         public Dictionary<string,string> Blocked=new Dictionary<string,string>();
         internal static string Key(string id){

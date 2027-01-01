@@ -11,9 +11,22 @@ namespace ChatOverlay {
             gold=Color.FromArgb(255,194,47),muted=Color.FromArgb(197,191,172);
         readonly JadeButton up=new JadeButton("위로","up"),down=new JadeButton("아래로","down"),latest=new JadeButton("맨 아래로","latest");
         readonly Label prefix=new Label();
-        [DllImport("user32.dll",EntryPoint="SendMessageW")]
-        static extern IntPtr ScrollMessage(IntPtr h,int message,IntPtr w,IntPtr lines);
-        readonly Font smallText=new Font("Malgun Gothic",9),heading=new Font("Malgun Gothic",12.5f,FontStyle.Bold);
+        Font channelFont;
+        int channelPixels;
+        static readonly Color clearKey=Color.FromArgb(1,0,2);
+        void ScaleChat(int viewportHeight){
+            float scale=game==null?1f:Math.Max(.85f,Math.Min(1.45f,viewportHeight/768f));
+            int pixels=(int)Math.Round(13*scale),step=(int)Math.Round(16*scale);
+            if(channelPixels==pixels&&log.LineHeight==step)return;
+            channelPixels=pixels;
+            var old=channelFont;
+            channelFont=new Font("Malgun Gothic",pixels,FontStyle.Bold,GraphicsUnit.Pixel);
+            log.SetMetrics(channelFont,step);
+            prefix.Font=entry.Font=channelFont;
+            title.Font=count.Font=selfName.Font=channelFont;
+            if(old!=null)old.Dispose();
+        }
+        readonly Font smallText=new Font("Malgun Gothic",9);
         readonly Panel field=new Panel(),grip=new BronzeGrip(),settings=new Panel(),people=new Panel();
         readonly BronzeLabel title=new BronzeLabel(),selfName=new BronzeLabel();
         readonly Label alphaLabel=new Label();
@@ -29,7 +42,7 @@ namespace ChatOverlay {
         bool placed,dirty,dragging;
         Rectangle previousArea;
         int page;
-        const int Header=36;
+        const int Header=31;
         [DllImport("user32.dll",CharSet=CharSet.Unicode)]
         static extern IntPtr SendMessage(IntPtr h,int message,IntPtr flag,string text);
         void Put(Control host,Control child,int x,int y,int w,int h,string tooltip=null){
@@ -50,9 +63,10 @@ namespace ChatOverlay {
             view=Appearance.Load(nick);
             box=game==null?view.Desktop:view.Game;
             saveLater.Tick+=delegate{SaveView();};
-            BackColor=ink;ForeColor=Color.FromArgb(248,232,197);
+            if(game!=null)TransparencyKey=clearKey;
+            BackColor=game==null?ink:clearKey;ForeColor=Color.FromArgb(248,232,197);
             Opacity=view.Opacity/100.0;
-            title.Text="통합 채팅";title.Font=heading;title.ForeColor=gold;
+            title.Text="통합 채팅";title.ForeColor=gold;
             title.BackColor=selfName.BackColor=count.BackColor=Color.Transparent;
             count.Font=selfName.Font=bold;count.Cursor=Cursors.Hand;
             selfName.Text=nick;selfName.ForeColor=gold;
@@ -66,23 +80,20 @@ namespace ChatOverlay {
             fold.Click+=delegate{Collapse(!collapsed);};
             close.Click+=delegate{SetIconMode(true);};
             BuildIcon();
-            log.ReadOnly=true;log.TabStop=false;log.BorderStyle=BorderStyle.None;
-            log.BackColor=ink;log.ForeColor=ForeColor;log.DetectUrls=false;
-            log.ScrollBars=RichTextBoxScrollBars.None;log.HideSelection=true;
+            log.BackColor=BackColor;
             Put(this,log,14,55,350,130);
             Put(this,up,0,0,34,34,"위로 스크롤");
             Put(this,down,0,0,34,34,"아래로 스크롤");
             Put(this,latest,0,0,34,34,"최신 메시지로 이동");
-            up.Click+=delegate{ScrollMessage(log.Handle,0xb6,IntPtr.Zero,new IntPtr(-3));};
-            down.Click+=delegate{ScrollMessage(log.Handle,0xb6,IntPtr.Zero,new IntPtr(3));};
-            latest.Click+=delegate{log.SelectionStart=log.TextLength;log.ScrollToCaret();};
+            up.Click+=delegate{log.ScrollBy(-3);};
+            down.Click+=delegate{log.ScrollBy(3);};
+            latest.Click+=delegate{log.Latest();};
             field.BackColor=Color.Black;
             prefix.Text="[통합 채팅]:";prefix.TextAlign=ContentAlignment.MiddleLeft;
-            prefix.Font=bold;prefix.ForeColor=Color.White;prefix.Cursor=Cursors.IBeam;
+            prefix.ForeColor=ChannelLog.Channel;prefix.Cursor=Cursors.IBeam;
             prefix.Click+=delegate{entry.Focus();};
             Put(field,prefix,0,0,91,24);
-            entry.BorderStyle=BorderStyle.None;entry.BackColor=field.BackColor;entry.ForeColor=Color.White;
-            entry.Font=bold;
+            entry.BorderStyle=BorderStyle.None;entry.BackColor=field.BackColor;entry.ForeColor=ChannelLog.Channel;
             entry.MaxLength=200;entry.ImeMode=ImeMode.NoControl;
             entry.HandleCreated+=delegate{SendMessage(entry.Handle,0x1501,new IntPtr(1),"메시지 입력   ·   Enter로 전송");};
             Put(field,entry,92,1,240,24);Put(this,field,13,0,250,38);
@@ -119,7 +130,7 @@ namespace ChatOverlay {
             reset.Font=smallText;
             reset.Click+=delegate{
                 box.Width=presets[1].Width;box.Height=presets[1].Height;box.X=box.Y=-1;
-                view.Opacity=95;Opacity=.95;view.Notices=true;pendingLeaves.Clear();Position();SyncOptions();Changed();
+                view.Opacity=100;Opacity=1;view.Notices=true;pendingLeaves.Clear();Position();SyncOptions();Changed();
             };
             Put(settings,reset,0,0,106,31,"위치, 크기, 불투명도와 알림 초기화 · 차단 목록 유지");
             var hint=new Label{Text="제목줄 이동 · 모서리 크기 조절",Font=smallText,ForeColor=muted,TextAlign=ContentAlignment.MiddleLeft};
@@ -150,26 +161,33 @@ namespace ChatOverlay {
             options.Active=value==2;options.Invalidate();Invalidate();
             if(value==1)RefreshPeople();
             if(value==2)SyncOptions();
-            if(show){unread=0;fold.Text="−";log.SelectionStart=log.TextLength;log.ScrollToCaret();}
+            if(show){unread=0;fold.Text="−";log.Latest();}
         }
         void Arrange(){
             int w=ClientSize.Width,h=ClientSize.Height;
             if(iconOnly){grip.Visible=false;return;}
             close.Left=w-29;fold.Left=w-57;options.Left=w-85;
-            int start=w<450?18:48;
-            int tab=w<450?87:98;
-            title.SetBounds(start,0,tab,36);
-            count.SetBounds(title.Right+5,0,104,36);
-            selfName.SetBounds(count.Right+5,0,Math.Max(1,Math.Min(Math.Max(104,TextRenderer.MeasureText(nick,bold).Width+16),options.Left-count.Right-8)),36);
+            int start=w<450?16:32;
+            int tab=w<450?80:Math.Max(71,channelPixels*6);
+            int cap=Math.Min(31,channelPixels+12);
+            options.Height=fold.Height=close.Height=cap-3;
+            title.SetBounds(start,0,tab,cap);
+            count.SetBounds(title.Right+3,0,Math.Max(86,Math.Min(w<450?97:130,channelPixels*6+10)),cap);
+            selfName.SetBounds(count.Right+5,0,Math.Max(1,Math.Min(Math.Max(104,TextRenderer.MeasureText(nick,channelFont).Width+16),options.Left-count.Right-8)),cap);
             grip.Visible=!collapsed;
             if(collapsed)return;
-            log.SetBounds(50,40,w-60,h-88);
-            int step=Math.Min(55,Math.Max(35,(h-120)/3));
-            send.SetBounds(5,46,34,34);
-            up.SetBounds(5,46+step,34,34);
-            down.SetBounds(5,46+2*step,34,34);
-            latest.SetBounds(5,46+3*step,34,34);
-            field.SetBounds(54,h-35,w-70,24);entry.Width=Math.Max(1,field.Width-entry.Left);
+            int side=Math.Min(34,channelPixels*2);
+            log.SetBounds(side+7,cap+2,w-side-15,h-cap-Math.Min(26,channelPixels+6)-21);
+            int step=Math.Min(side+7,Math.Max(side+2,(h-88-side)/3));
+            send.SetBounds(1,h-48-side-3*step,side,side);
+            up.SetBounds(1,h-48-side-2*step,side,side);
+            down.SetBounds(1,h-48-side-step,side,side);
+            latest.SetBounds(1,h-48-side,side,side);
+            int inputHeight=Math.Min(26,channelPixels+6);
+            field.SetBounds(41,h-10-inputHeight,w-57,inputHeight);
+            prefix.SetBounds(0,0,TextRenderer.MeasureText(prefix.Text,channelFont).Width+1,inputHeight);
+            entry.Left=prefix.Right;entry.Top=Math.Max(0,(field.Height-entry.Height)/2);
+            entry.Width=Math.Max(1,field.Width-entry.Left);
             grip.Location=new Point(w-16,h-16);
             settings.SetBounds(22,49,w-44,h-64);
             people.SetBounds(22,49,w-44,h-64);
@@ -199,7 +217,7 @@ namespace ChatOverlay {
             bool layout=!placed || bounds.Size!=Size || previousArea.Size!=area.Size;
             if(bounds!=Bounds)Bounds=bounds;
             placed=true;previousArea=area;
-            if(layout)Arrange();
+            if(layout){ScaleChat(area.Height);Arrange();}
         }
         void InstallDrag(Control c,bool resize){
             c.Cursor=resize?Cursors.SizeNWSE:Cursors.SizeAll;
@@ -245,12 +263,13 @@ namespace ChatOverlay {
         }
         void DisposeView(){
             SaveView();saveLater.Dispose();presenceTimer.Dispose();hints.Dispose();iconMenu.Dispose();
-            smallText.Dispose();heading.Dispose();
+            smallText.Dispose();if(channelFont!=null)channelFont.Dispose();
         }
         protected override void OnPaint(PaintEventArgs e){
             base.OnPaint(e);
             if(iconOnly)return;
-            if(!collapsed && page==0)Bronze.Input(e.Graphics,new Rectangle(45,Height-41,Width-51,36));
+            if(!collapsed && page!=0)e.Graphics.FillRectangle(Brushes.Black,0,36,Width,Height-36);
+            if(!collapsed && page==0)Bronze.Input(e.Graphics,new Rectangle(33,field.Top-5,Width-39,field.Height+10));
         }
     }
 }

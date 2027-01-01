@@ -20,6 +20,45 @@ static class LauncherTests {
     Console.WriteLine("PASS  " + description);
     count++;
   }
+  static void CheckChannelLog() {
+    using(var font=new Font("Malgun Gothic",13,FontStyle.Bold,GraphicsUnit.Pixel))
+    using(var log=new ChatOverlay.ChannelLog{Width=240,Height=64,BackColor=Color.Black}) {
+      log.CreateControl();log.SetMetrics(font,16);
+      Test(log.LineHeight==16 && ChatOverlay.ChannelLog.Channel.ToArgb()==Color.FromArgb(255,192,192).ToArgb(),
+           "public chat channel color and line spacing");
+      Func<int> fingerprint=delegate {
+        int n=17;
+        using(var image=new Bitmap(log.Width,log.Height)){
+          log.DrawToBitmap(image,log.ClientRectangle);
+          for(int x=0;x<image.Width;x++)for(int y=0;y<image.Height;y++)
+            n=unchecked(n*31+image.GetPixel(x,y).ToArgb());
+        }
+        return n;
+      };
+      int empty=fingerprint();
+      log.Append("[통합 채팅] [달빛]: 한글 123",ChatOverlay.ChannelLog.Channel);
+      using(var image=new Bitmap(log.Width,log.Height)){
+        log.DrawToBitmap(image,log.ClientRectangle);
+        int top=0,bottom=0;
+        for(int x=0;x<image.Width;x++)for(int y=0;y<image.Height;y++)if(image.GetPixel(x,y).R>60){
+          if(y<47)top++;else bottom++;
+        }
+        Test(top==0 && bottom>20,"first message sits on the bottom line");
+      }
+      for(int i=0;i<16;i++)log.Append("줄 "+i,Color.Yellow);
+      int last=fingerprint();log.ScrollBy(-3);int older=fingerprint();
+      Test(last!=older,"scroll to older lines");
+      log.Append("새 메시지",Color.Yellow);
+      Test(fingerprint()==older,"scroll position survives incoming text");
+      log.Latest();int fresh=fingerprint();
+      Test(fresh!=older && fresh!=last,"return to latest");
+      log.Width=82;log.Append(new string('한',185)+" 한글 English 123",ChatOverlay.ChannelLog.Channel);
+      int narrow=fingerprint();log.ScrollBy(-2);
+      Test(narrow!=fingerprint(),"wrap long mixed-language messages");
+      log.Width=240;log.Clear();
+      Test(log.Text==""&&empty==fingerprint(),"clear rendered history after blocking");
+    }
+  }
   static byte[] Embedded(Assembly a, string name) {
     using (var input = a.GetManifestResourceStream(name + ".gz"))
     using (var z = new GZipStream(input,CompressionMode.Decompress))
@@ -216,7 +255,8 @@ static class LauncherTests {
             using(var bitmap=Image.FromStream(image))Test(bitmap.Width>0&&bitmap.Height>0,"packaged UI image decodes "+id);
           }
         }
-      Test(a.GetName().Version.ToString()=="3.9.1.0","integrated launcher version");
+      CheckChannelLog();
+      Test(a.GetName().Version.ToString()=="3.9.2.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');

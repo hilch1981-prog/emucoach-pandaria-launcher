@@ -19,7 +19,7 @@ namespace ChatOverlay {
         [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr w,out uint pid);
         [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr w,System.Text.StringBuilder b,int size);
         readonly BronzeLabel count=new BronzeLabel{Lamp=true};
-        readonly RichTextBox log=new RichTextBox();
+        readonly ChannelLog log=new ChannelLog();
         readonly TextBox entry=new TextBox();
         readonly JadeButton send=new JadeButton("전송","chat"),fold=new JadeButton("−","fold");
         readonly System.Windows.Forms.Timer follow=new System.Windows.Forms.Timer();
