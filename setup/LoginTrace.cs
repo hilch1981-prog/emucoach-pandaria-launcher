@@ -18,7 +18,7 @@ sealed class LoginTrace {
   bool awaitingWorld,characterRoute;
   bool closed,badOrder,loginPassed,worldFailed,earlyError;
   string errorStep,errorGroup,priorStep,failureCode;
-  bool unknownName,conversionRequired;
+  bool unknownName,conversionRequired,selectRealm;
   bool reachedWorldAuth,reachedList;
   // These are names of client-side states, not conclusions about the server.
   // Keep every free-form value out of support text and the usage feed.
@@ -38,6 +38,9 @@ sealed class LoginTrace {
         where==Destination.Unknown?"응답 주소 확인 전":"인증 완료 전";break;
     }
     switch(code){
+      case "REALM_LIST_REALM_NOT_FOUND":
+        selectRealm=key=="COP_CONNECT"&&stage==Stage.Connecting&&loginPassed&&!reachedWorldAuth&&where==Destination.Match;
+        errorGroup="서버 목록에서 월드 선택 필요";break;
       case "LOGIN_BADVERSION":case "LOGIN_VERSION_MISMATCH":case "AUTH_VERSION_MISMATCH":errorGroup="버전 오류";break;
       case "LOGIN_SERVER_DOWN":case "LOGIN_UNABLETOCONNECT":errorGroup="서버 연결 불가 표시";break;
       // 18414 can display this before it records a login socket. It
@@ -66,7 +69,7 @@ sealed class LoginTrace {
     if(reachedList)list.Add("characters");
     if(WaitingForWorld)list.Add("auth_wait");
     if(stage==Stage.Expired)list.Add("expired");
-    if(stage==Stage.Failed)list.Add(failureCode??(worldFailed?"world_failed":earlyError?"before_auth":"login_failed"));
+    if(stage==Stage.Failed&&!selectRealm)list.Add(failureCode??(worldFailed?"world_failed":earlyError?"before_auth":"login_failed"));
     if(closed&&list.Count==0)list.Add("unclear");
     return list.ToArray();
   }
@@ -124,8 +127,21 @@ sealed class LoginTrace {
         r=new LoginTrace{attempt=at,latest=at,stage=Stage.Begin};
       }
       if(r.attempt==DateTime.MinValue)continue;
-      // A late packet in a rejected/cancelled attempt is not a fresh
-      // success. Only a new local connection can begin another attempt.
+      // A first login can report no preferred realm, cancel that selection,
+      // then explicitly connect to a chosen realm on the same login socket.
+      // A late response by itself must never turn an error into success.
+      if(r.selectRealm&&r.stage==Stage.Failed&&!r.closed&&at>=r.latest){
+        bool connect=m.Groups["op"].Value=="COP_CONNECT";
+        if(connect&&m.Groups["action"].Value=="Initiating"&&m.Groups["code"].Value=="CSTATUS_CONNECTING"&&
+           m.Groups["success"].Value==""){
+          r.selectRealm=false;r.stage=Stage.Connecting;r.worldFailed=false;r.awaitingWorld=false;
+          r.failureCode=r.errorStep=r.errorGroup=null;r.latest=at;
+          continue;
+        }
+        if(connect&&m.Groups["action"].Value=="Completed"&&m.Groups["code"].Value=="RESPONSE_CANCELLED"&&
+           m.Groups["success"].Value=="FALSE"){r.latest=at;continue;}
+        r.selectRealm=false;
+      }
       if(r.stage==Stage.Failed||r.stage==Stage.Cancelled||r.stage==Stage.Expired){
         if(key=="LOGIN_STATE_DISCONNECTED")r.closed=true;
         continue;
@@ -223,12 +239,16 @@ sealed class LoginTrace {
   // A folder can contain several executables sharing the same connection.log.
   // Keep historical evidence private to the explicit picker. Never reuse it
   // as a live connection result or as an event in opt-in diagnostics.
-  internal static bool PriorEntry(string file,DateTime now,int port){
-    if(port<1||port>65535)return false;
+  internal enum Record { None, Characters, Entered }
+  internal static Record FolderRecord(string file,DateTime now,int port){
+    if(port<1||port>65535)return Record.None;
     var r=ReadCore(file,now,DateTime.MinValue,port,true);
+    if(r.where!=Destination.Match||!r.loginPassed||!r.reachedWorldAuth||!r.reachedList)return Record.None;
     // characterRoute tracks a pending request. Further notifications can
     // close it after the original request and successful reply were paired.
-    return r.stage==Stage.Entered&&r.where==Destination.Match&&r.loginPassed&&r.reachedList;
+    if(r.stage==Stage.Entered)return Record.Entered;
+    if(r.characterRoute&&(r.stage==Stage.Characters||r.stage==Stage.Entering))return Record.Characters;
+    return Record.None;
   }
   static LoginTrace ReadCore(string file,DateTime now,DateTime since,int port,bool history){
     try{
@@ -286,13 +306,16 @@ sealed class LoginTrace {
       case Stage.Entered:step="캐릭터 로그인 완료";break;
       case Stage.Cancelled:step="연결 취소 기록";break;
       case Stage.Expired:step="세션 만료 기록";break;
-      case Stage.Failed:step=errorStep+(conversionRequired?" · 게임 표시":" · 실패 응답 기록")+(errorGroup==null?"":" · "+errorGroup);break;
+      case Stage.Failed:step=selectRealm?"로그인 인증 완료 · 월드 선택 대기":
+        errorStep+(conversionRequired?" · 게임 표시":" · 실패 응답 기록")+(errorGroup==null?"":" · "+errorGroup);break;
       default:step="결과 미확인";break;
     }
     return "게임 응답  ·  "+route+Environment.NewLine+head+attempt.ToString("HH:mm:ss",CultureInfo.InvariantCulture)+"  ·  "+step+(closed&&stage!=Stage.Entering&&stage!=Stage.Entered&&stage!=Stage.Characters?" · 연결 종료 기록":"");
   }
   internal string Advice(bool bundled){
-    if(stage==Stage.Old||stage==Stage.Unrecognized||stage==Stage.Missing||stage==Stage.Unavailable)
+    if(stage==Stage.Missing)
+      return "게임에서 로그인한 직후 F5로 다시 확인하세요. 그래도 기록이 없으면 ‘일반판 찾기’에서 전에 접속한 폴더를 확인하세요.";
+    if(stage==Stage.Old||stage==Stage.Unrecognized||stage==Stage.Unavailable)
       return "게임에서 로그인한 직후 F5를 누르세요. 오류가 떴다면 게임 창을 그대로 둔 채 점검하세요.";
     if(where==Destination.External||where==Destination.Different||attempted==Destination.External||attempted==Destination.Different)
       return "접속 기록이 로컬 서버와 다릅니다. 게임을 닫고 ‘게임 설정’에서 실행 파일과 ‘내 서버로 연결’을 확인하세요.";
@@ -301,6 +324,7 @@ sealed class LoginTrace {
     if(stage==Stage.Cancelled)return "취소된 요청입니다. 다시 로그인한 직후 F5로 확인하세요.";
     if(stage==Stage.Begin)return "게임의 연결 응답 기록이 없습니다. 로그인 서버와 실행한 게임 폴더를 확인하세요.";
     if(stage==Stage.Failed){
+      if(selectRealm)return "로그인 인증은 완료됐습니다. 게임에서 서버 목록을 열어 사용할 월드를 선택하세요.";
       if(conversionRequired)return (where==Destination.Match?"이 PC 로그인 포트에 연결한 뒤 Battle.net 계정 요구가 기록됐습니다.":
         "로컬 로그인 서버 연결 미확인 · 게임에서 Battle.net 계정을 요구했습니다.")+
         " 실제 Battle.net 정보는 입력하지 마세요. 게임을 닫고 홈 F5 → 일반판 찾기에서 이 서버에 접속했던 18414 실행 파일을 선택한 뒤 ‘연결 저장’을 누르세요.";

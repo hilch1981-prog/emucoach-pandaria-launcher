@@ -121,29 +121,49 @@ static partial class Discovery {
   // A named file can be a renamed copy of the same installation. Compare
   // bytes and check siblings that ClientAt would normally rank below it.
   internal static string[] Alternatives(string game,IEnumerable<string> discovered,WorkReport work,Dictionary<string,string> labels=null,int authPort=0){
+    return Candidates(game,discovered,work,labels,authPort,null);
+  }
+  // Invoked only when the user asks for another game. The process snapshot
+  // catches installations in arbitrary folders without a full drive scan.
+  internal static string[] RunningAlternatives(string game,WorkReport work,Dictionary<string,string> labels,int authPort){
+    return OpenCandidates(game,Language.OpenClients(),work,labels,authPort);
+  }
+  internal static string[] OpenCandidates(string game,IEnumerable<string> files,WorkReport work,Dictionary<string,string> labels,int authPort){
+    var live=new HashSet<string>(files.Where(f=>!String.IsNullOrWhiteSpace(f)&&!ServerFiles.SamePath(game,f)),StringComparer.OrdinalIgnoreCase);
+    if(live.Count==0)return new string[0];
+    return Candidates(game,live,work,labels,authPort,live);
+  }
+  static string[] Candidates(string game,IEnumerable<string> discovered,WorkReport work,Dictionary<string,string> labels,int authPort,HashSet<string> live){
     var options=new List<string>();
+    var proven=new List<string>();
+    var listed=new List<string>();
     string current=null;
     if(labels!=null&&ValidExe(game))GameBinary.Identify(game,true,out current);
     var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     var dirs=new[]{game}.Concat(discovered).Where(c=>!String.IsNullOrWhiteSpace(c)).Select(Path.GetDirectoryName);
     foreach(var folder in dirs.Distinct(StringComparer.OrdinalIgnoreCase)){
-      bool? previousEntry=null;
+      LoginTrace.Record? record=null;
       foreach(string name in GameFiles.Where(n=>!GameConnection.IsSF(n))){
         work.Check();
         string candidate=Path.Combine(folder,name);
+        if(live!=null&&!live.Contains(candidate))continue;
         if(!seen.Add(candidate)||ServerFiles.SamePath(candidate,game)||!ValidExe(candidate))continue;
         if(InstallState.CheckGameFiles(candidate,false)!=Present.Yes)continue;
         string fingerprint;
         var kind=GameBinary.Identify(candidate,labels!=null,out fingerprint);
         if(!GameBinary.Alternative(kind))continue;
         if(labels!=null){
-          if(!previousEntry.HasValue)previousEntry=LoginTrace.PriorEntry(candidate,DateTime.Now,authPort);
-          labels[candidate]=(previousEntry.Value?"폴더에 로컬 입장 기록 · ":"")+GameBinary.Comparison(current,fingerprint);
+          if(!record.HasValue)record=LoginTrace.FolderRecord(candidate,DateTime.Now,authPort);
+          string history=record==LoginTrace.Record.Entered?"폴더에 로컬 입장 기록 · ":
+            record==LoginTrace.Record.Characters?"폴더에 로컬 캐릭터 목록 기록 · ":"";
+          labels[candidate]=(live!=null?"실행 중 · ":"")+history+GameBinary.Comparison(current,fingerprint);
         }
-        options.Add(candidate);
+        if(record==LoginTrace.Record.Entered)proven.Add(candidate);
+        else if(record==LoginTrace.Record.Characters)listed.Add(candidate);
+        else options.Add(candidate);
       }
     }
-    return options.ToArray();
+    return proven.Concat(listed).Concat(options).ToArray();
   }
   // Length is only a candidate filter. The installer validates the pinned digest
   // before an archive can be extracted, including browser duplicate filenames.
@@ -410,6 +430,22 @@ static class Language {
   }
   static readonly HashSet<string> Executables=new HashSet<string>(
     Discovery.GameFiles.Select(Path.GetFileNameWithoutExtension),StringComparer.OrdinalIgnoreCase);
+  internal static string[] OpenClients(){
+    var known=new List<string>();
+    Process[] processes;
+    try{processes=Process.GetProcesses();}catch{return known.ToArray();}
+    try{
+      foreach(var p in processes){
+        try{
+          if(!Executables.Contains(p.ProcessName))continue;
+          string file=p.MainModule.FileName;
+          if(!p.HasExited&&new DriveInfo(Path.GetPathRoot(file)).DriveType==DriveType.Fixed&&Discovery.ValidExe(file))
+            known.Add(file);
+        }catch(Exception){ /* An inaccessible or exited process is not a candidate. */ }
+      }
+    }finally{foreach(var p in processes)p.Dispose();}
+    return known.ToArray();
+  }
   // On-demand only. Respect the existing fail-closed installer lock below.
   // Do not include a process ID, filename or the other location in the text.
   internal static string RunningSummary(string selected) {

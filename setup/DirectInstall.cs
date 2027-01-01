@@ -91,10 +91,33 @@ static class DirectInstall {
   // No automatic ZIP source. A user-picked ZIP can supply verified Data
   // only, and follows exactly the same Korean executable installation.
   internal static string Client(string parent,string archive,string root,WorkReport w,Action committing,string reuse=null) {
+    return ClientWithChoice(parent,archive,root,w,committing,reuse,false);
+  }
+  // Only an existing, explicitly saved link is eligible. Nearby folders,
+  // the source of reused data and a candidate's login history are not consent.
+  internal static bool SameSavedClient(string root,string exe){
+    if(string.IsNullOrWhiteSpace(root)||string.IsNullOrWhiteSpace(exe))return false;
+    try{
+      string file=Path.Combine(root,"launcher.ini");
+      SafeFiles.NoLinks(root,file);
+      if(!File.Exists(file))return false;
+      string prior=ServerFiles.Value(ServerFiles.Settings(file),"client","");
+      return !string.IsNullOrWhiteSpace(prior)&&ServerFiles.SamePath(Path.Combine(root,prior),exe);
+    }catch(Exception){return false;}
+  }
+  internal static bool CanKeepClient(string root,string exe){
+    return SameSavedClient(root,exe)&&InstallState.CheckGame(exe)==Present.Yes;
+  }
+  internal static void RequireSavedClient(string root,string exe){
+    if(!CanKeepClient(root,exe))
+      throw new IOException("기존 게임 연결이 달라졌거나 파일을 확인할 수 없습니다. 경로를 바꾸지 않았습니다. 게임 폴더를 다시 확인하세요.");
+  }
+  internal static string ClientWithChoice(string parent,string archive,string root,WorkReport w,Action committing,string reuse,bool keep) {
+    if(keep)RequireSavedClient(root,reuse);
     string target=Destination(parent,false);
     w.Check();
     Directory.CreateDirectory(parent);
-    return Client18414.Install(parent,target,root,reuse,archive,w,committing);
+    return Client18414.Install(parent,target,root,reuse,archive,w,committing,keep);
   }
   internal static void PrepareGame(Core task,string exe,string published,WorkReport w,Action committing) {
     if(InstallState.CheckGame(exe)!=Present.Yes)throw new InvalidDataException("게임 실행 파일과 18414 자료를 확인하지 못했습니다.");

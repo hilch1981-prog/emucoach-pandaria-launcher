@@ -205,6 +205,11 @@ sealed class Welcome:Studio {
     using(var dlg=new InstallMedia(server,detected,game,archive,server?companion??heldWorld:null)){
       if(dlg.ShowDialog(this)!=DialogResult.OK)return;
       if(!server){
+        if(dlg.KeptClient){
+          RefreshFiles();Status("한국어판 설치 완료  ·  기존 게임 연결 유지",100);
+          Info("기존 게임으로 계속 실행합니다. 새 게임을 사용하려면 아래 폴더를 선택하세요.\n"+Path.GetDirectoryName(dlg.Installed));
+          return;
+        }
         game=dlg.Installed;pickedGame=true;RefreshFiles();Status(Language.Installed(Path.GetDirectoryName(game))?"한국어 게임과 애드온 3종 설치 완료":Core.MissingLanguage,100);
       }else{
         detected=dlg.Installed;heldWorld=null;NewlyInstalled=true;RefreshFiles();Connect();

@@ -674,25 +674,66 @@ partial class ReleaseTests {
     string entered=stamp+"ClientConnection Completed: COP_LOGIN_CHARACTER code=79 result=TRUE\r\n";
     string listReceived=pending+success+chars;
     string handoff=listReceived+end+entering+entered;
+    string connectAgain=stamp+"ClientConnection Initiating: COP_CONNECT code=CSTATUS_CONNECTING\r\n";
+    string missingRealm=head+auth+connectAgain+stamp+"ClientConnection Completed: COP_CONNECT code=REALM_LIST_REALM_NOT_FOUND result=FALSE\r\n";
+    string cancelChoice=stamp+"ClientConnection Completed: COP_CONNECT code=RESPONSE_CANCELLED result=FALSE\r\n";
+    string afterSelection=missingRealm+cancelChoice+connectAgain+listReceived.Substring((head+auth).Length);
+    Test(stages(missingRealm)=="login_ok"&&stages(missingRealm+cancelChoice)=="login_ok"&&
+      check(missingRealm).Contains("월드 선택")&&!check(missingRealm).Contains("실패 응답"),
+      "do not send a world link failure while a local realm choice is pending");
+    Test(stages(missingRealm+end)=="login_ok,world_link_failed"&&
+      stages(missingRealm+connectAgain+stamp+"ClientConnection Completed: COP_CONNECT code=AUTH_FAILED result=FALSE\r\n")=="login_ok,world_link_failed",
+      "a closed session or an explicit connection failure ends the realm selection");
+    Test(new LoginTrace().Advice(false).Contains("일반판 찾기")&&new LoginTrace().Events().Length==0,
+      "no trace offers a folder comparison without attributing an error to the account");
+    Test(stages(afterSelection)=="login_ok,world_ok,characters"&&check(afterSelection).Contains("캐릭터 목록 수신"),
+      "18414: explicitly selecting a realm after a missing preferred realm can succeed on one local login");
+    Test(stages(missingRealm+cancelChoice+listReceived.Substring((head+auth).Length))=="login_ok,world_link_failed"&&
+      !stages(missingRealm+end+connectAgain+listReceived.Substring((head+auth).Length)).Contains("world_ok"),
+      "a stale realm reply or a closed login connection cannot override a failed choice");
+    Test(LoginTrace.Parse(missingRealm,when,when.AddMinutes(-1),3724).Advice(false).Contains("월드를 선택"),
+      "a missing preferred realm is distinct from a rejected account");
     string historyDir=SafeFiles.Stage(Path.GetTempPath());
     try{
       string sample=Path.Combine(historyDir,"Wow.exe"),path=Path.Combine(Directory.CreateDirectory(Path.Combine(historyDir,"Logs")).FullName,"connection.log");
+      string savedIni=Path.Combine(historyDir,"launcher.ini");
+      var opened=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+      Test(Discovery.OpenCandidates(sample,new[]{sample,null,"",sample.ToUpperInvariant()},new WorkReport(),opened,3724).Length==0&&
+        Discovery.OpenCandidates(sample,new[]{Path.Combine(historyDir,"Wow-64.exe")},new WorkReport(),opened,3724).Length==0&&opened.Count==0,
+        "running game search skips the current executable and inaccessible candidates");
+      Test(!DirectInstall.SameSavedClient(historyDir,sample)&&!File.Exists(savedIni)&&!DirectInstall.SameSavedClient(null,sample),
+        "a clean installation has no saved game to preserve and never creates an INI during preview");
+      File.WriteAllText(savedIni,"client=Wow.exe\r\nunrelated=keep\r\n");
+      Test(DirectInstall.SameSavedClient(historyDir,sample)&&!DirectInstall.SameSavedClient(historyDir,Path.Combine(historyDir,"Wow-64.exe"))&&
+        !DirectInstall.CanKeepClient(historyDir,sample),"only the same saved path qualifies and an incomplete client cannot be retained");
+      string before=File.ReadAllText(savedIni);
+      Test(IoBlocked(()=>DirectInstall.RequireSavedClient(historyDir,sample))&&File.ReadAllText(savedIni)==before,
+        "a vanished client stops keep-current mode without replacing the saved connection");
       DateTime later=when.AddHours(2);
-      Test(!LoginTrace.PriorEntry(sample,later,3724),"alternate picker does not infer entry from a missing log");
+      Test(LoginTrace.FolderRecord(sample,later,3724)!=LoginTrace.Record.Entered,"alternate picker does not infer entry from a missing log");
       File.WriteAllText(path,handoff);
-      Test(LoginTrace.PriorEntry(sample,later,3724)&&!LoginTrace.PriorEntry(sample,later,23764)&&
-        !LoginTrace.PriorEntry(sample,later,0)&&LoginTrace.Read(sample,later,DateTime.MinValue,3724).Events().Length==0,
+      Test(LoginTrace.FolderRecord(sample,later,3724)==LoginTrace.Record.Entered&&LoginTrace.FolderRecord(sample,later,23764)==LoginTrace.Record.None&&
+        LoginTrace.FolderRecord(sample,later,0)==LoginTrace.Record.None&&LoginTrace.Read(sample,later,DateTime.MinValue,3724).Events().Length==0,
         "local character history is folder and port specific, never a current F5 event");
       File.WriteAllText(path,handoff+entered+entered);
-      Test(LoginTrace.PriorEntry(sample,later,3724),"extra completed events do not erase a verified character entry");
+      Test(LoginTrace.FolderRecord(sample,later,3724)==LoginTrace.Record.Entered,"extra completed events do not erase a verified character entry");
       File.WriteAllText(path,listReceived+end+entered+entered);
-      Test(!LoginTrace.PriorEntry(sample,later,3724),"repeated replies without a character request are not entry evidence");
+      Test(LoginTrace.FolderRecord(sample,later,3724)!=LoginTrace.Record.Entered,"repeated replies without a character request are not entry evidence");
       File.WriteAllText(path,listReceived);
-      Test(!LoginTrace.PriorEntry(sample,later,3724),"character list alone does not imply entry");
+      Test(LoginTrace.FolderRecord(sample,later,3724)!=LoginTrace.Record.Entered&&
+        LoginTrace.FolderRecord(sample,later,3724)==LoginTrace.Record.Characters&&
+        LoginTrace.FolderRecord(sample,later,23764)==LoginTrace.Record.None,
+        "character list records the correct local login port without implying entry");
+      File.WriteAllText(path,head+auth+chars);
+      Test(LoginTrace.FolderRecord(sample,later,3724)==LoginTrace.Record.None,
+        "a list without a matched world authentication cannot promote a game folder");
+      File.WriteAllText(path,listReceived+end);
+      Test(LoginTrace.FolderRecord(sample,later,3724)==LoginTrace.Record.Characters,
+        "normal closure of the login socket retains the validated character list");
       File.WriteAllText(path,handoff.Replace("127.0.0.1","192.0.2.55"));
-      Test(!LoginTrace.PriorEntry(sample,later,3724),"alternate picker ignores nonlocal entry");
+      Test(LoginTrace.FolderRecord(sample,later,3724)!=LoginTrace.Record.Entered,"alternate picker ignores nonlocal entry");
       File.WriteAllText(path,handoff+start+prefix+"LOGIN_STATE_FAILED result: LOGIN_CONVERSION_REQUIRED\r\n");
-      Test(!LoginTrace.PriorEntry(sample,later,3724),"a subsequent failure cannot inherit old success in the alternate picker");
+      Test(LoginTrace.FolderRecord(sample,later,3724)!=LoginTrace.Record.Entered,"a subsequent failure cannot inherit old success in the alternate picker");
     }finally{SafeFiles.ClearStage(Path.GetTempPath(),historyDir);}
     Test(check(handoff).Contains("캐릭터 로그인 완료")&&!check(handoff).Contains("연결 종료 기록")&&
       stages(handoff)=="login_ok,world_ok,characters","18414: successful character handoff after login socket closure is local evidence only");

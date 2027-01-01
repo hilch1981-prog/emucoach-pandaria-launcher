@@ -206,13 +206,30 @@ sealed partial class Hub {
   async void SearchGame(bool standard){
     if(Busy)return;
     var labels=standard?new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase):null;
-    int authPort=rt.Auth.Port;
+    int authPort=rt.Problem==null?rt.Auth.Port:0;
     var w=new WorkReport();SetBusy(w);Status("판다리아 5.4.8 게임을 찾고 있습니다.",-1);
     try {
+      string[] live=new string[0];
+      if(standard){
+        live=await Task.Run(()=>Discovery.RunningAlternatives(game,w,labels,authPort));
+        w.Check();
+        if(live.Length!=0){
+          bool more=false;
+          string active=PickList(live,"실행 중인 다른 게임  ·  5.4.8 (18414)",true,labels,()=>more=true);
+          if(!more){
+            if(active==null){Status("선택을 취소했습니다. 기존 게임을 유지합니다.");return;}
+            GameChosen(active);
+            if(page==4)clientCheckPending=true;
+            Status("게임을 종료한 뒤 ‘연결 저장’을 누르세요.");
+            return;
+          }
+          labels.Clear();Status("다른 설치 위치도 찾고 있습니다.",-1);
+        }
+      }
       var all=await Task.Run(()=>{
         string first=Discovery.Game(root);
         var results=Discovery.Scan(true,null,w);
-        var matches=new[]{first}.Concat(results).Where(c=>c!=null).Distinct(StringComparer.OrdinalIgnoreCase);
+        var matches=live.Concat(new[]{first}).Concat(results).Where(c=>c!=null).Distinct(StringComparer.OrdinalIgnoreCase);
         return standard?Discovery.Alternatives(game,matches,w,labels,authPort):matches.ToArray();
       });
       w.Check();
@@ -239,6 +256,11 @@ sealed partial class Hub {
     using(var dlg=new InstallMedia(server,root,game,archive,companion)){
       if(dlg.ShowDialog(this)!=DialogResult.OK){PlanCheck();return;}
       if(server){SwitchRoot=dlg.Installed;SwitchWorld=null;Close();return;}
+      if(dlg.KeptClient){
+        Status("한국어판 설치 완료  ·  기존 게임 연결 유지",100);
+        Info("한국어 게임과 애드온 3종을 설치했습니다. 기존 게임으로 계속 실행합니다.\n\n새 게임을 사용하려면 ‘폴더 선택’에서 아래 폴더를 선택하세요.\n"+Path.GetDirectoryName(dlg.Installed));
+        PlanCheck();return;
+      }
       GameChosen(dlg.Installed);
       home.ResetView();
       Status(Language.Installed(Path.GetDirectoryName(game))?"한국어 게임과 애드온 3종 설치 완료":Core.MissingLanguage,100);

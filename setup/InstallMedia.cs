@@ -11,11 +11,12 @@ sealed class InstallMedia:Studio {
   readonly bool server;
   readonly Panel options;
   readonly Label target,source,patch,estimate,guide;
-  readonly Choice copy,autoMap;
+  readonly Choice copy,autoMap,keepClient;
   readonly Btn start;
   readonly Button resetSource;
   string parent,archive,world,pickedArchive,pickedWorld;
   internal string Installed;
+  internal bool KeptClient {get;private set;}
   internal InstallMedia(bool isServer,string serverRoot,string game,string local,string companion)
     :base(isServer?"판다리아  ·  서버 설치":"판다리아  ·  클라이언트 설치",844,570){
     server=isServer;root=serverRoot;client=game;
@@ -47,6 +48,17 @@ sealed class InstallMedia:Studio {
       copy=C(options,"서버 폴더에 런처도 저장","",true,0,406,307,49);
       autoMap=C(options,"맵 스레드 자동  ·  PC 사양과 봇 설정 기준","",true,316,406,464,49);
       Tips.SetToolTip(autoMap,"서버를 켜기 전에 CPU와 봇 설정을 확인합니다. 봇 사용 시 1개로 제한하고 봇 구동값이 0이면 1·2·4개 중 선택합니다. 해제하면 배포 설정을 유지합니다.");
+    }else if(DirectInstall.CanKeepClient(root,client)){
+      keepClient=C(options,"기존 게임 연결 유지","",true,0,406,277,49);
+      string current=Path.GetDirectoryName(client);
+      keepClient.AccessibleDescription="해제하면 설치 성공 후 새 게임으로 연결합니다. 기존 게임 폴더는 유지합니다.";
+      Tips.SetToolTip(keepClient,"현재 연결된 게임\n"+client+"\n해제하면 설치 성공 후 새 게임으로 연결합니다.");
+      var link=L(options,"",289,408,486,44,14,Ui.Quiet);
+      Action explain=()=>{
+        link.Text=keepClient.Checked?"설치 후에도 기존 게임을 실행합니다.":"설치 성공 후 새 게임을 실행 대상으로 바꿉니다.";
+        Tips.SetToolTip(link,keepClient.Checked?current:"기존 게임 폴더는 그대로 남습니다.");
+      };
+      explain();keepClient.CheckedChanged+=(s,e)=>explain();
     }else L(options,"설치 후 새 게임으로 연결합니다. 서버 로그인 호환 여부는 게임에서 확인하세요.",2,408,768,44,14,Ui.Quiet);
     Activity=Put(this,new ActivityView{Visible=false},32,25,780,434);
     Box(this,32,482,780,1,Design.Line);
@@ -203,11 +215,13 @@ sealed class InstallMedia:Studio {
     options.Visible=start.Visible=false;Activity.Visible=true;
     Activity.Reset((server?"게임 서버와 한글 패치":"한국어 게임과 애드온")+"  ·  런처 "+LauncherUpdate.Current);BeginWork(w,true);
     bool save=copy!=null&&copy.Checked,useAuto=autoMap!=null&&autoMap.Checked;
+    bool retain=keepClient!=null&&keepClient.Checked;
     Action commit=()=>Invoke(new Action(NoCancel));
     try {
       Installed=await Task.Run(()=>server
         ?DirectInstall.ServerWithMapChoice(parent,archive,world,save,client,w,commit,Discovery.Archive(Package.Model,root),useAuto)
-        :DirectInstall.Client(parent,archive,root,w,commit,client));
+        :DirectInstall.ClientWithChoice(parent,archive,root,w,commit,client,retain));
+      KeptClient=!server&&retain;
     }catch(Exception ex){
       // A previous step may already have completed (e.g. the small world archive).
       // Recheck the cache, keeping manual selections and the original failure text.

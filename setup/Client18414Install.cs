@@ -158,7 +158,7 @@ static partial class Client18414 {
       }catch{hold.Dispose();throw;}
     }catch(IOException ex){throw new IOException("게임 설치 위치가 사용 중입니다. 같은 폴더에 설치 중인지 확인하세요.",ex);}
   }
-  internal static string Install(string parent,string target,string root,string game,string zipFile,WorkReport work,Action committing){
+  internal static string Install(string parent,string target,string root,string game,string zipFile,WorkReport work,Action committing,bool keep){
     string cache=ResumeFolder(parent);
     string ini=root==null?null:Path.Combine(root,"launcher.ini");
     string iniBefore=null;
@@ -188,10 +188,11 @@ static partial class Client18414 {
         work.Check();
         if(root!=null&&WorldOptions.Read(ini)!=iniBefore)
           throw new IOException("설치 중 게임 연결 설정이 변경되어 기존 연결을 유지합니다. 다시 확인하세요.");
+        if(keep)DirectInstall.RequireSavedClient(root,game);
         if(Directory.Exists(target)||File.Exists(target))throw new IOException("설치 위치가 사용 중입니다. 기존 폴더는 변경하지 않았습니다.");
         Directory.Move(fresh,target);
         published=true;
-        if(root!=null){
+        if(root!=null&&!keep){
           try{DirectInstall.Remember(root,file);}
           catch(Exception e){throw new IOException("한국어판 설치는 끝났지만 경로를 저장하지 못했습니다. ‘폴더 선택’으로 연결하세요.\n"+target,e);}
         }
