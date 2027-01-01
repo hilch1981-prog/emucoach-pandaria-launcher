@@ -32,7 +32,15 @@ partial class Main {
         if(b.Enabled)ink=Design.Mix(ink,Sand,t);
       }
       float sz=S(26),lift=sink-(down?0:a*1.5f);
-      Ui.Glyph(g,icon,(w-sz)/2,S(22)+lift,sz,ink);
+      if(b==bCommunity){
+        int chip=S(44),gap=S(5),start=(w-(int)sz-chip-gap)/2;
+        Ui.Glyph(g,icon,start,S(22)+lift,sz,ink);
+        int x=start+(int)sz+gap,y=S(24)+(int)lift;
+        bool known=countBadge.EndsWith("명",StringComparison.Ordinal);
+        var tone=known?Ui.Teal:ink;
+        Design.Shape(g,new RectangleF(x,y,chip,S(22)),Color.FromArgb(32,tone),Color.FromArgb(100,tone),S(10));
+        Ui.T(g,countBadge,x,y,chip,S(22),Math.Max(10,12*factor),tone,true,Center);
+      }else Ui.Glyph(g,icon,(w-sz)/2,S(22)+lift,sz,ink);
       Ui.T(g,b.Text,0,S(50)+sink,w,S(26),Math.Max(12,15*factor),ink,home,Center);
     }else if(b==bUpdates||b==bGuide){
       Design.Shape(g,new RectangleF(.7f,S(4)+.5f,w-1.5f,h-S(8)-1f),

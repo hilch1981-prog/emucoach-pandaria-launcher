@@ -151,16 +151,14 @@ namespace ChatOverlay {
                 if(ended)return;
                 try {
                     bool first=true;
-                    chat.Roster=rows=>{
-                        var expired=chat.Expired;
-                        Post(delegate{if(session==chat)ApplyRoster(rows,expired);});
-                    };
+                    chat.Presence=(id,name,up)=>Post(delegate{if(session==chat)ChangePresence(id,name,up);});
                     chat.Listen(n=>{
                         delay=1;
                         Post(delegate {
                             if(session!=chat)return;
                             State(true,"접속 "+n+"명");
                             if(first){
+                                if(page==1)LoadPeople();
                                 Cloud.TraceEvent(welcomed?"reconnected":"connected");
                                 if(!welcomed)Add("",nick+"님, 공용 라운지에 연결됐습니다.");
                                 welcomed=true;first=false;

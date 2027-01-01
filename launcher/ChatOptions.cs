@@ -14,7 +14,7 @@ namespace ChatOverlay {
         internal static readonly string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PandariaLauncher\\Lounge");
         static string SettingsPath {get{return Path.Combine(Folder,"chat-v1.txt");}}
         static string Consent {get{return Service+" "+Cloud.Project+" v3";}}
-        internal bool Enabled;
+        internal bool Enabled,LauncherCount;
         internal string Nick="Panda"+Guid.NewGuid().ToString("N").Substring(0,6);
         internal string[] Muted=new string[0];
         internal static bool Valid(string value){return Regex.IsMatch(value,@"\A[가-힣A-Za-z][가-힣A-Za-z0-9_]{0,11}\z");}
@@ -26,7 +26,8 @@ namespace ChatOverlay {
                 if(rows.Length<2||!Valid(rows[1]))return defaults;
                 defaults.Nick=rows[1];
                 defaults.Muted=rows.Skip(2).Where(Valid).Take(64).ToArray();
-                defaults.Enabled=Cloud.Ready && rows[0]==Consent;
+                defaults.LauncherCount=Cloud.Ready && rows[0]==Consent+" count";
+                defaults.Enabled=Cloud.Ready && (defaults.LauncherCount||rows[0]==Consent);
             }catch(IOException){}catch(UnauthorizedAccessException){}
             return defaults;
         }
@@ -35,7 +36,7 @@ namespace ChatOverlay {
             Directory.CreateDirectory(Folder);
             string tmp=Path.Combine(Folder,Guid.NewGuid().ToString("N")+".tmp");
             try {
-                File.WriteAllLines(tmp,new[]{Enabled?Consent:"off",Nick}.Concat(Muted),new UTF8Encoding(false));
+                File.WriteAllLines(tmp,new[]{Enabled?Consent+(LauncherCount?" count":""):"off",Nick}.Concat(Muted),new UTF8Encoding(false));
                 if(File.Exists(SettingsPath))File.Replace(tmp,SettingsPath,null);else File.Move(tmp,SettingsPath);
             } finally {if(File.Exists(tmp))File.Delete(tmp);}
         }
@@ -43,7 +44,7 @@ namespace ChatOverlay {
     internal sealed class ChatSettings : Form {
         readonly Color bg=Color.FromArgb(18,28,42),light=Color.FromArgb(163,187,209),accent=Color.FromArgb(103,235,197);
         readonly TextBox nick=new TextBox(),muted=new TextBox();
-        readonly CheckBox yes=new CheckBox();
+        readonly CheckBox yes=new CheckBox(),count=new CheckBox();
         readonly Label error=new Label();
         readonly Button open;
         internal bool OpenNow;
@@ -84,8 +85,13 @@ namespace ChatOverlay {
                 yes.Visible=false;
             }
             yes.Text="안내와 약관에 동의하고 게임 시작 시 채팅에 자동 접속";yes.Checked=Cloud.Ready&&config.Enabled;
-            Put(yes,26,339,517,33);
-            error.ForeColor=Color.FromArgb(255,184,128);Put(error,26,382,526,42);
+            Put(yes,26,333,517,27);
+            count.Text="런처에 통합 채팅 접속 인원 표시 (Firebase 공용 방 조회)";
+            count.Visible=Cloud.Ready;count.Enabled=yes.Checked;
+            count.Checked=config.LauncherCount||!config.Enabled;
+            yes.CheckedChanged+=delegate{count.Enabled=yes.Checked;};
+            Put(count,26,360,517,27);
+            error.ForeColor=Color.FromArgb(255,184,128);Put(error,26,390,526,39);
             nick.TextChanged+=delegate{error.Text="";};
             muted.TextChanged+=delegate{error.Text="";};
             var cancel=Command("취소",26,88,Color.FromArgb(41,55,73),ForeColor);
@@ -94,8 +100,8 @@ namespace ChatOverlay {
                 var onlySave=Command("설정 저장",372,165,accent,bg);
                 onlySave.Click+=delegate{Apply(false);};
                 AcceptButton=onlySave;
-                if(Cloud.Ready)LabelText("채팅창은 게임 화면에서만 표시됩니다.",26,375,500,23,light,9);
-                error.SetBounds(26,398,526,30);
+                if(Cloud.Ready)LabelText("채팅창은 게임 화면에서만 표시됩니다.",26,387,500,21,light,9);
+                error.SetBounds(26,408,526,23);
                 return;
             }
             if(forGame){
@@ -121,7 +127,7 @@ namespace ChatOverlay {
             var list=muted.Text.Split(',').Select(x=>x.Trim()).Where(x=>x!="").Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             if(list.Length>64||list.Any(x=>!ChatOptions.Valid(x))){error.Text="숨길 닉네임을 확인하세요. 최대 64명까지 가능합니다.";return;}
             if(connect&&(!Cloud.Ready||!yes.Checked))return;
-            try{new ChatOptions{Enabled=yes.Checked,Nick=n,Muted=list}.Save();}
+            try{new ChatOptions{Enabled=yes.Checked,LauncherCount=yes.Checked&&count.Checked,Nick=n,Muted=list}.Save();}
             catch(Exception){error.Text="설정을 저장하지 못했습니다. 폴더 권한을 확인하세요.";return;}
             OpenNow=connect;DialogResult=DialogResult.OK;
         }

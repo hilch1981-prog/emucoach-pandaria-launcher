@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.9.11.0")]
-[assembly:AssemblyFileVersion("3.9.11.0")]
+[assembly:AssemblyVersion("3.9.12.0")]
+[assembly:AssemblyFileVersion("3.9.12.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -170,6 +170,7 @@ partial class Main : LauncherWindow {
     LoadIni();
     SetUp();
     tick.Tick += (s, e) => {
+      PollCount();
       RefreshStatus();
       if(!releaseWriting&&!switching&&DateTime.UtcNow>=nextReleaseCheck)UpdateTick();
       if (prompting || hubOpen || !Enabled||opening||switching) return;

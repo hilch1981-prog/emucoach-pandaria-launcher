@@ -217,7 +217,7 @@ namespace ChatOverlay {
             title.Invalidate();count.Invalidate();selfName.Invalidate();
             people.Visible=value==1;settings.Visible=value==2;
             options.Active=value==2;options.Invalidate();Invalidate();
-            if(value==1)RefreshPeople();
+            if(value==1)LoadPeople();else {peopleRequest++;lastMembers=null;}
             if(value==2)SyncOptions();
             if(show){unread=0;fold.Text="−";log.Latest();}
         }

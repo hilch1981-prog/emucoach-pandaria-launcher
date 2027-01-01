@@ -121,29 +121,35 @@ namespace ChatOverlay {
                 ChatOptions.Load().Muted.Contains(name,StringComparer.OrdinalIgnoreCase));
         }
         void ClearPresence(){
-            lastMembers=null;pendingLeaves.Clear();
+            peopleRequest++;lastMembers=null;pendingLeaves.Clear();
             if(page==1)RefreshPeople();
         }
-        void ApplyRoster(Dictionary<string,string> next,string[] expired){
-            if(lastMembers!=null && view.Notices){
-                foreach(var item in lastMembers){
-                    if(item.Key!="" && !next.ContainsKey(item.Key) && !Hidden(item.Key,item.Value))
-                    {
-                        // A timeout already included the grace period. An explicit
-                        // removal updates the total now but may be an old client's
-                        // delete/rejoin sequence, so debounce its announcement.
-                        if(Array.IndexOf(expired,item.Key)>=0)Notice(item.Key,item.Value,false);
-                        else pendingLeaves[item.Key]=new ExitNotice{Name=item.Value,Due=notices.ElapsedMilliseconds+Cloud.GraceMs};
-                    }
-                }
-                foreach(var item in next){
-                    if(item.Key==""||lastMembers.ContainsKey(item.Key))continue;
-                    if(!pendingLeaves.Remove(item.Key)&&!Hidden(item.Key,item.Value))
-                        Notice(item.Key,item.Value,true);
-                }
+        int peopleRequest;
+        void LoadPeople(){
+            int request=++peopleRequest;
+            var chat=session;
+            lastMembers=null;RefreshPeople();
+            if(!online||chat==null)return;
+            rosterTitle.Text="참여자 확인 중";
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate{
+                Dictionary<string,string> rows=null;
+                try{rows=chat.GetRoster();}catch(Exception e){Cloud.TraceEvent("people",e);}
+                Post(delegate{
+                    if(request!=peopleRequest||session!=chat||page!=1)return;
+                    if(rows==null){rosterTitle.Text="참여자 조회 실패 · 다시 열어 주세요";return;}
+                    lastMembers=rows;RefreshPeople();
+                });
+            });
+        }
+        void ChangePresence(string id,string name,bool joined){
+            if(view.Notices && id!="" && !Hidden(id,name)){
+                if(!joined)pendingLeaves[id]=new ExitNotice{Name=name,Due=notices.ElapsedMilliseconds+Cloud.GraceMs};
+                else if(!pendingLeaves.Remove(id))Notice(id,name,true);
             }
-            lastMembers=next;
-            if(page==1)RefreshPeople();
+            if(page!=1)return;
+            if(lastMembers==null){LoadPeople();return;}
+            if(joined)lastMembers[id]=name;else lastMembers.Remove(id);
+            RefreshPeople();
         }
         void Notice(string id,string name,bool joined){
             WriteLine(Appearance.Key(id),"",name+(joined?"님이 접속했습니다.":"님이 퇴장했습니다."),joined?2:3);

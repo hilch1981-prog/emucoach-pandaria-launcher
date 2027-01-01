@@ -8,9 +8,58 @@ using ChatOverlay;
 
 partial class Main {
     Btn bCommunity;
+    Cloud countClient;
+    string countBadge="—";
+    bool countBusy;
+    int countGeneration;
+    readonly Stopwatch countAge=Stopwatch.StartNew();
+    long nextCount;
+    void ShowCount(string value,string hint){
+        if(bCommunity==null||bCommunity.IsDisposed)return;
+        countBadge=value;
+        bCommunity.AccessibleName="통합 채팅  "+hint;
+        tips.SetToolTip(bCommunity,hint+"  ·  통합 채팅 설정  Ctrl+J");
+        bCommunity.Invalidate();
+    }
+    void ResetCount(){
+        countGeneration++;countClient=null;nextCount=0;
+        ShowCount("—","접속 인원 확인 전");
+    }
+    void PollCount(){
+        if(IsDisposed||Disposing||!IsHandleCreated)return;
+        long now=countAge.ElapsedMilliseconds;
+        if(!Visible||WindowState==FormWindowState.Minimized){
+            if(now>=nextCount && countBadge!="—")ResetCount();
+            return;
+        }
+        if(countBusy||now<nextCount)return;
+        nextCount=now+30000;
+        if(!Cloud.Ready||!ChatOptions.Load().LauncherCount){
+            ShowCount("—","설정에서 접속 인원 표시를 켜세요");return;
+        }
+        int generation=countGeneration;
+        countBusy=true;
+        var client=countClient??(countClient=Cloud.Counter());
+        if(countBadge=="—")ShowCount("…","접속 인원 확인 중");
+        ThreadPool.QueueUserWorkItem(delegate{
+            int n=-1;
+            try{n=client.Snapshot();}catch(Exception){}
+            try{
+                BeginInvoke(new Action(delegate{
+                    countBusy=false;
+                    if(IsDisposed||Disposing||countGeneration!=generation)return;
+                    if(!ChatOptions.Load().LauncherCount){ResetCount();return;}
+                    if(n<0)ShowCount("—","접속 인원을 확인할 수 없습니다");
+                    else ShowCount(n+"명","통합 채팅 접속 "+n+"명");
+                }));
+            }catch(InvalidOperationException){}
+        });
+    }
     // A per-launch choice, never shared with the next click or a server start.
     bool ConfirmGameChat(out bool withChat){
-        if(ChooseGameChat(this,out withChat))return true;
+        bool proceed=ChooseGameChat(this,out withChat);
+        if(withChat)ResetCount();
+        if(proceed)return true;
         Say("게임 시작을 취소했습니다.");
         return false;
     }
@@ -32,6 +81,7 @@ partial class Main {
             using(var game=CurrentChatGame())
             using(var dialog=new ChatSettings(false,game!=null)){
                 if(dialog.ShowDialog(this)!=DialogResult.OK)return;
+                ResetCount();
                 if(dialog.OpenNow && game!=null && !game.HasExited)StartChat(game,launchedGame);
                 Say(dialog.OpenNow?"게임 화면으로 돌아가면 통합 채팅이 표시됩니다.":"통합 채팅 설정을 저장했습니다.");
             }

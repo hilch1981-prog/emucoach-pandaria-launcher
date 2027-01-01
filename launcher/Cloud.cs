@@ -13,7 +13,7 @@ using Map=System.Collections.Generic.Dictionary<string,object>;
 
 namespace ChatOverlay {
     // Client credentials only. This process has no administrator privileges on Firebase.
-    internal sealed class Cloud {
+    internal sealed partial class Cloud {
         internal static readonly string Project="offline";
         internal static readonly bool Ready;
         static readonly string signup,refresh,room,query;
@@ -32,7 +32,7 @@ namespace ChatOverlay {
                 if(project!="panda-lounge-chat")return;
                 signup="https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+key;
                 refresh="https://securetoken.googleapis.com/v1/token?key="+key;
-                room=url.TrimEnd('/')+"/room";query="?auth=";
+                room=url.TrimEnd('/')+"/v2/room";query="?auth=";
                 Project=project;
                 Ready=true;
             } catch(Exception){return;}
@@ -58,11 +58,12 @@ namespace ChatOverlay {
         readonly RepeatGuard incoming;
         long renewAt;
         int renewing,beating;
-        System.Collections.Generic.Dictionary<string,string> previousRoster;
-        internal Action<System.Collections.Generic.Dictionary<string,string>> Roster;
-        const int PresenceMs=45000, PulseMs=10500;
+        internal Action<string,string,bool> Presence;
+        const int PresenceMs=60000, PulseMs=25000;
         internal const int GraceMs=15000;
-        internal string[] Expired=new string[0];
+        volatile bool sweepOwner;
+        long lastChange,nextSweep,serverAt;
+        readonly Random jitter=new Random(Guid.NewGuid().GetHashCode());
         static readonly object traceLock=new object();
         // Never persist identifiers, URLs, exception text, credentials or messages.
         internal static void TraceEvent(string stage,Exception error=null){
@@ -95,15 +96,44 @@ namespace ChatOverlay {
         readonly Stopwatch clock=new Stopwatch();
         long epoch,lastWrite;
         readonly Map members=new Map();
-        internal Cloud(string name,RepeatGuard filter){
-            // Only the separate, consented chat process changes HTTP defaults.
-            ServicePointManager.DefaultConnectionLimit=12;
-            ServicePointManager.Expect100Continue=false;
-            ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
+        internal Cloud(string name,RepeatGuard filter):this(name,filter,false){}
+        internal static Cloud Counter(){return new Cloud("",null,true);}
+        Cloud(string name,RepeatGuard filter,bool readOnly){
+            if(!readOnly){
+                // Only the separate, consented chat process changes HTTP defaults.
+                ServicePointManager.DefaultConnectionLimit=12;
+                ServicePointManager.Expect100Continue=false;
+                ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
+            }
             incoming=filter;
             nick=name;
-            cache=Path.Combine(ChatOptions.Folder,Project+
+            cache=Path.Combine(ChatOptions.Folder,Project+(readOnly?"-count":"")+
             ".bin");
+        }
+        // A snapshot neither registers the launcher in /room nor opens an SSE connection.
+        internal int Snapshot(){
+            if(!Ready || !ChatOptions.Load().LauncherCount)throw new InvalidOperationException();
+            if(token==null || clock.ElapsedMilliseconds>=renewAt){
+                Authenticate(true);
+                clock.Restart();
+            }
+            try{
+                if(!ChatOptions.Load().LauncherCount)throw new InvalidOperationException();
+                // Read only two numbers. The lease prevents a phantom audience if the entire room crashes.
+                object value=Probe();
+                if(legacy)return LegacySnapshot();
+                if(value==null)return 0;
+                var row=value as Map;
+                if(row==null || row.Count!=2 || !(row["n"] is int) || !(row["at"] is long))throw new InvalidDataException();
+                int n=(int)row["n"];
+                if(n<0 || n>100)throw new InvalidDataException();
+                return serverAt+clock.ElapsedMilliseconds-Num(row,"at")>PresenceMs ? 0 : n;
+            }catch(WebException ex){
+                using(var r=ex.Response as HttpWebResponse){
+                    if(r!=null && r.StatusCode==HttpStatusCode.Unauthorized)token=null;
+                }
+                throw;
+            }
         }
         internal static bool ValidText(string s){
             return !String.IsNullOrWhiteSpace(s)&&s.Length<=200&&!Regex.IsMatch(s,@"[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069]");
@@ -128,12 +158,12 @@ namespace ChatOverlay {
                 HttpWebResponse res;
                 try{res=(HttpWebResponse)q.GetResponse();}
                 catch(WebException e){if(e.Response!=null)e.Response.Close();throw;}
-                if(res.StatusCode==HttpStatusCode.OK)return res;
+                if(res.StatusCode==HttpStatusCode.OK || (method=="PATCH" && url.EndsWith("&print=silent",StringComparison.Ordinal) && res.StatusCode==HttpStatusCode.NoContent))return res;
                 using(res){
                     Uri next;
                     if((int)res.StatusCode==307 && listen && url.StartsWith("https://",StringComparison.Ordinal) &&
                       Uri.TryCreate(res.Headers["Location"],UriKind.Absolute,out next) && next.Scheme=="https" &&
-                      next.IsDefaultPort && next.UserInfo=="" && next.AbsolutePath=="/room.json" && (next.Host.EndsWith(".firebaseio.com",StringComparison.Ordinal)||
+                      next.IsDefaultPort && next.UserInfo=="" && next.AbsolutePath==(legacy?"/room.json":"/v2/room.json") && (next.Host.EndsWith(".firebaseio.com",StringComparison.Ordinal)||
                       next.Host.EndsWith(".firebasedatabase.app",StringComparison.Ordinal))){
                         url=next.AbsoluteUri;continue;
                     }
@@ -146,6 +176,17 @@ namespace ChatOverlay {
             using(var res=Request(url,method,form?(string)body:body==null?null:Json.Serialize(body),null,form))
             using(var reader=new StreamReader(res.GetResponseStream(),Encoding.UTF8))
                 return Json.Deserialize<Map>(reader.ReadToEnd());
+        }
+        void Authenticate(bool readOnly){
+            bool cached=File.Exists(cache);
+            try{Auth();}
+            catch(WebException){
+                // Only retry a rejected refresh token removed by Auth, once and with current consent.
+                if(!cached||File.Exists(cache)||closing)throw;
+                var settings=ChatOptions.Load();
+                if(!(readOnly ? settings.LauncherCount : settings.Enabled))throw;
+                Auth();
+            }
         }
         void Auth(){
             Directory.CreateDirectory(ChatOptions.Folder);
@@ -172,12 +213,18 @@ namespace ChatOverlay {
             renewAt=RenewalDelay(result,result.ContainsKey("expires_in")?"expires_in":"expiresIn");
             Save(saved);
         }
-        string Url(string path){return room+path+".json"+query+Uri.EscapeDataString(token);}
+        string Url(string path){return FeedUrl+path+".json"+query+Uri.EscapeDataString(token);}
         static readonly Map stamp=new Map{{".sv","timestamp"}};
         internal bool Say(string text){
             lock(gate){
                 if(!joined||closing||disconnected||!ValidText(text))return false;
-                try{Call(Url("/"+uid),"PATCH",new {seen=stamp,posted=stamp,body=text});lastWrite=clock.ElapsedMilliseconds;return true;}
+                try{
+                    if(legacy){
+                        Call(Url("/"+uid),"PATCH",new {seen=stamp,posted=stamp,body=text});
+                        lastWrite=clock.ElapsedMilliseconds;
+                    }else Call(Url("/"+uid),"PUT",new {nick=nick,posted=stamp,body=text});
+                    return true;
+                }
                 catch(WebException e){if(e.Response!=null)e.Response.Close();return false;}
                 catch(Exception){return false;}
             }
@@ -196,10 +243,13 @@ namespace ChatOverlay {
         }
         void Beat(){
             lock(gate){
-                if(closing||disconnected||!joined||clock.ElapsedMilliseconds-lastWrite<10250)return;
+                if(closing||disconnected||!joined||clock.ElapsedMilliseconds-lastWrite<PulseMs)return;
                 try{
-                    Call(Url("/"+uid),"PATCH",new {seen=stamp});
+                    if(legacy){
+                        using(Request(Url("/"+uid)+"&print=silent","PATCH",Json.Serialize(new {seen=stamp}))){}
+                    }else Pulse();
                     lastWrite=clock.ElapsedMilliseconds;
+                    if(!legacy && (sweepOwner || lastWrite>=nextSweep))Sweep();
                 }catch(Exception e){
                     TraceEvent("heartbeat",e);
                     var w=e as WebException;
@@ -210,54 +260,45 @@ namespace ChatOverlay {
         }
         static long Num(Map row,string k){return Convert.ToInt64(row[k]);}
         void Event(Map packet,bool patch,bool initial,Action<int> count,Action<string,string,string> message){
+            if(legacy){LegacyEvent(packet,patch,initial,count,message);return;}
             var parts=((string)packet["path"]).Split(new[]{'/'},StringSplitOptions.RemoveEmptyEntries);
             var data=packet["data"];
-            if(parts.Length==0) {
-                if(!patch){
-                    var full=data as Map;
-                    foreach(string id in members.Keys.ToArray())
-                        if(full==null || !full.ContainsKey(id))members.Remove(id);
-                }
-                if(data!=null)foreach(var kv in (Map)data) Update(kv.Key,kv.Value as Map,patch,initial,message);
-            } else if(parts.Length==1) Update(parts[0],data as Map,patch,initial,message);
-            else if(parts.Length==2)Update(parts[0],new Map{{parts[1],data}},true,initial,message);
-            if(!members.ContainsKey(uid))throw new IOException();
-            PublishCount(count);
+            if(parts.Length==0){
+                var full=data as Map;
+                if(full==null)throw new IOException();
+                if(!patch)foreach(string id in members.Keys.ToArray())
+                    if(!full.ContainsKey(id))members.Remove(id);
+                foreach(var kv in full)Update(kv.Key,kv.Value as Map,patch,initial,count,message);
+            }else if(parts.Length==1)Update(parts[0],data as Map,patch,initial,count,message);
+            else if(parts.Length==2)Update(parts[0],new Map{{parts[1],data}},true,initial,count,message);
         }
-        void PublishCount(Action<int> count){
-            if(closing || disconnected || !members.ContainsKey(uid))return;
-            long cutoff=epoch+clock.ElapsedMilliseconds-PresenceMs;
-            // Never resurrect stale rows on an initial snapshot. Only an already
-            // visible participant can use the grace period after a missing pulse.
-            var next=members.Where(x=>Active(x.Key==uid?"":x.Key,Num((Map)x.Value,"seen"),cutoff,previousRoster))
-                .ToDictionary(x=>x.Key==uid?"":x.Key,x=>(string)((Map)x.Value)["nick"]);
-            // Compare identities as well as totals. Do not publish heartbeat-only changes.
-            if(previousRoster!=null && previousRoster.Count==next.Count &&
-                next.All(k=>previousRoster.ContainsKey(k.Key)&&previousRoster[k.Key]==k.Value))return;
-            Expired=previousRoster==null?new string[0]:previousRoster.Keys.Where(id=>
-                id!=""&&!next.ContainsKey(id)&&members.ContainsKey(id)).ToArray();
-            previousRoster=next;
-            count(next.Count);
-            if(Roster!=null)Roster(next);
-        }
-        internal static bool Active(string id,long seen,long cutoff,Dictionary<string,string> previous){
-            return seen>=cutoff || (seen>=cutoff-GraceMs && previous!=null && previous.ContainsKey(id));
-        }
-        void Update(string id,Map changes,bool patch,bool initial,Action<string,string,string> message){
+        void Update(string id,Map changes,bool patch,bool initial,Action<int> count,Action<string,string,string> message){
             object obj;members.TryGetValue(id,out obj);
             Map previous=obj as Map;
-            long last=previous==null?0:Num(previous,"posted");
             if(changes==null){members.Remove(id);return;}
-            // The replacement snapshot may predate the last packet on the retiring stream.
-            if(previous!=null && changes.ContainsKey("seen") && Num(changes,"seen")<Num(previous,"seen"))return;
-            Map row=patch&&previous!=null?previous:new Map();
+            Map row=patch&&previous!=null?new Map(previous):new Map();
             foreach(var pair in changes)row[pair.Key]=pair.Value;
-            members[id]=row;
-            string sender=(string)row["nick"],body=(string)row["body"];
-            // A peer can see our registration before the first SSE snapshot arrives.
-            // Compare server timestamps, not the local wall clock, to omit only pre-join history.
+            string sender=(string)row["nick"];
+            if(id=="_"){
+                long at=Num(row,"at");
+                if(at<lastChange)return;
+                string who=(string)row["id"];
+                bool up=(bool)row["up"];
+                int n=Convert.ToInt32(row["n"]);
+                if(previous!=null && at==lastChange && (string)previous["id"]==who &&
+                    (bool)previous["up"]==up && Num(previous,"n")==n)return;
+                if(!up && who==uid)throw new IOException();
+                members[id]=row;lastChange=at;
+                sweepOwner=n==1 || (up && who==uid);
+                count(n);
+                if(!initial && Presence!=null && who!=uid)Presence(who,sender,up);
+                return;
+            }
             long posted=Num(row,"posted");
-            if((!initial || posted>epoch) && posted>last && ValidText(body) && ChatOptions.Valid(sender) &&
+            if(previous!=null && posted<=Num(previous,"posted"))return;
+            members[id]=row;
+            string body=(string)row["body"];
+            if((!initial || posted>epoch) && ValidText(body) && ChatOptions.Valid(sender) &&
                 (id==uid||(!ChatOptions.Load().Muted.Contains(sender,StringComparer.OrdinalIgnoreCase) &&
                  incoming.Check(id,body,false,true)==0)))
                 message(id==uid?"":id,sender,body);
@@ -275,12 +316,12 @@ namespace ChatOverlay {
             throw new IOException();
         }
         void Open(Feed feed,string auth){
-            feed.response=Request(room+".json"+query+Uri.EscapeDataString(auth),"GET",null,feed);
+            feed.response=Request(FeedUrl+".json"+query+Uri.EscapeDataString(auth),"GET",null,feed);
             feed.reader=new StreamReader(feed.response.GetResponseStream(),Encoding.UTF8);
             bool patch;
             feed.first=ReadPacket(feed,out patch);
             var rows=feed.first["data"] as Map;
-            if(patch || (string)feed.first["path"]!="/" || rows==null || !rows.ContainsKey(uid))throw new InvalidDataException();
+            if(patch || (string)feed.first["path"]!="/" || rows==null || !rows.ContainsKey(legacy?uid:"_"))throw new InvalidDataException();
         }
         // Prepare a second stream before releasing the first. Only Listen consumes events.
         void Renew(object unused){
@@ -315,39 +356,78 @@ namespace ChatOverlay {
                 Interlocked.Exchange(ref renewing,0);
             }
         }
-        void JoinOrResume(){
-            string url=Url("/"+uid);
-            Map row;
-            long serverNow=0;
+        string Node(string path){
+            return room.Substring(0,room.Length-5)+path+".json"+query+Uri.EscapeDataString(token);
+        }
+        object Scalar(string url){
             using(var res=Request(url,"GET"))
-            using(var reader=new StreamReader(res.GetResponseStream(),Encoding.UTF8)){
-                DateTimeOffset date;
-                if(DateTimeOffset.TryParse(res.Headers["Date"],out date))
-                    serverNow=(date.UtcDateTime.Ticks-621355968000000000L)/TimeSpan.TicksPerMillisecond;
-                row=Json.Deserialize<Map>(reader.ReadToEnd());
+            using(var input=new StreamReader(res.GetResponseStream(),Encoding.UTF8)){
+                DateTimeOffset when;
+                if(!DateTimeOffset.TryParse(res.Headers["Date"],out when))when=DateTimeOffset.UtcNow;
+                serverAt=(when.UtcDateTime.Ticks-621355968000000000L)/TimeSpan.TicksPerMillisecond-clock.ElapsedMilliseconds;
+                return Json.DeserializeObject(input.ReadToEnd());
             }
-            if(row!=null && (string)row["nick"]==nick){
-                // Preserve the existing body and posted watermark. Firebase requires
-                // ten seconds between presence writes. HTTP Date has second precision.
-                long seen=Num(row,"seen");
-                if(serverNow==0 || serverNow-seen>=PulseMs){
-                    if(serverNow==0)for(int ms=0;ms<PulseMs&&!closing;ms+=100)Thread.Sleep(100);
-                    if(closing)throw new IOException();
-                    epoch=Num(Call(url,"PATCH",new {seen=stamp}),"seen");
-                }else epoch=Math.Max(seen,serverNow);
-                TraceEvent("resume");
-                return;
-            }
-            // A nickname change requires a fresh row under the existing rules.
-            if(row!=null)Call(url,"DELETE");
+        }
+        internal Dictionary<string,string> GetRoster(){
+            if(legacy)lock(members)return previousRoster==null?new Dictionary<string,string>():new Dictionary<string,string>(previousRoster);
+            var rows=Call(Node("/members"),"GET")??new Map();
+            return rows.ToDictionary(x=>x.Key==uid?"":x.Key,x=>(string)x.Value);
+        }
+        void Pulse(){
+            var body=new Map{{"pulse/"+uid,stamp},{"badge/at",stamp}};
+            using(Request(Node("")+"&print=silent","PATCH",Json.Serialize(body))){}
+        }
+        long Move(string id,string name,bool up){
+            var change=new {id=id,nick=name,up=up,at=stamp,n=new Map{{".sv",new {increment=up?1:-1}}}};
+            var body=new Map{{"badge/n",change.n},{"badge/at",stamp},{"room/_",change},{"members/"+id,up?name:null},{"pulse/"+id,up?stamp:null}};
+            if(!up)body["room/"+id]=null;
+            Map result=Call(Node(""),"PATCH",body);
+            object meta;
+            if(result.TryGetValue("room/_",out meta) && meta is Map)return Num((Map)meta,"at");
+            return serverAt+clock.ElapsedMilliseconds;
+        }
+        void Sweep(){
+            nextSweep=clock.ElapsedMilliseconds+jitter.Next(50000,85000);
+            try{
+                long cutoff=serverAt+clock.ElapsedMilliseconds-PresenceMs-1;
+                var stale=Call(Node("/pulse")+"&orderBy=%22%24value%22&endAt="+cutoff+"&limitToFirst=100","GET");
+                if(stale==null)return;
+                foreach(var id in stale.Keys){
+                    if(closing||disconnected)return;
+                    if(id==uid)continue;
+                    try{
+                        string name=Scalar(Node("/members/"+id)) as string;
+                        if(name!=null)Move(id,name,false);
+                    }catch(WebException){/* A resumed peer or another sweeper won the race. */}
+                }
+            }catch(Exception error){TraceEvent("sweep",error);}
+        }
+        void JoinOrResume(){
+            clock.Start();
+            string old=Scalar(Node("/members/"+uid)) as string;
+            if(old==nick){
+                object value=Scalar(Node("/pulse/"+uid));
+                if(value!=null){
+                    long seen=Convert.ToInt64(value);
+                    epoch=Math.Max(seen,serverAt+clock.ElapsedMilliseconds);
+                    if(epoch-seen>=11000)Pulse();
+                    lastWrite=clock.ElapsedMilliseconds;
+                    Sweep();TraceEvent("resume");
+                    return;
+                }
+            }else if(old!=null)Move(uid,old,false);
+            Sweep();
             if(closing)throw new IOException();
-            epoch=Num(Call(url,"PUT",new {nick=nick,seen=stamp,posted=0,body=""}),"seen");
+            epoch=Move(uid,nick,true);
+            serverAt=epoch-clock.ElapsedMilliseconds;
+            lastWrite=clock.ElapsedMilliseconds;
         }
         internal void Listen(Action<int> count,Action<string,string,string> message){
-            Auth();
+            Authenticate(false);
             lock(gate){
                 if(closing)return;
-                JoinOrResume();
+                Probe();
+                if(legacy)LegacyJoin();else JoinOrResume();
                 joined=true;clock.Start();
             }
             Feed current=new Feed();
@@ -356,12 +436,10 @@ namespace ChatOverlay {
                 Open(current,token);
                 lock(members)Event(current.first,false,true,count,message);
                 current.first=null;
+                if(legacy)LegacyCleanup();
+                using(var tick=legacy?new Timer(delegate{lock(members)LegacyCount(count);},null,1000,1000):null)
                 using(var heartbeat=new Timer(Heartbeat,null,PulseMs,500))
-                using(var renew=new Timer(Renew,null,1000,1000))
-                using(var tick=new Timer(delegate{lock(members)PublishCount(count);},null,1000,1000)){
-                    // The existing database policy permits removal only after 90 seconds.
-                    foreach(var old in members.Where(kv=>Num((Map)kv.Value,"seen")<epoch-90000).Take(8).ToArray())
-                        try{Call(Url("/"+old.Key),"DELETE");}catch(WebException e){if(e.Response!=null)e.Response.Close();}
+                using(var renew=new Timer(Renew,null,1000,1000)){
                     while(!closing && !disconnected){
                         try{
                             bool patch;
@@ -397,7 +475,7 @@ namespace ChatOverlay {
             try {
                 if(joined){
                     joined=false;
-                    if(leave)try{Call(Url("/"+uid),"DELETE");}catch(Exception){}
+                    if(leave)try{if(legacy)Call(Url("/"+uid),"DELETE");else Move(uid,nick,false);}catch(Exception){}
                 }
             }finally{Monitor.Exit(gate);}
         }
