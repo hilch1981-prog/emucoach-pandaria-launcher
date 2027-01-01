@@ -307,7 +307,16 @@ sealed partial class Hub {
     bool ok=HasGame;
     SetPath(gameFull,game,"Wow.exe를 찾지 못했습니다. 자동 찾기 또는 파일 선택을 이용하세요.");
     string connection="";
-    if(ok)try{connection=GameConnection.Read(game).Summary(rt.Auth.Port);}catch(Exception){connection="접속 설정 확인 불가";}
+    bool remote=false;
+    if(ok)try{
+      remote=ServerChoice.Selected(root,game)!="";
+      connection=remote?"다른 서버 선택 · 홈의 ‘접속 서버’에서 변경":GameConnection.Read(game).Summary(rt.Auth.Port);
+    }catch(Exception){connection="접속 설정 확인 불가";}
+    if(local!=null){
+      if(remote&&local.Checked)local.Checked=false;
+      if(!remote&&!local.Enabled)local.Checked=true;
+      local.Enabled=!remote;
+    }
     gameMeta.Text=ok?connection:"연결 대기";
     gameMeta.ForeColor=ok&&connection.StartsWith("로컬 주소")?Ui.Teal:Ui.Gold;
     Tips.SetToolTip(gameMeta,gameMeta.Text);

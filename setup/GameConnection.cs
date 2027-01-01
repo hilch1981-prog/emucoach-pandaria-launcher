@@ -14,6 +14,15 @@ sealed class GameConnection {
   internal string Address;
   string localPortal;
   internal bool VendorPortal,VendorRealm,OtherPortal,EmptyPortal,Conflicting;
+  internal bool HasPortal {get{return EmptyPortal||ExternalPortal||localPortal!=null;}}
+  // Explicit server changes only. Preserve inline user comments.
+  internal static string ClearPortals(string text){
+    return Lines.Replace(text,m=>{
+      if(!m.Groups["name"].Value.Equals("portal",SafeFiles.Ci))return m.Value;
+      string note=m.Groups["rest"].Value;
+      return note.Trim().Length==0?"":note+m.Groups["end"].Value;
+    });
+  }
   internal bool ExternalPortal {get{return VendorPortal||OtherPortal;}}
   internal static bool IsSF(string file){
     return !string.IsNullOrEmpty(file)&&Path.GetFileName(file).StartsWith("Wow-SF",SafeFiles.Ci);

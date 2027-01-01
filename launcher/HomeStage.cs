@@ -102,8 +102,8 @@ partial class Main {
     bHome.AccessibleName="홈 · 현재 상태 다시 확인";
     bGame.TabIndex=0;bServer.TabIndex=1;bStop.TabIndex=2;
     BuildPerformance();
-    bTuning.TabIndex=3;reduce.TabIndex=4;
-    int order=5;
+    bRealm.TabIndex=3;bTuning.TabIndex=4;reduce.TabIndex=5;
+    int order=6;
     foreach(var b in new Control[]{bCommunity,bHome,bHub,bAccount,bMap,bCheck,bUpdates,bGuide,links[2],healthCard,links[3],links[4],links[5]})b.TabIndex=order++;
     scene=new HallScene();Controls.Add(scene);
     scene.Enabled=false;
@@ -156,7 +156,8 @@ partial class Main {
       for(int n=0;n<3;n++)new[]{bMin,bMax,bExit}[n].Bounds=new Rectangle(ClientSize.Width-cw*(3-n),0,cw,Math.Max(32,S(45)));
       bGame.Bounds=BoxAt(77,431,272,62);
       PlacePower(bServer.Visible&&bStop.Visible);
-      bTuning.Bounds=BoxAt(79,592,268,43);reduce.Bounds=BoxAt(79,640,268,41);
+      bRealm.Bounds=BoxAt(79,553,268,40);
+      bTuning.Bounds=BoxAt(79,600,268,40);reduce.Bounds=BoxAt(79,643,268,38);
       bCommunity.Bounds=BoxAt(321,23,100,88);
       bHome.Bounds=BoxAt(423,23,83,88);
       bHub.Bounds=BoxAt(508,23,100,88);
@@ -227,8 +228,8 @@ partial class Main {
       LabelAt(g,edition,factor<.79f?14:31,111,factor<.79f?323:311,26,12,Dim);
       LabelAt(g,"판다리아의 안개",56,236,335,59,40,Color.FromArgb(11,15,16),true);
       LabelAt(g,"판다리아의 안개",55,234,335,59,40,Sand,true);
-      Pane(g,56,334,313,358,true);
-      LineAt(g,79,586,347,Mist);
+      Pane(g,56,334,313,379,true);
+      LineAt(g,79,596,347,Mist);
       Pane(g,1010,127,288,204,false);
       Pane(g,1010,337,288,215,false);
       Pane(g,1010,559,288,154,false);

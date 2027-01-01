@@ -7,7 +7,7 @@ using System.Text;
 // 8.1 sends realmlist.port to the game after login. It can differ from
 // WorldServerPort even if all three listeners are up. Only propose a change
 // for one local 18414 realm, before auth and world have started.
-static class RealmRoute {
+static partial class RealmRoute {
   const string Local = "gamebuild=18414 AND LOWER(address) IN ('127.0.0.1','localhost') "+
     "AND (server_remote_path IS NULL OR server_remote_path='')";
   static int Id(ServerRuntime rt) {
@@ -51,7 +51,12 @@ static class RealmRoute {
   internal static bool Prepare(ServerRuntime rt,Func<string,bool> allow){
     int id=Id(rt),port=rt.World.Port,sqlPid=rt.Sql.Pid;
     DateTime started=rt.Sql.Since;
-    if(id<=0||!rt.Auth.Off||!rt.World.Off||!rt.Sql.Ready||rt.Issue!=null)return true;
+    string requested=Requested(rt.Root);
+    if(id<=0||!rt.Auth.Off||!rt.World.Off||!rt.Sql.Ready||rt.Issue!=null){
+      if(requested!="")throw new IOException("초대 설정을 확인할 수 없습니다. 로그인과 월드를 끄고 DB와 RealmID를 확인하세요.");
+      return true;
+    }
+    if(requested!="")return PrepareHost(rt,requested,allow);
     int original;
     try {
       using(var db=new LocalDatabase(rt,true))original=Read(db,id,false);

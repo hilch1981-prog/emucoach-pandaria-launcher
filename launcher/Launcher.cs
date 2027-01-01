@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.9.10.0")]
-[assembly:AssemblyFileVersion("3.9.10.0")]
+[assembly:AssemblyVersion("3.9.11.0")]
+[assembly:AssemblyFileVersion("3.9.11.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -410,7 +410,7 @@ partial class Main : LauncherWindow {
       if (s.Blocked) { Fail(runtime.Issue); return; }
       if (s == runtime.Auth && s.Off && runtime.World.Off &&
           !RealmRoute.Prepare(runtime, text => Ask(text, true))) {
-        Fail("포트 변경을 취소했습니다. 로그인과 월드는 시작하지 않았습니다."); return;
+        Fail("접속 정보 변경을 취소했습니다. 로그인과 월드는 시작하지 않았습니다."); return;
       }
       if(s==runtime.World && s.Off)PendingBots.BeforeWorld(runtime);
       Process proc;
@@ -680,6 +680,8 @@ partial class Main : LauncherWindow {
   void Pick() { OpenHub(0); }
   void StartGame(long session,bool withChat) {
     if(opening||releaseWriting||!CheckPlay(session))return;
+    ReadRealm(true);
+    if(remoteRealm!=""){Inform("접속 서버가 변경되었습니다. 주소를 확인한 뒤 다시 시작하세요.");return;}
     if (!Discovery.ValidExe(client)) { Pick(); return; }
     if(Language.Running(Path.GetDirectoryName(client))) {Say("선택한 게임이 이미 실행 중입니다.");return;}
     GameConnection link;

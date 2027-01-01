@@ -61,6 +61,34 @@ partial class ReleaseTests {
          "migration writes once and backs up the original exact INI");
     File.WriteAllText(ini,"client="+saved+"\nclient=another\\Wow-64.exe\n");
     Test(!DirectInstall.MigrateGameLink(root,saved,wow),"ambiguous settings are not overwritten");
+    string cfg=TuningKeys.ConfigPath(wow);
+    Directory.CreateDirectory(Path.GetDirectoryName(cfg));
+    string localText="SET locale \"koKR\"\r\nSET realmlist \"127.0.0.1\"\r\nSET portal \"old.example.org\" # keep\r\nSET gxWindow \"1\"\r\n";
+    File.WriteAllText(cfg,localText,new UTF8Encoding(true));
+    var beforeConfig=File.ReadAllBytes(cfg);
+    Test(ServerChoice.Selected(root,wow)==""&&RealmRoute.Requested(root)=="","no connection or invitation opt-in by default");
+    foreach(var invalid in new[]{"","https://name.test","127.0.0.1","127.0.0.2:3724","localHost","0.0.0.0","bad..org","10.1.1.1:0","example.org:65536","300.1.2.3","example.org\nSET portal \"abc\"","a.com/","a.com: 3724","u:p@example.com","a.com:1:2"})
+      Test(IoBlocked(()=>ServerChoice.Normalize(invalid)),"reject invalid login address "+invalid);
+    Test(ServerChoice.Normalize(" GAME.Example.ORG:3724 ")=="game.example.org"&&ServerChoice.Normalize("192.168.1.6:23764")=="192.168.1.6:23764","normalize login addresses");
+    Test(!RealmRoute.PublicV4("192.168.1.2")&&!RealmRoute.PublicV4("100.64.0.9")&&!RealmRoute.PublicV4("203.0.113.17")&&RealmRoute.PublicV4("8.8.8.8"),"lookup rejects nonpublic responses");
+    Test(IoBlocked(()=>ServerChoice.Change(localText+"SET realmlist \"other.test\"\r\n","test.example",0)),"preserve conflicting configuration");
+    var joinAddress=RealmRoute.Invitation("192.0.2.45",23764);
+    ServerChoice.Save(root,wow,TuningKeys.ClientText(wow),"",joinAddress,3724);
+    ServerChoice.Require(root,wow,joinAddress);
+    var targetText=TuningKeys.ClientText(wow);
+    Test(targetText.Contains("SET locale \"koKR\"")&&targetText.Contains("# keep")&&targetText.Contains("gxWindow")&&!targetText.Contains("portal")&&
+      File.ReadAllBytes(cfg).Take(3).SequenceEqual(new UTF8Encoding(true).GetPreamble())&&
+      Directory.GetFiles(Path.Combine(root,"KO_Patch"),"Config.wtf",SearchOption.AllDirectories).Any(x=>File.ReadAllBytes(x).SequenceEqual(beforeConfig)),
+      "invitation applies only to login address with exact original backup, BOM and comments");
+    Test(ServerChoice.Selected(root,other)==""&&IoBlocked(()=>ServerChoice.Save(root,wow,localText,"","",23764)),"isolate client choices and stale editor");
+    File.WriteAllText(cfg,targetText.Replace("192.0.2.45","192.0.2.46"));
+    Test(IoBlocked(()=>ServerChoice.Require(root,wow,joinAddress)),"do not launch after outside edit");
+    ServerChoice.Save(root,wow,TuningKeys.ClientText(wow),joinAddress,"",23764);
+    Test(ServerChoice.Selected(root,wow)==""&&GameConnection.Read(wow).Local(23764),"restore current nonstandard local login port");
+    RealmRoute.Queue(root,"192.0.2.45");
+    Test(RealmRoute.Requested(root)=="192.0.2.45"&&IoBlocked(()=>RealmRoute.Queue(root,"1.2.3.4:8085")),"staged IPv4 is separate from guest settings");
+    RealmRoute.Queue(root,"127.0.0.1");
+    Test(RealmRoute.Requested(root)=="127.0.0.1"&&ServerChoice.Selected(root,wow)=="","local reset is staged separately");
     File.Delete(other);
     Test(Discovery.ClientAt(other)==wow&&GameBinary.LaunchInfo(wow).FileName==wow,"stale x64 path resolves when only Wow.exe exists");
     File.Delete(wow);

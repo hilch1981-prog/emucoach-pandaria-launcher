@@ -256,6 +256,7 @@ partial class Core {
   }
   void InspectProfile(){
     int port=StandaloneGame?3724:Rt.Auth.Port;
+    if(!StandaloneGame&&!String.IsNullOrEmpty(ServerChoice.Selected(Root,ClientExe)))On.Remove("local");
     bool local=On.Contains("local");
     if(local){
       if(!StandaloneGame&&Rt.Problem!=null)throw new IOException("서버 로그인 설정을 확인할 수 없습니다. "+Rt.Problem);
@@ -283,6 +284,12 @@ partial class Core {
       job.Prepare();w.Check();
       if(committing!=null)committing();
       w.Check();job.Commit();
+    }
+    if(!job.On.Contains("local")){
+      ServerChoice.Require(root,file,ServerChoice.Selected(root,file));
+      if(!Language.Installed(job.Client)||Language.Config(WorldOptions.Read(job.ConfigFile),true,false,0)!=WorldOptions.Read(job.ConfigFile))
+        throw new IOException("게임 한국어 설정을 확인하세요.");
+      return "다른 서버의 접속 주소를 유지했습니다.";
     }
     var verified=GameConnection.Read(file);
     if(!verified.Local(job.Rt.Auth.Port))throw verified.MarkRouteFault(new IOException("게임의 로컬 접속 주소를 확인하지 못했습니다."),job.Rt.Auth.Port);

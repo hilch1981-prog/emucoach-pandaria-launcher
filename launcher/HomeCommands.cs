@@ -49,7 +49,7 @@ partial class Main {
           updateNotice.Text.Contains("확인 중")?"확인 중":"점검 완료";
         Ui.T(g,status,S(128),sink,w-S(133),h,Math.Max(10.5f,12.2f*factor),updateNotice.Caution?Ui.Gold:ink,false,Center);
       }else Ui.T(g,b.Text,0,sink,w,h,Math.Max(11.5f,13.2f*factor),ink,true,Center);
-    }else if(b==bGame||b==bServer||b==bStop||b==bTuning){
+    }else if(b==bGame||b==bServer||b==bStop||b==bTuning||b==bRealm){
       bool play=b==bGame,chief=b.Enabled&&(play||b==bServer&&!runtime.Busy&&!GameOnline),stop=b==bStop;
       Color tone=stop?Color.FromArgb(247,160,144):Sand;
       if(chief){
@@ -79,7 +79,7 @@ partial class Main {
       }
       ink=chief?Color.FromArgb(58,37,15):!b.Enabled?(working?Sand:Ui.Quiet):Design.Mix(stop?tone:Ivory,tone,a);
       bool small=w<S(190);
-      float size=Math.Max(12f,(play?24:b==bTuning?15:small?15:18)*factor);
+      float size=Math.Max(12f,(play?24:b==bTuning||b==bRealm?15:small?15:18)*factor);
       int sw;
       using(var f=Ui.F(size,true))sw=TextRenderer.MeasureText(g,b.Text,f,Size.Empty,TextFormatFlags.NoPadding|TextFormatFlags.SingleLine).Width;
       int iconSize=S(play?26:small?18:21),pad=S(small?6:10),left=Math.Max(S(5),(w-sw-iconSize-pad)/2);
@@ -139,8 +139,8 @@ partial class Main {
     var flags=TextFormatFlags.NoPadding|TextFormatFlags.WordBreak|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix|Center|TextFormatFlags.VerticalCenter;
     using(var f=Ui.F(Math.Max(11.5f,13.5f*factor)))
       TextRenderer.DrawText(g,text??"",f,BoxAt(70,389,285,40),tone==Ui.Red?Color.FromArgb(255,189,178):Dim,flags);
-    bool preparing=starting||runtime.Ready&&!GameOnline&&!stopping&&!playGate.Unavailable;
-    LabelAt(g,preparing?"준비가 끝나면 게임을 시작할 수 있습니다.":view.Evidence,67,551,290,33,12.8f,
+    bool preparing=!RemoteChosen&&(starting||runtime.Ready&&!GameOnline&&!stopping&&!playGate.Unavailable);
+    LabelAt(g,preparing?"준비가 끝나면 게임을 시작할 수 있습니다.":view.Evidence,67,683,290,26,12.8f,
       preparing?Sand:view.Overall==Level.Medium||view.Overall==Level.High?Health.Ink(view.Overall):Dim,false,Center);
     if(lastHelp!=text){
       lastHelp=text;

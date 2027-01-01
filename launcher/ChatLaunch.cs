@@ -10,14 +10,18 @@ partial class Main {
     Btn bCommunity;
     // A per-launch choice, never shared with the next click or a server start.
     bool ConfirmGameChat(out bool withChat){
+        if(ChooseGameChat(this,out withChat))return true;
+        Say("게임 시작을 취소했습니다.");
+        return false;
+    }
+    internal static bool ChooseGameChat(Form owner,out bool withChat){
         withChat=false;
         if(!Cloud.Ready)return true;
         using(var dialog=new ChatSettings(true)){
-            var result=dialog.ShowDialog(this);
+            var result=dialog.ShowDialog(owner);
             if(result==DialogResult.No)return true;
             if(result==DialogResult.OK && dialog.OpenNow){withChat=true;return true;}
         }
-        Say("게임 시작을 취소했습니다.");
         return false;
     }
 
@@ -54,10 +58,13 @@ partial class Main {
         if(!string.IsNullOrEmpty(selected))start.EnvironmentVariables[GameChatFont.ClientVariable]=selected;
         using(Process.Start(start)){}
     }
+    internal static void OpenGameChat(Process game,string path){
+        if(game==null || !ChatOptions.Load().Enabled || !Discovery.ValidExe(path))return;
+        LaunchChat("--overlay "+game.Id+" "+game.StartTime.ToUniversalTime().Ticks,path);
+    }
     void StartChat(Process game,string path){
         try{
-            if(game==null || !ChatOptions.Load().Enabled || !Discovery.ValidExe(path))return;
-            LaunchChat("--overlay "+game.Id+" "+game.StartTime.ToUniversalTime().Ticks,path);
+            OpenGameChat(game,path);
         }catch(Exception){Say("통합 채팅 실행 실패 · 게임은 계속 실행됩니다.",true);}
     }
 

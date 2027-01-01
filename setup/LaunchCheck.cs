@@ -217,6 +217,11 @@ partial class Main {
   async void OpenAfterCheck(bool game){
     if(opening||phase!=0||prompting||switching||hubOpen||releaseWriting)return;
     if(recoveryRequired){Say("자동 갱신 중단   ·   백업과 적용 기록을 먼저 확인하세요.",true);return;}
+    if(game){
+      ReadRealm(true);
+      if(remoteRealm==null){Inform("‘접속 서버’ 설정을 확인하세요.");return;}
+      if(RemoteChosen){await PlayRemote();return;}
+    }
     long session=playGate.Session;
     // This also protects programmatic and keyboard entry. A disabled click
     // never queues a game launch or changes Config.wtf.

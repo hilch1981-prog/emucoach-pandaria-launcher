@@ -265,6 +265,8 @@ partial class Main {
     bServer=Add("서버 켜기","power",1,79,504,268,44,18,"DB, 로그인 서버, 월드 서버를 차례로 시작합니다.",()=>OpenAfterCheck(false));
     bStop=Add("서버 끄기","stop",1,79,504,268,44,18,"저장을 요청하고 월드, 로그인 서버, DB 순으로 종료합니다.",StopServer);
     bGame=Add("게임 시작","play",0,77,431,272,62,23,"데이터베이스, 로그인, 월드 서버가 준비되면 게임을 시작할 수 있습니다.",()=>OpenAfterCheck(true));
+    bRealm=Add("접속 서버","world",1,79,553,268,40,15,"접속 주소 변경  /  내 서버 초대",RealmMenu);
+    bRealm.Tag="home-only";ReadRealm(true);
     bCommunity=Add("통합 채팅","chat",4,321,23,100,88,15,"통합 채팅 설정  Ctrl+J",ChatDialog);
     bHome=Add("홈","home",4,430,25,74,86,15,"서버와 PC 상태 새로 확인  Alt+Home",RefreshHome);
     bHub=Add("간편 설치","get",4,507,25,100,86,15,"설치 위치를 자동으로 찾고 필요한 항목만 적용합니다.  Ctrl+I",()=>OpenHub(0));
@@ -290,7 +292,9 @@ partial class Main {
     };
   }
   void Buttons() {
+    ReadRealm(false);
     bool idle = phase == 0&&!opening, ok = GameOnline;
+    if(bRealm!=null)bRealm.Enabled=idle&&!prompting&&!switching&&!releaseWriting&&!hubOpen;
     currentStage = phase == 3 ? WorldStage() : null;
     if (!ok) nextClientRead=DateTime.MinValue;
     if (ok && DateTime.UtcNow >= nextClientRead) {
@@ -308,15 +312,15 @@ partial class Main {
     bHome.Enabled=idle;
     bAccount.Enabled=bCheck.Enabled=bMap.Enabled=bHub.Enabled=bGuide.Enabled=bUpdates.Enabled=idle;
     bCommunity.Enabled=idle&&!releaseWriting&&!switching;
-    bGame.Enabled=idle&&ok&&!prompting&&!switching&&!releaseWriting&&!hubOpen&&!recoveryRequired;
-    bGame.AccessibleDescription=bGame.Enabled?"설치 파일을 확인하고 게임을 실행합니다.":
+    bGame.Enabled=idle&&remoteRealm!=null&&(ok||RemoteChosen)&&!prompting&&!switching&&!releaseWriting&&!hubOpen&&!recoveryRequired;
+    bGame.AccessibleDescription=RemoteChosen?"내 서버를 켜지 않고 다른 서버 설정으로 실행합니다.":bGame.Enabled?"설치 파일을 확인하고 게임을 실행합니다.":
       recoveryRequired?"업데이트 복구 상태를 확인하세요.":playGate.Hint??"서버 켜기를 누르고 세 서버가 준비될 때까지 기다리세요.";
     if(bTuning!=null)bTuning.Enabled=idle;
     bGame.Working=opening&&checkingGame;
     bServer.Working=starting||(opening&&!checkingGame);bStop.Working=stopping&&phase!=9;
     if(healthCard!=null)healthCard.Enabled=idle;
     foreach(var link in links)if(link!=null)link.Enabled=idle;
-    bGame.Text=bGame.Working?"확인 중":ok&&playGate.NeedsConsent?"실행 확인":ok&&client==null?"게임 찾기":"게임 시작";
+    bGame.Text=bGame.Working?"확인 중":RemoteChosen?"게임 시작":ok&&playGate.NeedsConsent?"실행 확인":ok&&client==null?"게임 찾기":"게임 시작";
     bGame.AccessibleName=bGame.Text;
     int sk=1,gk=0;
     if(bServer.Kind!=sk){bServer.Kind=sk;bServer.Invalidate();}
@@ -416,6 +420,10 @@ partial class Main {
         Seconds>=30?"콘솔에서 글자를 선택했다면 Esc로 해제하세요. 창은 닫지 마세요.":
         "콘솔 창을 닫지 마세요. 월드가 꺼진 뒤 로그인 서버와 DB를 종료합니다.";
       tone = Ui.Gold;
+    } else if (RemoteChosen&&!recoveryRequired&&!noteBad) {
+      title="다른 서버 선택됨";
+      text=remoteRealm+"\n내 서버를 켜지 않아도 됩니다.";
+      tone=Ui.Gold;
     } else if (runtime.Issue != null || (noteBad && notice != null)) {
       title = runtime.Conflict ? "실행 상태를 확인하세요" : "점검이 필요합니다";
       text = runtime.Issue ?? notice;

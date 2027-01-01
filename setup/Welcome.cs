@@ -13,7 +13,8 @@ sealed class Welcome:Studio {
   bool pickedGame;
   readonly InstallRow serverRow,clientRow;
   readonly Panel body;
-  readonly Btn go;
+  readonly Btn go,guest;
+  GameIme guestIme;
   readonly Label note,koPresence,version;
   readonly WorkReport firstCheck=new WorkReport();
   bool touched;
@@ -33,6 +34,7 @@ sealed class Welcome:Studio {
     detail.Paint+=(s,e)=>Ui.Glyph(e.Graphics,"world",13,15,24,Ui.Gold);
     L(detail,"한글화 설치",43,9,129,36,19,Ui.White,true);
     koPresence=Badge(detail,159,9,180,36);
+    guest=B(detail,"다른 서버 접속","world",1,431,5,180,40,Guest,14);
     Link(detail,"서버 원본 보기",626,10,141,()=>Browse(Package.ServerUrl));
     note=L(detail,"",39,46,738,54,15,Design.Sub);
     Box(this,32,454,780,1,Design.Line);
@@ -45,7 +47,7 @@ sealed class Welcome:Studio {
       Scan(active);
       if(active==null)CheckFirstUpdate();
     };
-    FormClosed+=(s,e)=>firstCheck.Cancel=true;
+    FormClosed+=(s,e)=>{firstCheck.Cancel=true;if(guestIme!=null)guestIme.Dispose();};
     AllowDrop=true;
     DragEnter+=(s,e)=>{if(!Busy&&e.Data.GetDataPresent(DataFormats.FileDrop))e.Effect=DragDropEffects.Copy;};
     DragDrop+=(s,e)=>{
@@ -66,6 +68,30 @@ sealed class Welcome:Studio {
         RefreshFiles();
       }catch(Exception x){Error(x);}
     };
+  }
+  void Guest(){
+    if(Busy||!guest.Enabled)return;
+    TouchSetup();
+    string file=game;
+    try{
+      if(InstallState.CheckGame(file)!=Present.Yes)throw new IOException("먼저 게임 폴더를 확인하세요.");
+      string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Pandaria81","Guest");
+      Directory.CreateDirectory(folder);
+      using(var d=new RealmDialog(folder,file,true))if(d.ShowDialog(this)!=DialogResult.OK)return;
+      string address=ServerChoice.Selected(folder,file);
+      ServerChoice.Require(folder,file,address);
+      if(MessageBox.Show(this,"접속 주소를 저장했습니다.\n"+address+"\n\n이 주소로 게임을 시작할까요?",Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+      bool withChat;
+      if(!global::Main.ChooseGameChat(this,out withChat))return;
+      ServerChoice.Require(folder,file,address);
+      if(Language.Running(Path.GetDirectoryName(file)))throw new IOException("선택한 게임이 이미 실행 중입니다.");
+      using(var p=System.Diagnostics.Process.Start(GameBinary.LaunchInfo(file))){
+        if(p==null)throw new IOException("게임 실행을 확인할 수 없습니다.");
+        Status("다른 서버 설정으로 게임을 실행했습니다.",100);
+        if(withChat)try{global::Main.OpenGameChat(p,file);}catch{Status("게임 실행 · 통합 채팅 시작 실패",100);}
+        try{if(guestIme!=null)guestIme.Dispose();guestIme=GameIme.Attach(p,file);}catch{Status("게임 실행 · 한영 도우미 연결 실패",100);}
+      }
+    }catch(Exception e){Error(e);}
   }
   void VersionText(string state){
     version.Text="런처 "+LauncherUpdate.Current+"  ·  "+state;
@@ -120,7 +146,7 @@ sealed class Welcome:Studio {
     RenderFolder(clientRow.Path,has?Path.GetDirectoryName(file):null,"한국어판은 ‘클라이언트 설치’  ·  기존 게임은 Wow.exe와 Data가 있는 폴더 선택");
     note.Text="서버에는 한글 패치와 로컬 AI를, 게임에는 GM 미니바, 봇 대화, 봇 제어를 설치합니다.\n"+
       (ok?"‘런처 열기’를 누르면 설치 상태를 확인하고 필요한 항목을 적용할 수 있습니다.":"‘서버 설치’에서 설치 위치를 확인한 뒤 ‘설치 시작’을 누르세요.");
-    go.Enabled=false;
+    go.Enabled=guest.Enabled=false;
     if(!Visible)return;
     InstallState v;
     string downloaded=null;
@@ -142,6 +168,7 @@ sealed class Welcome:Studio {
     ShowPresence(serverRow,v.Server);ShowPresence(clientRow,v.Game);
     koPresence.Text=InstallState.Text(v.Korean);koPresence.ForeColor=InstallState.Ink(v.Korean);
     go.Enabled=ok;
+    guest.Enabled=v.Game==Present.Yes;
     if(ok&&v.Korean!=Present.Yes)NewlyInstalled=true;
   }
   void Lock(WorkReport w){
