@@ -82,6 +82,15 @@ static class LauncherTests {
       Test(narrow!=fingerprint(),"wrap long mixed-language messages");
       log.Width=240;log.Clear();
       Test(log.Text==""&&empty==fingerprint(),"clear rendered history after blocking");
+      log.SetMetrics(font,16,true);
+      log.Append("한글 ABC 123 e\u0301",ChatOverlay.ChannelLog.Channel);
+      int gameText=fingerprint();
+      Test(gameText!=empty,"game chat mask draws glyphs");
+      log.Width=62;log.Width=240;
+      Test(gameText==fingerprint(),"game chat positions survive wrapping and reflow");
+      log.Clear();
+      Test(empty==fingerprint(),"game chat masks clear with history");
+      Test(ChatOverlay.Overlay.RunChat("QA",null)==2,"no standalone lounge without a game");
     }
   }
   static byte[] Embedded(Assembly a, string name) {
@@ -298,7 +307,7 @@ static class LauncherTests {
       Test(!a.GetManifestResourceNames().Any(n=>n.EndsWith(".ttf",StringComparison.OrdinalIgnoreCase)),"game font not bundled");
       CheckDbRepair();
       CheckChannelLog();
-      Test(a.GetName().Version.ToString()=="3.9.8.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.9.9.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');

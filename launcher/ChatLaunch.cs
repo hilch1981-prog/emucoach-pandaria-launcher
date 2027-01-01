@@ -25,23 +25,26 @@ partial class Main {
         var previous=activePage;
         try{
             AccentPage(bCommunity);
-            using(var dialog=new ChatSettings()){
-                if(dialog.ShowDialog(this)!=DialogResult.OK || !dialog.OpenNow)return;
-                // Only the game started by this launcher may own the chat window.
-                if(gamePid>0 && launchedGame!=null){
-                    try{
-                        using(var p=Process.GetProcessById(gamePid)){
-                            if(!p.HasExited && ServerFiles.SamePath(p.MainModule.FileName,launchedGame) &&
-                               p.StartTime>=gameRequested.AddSeconds(-1)){
-                                StartChat(p,launchedGame);return;
-                            }
-                        }
-                    }catch(ArgumentException){}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}
-                }
-                LaunchChat("--community-window",client);
+            using(var game=CurrentChatGame())
+            using(var dialog=new ChatSettings(false,game!=null)){
+                if(dialog.ShowDialog(this)!=DialogResult.OK)return;
+                if(dialog.OpenNow && game!=null && !game.HasExited)StartChat(game,launchedGame);
+                Say(dialog.OpenNow?"게임 화면으로 돌아가면 통합 채팅이 표시됩니다.":"통합 채팅 설정을 저장했습니다.");
             }
         }catch(Exception){Say("통합 채팅을 열지 못했습니다. 게임은 계속 실행할 수 있습니다.",true);}
         finally{if(!IsDisposed && activePage==bCommunity)AccentPage(previous);}
+    }
+
+    Process CurrentChatGame(){
+        if(gamePid<=0 || launchedGame==null)return null;
+        Process p=null;
+        try{
+            p=Process.GetProcessById(gamePid);
+            if(!p.HasExited && ServerFiles.SamePath(p.MainModule.FileName,launchedGame) &&
+               p.StartTime>=gameRequested.AddSeconds(-1))return p;
+        }catch(ArgumentException){}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}
+        if(p!=null)p.Dispose();
+        return null;
     }
 
     static void LaunchChat(string args,string selected=null){
@@ -66,14 +69,13 @@ partial class Main {
             if(args.Length==1 && args[0]=="--chat-settings"){
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
-                using(var dialog=new ChatSettings()){
-                    if(dialog.ShowDialog()==DialogResult.OK && dialog.OpenNow)LaunchChat("--community-window");
-                }
+                using(var dialog=new ChatSettings())dialog.ShowDialog();
                 return true;
             }
+            // Consume the old standalone switch without starting chat or the launcher.
+            if(args[0]=="--community-window"){Environment.ExitCode=2;return true;}
             var profile=ChatOptions.Load();
             if(!profile.Enabled)Environment.ExitCode=2;
-            else if(args.Length==1 && args[0]=="--community-window")Environment.ExitCode=Overlay.RunChat(profile.Nick,null);
             else Environment.ExitCode=OverlayEntry(args,profile.Nick);
         }catch(Exception){Environment.ExitCode=3;}
         return true;

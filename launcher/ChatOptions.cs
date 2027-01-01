@@ -45,7 +45,7 @@ namespace ChatOverlay {
         readonly TextBox nick=new TextBox(),muted=new TextBox();
         readonly CheckBox yes=new CheckBox();
         readonly Label error=new Label();
-        readonly Button open=new Button();
+        readonly Button open;
         internal bool OpenNow;
         T Put<T>(T c,int x,int y,int w,int h) where T:Control {
             c.SetBounds(x,y,w,h);Controls.Add(c);return c;
@@ -61,7 +61,7 @@ namespace ChatOverlay {
             var l=Put(new LinkLabel{Text=label,LinkColor=accent,VisitedLinkColor=accent},x,304,w,26);
             l.LinkClicked+=delegate{try{Process.Start(new ProcessStartInfo("https://firebase.google.com/"+path){UseShellExecute=true});}catch{error.Text="브라우저를 열 수 없습니다.";}};
         }
-        internal ChatSettings(bool forGame=false){
+        internal ChatSettings(bool forGame=false,bool hasGame=false){
             var config=ChatOptions.Load();
             Text="통합 채팅 설정";BackColor=bg;ForeColor=Color.White;
             StartPosition=forGame?FormStartPosition.CenterParent:FormStartPosition.CenterScreen;
@@ -90,6 +90,14 @@ namespace ChatOverlay {
             muted.TextChanged+=delegate{error.Text="";};
             var cancel=Command("취소",26,88,Color.FromArgb(41,55,73),ForeColor);
             cancel.DialogResult=DialogResult.Cancel;CancelButton=cancel;
+            if(!forGame && !hasGame){
+                var onlySave=Command("설정 저장",372,165,accent,bg);
+                onlySave.Click+=delegate{Apply(false);};
+                AcceptButton=onlySave;
+                if(Cloud.Ready)LabelText("채팅창은 게임 화면에서만 표시됩니다.",26,375,500,23,light,9);
+                error.SetBounds(26,398,526,30);
+                return;
+            }
             if(forGame){
                 var skip=Command("채팅 없이 시작",215,145,Color.FromArgb(41,55,73),ForeColor);
                 skip.DialogResult=DialogResult.No;
@@ -98,7 +106,7 @@ namespace ChatOverlay {
                 var save=Command("설정 저장",234,128,Color.FromArgb(41,55,73),ForeColor);
                 save.Click+=delegate{Apply(false);};
             }
-            open=Command(forGame?"저장 후 게임 시작":"저장 후 채팅 열기",372,165,accent,bg);
+            open=Command(forGame?"저장 후 게임 시작":"게임에서 채팅 열기",372,165,accent,bg);
             Action refresh=delegate{
                 open.Enabled=Cloud.Ready&&yes.Checked;
                 if(forGame)AcceptButton=open.Enabled?open:null;

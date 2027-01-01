@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Text;
+using System.Drawing.Imaging;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -16,10 +17,14 @@ namespace ChatOverlay {
             internal string Value;
             internal int Start;
             internal Color Ink;
+            internal int[] Starts, X;
+            internal string[] Glyphs;
         }
         readonly List<Row> messages=new List<Row>(), rows=new List<Row>();
         readonly StringFormat format=(StringFormat)StringFormat.GenericTypographic.Clone();
         int lineHeight=16,offset,anchor,caret;
+        bool gameFace;
+        readonly Dictionary<string,int> advances=new Dictionary<string,int>();
         internal int LineHeight {get{return lineHeight;}}
         internal ChannelLog(){
             DoubleBuffered=true;TabStop=false;Cursor=Cursors.IBeam;
@@ -27,7 +32,8 @@ namespace ChatOverlay {
             format.FormatFlags|=StringFormatFlags.MeasureTrailingSpaces|StringFormatFlags.NoWrap;
             SetStyle(ControlStyles.ResizeRedraw|ControlStyles.Selectable,true);
         }
-        internal void SetMetrics(Font font,int step){
+        internal void SetMetrics(Font font,int step,bool useGameFace=false){
+            gameFace=useGameFace;advances.Clear();
             Font=font;lineHeight=step;Reflow();
         }
         int Capacity {get{return Math.Max(1,Height/lineHeight);}}
@@ -51,10 +57,44 @@ namespace ChatOverlay {
         float Measure(Graphics g,string s){
             return g.MeasureString(s,Font,PointF.Empty,format).Width;
         }
+        // The 18414 client rounds each advance up to a whole pixel, including
+        // spaces. Keep one set of positions for wrapping, painting and selection.
+        void WrapGame(Graphics g,Row item,int limit){
+            var text=item.Value;
+            int[] starts=StringInfo.ParseCombiningCharacters(text);
+            var glyphs=new List<string>();
+            var indices=new List<int>();
+            var positions=new List<int>();
+            int x=0,begin=0;
+            for(int i=0;i<=starts.Length;i++){
+                string glyph=null;
+                int width=0;
+                bool last=i==starts.Length;
+                if(!last){
+                    int end=i+1==starts.Length?text.Length:starts[i+1];
+                    glyph=text.Substring(starts[i],end-starts[i]);
+                    if(!advances.TryGetValue(glyph,out width)){
+                        width=(int)Math.Ceiling(Measure(g,glyph));
+                        if(advances.Count<4096)advances[glyph]=width;
+                    }
+                }
+                int index=last?text.Length:starts[i];
+                if(glyphs.Count>0 && (last || x+width>limit)){
+                    indices.Add(index-begin);positions.Add(x);
+                    rows.Add(new Row{Value=text.Substring(begin,index-begin),Start=item.Start+begin,Ink=item.Ink,
+                        Starts=indices.ToArray(),X=positions.ToArray(),Glyphs=glyphs.ToArray()});
+                    begin=index;x=0;indices.Clear();positions.Clear();glyphs.Clear();
+                }
+                if(last)break;
+                indices.Add(index-begin);positions.Add(x);glyphs.Add(glyph);
+                x+=width;
+            }
+        }
         void Wrap(Graphics g,Row item){
             int limit=Width-4;
             if(limit<12)return;
             g.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
+            if(gameFace){WrapGame(g,item,limit);return;}
             string value=item.Value;
             if(Measure(g,value)<=limit){rows.Add(item);return;}
             int[] starts=StringInfo.ParseCombiningCharacters(value);
@@ -80,25 +120,68 @@ namespace ChatOverlay {
         protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);Reflow();}
         protected override void OnResize(EventArgs e){base.OnResize(e);Reflow();}
         protected override void OnMouseWheel(MouseEventArgs e){ScrollBy(-3*Math.Sign(e.Delta));}
+        float At(Graphics g,Row row,int index){
+            if(row.X==null)return Measure(g,row.Value.Substring(0,index));
+            int i=Array.BinarySearch(row.Starts,index);
+            return row.X[i<0?~i:i];
+        }
+        // A transparency key cannot represent fractional alpha. Drawing a
+        // black antialiased shadow directly onto it turns even faint edges
+        // opaque. Use the same coverage mask for the letters and their shadow.
+        const float InkGamma=.56f;
+        static float Tone(byte value){return (float)Math.Pow(value/255.0,1.0/InkGamma);}
+        // Keep only solid shadow pixels, but retain softer edges on the lettering.
+        void DrawGameLine(Graphics g,Row row,int top,float inset){
+            int w=Math.Min(Width,row.X[row.X.Length-1]+4);
+            using(var mask=new Bitmap(w,lineHeight))
+            using(var style=new ImageAttributes()){
+                using(var layer=Graphics.FromImage(mask)){
+                    layer.Clear(Color.Black);
+                    layer.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
+                    for(int k=0;k<row.Glyphs.Length;k++)
+                        layer.DrawString(row.Glyphs[k],Font,Brushes.White,1+row.X[k],inset,format);
+                }
+                var tint=new ColorMatrix();
+                tint.Matrix00=tint.Matrix11=tint.Matrix22=0;
+                style.SetColorMatrix(tint);
+                style.SetColorKey(Color.Black,Color.FromArgb(138,138,138));
+                g.DrawImage(mask,new Rectangle(1,top+1,w,lineHeight),0,0,w,lineHeight,GraphicsUnit.Pixel,style);
+                tint.Matrix00=Tone(row.Ink.R);tint.Matrix11=Tone(row.Ink.G);tint.Matrix22=Tone(row.Ink.B);
+                style.SetColorMatrix(tint);
+                style.SetColorKey(Color.Black,Color.FromArgb(35,35,35));
+                style.SetGamma(InkGamma);
+                g.DrawImage(mask,new Rectangle(0,top,w,lineHeight),0,0,w,lineHeight,GraphicsUnit.Pixel,style);
+            }
+        }
         protected override void OnPaint(PaintEventArgs e){
             var g=e.Graphics;g.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
-            float y=TopLine+(lineHeight-Font.GetHeight(g))/2f;
-            for(int i=First;i<rows.Count-offset;i++,y+=lineHeight){
+            float inset=(lineHeight-Font.GetHeight(g))/2f;
+            int top=TopLine;
+            for(int i=First;i<rows.Count-offset;i++,top+=lineHeight){
+                float y=top+inset;
                 var row=rows[i];
                 int left=Math.Max(0,Math.Min(anchor,caret)-row.Start);
                 int right=Math.Min(row.Value.Length,Math.Max(anchor,caret)-row.Start);
                 if(right>left){
-                    float x=Measure(g,row.Value.Substring(0,left));
-                    g.FillRectangle(SystemBrushes.Highlight,x,y,Measure(g,row.Value.Substring(0,right))-x,lineHeight);
+                    float x=At(g,row,left);
+                    g.FillRectangle(SystemBrushes.Highlight,1+x,y,At(g,row,right)-x,lineHeight);
                 }
-                g.DrawString(row.Value,Font,Brushes.Black,2,y+1,format);
-                using(var brush=new SolidBrush(row.Ink))g.DrawString(row.Value,Font,brush,1,y,format);
+                if(row.X!=null)DrawGameLine(g,row,top,inset);
+                else{
+                    g.DrawString(row.Value,Font,Brushes.Black,2,y+1,format);
+                    using(var brush=new SolidBrush(row.Ink))g.DrawString(row.Value,Font,brush,1,y,format);
+                }
             }
         }
         int Hit(Point p){
             if(rows.Count==0)return 0;
             int i=Math.Min(rows.Count-1,Math.Max(0,First+(p.Y-TopLine)/lineHeight));
             Row r=rows[i];
+            if(r.X!=null){
+                for(int k=0;k<r.Glyphs.Length;k++)
+                    if(p.X-1<(r.X[k]+r.X[k+1])/2f)return r.Start+r.Starts[k];
+                return r.Start+r.Value.Length;
+            }
             using(var g=CreateGraphics()){
                 g.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
                 foreach(int n in StringInfo.ParseCombiningCharacters(r.Value))

@@ -31,7 +31,7 @@ namespace ChatOverlay {
             channelPixels=pixels;
             var old=channelFont;
             channelFont=chatFace.Create(pixels);
-            log.SetMetrics(channelFont,step);
+            log.SetMetrics(channelFont,step,chatFace.Loaded);
             prefix.Font=entry.Font=channelFont;
             if(old!=null)old.Dispose();
         }

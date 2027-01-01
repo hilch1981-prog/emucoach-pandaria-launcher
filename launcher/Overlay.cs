@@ -11,6 +11,8 @@ namespace ChatOverlay {
         [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr w,out Rectangle r);
         [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr w,ref Point pt);
         [DllImport("user32.dll")] static extern bool IsIconic(IntPtr w);
+        [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr w);
         [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
         [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
         [DllImport("user32.dll", EntryPoint="SetWindowLongPtrW")] static extern IntPtr SetWindowLongPtr(IntPtr h,int index,IntPtr value);
@@ -51,9 +53,10 @@ namespace ChatOverlay {
                 if(e.KeyCode==Keys.Escape && game!=null) {e.SuppressKeyPress=true;ReturnFocus();}
             };
             if(game!=null){
-                follow.Interval=120;
-                follow.Tick+=delegate {Position();};
-                follow.Start();
+                // Prevent the first frame flashing over the launcher while the game loads.
+                Opacity=0;
+                follow.Interval=80;
+                follow.Tick+=delegate {FollowGame();};
             }
             State(false,"연결 중");
             monitor.Interval=750;
@@ -68,7 +71,7 @@ namespace ChatOverlay {
                     else if(collapsed)Collapse(false);
                     else ShowPage(0);
                     if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
-                    Activate();
+                    if(game==null || GameInFront())Activate();
                 }
             };
             monitor.Start();
@@ -79,6 +82,10 @@ namespace ChatOverlay {
                     if(IntPtr.Size==8)SetWindowLongPtr(Handle,-8,target);
                     else SetWindowLong(Handle,-8,target);
                     if(GetWindow(Handle,4)!=target) {Close();return;}
+                    FollowGame();
+                    if(ended)return;
+                    Opacity=view.Opacity/100.0;
+                    follow.Start();
                 }
                 ThreadPool.QueueUserWorkItem(delegate {Listen();});
             };
@@ -100,6 +107,26 @@ namespace ChatOverlay {
         bool TargetExists() {
             uint pid;
             return game!=null && !game.HasExited && GetWindowThreadProcessId(target,out pid)!=0 && pid==game.Id;
+        }
+        bool GameInFront(){
+            if(IsIconic(target)||!IsWindowVisible(target))return false;
+            var front=GetForegroundWindow();
+            // The editor and the icon menu may own focus while the user is typing.
+            for(int depth=0;front!=IntPtr.Zero && depth<8;depth++){
+                if(front==target || front==Handle)return true;
+                front=GetWindow(front,4); // GW_OWNER
+            }
+            return false;
+        }
+        void FollowGame(){
+            if(!TargetExists()){Close();return;}
+            if(!GameInFront()){
+                if(iconMenu.Visible)iconMenu.Close();
+                if(Visible)Hide();
+                return;
+            }
+            Position();
+            if(!ended && !Visible)Show();
         }
         void ReturnFocus() {
             if(TargetExists() && ContainsFocus)SetForegroundWindow(target);
@@ -188,21 +215,20 @@ namespace ChatOverlay {
             }
         }
         internal static int RunChat(string nick,Process game) {
-            if(game!=null) {
-                var name=new System.Text.StringBuilder(128);
-                GetClassName(game.MainWindowHandle,name,128);
-                if(name.ToString()!="GxWindowClass" || game.HasExited)return 2;
-            }
+            if(game==null)return 2;
+            var name=new System.Text.StringBuilder(128);
+            GetClassName(game.MainWindowHandle,name,128);
+            if(name.ToString()!="GxWindowClass" || game.HasExited)return 2;
             SetProcessDPIAware();Application.EnableVisualStyles();
             if(!ChatOptions.Valid(nick)||!Cloud.Ready)return 2;
             string gateName=GateName;
-            // Share a single connection. A game launch hands off from the desktop preview.
+            // Share a single connection across requests to open the in-game overlay.
             using(var gate=new Mutex(false,gateName))
             using(var reveal=new EventWaitHandle(false,EventResetMode.AutoReset,gateName+"-show"))
             using(var attach=new EventWaitHandle(false,EventResetMode.AutoReset,gateName+"-attach")){
                 try{
                     if(!gate.WaitOne(0)){
-                        (game==null?reveal:attach).Set();
+                        attach.Set();
                         if(!gate.WaitOne(8000))return 0;
                     }
                 }catch(AbandonedMutexException){}
