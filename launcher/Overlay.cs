@@ -21,7 +21,7 @@ namespace ChatOverlay {
         readonly BronzeLabel count=new BronzeLabel{Lamp=true};
         readonly RichTextBox log=new RichTextBox();
         readonly TextBox entry=new TextBox();
-        readonly JadeButton send=new JadeButton("전송",null,true),fold=new JadeButton("−","fold");
+        readonly JadeButton send=new JadeButton("전송","chat"),fold=new JadeButton("−","fold");
         readonly System.Windows.Forms.Timer follow=new System.Windows.Forms.Timer();
         readonly string nick;
         readonly System.Windows.Forms.Timer monitor=new System.Windows.Forms.Timer();

@@ -8,8 +8,23 @@ using ChatOverlay;
 
 partial class Main {
     Btn bCommunity;
+    // A per-launch choice, never shared with the next click or a server start.
+    bool ConfirmGameChat(out bool withChat){
+        withChat=false;
+        if(!Cloud.Ready)return true;
+        using(var dialog=new ChatSettings(true)){
+            var result=dialog.ShowDialog(this);
+            if(result==DialogResult.No)return true;
+            if(result==DialogResult.OK && dialog.OpenNow){withChat=true;return true;}
+        }
+        Say("게임 시작을 취소했습니다.");
+        return false;
+    }
+
     void ChatDialog(){
+        var previous=activePage;
         try{
+            AccentPage(bCommunity);
             using(var dialog=new ChatSettings()){
                 if(dialog.ShowDialog(this)!=DialogResult.OK || !dialog.OpenNow)return;
                 // Only the game started by this launcher may own the chat window.
@@ -26,6 +41,7 @@ partial class Main {
                 LaunchChat("--community-window");
             }
         }catch(Exception){Say("통합 채팅을 열지 못했습니다. 게임은 계속 실행할 수 있습니다.",true);}
+        finally{if(!IsDisposed && activePage==bCommunity)AccentPage(previous);}
     }
 
     static void LaunchChat(string args){

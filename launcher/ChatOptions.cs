@@ -61,10 +61,10 @@ namespace ChatOverlay {
             var l=Put(new LinkLabel{Text=label,LinkColor=accent,VisitedLinkColor=accent},x,304,w,26);
             l.LinkClicked+=delegate{try{Process.Start(new ProcessStartInfo("https://firebase.google.com/"+path){UseShellExecute=true});}catch{error.Text="브라우저를 열 수 없습니다.";}};
         }
-        internal ChatSettings(){
+        internal ChatSettings(bool forGame=false){
             var config=ChatOptions.Load();
             Text="통합 채팅 설정";BackColor=bg;ForeColor=Color.White;
-            StartPosition=FormStartPosition.CenterScreen;
+            StartPosition=forGame?FormStartPosition.CenterParent:FormStartPosition.CenterScreen;
             FormBorderStyle=FormBorderStyle.FixedDialog;MinimizeBox=MaximizeBox=false;
             Font=new Font("Malgun Gothic",10);AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(564,496);
             LabelText("통합 채팅",24,18,208,40,ForeColor,17,true);
@@ -86,13 +86,22 @@ namespace ChatOverlay {
             yes.Text="안내와 약관에 동의하고 게임 시작 시 채팅에 자동 접속";yes.Checked=Cloud.Ready&&config.Enabled;
             Put(yes,26,339,517,33);
             error.ForeColor=Color.FromArgb(255,184,128);Put(error,26,382,526,42);
+            nick.TextChanged+=delegate{error.Text="";};
+            muted.TextChanged+=delegate{error.Text="";};
             var cancel=Command("취소",26,88,Color.FromArgb(41,55,73),ForeColor);
             cancel.DialogResult=DialogResult.Cancel;CancelButton=cancel;
-            var save=Command("설정 저장",234,128,Color.FromArgb(41,55,73),ForeColor);
-            save.Click+=delegate{Apply(false);};
-            open=Command("저장 후 채팅 열기",372,165,accent,bg);
+            if(forGame){
+                var skip=Command("채팅 없이 시작",215,145,Color.FromArgb(41,55,73),ForeColor);
+                skip.DialogResult=DialogResult.No;
+                Shown+=delegate{nick.Focus();nick.SelectAll();};
+            }else{
+                var save=Command("설정 저장",234,128,Color.FromArgb(41,55,73),ForeColor);
+                save.Click+=delegate{Apply(false);};
+            }
+            open=Command(forGame?"저장 후 게임 시작":"저장 후 채팅 열기",372,165,accent,bg);
             Action refresh=delegate{
                 open.Enabled=Cloud.Ready&&yes.Checked;
+                if(forGame)AcceptButton=open.Enabled?open:null;
                 open.BackColor=open.Enabled?accent:Color.FromArgb(94,112,129);
             };
             refresh();yes.CheckedChanged+=delegate{refresh();};

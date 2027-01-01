@@ -34,7 +34,7 @@ partial class Main {
       float sz=S(26),lift=sink-(down?0:a*1.5f);
       Ui.Glyph(g,icon,(w-sz)/2,S(22)+lift,sz,ink);
       Ui.T(g,b.Text,0,S(50)+sink,w,S(26),Math.Max(12,15*factor),ink,home,Center);
-    }else if(b==bUpdates||b==bGuide||b==bCommunity){
+    }else if(b==bUpdates||b==bGuide){
       Design.Shape(g,new RectangleF(.7f,S(4)+.5f,w-1.5f,h-S(8)-1f),
                    Design.Mix(Color.FromArgb(141,42,53,60),Color.FromArgb(210,79,85,84),down?1:a),
                    Design.Mix(Color.FromArgb(84,142,157,160),Sand,a),S(12));

@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 
 namespace ChatOverlay {
     internal sealed class LayoutBox {
-        public int X=-1,Y=-1,Width=432,Height=286;
+        public int X=-1,Y=-1,Width=568,Height=256;
         internal bool Valid(){
             return X>=-1&&X<=10000&&Y>=-1&&Y<=10000&&Width>=380&&Width<=760&&Height>=250&&Height<=580;
         }

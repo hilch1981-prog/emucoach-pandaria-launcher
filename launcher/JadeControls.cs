@@ -5,11 +5,11 @@ using System.Windows.Forms;
 
 namespace ChatOverlay {
     sealed class JadeButton : Button {
-        internal bool Accent,Active;
+        internal bool Active;
         internal string Icon;
         bool hover;
-        internal JadeButton(string label,string icon=null,bool accent=false){
-            Text=label;Icon=icon;Accent=accent;AccessibleName=label;
+        internal JadeButton(string label,string icon=null){
+            Text=label;Icon=icon;AccessibleName=label;
             FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;Cursor=Cursors.Hand;
             SetStyle(ControlStyles.SupportsTransparentBackColor|ControlStyles.OptimizedDoubleBuffer|ControlStyles.UserPaint|
                      ControlStyles.AllPaintingInWmPaint,true);
@@ -19,21 +19,29 @@ namespace ChatOverlay {
         protected override void OnMouseLeave(EventArgs e){hover=false;Invalidate();base.OnMouseLeave(e);}
         protected override void OnPaint(PaintEventArgs e){
             var g=e.Graphics;
-            if(Accent){
-                Bronze.GoldButton(g,Width,Height);
-                if(!Enabled)using(var shade=new SolidBrush(Color.FromArgb(110,0,0,0)))g.FillRectangle(shade,ClientRectangle);
-                Bronze.Shadow(g,Text,Font,hover?Color.White:Color.FromArgb(255,222,140),ClientRectangle);
+            if(Icon=="chat"||Icon=="up"||Icon=="down"||Icon=="latest"){
+                g.Clear(Color.Black);
+                g.SmoothingMode=SmoothingMode.AntiAlias;
+                Bronze.Rim(g,new Rectangle(2,2,Width-4,Height-4),hover&&Enabled,false);
+                g.TranslateTransform(Width/2,Height/2);
+                using(var b=new LinearGradientBrush(new Rectangle(-12,-10,24,22),
+                    !Enabled?Color.DarkKhaki:hover?Color.LightYellow:Color.FromArgb(255,231,58),
+                    !Enabled?Color.Olive:Color.FromArgb(183,119,0),90f)){
+                    if(Icon=="chat"){
+                        g.FillEllipse(b,-10,-8,20,13);
+                        g.FillPolygon(b,new[]{new Point(-2,3),new Point(5,2),new Point(7,9)});
+                    }else{
+                        if(Icon=="up")g.ScaleTransform(1,-1);
+                        if(Icon=="latest"){g.FillRectangle(b,-9,9,18,2);g.TranslateTransform(0,-3);}
+                        g.FillPolygon(b,new[]{new Point(-5,-7),new Point(5,-7),new Point(5,-2),
+                            new Point(10,-2),new Point(0,8),new Point(-10,-2),new Point(-5,-2)});
+                    }
+                }
                 return;
             }
             var c=!Enabled?Color.Gray:Active||hover?Color.FromArgb(255,230,168):ForeColor;
             if(Icon==null||Active||hover)g.Clear(hover||Active?Color.FromArgb(89,66,39):BackColor);
-            else{
-                // A user-painted Button may skip background painting. Paint the matching strip every frame.
-                g.Clear(Color.FromArgb(53,46,37));
-                g.TranslateTransform(-Left,-Top);
-                Bronze.Piece(g,0,0,Parent.ClientSize.Width,56,824,109,106,126);
-                g.TranslateTransform(Left,Top);
-            }
+            else g.Clear(Color.Black);
             bool symbol=Icon!=null&&!(Icon=="fold"&&Text!="−"&&Text!="+");
             if(Icon==null||Active||Focused&&ShowFocusCues){
                 using(var line=new Pen(Active||Focused?Color.FromArgb(227,183,102):Color.FromArgb(132,103,64)))

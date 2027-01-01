@@ -171,7 +171,8 @@ namespace ChatOverlay {
             }else{
                 if(line.Kind==2||line.Kind==3)
                     Segment(line.Kind==2?"＋  ":"−  ",line.Kind==2?mint:Color.FromArgb(243,169,144),smallText);
-                Segment(line.Body+"\n",muted,smallText);
+                if(line.Kind==0)Segment(line.Body+"\n",Color.FromArgb(255,218,70),bold);
+                else Segment(line.Body+"\n",muted,smallText);
             }
             log.SelectionStart=log.TextLength;
             log.ScrollToCaret();

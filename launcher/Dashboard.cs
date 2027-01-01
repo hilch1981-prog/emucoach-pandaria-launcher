@@ -265,6 +265,7 @@ partial class Main {
     bServer=Add("서버 켜기","power",1,79,504,268,44,18,"DB, 로그인 서버, 월드 서버를 차례로 시작합니다.",()=>OpenAfterCheck(false));
     bStop=Add("서버 끄기","stop",1,79,504,268,44,18,"저장을 요청하고 월드, 로그인 서버, DB 순으로 종료합니다.",StopServer);
     bGame=Add("게임 시작","play",0,77,431,272,62,23,"데이터베이스, 로그인, 월드 서버가 준비되면 게임을 시작할 수 있습니다.",()=>OpenAfterCheck(true));
+    bCommunity=Add("통합 채팅","chat",4,321,23,100,88,15,"통합 채팅 설정  Ctrl+J",ChatDialog);
     bHome=Add("홈","home",4,430,25,74,86,15,"서버와 PC 상태 새로 확인  Alt+Home",RefreshHome);
     bHub=Add("간편 설치","get",4,507,25,100,86,15,"설치 위치를 자동으로 찾고 필요한 항목만 적용합니다.  Ctrl+I",()=>OpenHub(0));
     bAccount=Add("계정 생성","people",4,608,25,100,86,15,"일반 계정 생성 또는 기존 계정의 GM 권한 관리  Ctrl+N",ManageAccount);
@@ -272,7 +273,6 @@ partial class Main {
     bCheck=Add("설정 및 관리","gear",4,822,25,112,86,15,"월드 설정, 배경 움직임, 서버 점검과 로그",OpenTools);
     bUpdates=Add("자동 업데이트","refresh",5,951,8,207,35,14,"정식 버전을 자동으로 확인합니다.  Ctrl+U",()=>OpenHub(6));
     bGuide=Add("사용 안내","log",5,1164,8,74,35,14,"설치와 접속 방법, 백업과 복구 안내  F1",()=>OpenHub(5));
-    bCommunity=Add("통합 채팅","",5,289,33,110,40,14,"통합 채팅 설정  Ctrl+J",ChatDialog);
     BuildHome();
     KeyDown += (o,e) => {
       if(e.Control&&e.KeyCode==Keys.J&&bCommunity.Enabled)ChatDialog();

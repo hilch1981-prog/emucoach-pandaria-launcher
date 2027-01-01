@@ -34,7 +34,7 @@ partial class Main {
   }
   void AccentPage(Btn entry){
     activePage=entry;
-    foreach(var b in new[]{bHome,bHub,bAccount,bMap,bCheck,bGuide,bUpdates}){
+    foreach(var b in new[]{bCommunity,bHome,bHub,bAccount,bMap,bCheck,bGuide,bUpdates}){
       bool on=b==(activePage??bHome);
       b.AccessibleDescription=on?"현재 탭":"탭 열기";
       b.Invalidate();

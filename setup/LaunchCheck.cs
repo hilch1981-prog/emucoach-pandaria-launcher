@@ -224,13 +224,19 @@ partial class Main {
     checkingGame=game;opening=true;CancelAudit();
     var w=launchWork=new WorkReport();
     int route=-1;
-    bool proceed=false;
+    bool proceed=false,withChat=false;
     try{
       Buttons();Say("설치 파일 확인 중");Refresh();await Task.Yield();if(IsDisposed)return;
       if(game){if(!CheckPlay(session,true))return;}
       else{runtime.Reload(true);runtime.Poll();}
       string file=client;
       if(game&&Discovery.ValidExe(file)&&Language.Running(Path.GetDirectoryName(file))){Say("선택한 게임이 이미 실행 중입니다.");return;}
+      if(game && Discovery.ValidExe(file)){
+        if(!ConfirmGameChat(out withChat))return;
+        w.Check();
+        if(!CheckPlay(session,true)||!ServerFiles.SamePath(file,client))return;
+        if(Language.Running(Path.GetDirectoryName(file))){Say("선택한 게임이 이미 실행 중입니다.");return;}
+      }
       Say("실행 전 설치 파일과 업데이트를 확인합니다.");
       w.Progress=(line,p)=>{
         if(!IsDisposed&&IsHandleCreated&&opening)BeginInvoke(new Action(()=>{if(opening&&launchWork==w&&!IsDisposed)Say(line);}));
@@ -271,6 +277,6 @@ partial class Main {
     if(IsDisposed||switching||phase!=0||hubOpen||releaseWriting||prompting)return;
     if(route>=0){OpenHub(route);return;}
     if(!proceed)return;
-    if(game)StartGame(session);else StartServer();
+    if(game)StartGame(session,withChat);else StartServer();
   }
 }

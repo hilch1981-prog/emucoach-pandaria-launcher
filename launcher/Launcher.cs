@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.9.0.0")]
-[assembly:AssemblyFileVersion("3.9.0.0")]
+[assembly:AssemblyVersion("3.9.1.0")]
+[assembly:AssemblyFileVersion("3.9.1.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -670,7 +670,7 @@ partial class Main : LauncherWindow {
   static bool Is548(string exe) { return Discovery.ValidExe(exe); }
   string FindClient() { return Discovery.Game(root); }
   void Pick() { OpenHub(0); }
-  void StartGame(long session) {
+  void StartGame(long session,bool withChat) {
     if(opening||releaseWriting||!CheckPlay(session))return;
     if (!Discovery.ValidExe(client)) { Pick(); return; }
     if(Language.Running(Path.GetDirectoryName(client))) {Say("선택한 게임이 이미 실행 중입니다.");return;}
@@ -689,7 +689,7 @@ partial class Main : LauncherWindow {
       catch(UnauthorizedAccessException){runtime.Log("배틀코인 대화창 연동 폴더 권한 확인 필요");}
     }
     DateTime requested=DateTime.Now;
-    if (Run(client, Path.GetDirectoryName(client),game:true)) {
+    if (Run(client, Path.GetDirectoryName(client),game:true,withChat:withChat)) {
       launchedGame=client;gameRequested=requested;
       if(coins!=null)coins.Dispose();
       coins=local?new CoinWatch(Say,runtime.Root,client,requested,gamePid):null;
@@ -701,14 +701,14 @@ partial class Main : LauncherWindow {
   int gamePid;
   CoinWatch coins;
   GameIme gameIme;
-  bool Run(string f, string cwd, string args = "", bool game = false) {
+  bool Run(string f, string cwd, string args = "", bool game = false, bool withChat = false) {
     try {
       var start=game?GameBinary.LaunchInfo(f):new ProcessStartInfo(f, args) { WorkingDirectory = cwd, UseShellExecute = true };
       using (var p = Process.Start(start)) {
         if(game){
           if(p==null)throw new InvalidOperationException("선택한 게임의 실행을 확인할 수 없습니다.");
           gamePid=p.Id;
-          StartChat(p,f);
+          if(withChat)StartChat(p,f);
           try{
             if(gameIme!=null)gameIme.Dispose();
             gameIme=GameIme.Attach(p,f);

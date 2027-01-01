@@ -104,7 +104,7 @@ partial class Main {
     BuildPerformance();
     bTuning.TabIndex=3;reduce.TabIndex=4;
     int order=5;
-    foreach(var b in new Control[]{bHome,bHub,bAccount,bMap,bCheck,bCommunity,bUpdates,bGuide,links[2],healthCard,links[3],links[4],links[5]})b.TabIndex=order++;
+    foreach(var b in new Control[]{bCommunity,bHome,bHub,bAccount,bMap,bCheck,bUpdates,bGuide,links[2],healthCard,links[3],links[4],links[5]})b.TabIndex=order++;
     scene=new HallScene();Controls.Add(scene);
     scene.Enabled=false;
     LoadMotion();
@@ -157,13 +157,13 @@ partial class Main {
       bGame.Bounds=BoxAt(77,431,272,62);
       PlacePower(bServer.Visible&&bStop.Visible);
       bTuning.Bounds=BoxAt(79,592,268,43);reduce.Bounds=BoxAt(79,640,268,41);
+      bCommunity.Bounds=BoxAt(321,23,100,88);
       bHome.Bounds=BoxAt(423,23,83,88);
       bHub.Bounds=BoxAt(508,23,100,88);
       bAccount.Bounds=BoxAt(609,23,100,88);
       bMap.Bounds=BoxAt(711,23,109,88);
       bCheck.Bounds=BoxAt(823,23,112,88);
       bUpdates.Bounds=BoxAt(947,8,202,35);
-      bCommunity.Bounds=BoxAt(289,33,110,40);
       bGuide.Bounds=BoxAt(1156,8,78,35);
       int dx=Math.Max(0,bGuide.Right+3-bMin.Left);
       if(dx>0){bGuide.Left-=dx;bUpdates.Width-=dx;}
