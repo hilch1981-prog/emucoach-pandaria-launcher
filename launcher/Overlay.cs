@@ -116,27 +116,36 @@ namespace ChatOverlay {
         }
         void Listen() {
             int delay=1;
+            bool welcomed=false;
             var jitter=new Random(Guid.NewGuid().GetHashCode());
             while(!ended && ChatOptions.Load().Enabled) {
                 var chat=new Cloud(nick,incoming);
                 session=chat;
                 if(ended)return;
                 try {
-                    bool greet=true;
-                    chat.Roster=rows=>Post(delegate{if(session==chat)ApplyRoster(rows);});
+                    bool first=true;
+                    chat.Roster=rows=>{
+                        var expired=chat.Expired;
+                        Post(delegate{if(session==chat)ApplyRoster(rows,expired);});
+                    };
                     chat.Listen(n=>{
                         delay=1;
                         Post(delegate {
                             if(session!=chat)return;
                             State(true,"접속 "+n+"명");
-                            if(greet)Add("",nick+"님, 공용 라운지에 연결됐습니다.");
-                            greet=false;
+                            if(first){
+                                Cloud.TraceEvent(welcomed?"reconnected":"connected");
+                                if(!welcomed)Add("",nick+"님, 공용 라운지에 연결됐습니다.");
+                                welcomed=true;first=false;
+                            }
                         });
                     },(id,sender,text)=>Post(delegate {Receive(id,sender,text);}));
                 }
-                catch(Exception) {
+                catch(Exception e) {
+                    if(!ended)Cloud.TraceEvent("retry",e);
                 } finally {chat.Close(ended);session=null;}
-                Post(delegate {State(false,"연결 재시도");});
+                if(ended)return;
+                Post(delegate {State(false,"재접속 중");});
                 int ms=delay*1000+jitter.Next(80,410);
                 for(int i=0;i<ms&&!ended;i+=100)Thread.Sleep(100);
                 delay=Math.Min(6,delay*2);

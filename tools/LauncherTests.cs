@@ -280,9 +280,15 @@ static class LauncherTests {
             using(var bitmap=Image.FromStream(image))Test(bitmap.Width>0&&bitmap.Height>0,"packaged UI image decodes "+id);
           }
         }
+      var visible=new Dictionary<string,string>{{"peer","peer"}};
+      Test(ChatOverlay.Cloud.Active("peer",1000,1000,null),"presence boundary includes fresh peer");
+      Test(!ChatOverlay.Cloud.Active("peer",999,1000,null),"initial stale snapshot ignored");
+      Test(!ChatOverlay.Cloud.Active("other",999,1000,visible),"grace is identity specific");
+      Test(ChatOverlay.Cloud.Active("peer",1000,16000,visible),"15 second presence grace");
+      Test(!ChatOverlay.Cloud.Active("peer",1000,16001,visible),"expired peer removed");
       CheckDbRepair();
       CheckChannelLog();
-      Test(a.GetName().Version.ToString()=="3.9.5.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.9.6.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');

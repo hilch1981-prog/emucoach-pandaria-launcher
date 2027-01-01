@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Net;
 using System.Text;
 using System.Linq;
@@ -59,7 +60,24 @@ namespace ChatOverlay {
         int renewing,beating;
         System.Collections.Generic.Dictionary<string,string> previousRoster;
         internal Action<System.Collections.Generic.Dictionary<string,string>> Roster;
-        const int PresenceMs=45000;
+        const int PresenceMs=45000, PulseMs=10500;
+        internal const int GraceMs=15000;
+        internal string[] Expired=new string[0];
+        static readonly object traceLock=new object();
+        // Never persist identifiers, URLs, exception text, credentials or messages.
+        internal static void TraceEvent(string stage,Exception error=null){
+            try{
+                lock(traceLock){
+                    var file=Path.Combine(ChatOptions.Folder,"connection.log");
+                    if(File.Exists(file)&&new FileInfo(file).Length>=65536)File.WriteAllText(file,"");
+                    var web=error as WebException;
+                    string why=web!=null?web.Status.ToString():error==null?"":error.GetType().Name;
+                    var response=web==null?null:web.Response as HttpWebResponse;
+                    if(response!=null)why+=" "+(int)response.StatusCode;
+                    File.AppendAllText(file,DateTime.UtcNow.ToString("s")+"Z "+stage+" "+why+Environment.NewLine);
+                }
+            }catch(Exception){}
+        }
         volatile bool disconnected;
         static long RenewalDelay(Map result,string field){
             long ttl=Convert.ToInt64(result[field]);
@@ -178,10 +196,12 @@ namespace ChatOverlay {
         }
         void Beat(){
             lock(gate){
-                if(closing||!joined||clock.ElapsedMilliseconds-lastWrite<11000)return;
+                if(closing||disconnected||!joined||clock.ElapsedMilliseconds-lastWrite<10250)return;
                 try{
                     Call(Url("/"+uid),"PATCH",new {seen=stamp});
+                    lastWrite=clock.ElapsedMilliseconds;
                 }catch(Exception e){
+                    TraceEvent("heartbeat",e);
                     var w=e as WebException;
                     if(w!=null&&w.Response!=null)w.Response.Close();
                     Disconnect();
@@ -207,14 +227,21 @@ namespace ChatOverlay {
         void PublishCount(Action<int> count){
             if(closing || disconnected || !members.ContainsKey(uid))return;
             long cutoff=epoch+clock.ElapsedMilliseconds-PresenceMs;
-            var next=members.Where(x=>Num((Map)x.Value,"seen")>=cutoff)
+            // Never resurrect stale rows on an initial snapshot. Only an already
+            // visible participant can use the grace period after a missing pulse.
+            var next=members.Where(x=>Active(x.Key==uid?"":x.Key,Num((Map)x.Value,"seen"),cutoff,previousRoster))
                 .ToDictionary(x=>x.Key==uid?"":x.Key,x=>(string)((Map)x.Value)["nick"]);
             // Compare identities as well as totals. Do not publish heartbeat-only changes.
             if(previousRoster!=null && previousRoster.Count==next.Count &&
                 next.All(k=>previousRoster.ContainsKey(k.Key)&&previousRoster[k.Key]==k.Value))return;
+            Expired=previousRoster==null?new string[0]:previousRoster.Keys.Where(id=>
+                id!=""&&!next.ContainsKey(id)&&members.ContainsKey(id)).ToArray();
             previousRoster=next;
             count(next.Count);
             if(Roster!=null)Roster(next);
+        }
+        internal static bool Active(string id,long seen,long cutoff,Dictionary<string,string> previous){
+            return seen>=cutoff || (seen>=cutoff-GraceMs && previous!=null && previous.ContainsKey(id));
         }
         void Update(string id,Map changes,bool patch,bool initial,Action<string,string,string> message){
             object obj;members.TryGetValue(id,out obj);
@@ -281,20 +308,47 @@ namespace ChatOverlay {
                 }
             }catch(Exception ex){
                 lock(feeds)renewAt=clock.ElapsedMilliseconds+15000;
-                Debug.WriteLine(ex.GetType().Name);
+                TraceEvent("renew",ex);
             }finally{
                 lock(feeds){if(preparing==next)preparing=null;}
                 if(next!=null)next.Dispose();
                 Interlocked.Exchange(ref renewing,0);
             }
         }
+        void JoinOrResume(){
+            string url=Url("/"+uid);
+            Map row;
+            long serverNow=0;
+            using(var res=Request(url,"GET"))
+            using(var reader=new StreamReader(res.GetResponseStream(),Encoding.UTF8)){
+                DateTimeOffset date;
+                if(DateTimeOffset.TryParse(res.Headers["Date"],out date))
+                    serverNow=(date.UtcDateTime.Ticks-621355968000000000L)/TimeSpan.TicksPerMillisecond;
+                row=Json.Deserialize<Map>(reader.ReadToEnd());
+            }
+            if(row!=null && (string)row["nick"]==nick){
+                // Preserve the existing body and posted watermark. Firebase requires
+                // ten seconds between presence writes. HTTP Date has second precision.
+                long seen=Num(row,"seen");
+                if(serverNow==0 || serverNow-seen>=PulseMs){
+                    if(serverNow==0)for(int ms=0;ms<PulseMs&&!closing;ms+=100)Thread.Sleep(100);
+                    if(closing)throw new IOException();
+                    epoch=Num(Call(url,"PATCH",new {seen=stamp}),"seen");
+                }else epoch=Math.Max(seen,serverNow);
+                TraceEvent("resume");
+                return;
+            }
+            // A nickname change requires a fresh row under the existing rules.
+            if(row!=null)Call(url,"DELETE");
+            if(closing)throw new IOException();
+            epoch=Num(Call(url,"PUT",new {nick=nick,seen=stamp,posted=0,body=""}),"seen");
+        }
         internal void Listen(Action<int> count,Action<string,string,string> message){
             Auth();
             lock(gate){
                 if(closing)return;
-                Call(Url("/"+uid),"DELETE");
-                var row=Call(Url("/"+uid),"PUT",new {nick=nick,seen=stamp,posted=0,body=""});
-                joined=true;epoch=Num(row,"seen");clock.Start();
+                JoinOrResume();
+                joined=true;clock.Start();
             }
             Feed current=new Feed();
             lock(feeds)active=current;
@@ -302,7 +356,7 @@ namespace ChatOverlay {
                 Open(current,token);
                 lock(members)Event(current.first,false,true,count,message);
                 current.first=null;
-                using(var heartbeat=new Timer(Heartbeat,null,15000,15000))
+                using(var heartbeat=new Timer(Heartbeat,null,PulseMs,500))
                 using(var renew=new Timer(Renew,null,1000,1000))
                 using(var tick=new Timer(delegate{lock(members)PublishCount(count);},null,1000,1000)){
                     // The existing database policy permits removal only after 90 seconds.

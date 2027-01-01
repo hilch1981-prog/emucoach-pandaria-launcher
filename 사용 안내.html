@@ -2,7 +2,7 @@
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>판다리아 통합 런처 3.9.5 · 처음 설치와 사용 안내</title>
+<title>판다리아 통합 런처 3.9.6 · 처음 설치와 사용 안내</title>
 <style>
 :root{--bg:#10171e;--box:#192229;--line:#37444b;--ink:#f0f2ee;--muted:#c0cbd0;--gold:#edcf95;--green:#8ad9bb;--red:#ffab92}
 *{box-sizing:border-box}
@@ -48,7 +48,7 @@ footer{font-size:14px;padding:26px 0}
 </style></head>
 <body><main id="top">
 <header><div><small>EMUCOACH PREMIUM 8.1</small><h1>판다리아 통합 런처</h1></div>
-<p>3.9.5 사용 안내　·　판다리아의 안개 5.4.8 (18414)</p></header>
+<p>3.9.6 사용 안내　·　판다리아의 안개 5.4.8 (18414)</p></header>
 <aside><b>새로 설치할 드라이브에 50 GB 이상 남아 있나요?</b><br>Windows 탐색기에서 설치할 드라이브의 <b>사용 가능한 공간</b>을 확인하세요. 서버와 클라이언트를 새로 설치할 때마다 각각 확인합니다. 같은 드라이브라면 서버 설치 후 클라이언트 설치를 시작할 때도 50 GB 이상 남아 있어야 합니다. 필요한 공간이 더 크면 설치 창의 ‘필요’ 값을 따르세요.<br>이미 설치된 서버나 게임은 <b>폴더 선택</b>으로 연결하세요. 기존 폴더 연결과 업데이트에는 새 설치의 50 GB 제한이 없습니다. 백업과 패치에 필요한 공간은 따로 검사합니다.</aside>
 <aside><b>서버 7z 파일 두 개를 받으셨나요?</b><br>런처 ZIP만 압축을 푸세요. <code>MOPPREMIUM.7z</code>와 <code>worldserver_patched.7z</code>는 그대로 두고, <b>간편 설치</b> 창에 두 파일을 함께 끌어 놓은 뒤 <b>설치 시작</b>을 누르세요. 두 파일이 다른 ZIP 안에 있다면 바깥 ZIP만 풀어 주세요.</aside>
 <aside><b>게임 두 개 중 하나만 접속되나요?</b><br>접속됐던 게임이 있으면 다시 설치할 필요가 없습니다. 게임을 열어 둔 채 <b>홈 → F5 → 일반판 찾기</b>에서 그 파일을 선택하세요. 목록에 없으면 <b>전체 찾기</b>를 누르세요. 게임을 종료한 뒤 <b>연결 저장</b>을 누르고 런처에서 시작하세요. 게임 폴더를 알고 있다면 <b>간편 설치 → 게임 받기 → 폴더 선택</b>으로 직접 지정해도 됩니다.</aside>
@@ -84,6 +84,7 @@ footer{font-size:14px;padding:26px 0}
 <h3>이미 설치한 폴더 연결과 한글화</h3>
 <table><thead><tr><th scope="col">항목</th><th scope="col">새로 설치하거나 기존 설치 연결하기</th></tr></thead><tbody>
 <tr><td>서버 받기</td><td><b>서버 설치</b>에서 상위 폴더를 고르면 <code>MOPPREMIUM</code>이 만들어집니다. 기존 서버라면 <code>Repack</code>과 <code>Database</code>가 있는 <code>MOPPREMIUM</code>을 선택하세요. 월드는 검증한 <code>worldserver_patched.exe</code>만 사용합니다.</td></tr>
+<tr><td>통합 채팅 재접속</td><td>연결이 끊기면 자동으로 재접속합니다. 접속 신호가 늦어지면 기존 참여자를 최대 60초 동안 유지합니다. 정상 종료 시 인원은 즉시 줄고, 15초 안에 돌아오면 퇴장 및 재입장 문구를 생략합니다.</td></tr>
 <tr><td>DB 포트 충돌</td><td>이 설치의 서버가 꺼져 있고 DB 포트만 충돌하면 <b>홈 → 서버 켜기</b>에서 변경할 번호가 표시됩니다. <b>예</b>를 누르면 두 설정 파일을 <code>KO_Patch\backup</code>에 백업하고 DB 포트만 바꿉니다. <b>아니요</b>를 누르면 변경 없이 취소합니다. DB 경로 확인이 계속 실패하면 계정을 다시 만들기 전에 선택한 설치 폴더를 확인하세요.</td></tr>
 <tr><td>게임 받기</td><td><b>클라이언트 설치</b>를 누르면 한국어 파일과 애드온 3종(GM 미니바, 봇 대화, 봇 제어 · 던전)도 설치합니다. 이미 게임이 있다면 빌드 18414의 실행 파일과 <code>Data</code>가 함께 있는 폴더를 선택하세요.</td></tr>
 <tr><td>한글화 설치</td><td>처음 설치할 때 한글/디비오류 패치를 자동으로 적용합니다. DB에 자료를 보낸 뒤에도 저장과 검증이 끝날 때까지 기다려 주세요. 서버 번역, 한국어 봇 이름, 봇 기술 수정, 지역 배치, 한글 길드, 경매장 설정을 포함합니다. 이미 적용한 자료는 검사 후 유지합니다. 초기 한국어 설정은 한글 캐릭터 이름을 지원합니다.</td></tr>

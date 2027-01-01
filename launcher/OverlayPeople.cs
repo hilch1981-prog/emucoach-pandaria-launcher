@@ -124,11 +124,17 @@ namespace ChatOverlay {
             lastMembers=null;pendingLeaves.Clear();
             if(page==1)RefreshPeople();
         }
-        void ApplyRoster(Dictionary<string,string> next){
+        void ApplyRoster(Dictionary<string,string> next,string[] expired){
             if(lastMembers!=null && view.Notices){
                 foreach(var item in lastMembers){
                     if(item.Key!="" && !next.ContainsKey(item.Key) && !Hidden(item.Key,item.Value))
-                        pendingLeaves[item.Key]=new ExitNotice{Name=item.Value,Due=notices.ElapsedMilliseconds+1800};
+                    {
+                        // A timeout already included the grace period. An explicit
+                        // removal updates the total now but may be an old client's
+                        // delete/rejoin sequence, so debounce its announcement.
+                        if(Array.IndexOf(expired,item.Key)>=0)Notice(item.Key,item.Value,false);
+                        else pendingLeaves[item.Key]=new ExitNotice{Name=item.Value,Due=notices.ElapsedMilliseconds+Cloud.GraceMs};
+                    }
                 }
                 foreach(var item in next){
                     if(item.Key==""||lastMembers.ContainsKey(item.Key))continue;
