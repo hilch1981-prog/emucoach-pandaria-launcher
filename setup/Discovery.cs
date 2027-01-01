@@ -120,16 +120,26 @@ static partial class Discovery {
   }
   // A named file can be a renamed copy of the same installation. Compare
   // bytes and check siblings that ClientAt would normally rank below it.
-  internal static string[] Alternatives(string game,IEnumerable<string> discovered,WorkReport work){
+  internal static string[] Alternatives(string game,IEnumerable<string> discovered,WorkReport work,Dictionary<string,string> labels=null,int authPort=0){
     var options=new List<string>();
+    string current=null;
+    if(labels!=null&&ValidExe(game))GameBinary.Identify(game,true,out current);
     var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     var dirs=new[]{game}.Concat(discovered).Where(c=>!String.IsNullOrWhiteSpace(c)).Select(Path.GetDirectoryName);
     foreach(var folder in dirs.Distinct(StringComparer.OrdinalIgnoreCase)){
+      bool? previousEntry=null;
       foreach(string name in GameFiles.Where(n=>!GameConnection.IsSF(n))){
         work.Check();
         string candidate=Path.Combine(folder,name);
         if(!seen.Add(candidate)||ServerFiles.SamePath(candidate,game)||!ValidExe(candidate))continue;
-        if(InstallState.CheckGameFiles(candidate,false)!=Present.Yes||!GameBinary.Alternative(GameBinary.Inspect(candidate)))continue;
+        if(InstallState.CheckGameFiles(candidate,false)!=Present.Yes)continue;
+        string fingerprint;
+        var kind=GameBinary.Identify(candidate,labels!=null,out fingerprint);
+        if(!GameBinary.Alternative(kind))continue;
+        if(labels!=null){
+          if(!previousEntry.HasValue)previousEntry=LoginTrace.PriorEntry(candidate,DateTime.Now,authPort);
+          labels[candidate]=(previousEntry.Value?"폴더에 로컬 입장 기록 · ":"")+GameBinary.Comparison(current,fingerprint);
+        }
         options.Add(candidate);
       }
     }
@@ -427,7 +437,10 @@ static class Language {
     return RunningLabel(same,folder,other,unknown);
   }
   internal static string RunningLabel(bool same,bool folder,bool other,bool unknown){
-    if(same)return folder||other?"선택한 게임과 다른 18414 게임 실행 중":"선택한 실행 파일 사용 중";
+    if(same&&folder)return "선택한 파일과 같은 폴더의 다른 파일이 모두 실행 중 · 기록 공유";
+    if(same&&other)return "선택한 파일 실행 중 · 다른 폴더의 게임도 실행 중";
+    if(same)return "선택한 실행 파일 사용 중";
+    if(folder&&other)return "같은 폴더와 다른 폴더에서 각각 다른 18414 파일 실행 중";
     if(other)return "다른 폴더의 18414 게임 실행 중";
     if(folder)return "같은 폴더의 다른 18414 파일 실행 중";
     return unknown?"확인 불가":"실행 중인 18414 게임 미확인";

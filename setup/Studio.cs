@@ -213,19 +213,19 @@ partial class Studio : LauncherWindow {
     if(!Busy){Dismiss();return;}
     if(Worker!=null){Worker.Cancel=true;CloseButton.Enabled=false;Status("안전하게 중단하는 중입니다.",-1);}
   }
-  protected string PickList(string[] list,string caption,bool choose=false){
+  protected string PickList(string[] list,string caption,bool choose=false,Dictionary<string,string> labels=null){
     if(list.Length==0){Info("대상을 찾지 못했습니다. 압축을 푼 상위 폴더나 실행 파일을 직접 선택하세요.");return null;}
     if(list.Length==1&&!choose)return list[0];
     using(var dlg=new Studio(caption,870,390)){
       dlg.L(dlg,caption,26,18,804,32,21,Ui.White,true);
-      dlg.L(dlg,choose?"실행 파일을 고르고 ‘연결 저장’을 눌러야 바뀝니다. 취소하면 기존 연결을 유지합니다.":"여러 설치 위치를 찾았습니다. 사용할 폴더를 하나 선택하세요.",26,56,804,25,15,Ui.Quiet);
+      dlg.L(dlg,choose?"입장 기록은 같은 폴더의 실행 파일이 공유합니다. 파일을 고르고 ‘연결 저장’을 눌러야 바뀝니다.":"여러 설치 위치를 찾았습니다. 사용할 폴더를 하나 선택하세요.",26,56,804,25,15,Ui.Quiet);
       var options=dlg.Put(dlg,new ListBox{BackColor=Design.Card,ForeColor=Ui.White,HorizontalScrollbar=true,IntegralHeight=false,BorderStyle=BorderStyle.None,
         Font=Ui.F(15)},28,94,814,205);
-      options.Items.AddRange(list);options.SelectedIndex=0;
+      options.Items.AddRange(labels==null?list:list.Select(p=>"["+labels[p]+"]  "+p).ToArray());options.SelectedIndex=0;
       var yes=dlg.B(dlg,"선택","ok",0,700,319,140,45,()=>dlg.DialogResult=DialogResult.OK);
       dlg.B(dlg,"취소","stop",3,566,319,122,45,()=>dlg.DialogResult=DialogResult.Cancel);
       dlg.AcceptButton=yes;options.DoubleClick+=(s,e)=>dlg.DialogResult=DialogResult.OK;
-      return dlg.ShowDialog(this)==DialogResult.OK?options.SelectedItem as string:null;
+      return dlg.ShowDialog(this)==DialogResult.OK&&options.SelectedIndex>=0?list[options.SelectedIndex]:null;
     }
   }
 }

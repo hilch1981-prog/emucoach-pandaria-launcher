@@ -207,7 +207,7 @@ static class LauncherTests {
             using(var bitmap=Image.FromStream(image))Test(bitmap.Width>0&&bitmap.Height>0,"packaged UI image decodes "+id);
           }
         }
-      Test(a.GetName().Version.ToString()=="3.8.7.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.8.8.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');
@@ -298,6 +298,25 @@ static class LauncherTests {
         Test(a.GetManifestResourceNames().Contains("brand-ko.png"),"embedded Korean parchment logo");
         var monitorButtons=(Array)typeMain.GetField("links",inst).GetValue(owner);
         Test(monitorButtons.GetValue(2)!=null&&monitorButtons.GetValue(3)!=null,"XP and bots are accessible buttons");
+        var selectedClientField=typeMain.GetField("client",inst);
+        object previousClient=selectedClientField.GetValue(owner);
+        try{
+          string folder=Path.Combine(path,"route-test");
+          string clientPath=Path.Combine(folder,"Wow-64.exe");
+          string settingsPath=Path.Combine(folder,@"WTF\Config.wtf");
+          Directory.CreateDirectory(Path.GetDirectoryName(settingsPath));
+          File.WriteAllBytes(clientPath,new byte[0]);
+          string wtf="SET realmlist \"127.0.0.1\"\r\nSET accountName \"PRIVATE_MARKER\"\r\n";
+          File.WriteAllText(settingsPath,wtf);
+          selectedClientField.SetValue(owner,clientPath);
+          object[] stateArgs={null,null};
+          string clip=(string)typeMain.GetMethod("ConnectionOverview",inst).Invoke(owner,stateArgs);
+          string shown=(string)stateArgs[1];
+          Test(shown.Contains(@"WTF\Config.wtf")&&shown.Contains("127.0.0.1")&&clip.Contains("realmlist")&&
+            !clip.Contains(".wtf")&&!clip.Contains("127.0.0.1")&&!clip.Contains(path)&&
+            !(shown+clip).Contains("PRIVATE_MARKER")&&File.ReadAllText(settingsPath)==wtf,
+            "F5 shows the selected local config and keeps addresses, names and files out of support copy");
+        }finally{selectedClientField.SetValue(owner,previousClient);}
         using(var h=(IDisposable)Activator.CreateInstance(typeHub,inst,null,new object[]{owner,0},null)){
           Func<string,object> field=name=>typeHub.GetField(name,inst).GetValue(h);
           Func<string[],HashSet<string>> choose=ids=>(HashSet<string>)core.GetField("On",inst).GetValue(typeHub.GetMethod("ReleaseJob",inst).Invoke(h,new object[]{ids,work}));

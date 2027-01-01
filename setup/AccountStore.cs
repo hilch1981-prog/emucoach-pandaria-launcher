@@ -76,7 +76,8 @@ static class AccountStore {
       string seen=db.One("SELECT CASE WHEN CAST(last_login AS CHAR)='0000-00-00 00:00:00' THEN 0 WHEN last_login IS NULL THEN 2 ELSE 1 END FROM auth.account WHERE id="+current.Id);
       string linked=db.One("SELECT COUNT(*) FROM auth.realmcharacters WHERE acctid="+current.Id+" AND realmid="+current.Realm);
       state="이 서버에 계정이 등록돼 있습니다.  ·  "+(linked=="1"?"월드 등록 확인":"월드 등록 점검 필요")+
-        "\n마지막 로그인 기록  ·  "+(seen=="1"?"있음":seen=="0"?"없음":"확인 불가");
+        "\n마지막 로그인 기록  ·  "+(seen=="1"?"있음":seen=="0"?"없음":"확인 불가")+
+        "\n비밀번호는 검사하지 않습니다. 게임 로그인 결과는 접속 기록에서 확인하세요.";
       db.Exec("ROLLBACK");db.Check();
     }
     if(!rt.Auth.Ready)return state+"\n로그인 서버가 준비되지 않았습니다. 서버를 켜고 다시 확인하세요.";
@@ -85,9 +86,11 @@ static class AccountStore {
       int port=rt.Auth.Port;
       var route=GameConnection.Read(file);
       var trace=LoginTrace.Read(file,DateTime.Now,rt.Auth.Since,port);
+      var kind=GameBinary.Inspect(file);
       return state+"\n\n선택한 게임의 최근 접속 기록  ·  입력한 계정과 다를 수 있습니다.\n"+
-        route.RouteReport(port)+"\n"+trace.Report()+"\n\n"+
-        (route.Local(port)?trace.Advice(GameBinary.Bundled(GameBinary.Inspect(file))):
+        "선택 파일  ·  "+GameBinary.Summary(kind)+"\n실행 확인  ·  "+Language.RunningSummary(file)+"\n"+
+        route.RouteReport(port,true)+GameConnection.AuxiliaryReport(file,port,true)+"\n"+trace.Report()+"\n\n"+
+        (route.Local(port)?trace.Advice(GameBinary.Bundled(kind)):
           "접속 설정이 이 서버와 일치하지 않습니다. 게임을 닫고 간편 설치에서 게임 폴더와 ‘내 서버로 연결’을 확인하세요.");
     }catch(Exception){return state+"\n게임 설정을 확인할 수 없습니다. 간편 설치에서 게임 폴더를 확인하세요.";}
   }

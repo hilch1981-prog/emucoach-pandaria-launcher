@@ -48,6 +48,19 @@ partial class ReleaseTests {
     var demo=new Client18414.Entry("Data/test.MPQ",6,ServerFiles.Hash(stale));
     Test(Client18414.TakeComplete(stale,demo.FileIn(restored),demo,new WorkReport())&&!File.Exists(stale)&&
       File.ReadAllText(demo.FileIn(restored))=="sample","validated scratch data changes name on the same volume without a second copy");
+    string openCopy=Path.Combine(emptyClient,"reused.MPQ"),lockedCopy=Path.Combine(emptyClient,"locked.MPQ");
+    using(var live=new FileStream(demo.FileIn(restored),FileMode.Open,FileAccess.ReadWrite,FileShare.ReadWrite)){
+      Test(Client18414.Reuse(restored,openCopy,demo,new WorkReport())&&File.ReadAllText(openCopy)=="sample",
+        "reuse a live read-shared client MPQ only after hashing its staged bytes");
+      live.WriteByte((byte)'x');live.Flush();
+      Test(!Client18414.Reuse(restored,lockedCopy,demo,new WorkReport())&&!File.Exists(lockedCopy)&&!File.Exists(lockedCopy+".in"),
+        "changed live client data cannot be published despite a matching file size");
+    }
+    using(var locked=new FileStream(demo.FileIn(restored),FileMode.Open,FileAccess.ReadWrite,FileShare.None)){
+      Test(!Client18414.Reuse(restored,lockedCopy,demo,new WorkReport())&&!File.Exists(lockedCopy),
+        "an exclusively locked optional source is skipped without treating it as a complete file");
+    }
+    Test(File.ReadAllText(demo.FileIn(restored))=="xample","source game data left unchanged by the installer");
     File.WriteAllText(stale,"spoilt");
     Test(!Client18414.TakeComplete(stale,Path.Combine(restored,"bad.MPQ"),demo,new WorkReport())&&File.Exists(stale)&&
       !File.Exists(Path.Combine(restored,"bad.MPQ")),"invalid media never moves into staging");
@@ -641,7 +654,9 @@ partial class ReleaseTests {
   static void LoginAndThreadChecks(){
     Test(Language.RunningLabel(false,false,true,false).Contains("다른 폴더")&&
       Language.RunningLabel(false,true,false,false).Contains("같은 폴더")&&Language.RunningLabel(false,false,false,true)=="확인 불가"&&
-      Language.RunningLabel(true,false,true,false).Contains("선택한 게임과 다른"),"F5: shows distinct selected and running game with no directory disclosure");
+      Language.RunningLabel(true,false,true,false).Contains("선택한 파일 실행 중 · 다른 폴더의 게임도 실행 중")&&
+      Language.RunningLabel(true,true,false,false).Contains("기록 공유")&&
+      !Language.RunningLabel(false,true,true,false).Contains("선택한 파일 실행 중"),"F5: shows distinct selected and running game with no directory disclosure");
     var when=new DateTime(2026,12,30,13,44,0);
     const string stamp="12/30 13:43:59.000  ",prefix=stamp+"LOGIN: state: ";
     string start=prefix+"LOGIN_STATE_CONNECTING result: LOGIN_OK \r\n";
@@ -659,6 +674,26 @@ partial class ReleaseTests {
     string entered=stamp+"ClientConnection Completed: COP_LOGIN_CHARACTER code=79 result=TRUE\r\n";
     string listReceived=pending+success+chars;
     string handoff=listReceived+end+entering+entered;
+    string historyDir=SafeFiles.Stage(Path.GetTempPath());
+    try{
+      string sample=Path.Combine(historyDir,"Wow.exe"),path=Path.Combine(Directory.CreateDirectory(Path.Combine(historyDir,"Logs")).FullName,"connection.log");
+      DateTime later=when.AddHours(2);
+      Test(!LoginTrace.PriorEntry(sample,later,3724),"alternate picker does not infer entry from a missing log");
+      File.WriteAllText(path,handoff);
+      Test(LoginTrace.PriorEntry(sample,later,3724)&&!LoginTrace.PriorEntry(sample,later,23764)&&
+        !LoginTrace.PriorEntry(sample,later,0)&&LoginTrace.Read(sample,later,DateTime.MinValue,3724).Events().Length==0,
+        "local character history is folder and port specific, never a current F5 event");
+      File.WriteAllText(path,handoff+entered+entered);
+      Test(LoginTrace.PriorEntry(sample,later,3724),"extra completed events do not erase a verified character entry");
+      File.WriteAllText(path,listReceived+end+entered+entered);
+      Test(!LoginTrace.PriorEntry(sample,later,3724),"repeated replies without a character request are not entry evidence");
+      File.WriteAllText(path,listReceived);
+      Test(!LoginTrace.PriorEntry(sample,later,3724),"character list alone does not imply entry");
+      File.WriteAllText(path,handoff.Replace("127.0.0.1","192.0.2.55"));
+      Test(!LoginTrace.PriorEntry(sample,later,3724),"alternate picker ignores nonlocal entry");
+      File.WriteAllText(path,handoff+start+prefix+"LOGIN_STATE_FAILED result: LOGIN_CONVERSION_REQUIRED\r\n");
+      Test(!LoginTrace.PriorEntry(sample,later,3724),"a subsequent failure cannot inherit old success in the alternate picker");
+    }finally{SafeFiles.ClearStage(Path.GetTempPath(),historyDir);}
     Test(check(handoff).Contains("캐릭터 로그인 완료")&&!check(handoff).Contains("연결 종료 기록")&&
       stages(handoff)=="login_ok,world_ok,characters","18414: successful character handoff after login socket closure is local evidence only");
     Test(check(listReceived+entering+entered).Contains("캐릭터 로그인 완료")&&
@@ -728,6 +763,33 @@ partial class ReleaseTests {
       !check(start+prefix+"LOGIN_STATE_DISCONNECTED result: LOGIN_BADPASSWORD\n").Contains("BADPASSWORD"),
       "allowed error group without a raw result, user name or password");
     string missingName=prefix+"LOGIN_STATE_DISCONNECTED result: LOGIN_UNKNOWN_ACCOUNT\n";
+    // A 5.4.8 client can ask for Battle.net twice without ever reporting
+    // RESPONSE_CONNECTED. This is not evidence of an invalid local account.
+    string conversion=prefix+"LOGIN_STATE_FAILED result: LOGIN_CONVERSION_REQUIRED\r\n";
+    var prompt=LoginTrace.Parse(start+conversion+conversion,when,DateTime.MinValue,3724);
+    Test(check(conversion+conversion).Contains("Battle.net 계정 요구")&&
+      check(conversion).Contains("대상 미확인")&&stages(conversion)==""&&
+      !check(conversion.Replace("LOGIN_CONVERSION_REQUIRED","PRIVATE_MARKER")).Contains("Battle.net"),
+      "a standalone 18414 conversion prompt is a local indication only, even in a truncated log");
+    Test(check(handoff+conversion).Contains("대상 미확인")&&!check(handoff+conversion).Contains("캐릭터 로그인 완료")&&
+      stages(handoff+conversion)==""&&check(conversion+handoff).Contains("캐릭터 로그인 완료"),
+      "a new conversion prompt cannot reuse an older completed login or shadow the next one");
+    Test(prompt.Report().Contains("Battle.net 계정 요구")&&prompt.Report().Contains("대상 미확인")&&
+      !prompt.Report().Contains("LOGIN_CONVERSION_REQUIRED")&&!prompt.Report().Contains("계정 이름 미인식")&&
+      !prompt.Events().Any(),"Battle.net conversion prompt without destination must not blame account, password or server");
+    Test(prompt.Advice(false).Contains("연결 미확인")&&prompt.Advice(false).Contains("실행 파일")&&
+      prompt.Advice(true).Contains("일반판 찾기"),"no account recreation or password retry for conversion prompt");
+    Test(!prompt.Report().Contains("실패 응답")&&!prompt.Report().Contains("서버 거부")&&
+      prompt.Advice(false).Contains("입력하지 마세요")&&
+      !LoginTrace.Parse(start+conversion,when.AddMinutes(16),DateTime.MinValue,3724).Advice(false).Contains("Battle.net"),
+      "local conversion warning is not a server reply, never suggest entering a real Battle.net password");
+    var afterSocket=LoginTrace.Parse(head+conversion,when,DateTime.MinValue,3724);
+    Test(afterSocket.Report().Contains("포트 일치")&&afterSocket.Report().Contains("Battle.net 계정 요구")&&
+      !afterSocket.Advice(false).Contains("연결 미확인")&&!afterSocket.Events().Contains("login_ok"),
+      "a confirmed socket is distinct from an unconfirmed destination when Battle.net is requested");
+    Test(LoginTrace.Parse(head.Replace("3724","23764")+conversion,when,DateTime.MinValue,3724).Advice(false).Contains("내 서버로 연결")&&
+      !check(start+conversion+head+auth).Contains("Battle.net")&&!check(head+missingName).Contains("Battle.net"),
+      "wrong port has priority and fresh or unrelated attempts do not inherit conversion advice");
     Test(check((head+missingName).Replace("12/30","12-30")).Contains("계정 이름 미인식"),"hyphenated login timestamps");
     Test(check(head+missingName).Contains("계정 이름 미인식") &&
       LoginTrace.Parse(head+missingName,when,DateTime.MinValue,3724).Advice(false).Contains("로그인 점검") &&
@@ -928,6 +990,52 @@ partial class ReleaseTests {
       KoreanClientTests(scratch);
       var data=Path.Combine(scratch,"Data","koKR");
       Directory.CreateDirectory(data);
+      var once=Path.Combine(Directory.CreateDirectory(Path.Combine(scratch,"WTF")).FullName,"RunOnce.wtf");
+      var extra=Path.Combine(data,"realmlist.wtf");
+      string selectedDigest,copyDigest,changedDigest,skippedDigest;
+      Test(GameBinary.LaunchArguments("wOw.ExE",GameBinary.Kind.Original32)=="-noautolaunch64bit"&&
+        GameBinary.LaunchArguments("Wow-64.exe",GameBinary.Kind.Original64)==""&&
+        GameBinary.LaunchArguments("Wow.exe",GameBinary.Kind.Bundle32)==""&&
+        GameBinary.LaunchArguments("Wow.exe",GameBinary.Kind.Other)==""&&
+        GameBinary.LaunchArguments("Wow.exe",GameBinary.Kind.Unknown)==""&&
+        GameBinary.LaunchArguments("Custom.exe",GameBinary.Kind.Original32)=="",
+        "only the verified original Wow.exe stays 32-bit without switching to its 64-bit sibling");
+      string firstFile=Path.Combine(scratch,"sample-a.bin"),nextFile=Path.Combine(scratch,"sample-b.bin");
+      File.WriteAllText(firstFile,"sample1");
+      File.Copy(firstFile,nextFile);
+      GameBinary.Identify(firstFile,true,out selectedDigest);
+      GameBinary.Identify(nextFile,true,out copyDigest);
+      File.WriteAllText(nextFile,"sample2");
+      GameBinary.Identify(nextFile,true,out changedDigest);
+      GameBinary.Identify(nextFile,false,out skippedDigest);
+      Test(GameBinary.Comparison(selectedDigest,copyDigest)=="현재와 같은 파일"&&
+        GameBinary.Comparison(selectedDigest,changedDigest)=="현재와 다른 파일"&&
+        GameBinary.Comparison(selectedDigest,skippedDigest)=="파일 비교 불가",
+        "explicit alternate search identifies renamed copies and distinguishes equal lengths without claiming compatibility");
+      Test(GameConnection.AuxiliaryReport(exe,3724)==""&&!File.Exists(once)&&!File.Exists(extra),
+        "absent optional client profiles are normal and left absent");
+      const string onceText="SET gxWindow \"1\"\r\nSET realmlist \"127.0.0.1:23764\"\r\n";
+      File.WriteAllText(once,onceText);
+      File.WriteAllText(extra,"set realmlist \"localhost:23764\"\n");
+      Test(GameConnection.AuxiliaryReport(exe,23764)==""&&
+        GameConnection.AuxiliaryReport(exe,3724,true).Contains("RunOnce.wtf")&&
+        GameConnection.AuxiliaryReport(exe,3724,true).Contains("realmlist.wtf")&&
+        GameConnection.AuxiliaryReport(exe,3724,true).Contains("포트 다름")&&
+        File.ReadAllText(once)==onceText,"auxiliary files checked only for conflicting endpoints, no edits");
+      File.WriteAllText(once,"SET gxWindow \"1\"\n");
+      File.WriteAllText(extra,"set realmlist \"PRIVATE_MARKER.example:55991\"\nSET accountName \"SECRET\"\n");
+      string extraHint=GameConnection.AuxiliaryReport(exe,23764,true),safeHint=GameConnection.AuxiliaryReport(exe,23764);
+      Test(extraHint.Contains("다른 주소")&&extraHint.Contains("적용 여부 미확인")&&!extraHint.Contains("RunOnce")&&
+        safeHint.Contains("다른 주소")&&!safeHint.Contains(".wtf")&&!safeHint.Contains(scratch)&&
+        !new[]{"PRIVATE_MARKER","55991","SECRET"}.Any(x=>(extraHint+safeHint).Contains(x)),
+        "a leftover endpoint is a warning, not evidence of use, and never leaks source data");
+      File.WriteAllText(extra,"SET portal \"\"\n");
+      Test(GameConnection.AuxiliaryReport(exe,3724).Contains("빈 값"),"an empty auxiliary portal needs review");
+      File.WriteAllText(extra,"SET realmlist \"127.0.0.1\"\nSET realmlist \"private.example\"\n");
+      Test(GameConnection.AuxiliaryReport(exe,3724).Contains("중복"),"conflicting auxiliary routes are not treated as a match");
+      File.WriteAllBytes(extra,new byte[65537]);
+      Test(GameConnection.AuxiliaryReport(exe,3724).Contains("확인 불가")&&
+        GameConnection.AuxiliaryReport(exe,0)=="","oversized auxiliary files and unknown ports are not interpreted as a match");
       Test(Language.Items.Length==24&&Language.Missing(scratch,null).Contains("연결 저장")&&!Language.Missing(scratch,null).Contains("koKR"),"localization recovery gives a next action");
       Test(Language.Items.Sum(i=>i.Size)==1252053846L&&Language.Items.Select(i=>i.Hash).Distinct().Count()==24,
         "complete 18414 Korean media uses the lengths of all 24 published MPQs");
@@ -955,6 +1063,13 @@ partial class ReleaseTests {
     var empty=GameConnection.Parse(blank);
     Test(empty.RouteReport(3724).Contains("portal  ·  빈 값")&&!empty.Local(3724)&&empty.CanFix(3724),"expose blank option pending removal");
     Test(GameConnection.Parse(normalized).RouteReport(3724).Contains("portal  ·  없음")&&GameConnection.Parse(normalized).Local(3724),"verified local address after removing a blank portal");
+    Test(!GameConnection.Parse(normalized).RouteReport(3724).Contains("127.0.0.1")&&
+      !GameConnection.Parse(normalized).RouteReport(3724).Contains(".wtf"),"copied F5 support fields omit even loopback and file names");
+    Test(GameConnection.Parse(normalized).RouteReport(3724,true).Contains(@"WTF\Config.wtf")&&
+      GameConnection.Parse(normalized).RouteReport(3724,true).Contains("127.0.0.1")&&
+      !GameConnection.Parse("SET realmlist localhost\n").RouteReport(3724,true).Contains("127.0.0.1")&&
+      !GameConnection.Parse("SET realmlist 127.0.0.1.invalid\n").RouteReport(3724,true).Contains("127.0.0.1"),
+      "name the settings file and show only the literal loopback when actually present");
     Test(GameConnection.Parse(normalized).RouteReport(36724).Contains("포트 다름")&&GameConnection.Parse(normalized).RouteReport(0).Contains("포트 미확인"),"bad port separate from unmeasured port");
     var customSummary=GameConnection.Parse("SET realmlist private.example\nSET portal secret.example:5000\n").RouteReport(3724);
     Test(!customSummary.Contains("example")&&!customSummary.Contains("5000")&&customSummary.Contains("다른 주소"),"no private server name or user chosen port in public report");

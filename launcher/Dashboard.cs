@@ -490,8 +490,8 @@ partial class Main {
   // arbitrary error messages, log content, server names or addresses.
   string launchedGame;
   DateTime gameRequested;
-  string SupportSummary() {string hint;return ConnectionOverview(out hint);}
-  string ConnectionOverview(out string guidance) {
+  string SupportSummary() {string hint,display;return ConnectionOverview(out hint,out display);}
+  string ConnectionOverview(out string guidance,out string display) {
     guidance=null;
     var text = new StringBuilder();
     text.AppendLine("통합 런처 "+LauncherUpdate.Label+"  ·  "+DateTime.Now.ToString("MM/dd HH:mm:ss"));
@@ -505,17 +505,19 @@ partial class Main {
     text.AppendLine("서버 목록  ·  "+route);
     text.AppendLine("게임 시작  ·  "+(GameOnline?(playGate.NeedsConsent?"월드 응답 미확인":"서버 준비 완료"):playGate.Unavailable?"준비 확인 불가":runtime.Ready||starting?"준비 확인 중":"대기"));
     if(playGate.Silent(runtime)||playGate.Warming||playGate.NeedsConsent)text.AppendLine(playGate.Hint??"월드 응답 미확인 · F5 → 월드 지연 조회");
-    string game="파일 미확인",profile=null;
+    string game="파일 미확인",profile=null,localProfile=null;
     try {
       if (client != null && File.Exists(client)) {
         game=Is548(client)?"빌드 18414":"빌드 미확인";
         var link=GameConnection.Read(client);
-        profile=link.RouteReport(runtime.Problem==null?runtime.Auth.Port:0);
+        int port=runtime.Problem==null?runtime.Auth.Port:0;
+        localProfile=link.RouteReport(port,true);
+        profile=link.RouteReport(port);
         game+="  ·  "+(runtime.Problem!=null?"주소 미확인":link.Local(runtime.Auth.Port)?"이 PC로 설정":link.CanFix(runtime.Auth.Port)?"접속 주소 변경 예정":"접속 주소 점검 필요");
       }
     } catch (Exception) { game+="  ·  설정 확인 불가"; }
     text.AppendLine("게임 설정  ·  "+game);
-    if(profile!=null)text.AppendLine(profile);
+    if(profile!=null)text.AppendLine(profile+GameConnection.AuxiliaryReport(client,runtime.Problem==null?runtime.Auth.Port:0));
     if (Is548(client)) {
       var kind=GameBinary.Inspect(client);
       text.AppendLine("선택 파일  ·  "+GameBinary.Summary(kind));
@@ -531,7 +533,10 @@ partial class Main {
         "선택한 게임 폴더의 최근 15분 기록입니다. 서버 준비만으로 로그인 성공을 확인할 수 없습니다.";
     }
     if(startupExit!=null)text.AppendLine(startupExit);
-    return text.ToString();
+    // The on-screen address must never be part of the copy-to-support value.
+    string masked=text.ToString();
+    display=profile==null?masked:masked.Replace(profile,localProfile);
+    return masked;
   }
   string DiagnosticText(out string support) {
     if (phase == 0) runtime.Reload(true);
@@ -542,9 +547,9 @@ partial class Main {
     Invalidate();
     var b = new StringBuilder();
     b.AppendLine("[ 접속 점검 ]");
-    string guidance;
-    support=ConnectionOverview(out guidance);
-    b.Append(support);
+    string guidance,display;
+    support=ConnectionOverview(out guidance,out display);
+    b.Append(display);
     if(guidance!=null)b.AppendLine(guidance);
     if (runtime.World.Duplicate) b.AppendLine(runtime.World.Detail);
     if (startupExit!=null)b.AppendLine("위쪽 목록의 ‘최근 월드 종료 기록’에서 종료 코드와 충돌 기록을 확인하세요.");

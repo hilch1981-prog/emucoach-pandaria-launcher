@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.8.7.0")]
-[assembly:AssemblyFileVersion("3.8.7.0")]
+[assembly:AssemblyVersion("3.8.8.0")]
+[assembly:AssemblyFileVersion("3.8.8.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -703,9 +703,11 @@ partial class Main : LauncherWindow {
   GameIme gameIme;
   bool Run(string f, string cwd, string args = "", bool game = false) {
     try {
-      using (var p = Process.Start(new ProcessStartInfo(f, args) { WorkingDirectory = cwd, UseShellExecute = true })) {
+      var start=game?GameBinary.LaunchInfo(f):new ProcessStartInfo(f, args) { WorkingDirectory = cwd, UseShellExecute = true };
+      using (var p = Process.Start(start)) {
         if(game){
-          gamePid=p==null?0:p.Id;
+          if(p==null)throw new InvalidOperationException("선택한 게임의 실행을 확인할 수 없습니다.");
+          gamePid=p.Id;
           try{
             if(gameIme!=null)gameIme.Dispose();
             gameIme=GameIme.Attach(p,f);

@@ -18,7 +18,7 @@ sealed class LoginTrace {
   bool awaitingWorld,characterRoute;
   bool closed,badOrder,loginPassed,worldFailed,earlyError;
   string errorStep,errorGroup,priorStep,failureCode;
-  bool unknownName;
+  bool unknownName,conversionRequired;
   bool reachedWorldAuth,reachedList;
   // These are names of client-side states, not conclusions about the server.
   // Keep every free-form value out of support text and the usage feed.
@@ -40,6 +40,9 @@ sealed class LoginTrace {
     switch(code){
       case "LOGIN_BADVERSION":case "LOGIN_VERSION_MISMATCH":case "AUTH_VERSION_MISMATCH":errorGroup="버전 오류";break;
       case "LOGIN_SERVER_DOWN":case "LOGIN_UNABLETOCONNECT":errorGroup="서버 연결 불가 표시";break;
+      // 18414 can display this before it records a login socket. It
+      // doesn't establish that the local server rejected the credentials.
+      case "LOGIN_CONVERSION_REQUIRED":conversionRequired=true;errorGroup="Battle.net 계정 요구";break;
       case "LOGIN_UNKNOWN_ACCOUNT":case "LOGIN_BADUSERNAME":unknownName=true;errorGroup="계정 입력 확인 · 계정 이름 미인식";break;
       case "LOGIN_INCORRECT_PASSWORD":case "LOGIN_BADPASSWORD":errorGroup="계정 입력 확인";break;
       case "LOGIN_ALREADYONLINE":case "AUTH_ALREADY_ONLINE":errorGroup="이미 접속 중 표시";break;
@@ -97,6 +100,9 @@ sealed class LoginTrace {
     return number==port?Destination.Match:Destination.Different;
   }
   internal static LoginTrace Parse(string text,DateTime now,DateTime since,int port){
+    return ParseCore(text,now,since,port,false);
+  }
+  static LoginTrace ParseCore(string text,DateTime now,DateTime since,int port,bool history){
     var r=new LoginTrace{stage=Stage.Unrecognized};
     foreach(string row in text.Split('\n')){
       if(row.Length>1024)continue;
@@ -106,9 +112,15 @@ sealed class LoginTrace {
       if(at==DateTime.MinValue)continue;
       var key=m.Groups["login"].Value;
       bool begin=key=="LOGIN_STATE_CONNECTING";
+      // A clipped log can contain only the prompt. Do not attach it to a
+      // previous session. Duplicate prompts belonging to the current failed
+      // attempt keep its own confirmed or mismatched port.
+      bool prompt=key=="LOGIN_STATE_FAILED"&&m.Groups["result"].Value=="LOGIN_CONVERSION_REQUIRED";
+      bool detachedPrompt=prompt&&!r.conversionRequired&&at>=r.latest&&
+        (r.attempt==DateTime.MinValue||r.closed||r.loginPassed||r.stage==Stage.Failed||r.stage==Stage.Cancelled||r.stage==Stage.Expired);
       // A new attempt cannot borrow a successful destination or state from
       // an earlier attempt, even if both were made during the same second.
-      if(begin||key=="RESPONSE_CONNECTED"&&(r.closed||r.stage!=Stage.Begin)){
+      if(begin||detachedPrompt||key=="RESPONSE_CONNECTED"&&(r.closed||r.stage!=Stage.Begin)){
         r=new LoginTrace{attempt=at,latest=at,stage=Stage.Begin};
       }
       if(r.attempt==DateTime.MinValue)continue;
@@ -201,11 +213,24 @@ sealed class LoginTrace {
         else if(op=="COP_GET_CHARACTERS"&&code=="44"){r.reachedList=true;r.stage=Stage.Characters;}
       }
     }
-    if(r.attempt!=DateTime.MinValue&&(r.attempt<now.AddMinutes(-15)||r.attempt<since))
+    if(r.attempt!=DateTime.MinValue&&((!history&&r.attempt<now.AddMinutes(-15))||r.attempt<since))
       return new LoginTrace{stage=Stage.Old};
     return r.badOrder?new LoginTrace{stage=Stage.Unrecognized}:r;
   }
   internal static LoginTrace Read(string file,DateTime now,DateTime since,int port){
+    return ReadCore(file,now,since,port,false);
+  }
+  // A folder can contain several executables sharing the same connection.log.
+  // Keep historical evidence private to the explicit picker. Never reuse it
+  // as a live connection result or as an event in opt-in diagnostics.
+  internal static bool PriorEntry(string file,DateTime now,int port){
+    if(port<1||port>65535)return false;
+    var r=ReadCore(file,now,DateTime.MinValue,port,true);
+    // characterRoute tracks a pending request. Further notifications can
+    // close it after the original request and successful reply were paired.
+    return r.stage==Stage.Entered&&r.where==Destination.Match&&r.loginPassed&&r.reachedList;
+  }
+  static LoginTrace ReadCore(string file,DateTime now,DateTime since,int port,bool history){
     try{
       string dir=Path.GetDirectoryName(file);
       string path=SafeFiles.Under(dir,@"Logs\connection.log");
@@ -227,7 +252,7 @@ sealed class LoginTrace {
           if(first<0)return new LoginTrace{stage=Stage.Unrecognized};
           text=text.Substring(first+1);
         }
-        return Parse(text.TrimStart('\uFEFF'),now,since,port);
+        return ParseCore(text.TrimStart('\uFEFF'),now,since,port,history);
       }
     }catch(FileNotFoundException){return new LoginTrace();}
     catch(DirectoryNotFoundException){return new LoginTrace();}
@@ -261,7 +286,7 @@ sealed class LoginTrace {
       case Stage.Entered:step="캐릭터 로그인 완료";break;
       case Stage.Cancelled:step="연결 취소 기록";break;
       case Stage.Expired:step="세션 만료 기록";break;
-      case Stage.Failed:step=errorStep+" · 실패 응답 기록"+(errorGroup==null?"":" · "+errorGroup);break;
+      case Stage.Failed:step=errorStep+(conversionRequired?" · 게임 표시":" · 실패 응답 기록")+(errorGroup==null?"":" · "+errorGroup);break;
       default:step="결과 미확인";break;
     }
     return "게임 응답  ·  "+route+Environment.NewLine+head+attempt.ToString("HH:mm:ss",CultureInfo.InvariantCulture)+"  ·  "+step+(closed&&stage!=Stage.Entering&&stage!=Stage.Entered&&stage!=Stage.Characters?" · 연결 종료 기록":"");
@@ -276,6 +301,9 @@ sealed class LoginTrace {
     if(stage==Stage.Cancelled)return "취소된 요청입니다. 다시 로그인한 직후 F5로 확인하세요.";
     if(stage==Stage.Begin)return "게임의 연결 응답 기록이 없습니다. 로그인 서버와 실행한 게임 폴더를 확인하세요.";
     if(stage==Stage.Failed){
+      if(conversionRequired)return (where==Destination.Match?"이 PC 로그인 포트에 연결한 뒤 Battle.net 계정 요구가 기록됐습니다.":
+        "로컬 로그인 서버 연결 미확인 · 게임에서 Battle.net 계정을 요구했습니다.")+
+        " 실제 Battle.net 정보는 입력하지 마세요. 게임을 닫고 홈 F5 → 일반판 찾기에서 이 서버에 접속했던 18414 실행 파일을 선택한 뒤 ‘연결 저장’을 누르세요.";
       if(unknownName)return (where==Destination.Match?"이 PC의 로그인 포트에 연결했습니다.":"실제 연결 대상은 확인되지 않았습니다.")+
         " 게임에 저장된 이메일 대신 계정 이름을 입력하고 ‘계정 생성 → 로그인 점검’에서 확인하세요.";
       if(errorGroup=="계정 입력 확인")return "런처에서 만든 계정 이름과 비밀번호를 다시 확인하세요. 계정 정보는 문의에 적지 마세요.";
@@ -302,12 +330,35 @@ static class GameBinary {
   internal enum Kind { Unknown, Other, Bundle32, Bundle64, Original32, Original64 }
   internal static bool Bundled(Kind kind){return kind==Kind.Bundle32||kind==Kind.Bundle64;}
   internal static bool Alternative(Kind kind){return kind!=Kind.Unknown&&!Bundled(kind);}
+  // The stock x86 launcher delegates to a sibling Wow-64.exe by default.
+  // Do not send its switch to a different executable or a custom client.
+  internal static string LaunchArguments(string file,Kind kind){
+    return kind==Kind.Original32&&String.Equals(Path.GetFileName(file),"Wow.exe",StringComparison.OrdinalIgnoreCase)
+      ?"-noautolaunch64bit":"";
+  }
+  internal static System.Diagnostics.ProcessStartInfo LaunchInfo(string file){
+    string path=Path.GetFullPath(file);
+    var kind=String.Equals(Path.GetFileName(path),"Wow.exe",StringComparison.OrdinalIgnoreCase)?Inspect(path):Kind.Unknown;
+    return new System.Diagnostics.ProcessStartInfo(path,LaunchArguments(path,kind)){
+      WorkingDirectory=Path.GetDirectoryName(path),UseShellExecute=true
+    };
+  }
   internal static Kind Inspect(string file){
+    string ignored;
+    return Identify(file,false,out ignored);
+  }
+  // Only fingerprint other builds on an explicit search for alternatives.
+  // The normal F5 check retains its length filter.
+  internal static Kind Identify(string file,bool compare,out string fingerprint){
+    fingerprint=null;
     try{
       var info=new FileInfo(file);
       SafeFiles.NoLinks(info.DirectoryName,info.FullName);
-      if(info.Length!=20915760&&info.Length!=13154864)return Kind.Other;
-      switch(ServerFiles.Hash(file)){
+      bool knownLength=info.Length==20915760||info.Length==13154864;
+      if(!knownLength&&(!compare||info.Length==0||info.Length>32*1024*1024))return Kind.Other;
+      fingerprint=ServerFiles.Hash(file);
+      if(!knownLength)return Kind.Other;
+      switch(fingerprint){
         case "2767411F0EF18BEDDD104AFF73323029714463DFA0F8BA07E09DA27248C96246":return Kind.Original64;
         case "16FED3C2E5FF7DD260B213251C393DFF8635D8AB43D9558871B8B2D1D715C45D":return Kind.Original32;
         case "2BD6074BA70FA59703F358B75D08D8554A9E7DD9B3AFEBE1EA480DB988F37256":
@@ -317,6 +368,10 @@ static class GameBinary {
         default:return Kind.Other;
       }
     }catch(Exception){return Kind.Unknown;}
+  }
+  internal static string Comparison(string selected,string candidate){
+    if(String.IsNullOrEmpty(selected)||String.IsNullOrEmpty(candidate))return "파일 비교 불가";
+    return selected==candidate?"현재와 같은 파일":"현재와 다른 파일";
   }
   internal static string Summary(Kind kind){
     if(kind==Kind.Original64||kind==Kind.Original32)return "18414 원본과 동일 · "+(kind==Kind.Original64?"64":"32")+"비트";

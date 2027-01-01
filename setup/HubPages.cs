@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
@@ -204,20 +205,22 @@ sealed partial class Hub {
   internal void FindAlternate(){if(!IsDisposed&&page==4&&!Busy)SearchGame(true);}
   async void SearchGame(bool standard){
     if(Busy)return;
+    var labels=standard?new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase):null;
+    int authPort=rt.Auth.Port;
     var w=new WorkReport();SetBusy(w);Status("판다리아 5.4.8 게임을 찾고 있습니다.",-1);
     try {
       var all=await Task.Run(()=>{
         string first=Discovery.Game(root);
         var results=Discovery.Scan(true,null,w);
         var matches=new[]{first}.Concat(results).Where(c=>c!=null).Distinct(StringComparer.OrdinalIgnoreCase);
-        return standard?Discovery.Alternatives(game,matches,w):matches.ToArray();
+        return standard?Discovery.Alternatives(game,matches,w,labels,authPort):matches.ToArray();
       });
       w.Check();
       if(standard&&all.Length==0){
         Info("다른 일반판을 찾지 못했습니다. 기존 연결을 유지합니다.\n\n보유한 5.4.8 빌드 18414 게임이 있으면 ‘파일 선택’을 누르세요. 새 한국어판은 ‘간편 설치 → 클라이언트 설치’에서 별도 폴더에 설치할 수 있습니다. 로그인 호환 여부는 게임에서 확인하세요.");
         Status("기존 게임 연결을 유지합니다.");return;
       }
-      string p=PickList(all,standard?"다른 게임 선택  ·  로그인 호환 여부는 접속 후 확인":"빌드 18414 게임 선택",standard);
+      string p=PickList(all,standard?"다른 게임 선택  ·  로그인 호환 여부는 접속 후 확인":"빌드 18414 게임 선택",standard,labels);
       if(p!=null){
         GameChosen(p);
         if(page==4)clientCheckPending=true;

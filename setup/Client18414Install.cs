@@ -36,8 +36,18 @@ static partial class Client18414 {
     string file=item.FileIn(dir);
     if(!File.Exists(file))return false;
     SafeFiles.NoLinks(dir,file);
-    using(var input=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.Read,1<<20,FileOptions.SequentialScan))
-      return CopyData(input,input.Length,dest,item,work);
+    // The game can have a writable handle to an MPQ even while idle. This
+    // source is optional. Never lock it for writing or rely on file length:
+    // CopyData hashes the actual bytes sent to the private staging file.
+    FileStream input;
+    try{input=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite,1<<20,FileOptions.SequentialScan);}
+    catch(IOException ex){
+      int code=ex.HResult&0xffff;
+      if(code!=32&&code!=33)throw;
+      work.Send("사용 중인 원본은 그대로 두고 다른 경로로 자료를 준비합니다.  ·  "+item.Path,-1);
+      return false;
+    }
+    using(input)return CopyData(input,input.Length,dest,item,work);
   }
   static Dictionary<string,ZipArchiveEntry> ZipData(ZipArchive zip){
     var files=new Dictionary<string,ZipArchiveEntry>(StringComparer.OrdinalIgnoreCase);
