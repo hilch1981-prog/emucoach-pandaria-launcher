@@ -14,21 +14,26 @@ sealed class WorldWait {
   [DllImport("kernel32.dll")]
   static extern bool GetProcessIoCounters(IntPtr process,out Counters counters);
   internal static ulong? ReadBytes(Process process){
+    ulong? ignored;
+    return Sample(process,out ignored);
+  }
+  static ulong? Sample(Process process,out ulong? writes){
+    writes=null;
     if(process==null)return null;
     try{
       Counters counters;
-      if(GetProcessIoCounters(process.Handle,out counters))return counters.ReadBytes;
+      if(GetProcessIoCounters(process.Handle,out counters)){writes=counters.WriteBytes;return counters.ReadBytes;}
     }catch(InvalidOperationException){}catch(Win32Exception){}catch(NotSupportedException){}
     return null;
   }
-  ulong? lastRead;
+  ulong? lastRead,lastWrite;
   int sampleAt,lastProgress;
   bool closing,portObserved,markerObserved;
 
   internal void Reset(bool shutdown=false){
     closing=shutdown;
     portObserved=markerObserved=false;
-    lastRead=null;
+    lastWrite=lastRead=null;
     sampleAt=lastProgress=0;
   }
   // Only sample a process the caller has matched to the original PID and start time.
@@ -36,14 +41,23 @@ sealed class WorldWait {
   // Neither proves process exit, which is checked separately in Main.Advance.
   internal bool StillWaiting(int seconds,Process process,bool closed=false,bool halted=false){
     if(process==null){
-      lastRead=null;
+      lastWrite=lastRead=null;
       return WithinLimit(seconds);
     }
     if(seconds<sampleAt)return Wait(seconds,null,closed,halted);
     sampleAt=seconds+5;
-    return Wait(seconds,ReadBytes(process),closed,halted);
+    ulong? writes;
+    var reads=Sample(process,out writes);
+    return Wait(seconds,reads,closed,halted,writes);
   }
-  internal bool Wait(int seconds,ulong? bytes,bool closed=false,bool halted=false){
+  internal bool Wait(int seconds,ulong? bytes,bool closed=false,bool halted=false,ulong? writes=null){
+    // Shutdown can flush data without reading. A write delta is only a reason
+    // to keep waiting, never a receipt for saveall or a successful exit.
+    if(closing&&writes.HasValue){
+      if(lastWrite.HasValue&&writes.Value>=lastWrite.Value&&writes.Value-lastWrite.Value>=16384)
+        lastProgress=seconds;
+      lastWrite=writes;
+    }
     if(closing){
       if((closed&&!portObserved)||(halted&&!markerObserved))lastProgress=seconds;
       portObserved|=closed;

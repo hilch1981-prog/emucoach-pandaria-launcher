@@ -1023,6 +1023,14 @@ partial class ReleaseTests {
   }
   static void WorldWaitChecks(){
     var timed=new WorldWait();
+    timed.Reset(true);
+    Test(timed.Wait(0,0,false,false,0)&&timed.Wait(172,0,false,false,16384)&&
+      timed.Wait(352,0,false,false,16384)&&!timed.Wait(353,0,false,false,16384),"shutdown flush extends wait only while progressing");
+    timed.Reset(true);
+    Test(timed.Wait(0,0,false,false,0)&&!timed.Wait(181,0,false,false,500),"small writes do not mask a stalled shutdown");
+    timed.Reset();
+    Test(timed.Wait(0,0,false,false,0)&&!timed.Wait(601,0,false,false,65536),"writes cannot extend world startup");
+    timed.Reset();
     Test(timed.Wait(0,0)&&timed.Wait(600,0)&&!timed.Wait(601,0),"no disk progress retains normal world timeout");
     timed.Reset();
     Test(timed.Wait(0,null)&&!timed.Wait(601,null),"unknown I/O cannot extend startup");

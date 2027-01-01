@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("판다리아 통합 런처")]
-[assembly:AssemblyVersion("3.8.5.0")]
-[assembly:AssemblyFileVersion("3.8.5.0")]
+[assembly:AssemblyVersion("3.8.6.0")]
+[assembly:AssemblyFileVersion("3.8.6.0")]
 
 static class Pal {
   public static readonly Color Ink = Color.FromArgb(14, 26, 28), Panel = Color.FromArgb(205, 17, 33, 35), Line = Color.FromArgb(52, 82, 80), Text = Color.FromArgb(236, 240, 230),
@@ -412,7 +412,7 @@ partial class Main : LauncherWindow {
           !RealmRoute.Prepare(runtime, text => Ask(text, true))) {
         Fail("포트 변경을 취소했습니다. 로그인과 월드는 시작하지 않았습니다."); return;
       }
-      if(s==runtime.World && s.Off){PendingBots.BeforeWorld(runtime);TransientParties.Prepare(runtime);}
+      if(s==runtime.World && s.Off)PendingBots.BeforeWorld(runtime);
       Process proc;
       try{proc=s.Off?runtime.Start(s):s.Current();}
       catch(OperationCanceledException){throw;}
@@ -586,7 +586,9 @@ partial class Main : LauncherWindow {
     if(saving.Ready(Seconds))ShutdownWorld();
   }
   void ShutdownWorld() {
-    var w=runtime.World.Current();
+    // Keep the original process handle even if the server exits between polls.
+    var w=runtime.World.WatchExit();
+    if(w==null){Fail("저장한 월드의 종료 감시를 시작하지 못했습니다. 서버 상태를 다시 확인하세요.");return;}
     try{
       string error=Native.ShutdownSaved(w,saving,Seconds);
       if(error!=null){Fail(error);return;}

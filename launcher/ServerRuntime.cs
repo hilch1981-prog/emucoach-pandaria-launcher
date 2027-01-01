@@ -432,6 +432,12 @@ sealed class ServerRuntime {
       using (var stream = new FileStream(service.PathName, FileMode.Open, FileAccess.Read, FileShare.Read)) {
         if (ServerFiles.Hash(stream) != ServerFiles.PatchedHash)
           throw new InvalidDataException(ServerFiles.World + "의 SHA-256이 다릅니다. 실행을 중단합니다.");
+        // Every launcher path, including maintenance and test starts, must
+        // prepare the character DB against the same validated executable.
+        TransientParties.Prepare(this);
+        Poll();
+        if(Issue!=null||!World.Off||!Sql.Ready||!Auth.Ready)
+          throw new InvalidOperationException("임시 봇 파티 점검 중 서버 상태가 바뀌어 월드 시작을 중단했습니다.");
         p = Process.Start(psi);
       }
     } else p = Process.Start(psi);

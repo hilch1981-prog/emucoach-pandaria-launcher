@@ -207,7 +207,7 @@ static class LauncherTests {
             using(var bitmap=Image.FromStream(image))Test(bitmap.Width>0&&bitmap.Height>0,"packaged UI image decodes "+id);
           }
         }
-      Test(a.GetName().Version.ToString()=="3.8.5.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.8.6.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');

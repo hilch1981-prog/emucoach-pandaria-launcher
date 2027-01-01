@@ -65,6 +65,10 @@ static class TransientParties {
           string.Join(",",rows)+"); SELECT ROW_COUNT()");
         if(count!=rows.Length.ToString())throw new IOException("봇 파티 상태가 바뀌어 이번 정리를 취소했습니다.");
       }
+      // Validate with the same ownership exclusions while the locks are held.
+      if(db.Query(Candidates,50000).Count!=0)
+        throw new IOException("임시 봇 파티원 기록이 남아 변경을 취소했습니다. 월드를 시작하지 않았습니다.");
+      db.Check();
       db.Commit();
       server.Log("월드 시작 전 임시 봇 파티원 "+pending.Count+"건 정리  ·  백업 KO_Patch\\backup\\BotParties\\"+Path.GetFileName(path));
       return pending.Count;
