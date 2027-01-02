@@ -1119,6 +1119,16 @@ partial class ReleaseTests {
       var once=Path.Combine(Directory.CreateDirectory(Path.Combine(scratch,"WTF")).FullName,"RunOnce.wtf");
       var extra=Path.Combine(data,"realmlist.wtf");
       Wow32Tests(scratch);
+      var gmRisks=(System.Collections.Generic.Dictionary<string,int>)typeof(MiniBarView).GetField("Risk",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic).GetValue(null);
+      Test(gmRisks.Count==222&&gmRisks["npc delete"]==6&&gmRisks["server exit"]==6&&gmRisks["server shutdown"]==6&&gmRisks["reload command"]==7,"8.1 staff thresholds");
+      Test(!new[]{"levelup","gm fly","server info","revive","additem","npc info","tele","unlearn"}.Any(k=>gmRisks.ContainsKey(k)),"minibar essentials");
+      var stockLevels=gmRisks.Select(x=>x.Key+"\t"+x.Value).ToArray();
+      Test(MiniBarView.Pending(stockLevels).Count==gmRisks.Count,"stock or prior view patch");
+      Test(MiniBarView.Pending(gmRisks.Select(x=>x.Key+"\t"+(x.Key=="server exit"?9:8))).Count==0,"preserve stronger thresholds");
+      foreach(var badRow in new[]{stockLevels.Skip(1),stockLevels.Concat(stockLevels.Take(1)),stockLevels.Select(x=>x.StartsWith("npc delete\t")?"npc delete\t1":x)}){
+        bool wasRefused=false;try{MiniBarView.Pending(badRow);}catch(System.IO.IOException){wasRefused=true;}
+        Test(wasRefused,"reject missing, duplicate, custom GM threshold");
+      }
       Test(MiniBarView.Stock(new[]{"gm\t4","gm visible\t4","wp show\t6"})&&!MiniBarView.Stock(new[]{"gm\t4","gm visible\t4","wp show\t7"})&&!MiniBarView.Stock(new[]{"gm\t4"}),"GM display policy preserves custom and incomplete command sets");
       string customRoot=Directory.CreateDirectory(Path.Combine(scratch,"modded")).FullName;
       string localDir=Directory.CreateDirectory(Language.Folder(customRoot)).FullName;

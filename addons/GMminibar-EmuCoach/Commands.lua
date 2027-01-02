@@ -1,5 +1,5 @@
 local A=GMMPanda;local N=A.UI
--- Commands were checked against the running SPP server's .commands / .help.
+-- EmuCoach 8.1 command levels with the 3.9.14 launcher policy. Server enforces access.
 A.actions={
  {key='repair',icon='Interface\\Icons\\Trade_BlackSmithing',command='.repairitems'},
  {key='cooldown',icon='Interface\\Icons\\Spell_Nature_TimeStop',command='.cooldown'},
@@ -505,7 +505,7 @@ end
 -- BEGIN 8.1 command catalog
 local commandData=[=[
 account	0	run	내 계정 권한	
-account addon	6	input	계정 확장팩 설정	#addon
+account addon	8	input	계정 확장팩 설정	#addon
 account create	8	input	계정 생성	$account $password
 account delete	8	input!	계정 삭제	$account
 account email	8	input	이메일 변경	$oldemail $currentpassword $newemail $newemailconfirmation
@@ -515,7 +515,7 @@ account password	8	input	비밀번호 변경	$old_password $new_password $new_pa
 account set	8	group	계정 설정	$subcommand
 account set addon	8	input	계정 확장팩 지정	[$account] #addon
 account set gmlevel	8	input!	GM 권한 지정	[$account] #level [#realmid]
-account set password	7	input	비밀번호 지정	$account $password $password
+account set password	8	input	비밀번호 지정	$account $password $password
 account set sec email	8	input	보안 이메일 지정	$accountname $email $emailconfirmation
 achievement	6	group	업적 관리	$subcommand
 achievement add	6	input	업적 추가	$achievement
@@ -525,16 +525,16 @@ announce	6	input	전체 공지	$MessageToBroadcast
 appear	4	input	대상으로 순간이동	$charactername
 arena captain	6	input	투기장 팀장 변경	#TeamID $name
 arena create	6	input	투기장 팀 생성	$name "arena name" #type
-arena disband	6	input!	투기장 팀 해체	#TeamID
+arena disband	8	input!	투기장 팀 해체	#TeamID
 arena info	4	input	투기장 팀 정보	#TeamID
 arena lookup	4	input	투기장 팀 검색	$name
 arena rename	6	input	투기장 팀 이름 변경	"oldname" "newname"
 aura	6	input	오라 부여	#spellid
-ban	4	group	접속 차단	$subcommand
-ban account	4	input!	계정 차단	$Name $bantime $reason
-ban character	6	input!	캐릭터 차단	$Name $bantime $reason
-ban ip	6	input!	IP 차단	$Ip $bantime $reason
-ban playeraccount	4	input!	플레이어 계정 차단	$Name $bantime $reason
+ban	8	group	접속 차단	$subcommand
+ban account	8	input!	계정 차단	$Name $bantime $reason
+ban character	8	input!	캐릭터 차단	$Name $bantime $reason
+ban ip	8	input!	IP 차단	$Ip $bantime $reason
+ban playeraccount	8	input!	플레이어 계정 차단	$Name $bantime $reason
 baninfo	4	group	차단 정보	$subcommand
 baninfo account	4	input	계정 차단 정보	$accountid
 baninfo character	4	input	캐릭터 차단 정보	$charactername
@@ -548,34 +548,34 @@ battlepet add	7	input	전투 애완동물 추가	#speciesId
 battlepet add npcid	7	input	NPC로 애완동물 추가	#creatureEntry
 battlepet mod level	4	input	애완동물 레벨 변경	#level
 battlepet mod quality	4	input	애완동물 품질 변경	#quality
-bf enable	7	input	전장 활성화	#battleid
-bf start	7	input	전장 시작	#battleid
-bf stop	7	input	전장 정지	#battleid
-bf switch	7	input	전장 전환	#battleid
-bf timer	7	input	전장 시간 설정	#battleid #timer
+bf enable	8	input	전장 활성화	#battleid
+bf start	8	input	전장 시작	#battleid
+bf stop	8	input	전장 정지	#battleid
+bf switch	8	input	전장 전환	#battleid
+bf timer	8	input	전장 시간 설정	#battleid #timer
 bindsight	4	run	대상 시야 공유	
-bnetaccount	7	group	배틀넷 계정	$subcommand
-bnetaccount create	7	input	배틀넷 계정 생성	$account $password
-bnetaccount password	7	input	배틀넷 암호 변경	$old_password $new_password $new_password
-bnetaccount set	7	group	배틀넷 설정	$subcommand
-bnetaccount set password	7	input	배틀넷 암호 지정	$account $password $password
+bnetaccount	8	group	배틀넷 계정	$subcommand
+bnetaccount create	8	input	배틀넷 계정 생성	$account $password
+bnetaccount password	8	input	배틀넷 암호 변경	$old_password $new_password $new_password
+bnetaccount set	8	group	배틀넷 설정	$subcommand
+bnetaccount set password	8	input	배틀넷 암호 지정	$account $password $password
 cast	6	input	주문 시전	#spellid [triggered]
 cast back	6	input	대상이 내게 주문 시전	#spellid [triggered]
 cast dest	6	input	지정 좌표에 시전	#spellid #x #y #z [triggered]
 cast dist	6	input	지정 거리에 시전	#spellid [#dist [triggered]]
 cast self	6	input	자신에게 시전	#spellid [triggered]
 cast target	6	input	대상의 대상에게 시전	#spellid [triggered]
-channel set ownership	6	input	채널 소유권 설정	$channel [on/off]
-character changeaccount	7	input	캐릭터 계정 이전	$name $newaccount
+channel set ownership	8	input	채널 소유권 설정	$channel [on/off]
+character changeaccount	8	input	캐릭터 계정 이전	$name $newaccount
 character changeclass	6	input	직업 변경	[$name] #classID
 character changefaction	5	input	진영 변경	$name
 character changerace	5	input	종족 변경	$name
 character customize	5	run	외형 변경 허용	[$name]
-character deleted delete	6	input!	삭제 캐릭터 영구 제거	#guid|$name
+character deleted delete	8	input!	삭제 캐릭터 영구 제거	#guid|$name
 character deleted list	4	run	삭제 캐릭터 목록	[#guid|$name]
-character deleted old	6	run!	오래된 캐릭터 영구 제거	[#keepDays]
-character deleted restore	6	input	캐릭터 복구	#guid|$name [$newname] [#new account]
-character erase	6	input!	캐릭터 영구 삭제	$name
+character deleted old	8	run!	오래된 캐릭터 영구 제거	[#keepDays]
+character deleted restore	8	input	캐릭터 복구	#guid|$name [$newname] [#new account]
+character erase	8	input!	캐릭터 영구 삭제	$name
 character level	7	run	캐릭터 레벨 지정	[$playername] [#level]
 character rename	6	run	캐릭터 이름 변경	[$name] [$newName]
 character reputation	6	run	캐릭터 평판	[$player_name]
@@ -597,14 +597,14 @@ damage	5	input	피해 주기	$damage_amount [$school [$spellid]]
 debug	8	group	디버그 명령	$subcommand
 debug areatriggers	7	run	지역 트리거 디버그	
 debug arena	8	run	투기장 디버그	
-debug bg	7	run	전장 디버그	
+debug bg	8	run	전장 디버그	
 debug Mod32Value	8	input	32비트 필드 변경	#field #value
 debug moveflags	7	run	이동 플래그	[$newMoveFlags [$newMoveFlags2]]
 debug phase	7	run	위상 디버그	
 debug play cinematic	8	input	시네마틱 재생	#cinematicid
 debug play movie	8	input	영상 재생	#movieid
 debug play sound	8	input	소리 재생	#soundid
-debug ratedbg	7	run	평점제 전장 디버그	
+debug ratedbg	8	run	평점제 전장 디버그	
 debug transport	7	input	운송 수단 제어	[start/stop]
 deleteditem	6	group	삭제 아이템	$subcommand
 deleteditem list	6	input	삭제 아이템 목록	$name
@@ -616,29 +616,29 @@ deserter instance add	6	input	던전 탈영병 부여	$time
 deserter instance remove	6	run	던전 탈영병 해제	
 dev	8	toggle	개발자 모드	[on/off]
 die	6	run!	대상 처치	
-disable add achievement_criteria	7	input	업적 조건 비활성화	$entry $flag $comment
-disable add battleground	7	input	전장 비활성화	$entry $flag $comment
-disable add map	7	input	지도 비활성화	$entry $flag $comment
-disable add mmap	7	input	이동망 비활성화	$entry $flag $comment
-disable add outdoorpvp	7	input	야외 PvP 비활성화	$entry $flag $comment
-disable add quest	7	input	퀘스트 비활성화	$entry $flag $comment
-disable add spell	7	input	주문 비활성화	$entry $flag $comment
-disable add vmap	7	input	시야 지도 비활성화	$entry $flag $comment
-disable remove achievement_criteria	7	input	업적 조건 비활성 해제	$entry
-disable remove battleground	7	input	전장 비활성 해제	$entry
-disable remove map	7	input	지도 비활성 해제	$entry
-disable remove mmap	7	input	이동망 비활성 해제	$entry
-disable remove outdoorpvp	7	input	야외 PvP 비활성 해제	$entry
-disable remove quest	7	input	퀘스트 비활성 해제	$entry
-disable remove spell	7	input	주문 비활성 해제	$entry
-disable remove vmap	7	input	시야 지도 비활성 해제	$entry
+disable add achievement_criteria	8	input	업적 조건 비활성화	$entry $flag $comment
+disable add battleground	8	input	전장 비활성화	$entry $flag $comment
+disable add map	8	input	지도 비활성화	$entry $flag $comment
+disable add mmap	8	input	이동망 비활성화	$entry $flag $comment
+disable add outdoorpvp	8	input	야외 PvP 비활성화	$entry $flag $comment
+disable add quest	8	input	퀘스트 비활성화	$entry $flag $comment
+disable add spell	8	input	주문 비활성화	$entry $flag $comment
+disable add vmap	8	input	시야 지도 비활성화	$entry $flag $comment
+disable remove achievement_criteria	8	input	업적 조건 비활성 해제	$entry
+disable remove battleground	8	input	전장 비활성 해제	$entry
+disable remove map	8	input	지도 비활성 해제	$entry
+disable remove mmap	8	input	이동망 비활성 해제	$entry
+disable remove outdoorpvp	8	input	야외 PvP 비활성 해제	$entry
+disable remove quest	8	input	퀘스트 비활성 해제	$entry
+disable remove spell	8	input	주문 비활성 해제	$entry
+disable remove vmap	8	input	시야 지도 비활성 해제	$entry
 dismount	5	run	탈것 내리기	
 distance	6	run	대상과 거리	
 event	6	input	이벤트 정보	#event_id
 event activelist	6	run	진행 중 이벤트	
-event start	6	input	이벤트 시작	#event_id
-event stop	6	input	이벤트 종료	#event_id
-freeze	4	run	플레이어 동결	[#player] [#duration]
+event start	8	input	이벤트 시작	#event_id
+event stop	8	input	이벤트 종료	#event_id
+freeze	8	run	플레이어 동결	[#player] [#duration]
 gm	8	run	관리자 시야	[on/off]
 gm chat	3	toggle	GM 채팅	[on/off]
 gm fly	4	run	비행 모드	[on/off]
@@ -660,31 +660,31 @@ go xyz	4	input	XYZ 좌표로 이동	#x #y [#z [#mapid [#orientation]]]
 go zonexy	4	input	지역 좌표로 이동	#x #y [#zone]
 gobject	6	group	오브젝트 관리	$subcommand
 gobject activate	6	input	오브젝트 작동	#guid
-gobject add	6	input	오브젝트 추가	#id <spawntimeSecs>
-gobject add temp	7	input	임시 오브젝트 추가	#entry
-gobject delete	6	input!	오브젝트 삭제	#go_guid
+gobject add	8	input	오브젝트 추가	#id <spawntimeSecs>
+gobject add temp	8	input	임시 오브젝트 추가	#entry
+gobject delete	8	input!	오브젝트 삭제	#go_guid
 gobject info	6	run	오브젝트 정보	[#entry]
-gobject move	6	input	오브젝트 이동	#goguid [#x #y #z]
+gobject move	8	input	오브젝트 이동	#goguid [#x #y #z]
 gobject near	6	run	주변 오브젝트	[#distance]
-gobject set phase	7	input	오브젝트 위상	#guid #phasemask
+gobject set phase	8	input	오브젝트 위상	#guid #phasemask
 gobject target	6	run	오브젝트 선택	[#go_id|#go_name_part]
-gobject turn	6	input	오브젝트 회전	#goguid
+gobject turn	8	input	오브젝트 회전	#goguid
 gps	4	run	현재 위치 및 좌표	[$name|$shift-link]
 group	7	group	파티 관리	$subcommand
-group disband	7	run!	파티 해산	[$characterName]
+group disband	8	run!	파티 해산	[$characterName]
 group join	7	input	파티 참가	$AnyCharacterNameFromGroup [$CharacterName]
 group leader	7	run	파티장 변경	[$characterName]
 group list	6	run	파티원 목록	[$CharacterName]
 group remove	7	run	파티원 추방	[$characterName]
 group summon	6	run	파티 소환	[$charactername]
-guard delete	6	input!	신고 삭제	deleteall|$name
-guard global	4	run	전체 신고 통계	
-guard handle	6	input	부정행위 감지 설정	on/off
-guard player	4	input	플레이어 신고 조회	$name
+guard delete	8	input!	신고 삭제	deleteall|$name
+guard global	8	run	전체 신고 통계	
+guard handle	8	input	부정행위 감지 설정	on/off
+guard player	8	input	플레이어 신고 조회	$name
 guid	4	run	대상 GUID	
 guild	5	group	길드 관리	$subcommand
 guild create	6	input	길드 생성	[$GuildLeaderName] "$GuildName"
-guild delete	6	input!	길드 삭제	"$GuildName"
+guild delete	8	input!	길드 삭제	"$GuildName"
 guild invite	5	input	길드 초대	[$CharacterName] "$GuildName"
 guild rank	5	input	길드 등급 변경	[$CharacterName] #Rank
 guild rename	6	input	길드 이름 변경	"$GuildName" "$NewGuildName"
@@ -701,10 +701,10 @@ instance savedata	6	run	인스턴스 저장
 instance stats	5	run	인스턴스 통계	
 instance unbind	5	input	귀속 해제	<mapid|all> [difficulty]
 isengard daily	0	run	일일 처리	
-itemdelete	6	input!	아이템 삭제·복구	[revert] #guid
+itemdelete	8	input!	아이템 삭제·복구	[revert] #guid
 itemlog	7	input	아이템 기록	$account on/off
 itemmove	6	input	아이템 이동	#sourceslotid #destinationslotid
-kick	4	run	접속 종료시키기	[$charactername] [$reason]
+kick	8	run	접속 종료시키기	[$charactername] [$reason]
 learn	6	input	주문 습득	#spell [all]
 learn all crafts	6	run	전문기술 전체 습득	
 learn all default	6	run	기본 주문 습득	[$playername]
@@ -719,10 +719,10 @@ levelup	7	run	레벨 변경	[$playername] [#numberoflevels]
 lfg bug	0	run	파티 찾기 오류	
 lfg clean	9	run!	파티 찾기 정리	
 lfg group	7	run	대기 파티 정보	
-lfg options	7	run	파티 찾기 설정	[new value]
+lfg options	8	run	파티 찾기 설정	[new value]
 lfg player	7	run	대기 플레이어 정보	
 lfg queue	7	run	대기열 정보	
-linkgrave	6	input	무덤 연결	#graveyard_id [alliance|horde]
+linkgrave	8	input	무덤 연결	#graveyard_id [alliance|horde]
 list	4	group	목록 조회	$subcommand
 list aggro	1	run	어그로 목록	
 list auras	4	run	오라 목록	
@@ -743,9 +743,9 @@ lookup item	6	input	아이템 검색	$itemname
 lookup itemset	6	input	아이템 세트 검색	$itemname
 lookup map	6	input	지도 검색	$namepart
 lookup object	6	input	오브젝트 검색	$objname
-lookup player account	4	input	계정으로 플레이어 검색	$account ($limit)
-lookup player email	4	input	이메일로 플레이어 검색	$email ($limit)
-lookup player ip	4	input	IP로 플레이어 검색	$ip ($limit)
+lookup player account	8	input	계정으로 플레이어 검색	$account ($limit)
+lookup player email	8	input	이메일로 플레이어 검색	$email ($limit)
+lookup player ip	8	input	IP로 플레이어 검색	$ip ($limit)
 lookup quest	6	input	퀘스트 검색	$namepart
 lookup skill	6	input	기술 검색	$namepart
 lookup spell	6	input	주문 검색	$namepart
@@ -796,37 +796,37 @@ nearareatrigger	6	run	주변 지역 트리거	[#distance]
 neargrave	6	run	가까운 무덤	[alliance|horde]
 notify	6	input	화면 알림	$MessageToBroadcast
 npc	4	group	NPC 관리	$subcommand
-npc add	6	input	NPC 추가	#creatureid
-npc add formation	7	input	NPC 대형 추가	$leader
-npc add item	7	input	판매 아이템 추가	#itemID [#maxcount] [#incrtime] [#extendedcost]
-npc add move	7	input	NPC 이동 지점 추가	#creature_guid [#waittime]
-npc add temp	7	input	임시 NPC 추가	#entry
-npc delete	6	run!	NPC 삭제	[#guid]
-npc delete item	7	input!	판매 아이템 삭제	#itemId
-npc follow	6	run	NPC 따라오기	
-npc follow stop	7	run	NPC 따라오기 중지	
+npc add	8	input	NPC 추가	#creatureid
+npc add formation	8	input	NPC 대형 추가	$leader
+npc add item	8	input	판매 아이템 추가	#itemID [#maxcount] [#incrtime] [#extendedcost]
+npc add move	8	input	NPC 이동 지점 추가	#creature_guid [#waittime]
+npc add temp	8	input	임시 NPC 추가	#entry
+npc delete	8	run!	NPC 삭제	[#guid]
+npc delete item	8	input!	판매 아이템 삭제	#itemId
+npc follow	8	run	NPC 따라오기	
+npc follow stop	8	run	NPC 따라오기 중지	
 npc info	4	run	NPC 정보	
-npc move	6	run	NPC 이동	[#creature_guid]
+npc move	8	run	NPC 이동	[#creature_guid]
 npc playemote	6	input	NPC 감정 표현	#emoteid
 npc say	6	input	NPC 말하기	$message
-npc set allowmove	7	run	NPC 이동 허용	
-npc set data	7	input	NPC 데이터 변경	$field $data
-npc set entry	7	input	NPC 종류 변경	$entry
-npc set factionid	7	input	NPC 진영 변경	#factionid
-npc set flag	7	input	NPC 플래그 설정	#npcflag
-npc set level	7	input	NPC 레벨 설정	#level
-npc set link	7	input	NPC 연결 설정	$creatureGUID
-npc set model	7	input	NPC 모델 설정	#displayid
-npc set movetype	7	input	NPC 이동 유형	[#creature_guid] stay/random/way [NODEL]
-npc set phase	7	input	NPC 위상 설정	#phasemask
-npc set spawndist	7	input	NPC 이동 반경	#dist
-npc set spawntime	7	input	NPC 재생성 시간	#time
+npc set allowmove	8	run	NPC 이동 허용	
+npc set data	8	input	NPC 데이터 변경	$field $data
+npc set entry	8	input	NPC 종류 변경	$entry
+npc set factionid	8	input	NPC 진영 변경	#factionid
+npc set flag	8	input	NPC 플래그 설정	#npcflag
+npc set level	8	input	NPC 레벨 설정	#level
+npc set link	8	input	NPC 연결 설정	$creatureGUID
+npc set model	8	input	NPC 모델 설정	#displayid
+npc set movetype	8	input	NPC 이동 유형	[#creature_guid] stay/random/way [NODEL]
+npc set phase	8	input	NPC 위상 설정	#phasemask
+npc set spawndist	8	input	NPC 이동 반경	#dist
+npc set spawntime	8	input	NPC 재생성 시간	#time
 npc textemote	6	input	NPC 감정 문구	#emoteid
 npc whisper	6	input	NPC 귓속말	#playerguid #text
 npc yell	6	input	NPC 외치기	$message
-pdump	6	group	캐릭터 데이터	$subcommand
-pdump load	6	input	캐릭터 불러오기	$filename $account [$newname] [$newguid]
-pdump write	6	input	캐릭터 내보내기	$filename $playerNameOrGUID
+pdump	8	group	캐릭터 데이터	$subcommand
+pdump load	8	input	캐릭터 불러오기	$filename $account [$newname] [$newguid]
+pdump write	8	input	캐릭터 내보내기	$filename $playerNameOrGUID
 pet	6	group	소환수 관리	$subcommand
 pet create	6	run	소환수 생성	
 pet learn	6	input	소환수 주문 습득	#spellid
@@ -844,102 +844,102 @@ quest complete	5	input	퀘스트 조건 완료	#questid
 quest remove	5	input	퀘스트 제거	#quest_id
 quest reward	6	input	퀘스트 보상	#questId
 recall	4	run	이전 위치 복귀	[$playername]
-reload	7	group	데이터 다시 불러오기	$subcommand
-reload access_requirement	7	run	리로드 · 입장 조건	
-reload achievement_criteria_data	7	run	리로드 · 업적 조건 데이터	
-reload achievement_reward	7	run	리로드 · 업적 보상	
-reload all	7	run!	리로드 · 전체	
-reload all achievement	7	run	리로드 · 업적 전체	
-reload all area	7	run	리로드 · 지역 전체	
-reload all gossips	7	run	리로드 · 대화 전체	
-reload all item	7	run	리로드 · 아이템 전체	
-reload all locales	7	run	리로드 · 번역 전체	
-reload all loot	7	run	리로드 · 전리품 전체	
-reload all npc	7	run	리로드 · NPC 전체	
-reload all quest	7	run	리로드 · 퀘스트 전체	
-reload all scripts	7	run	리로드 · 스크립트 전체	
-reload all spell	7	run	리로드 · 주문 전체	
-reload areatrigger_involvedrelation	7	run	리로드 · 지역 트리거 조건	
-reload areatrigger_tavern	7	run	리로드 · 여관 트리거	
-reload areatrigger_teleport	7	run	리로드 · 지역 이동 트리거	
-reload auctions	7	run	리로드 · 경매장	
-reload autobroadcast	7	run	리로드 · 자동 공지	
-reload command	7	run	리로드 · 명령어	
-reload conditions	7	run	리로드 · 조건	
-reload config	7	run	리로드 · 서버 설정	
-reload creature_linked_respawn	7	run	리로드 · NPC 연동 부활	
-reload creature_loot_template	7	run	리로드 · NPC 전리품	
-reload creature_onkill_reputation	7	run	리로드 · NPC 처치 평판	
-reload creature_questender	7	run	리로드 · NPC 퀘스트 종료	
-reload creature_queststarter	7	run	리로드 · NPC 퀘스트 시작	
-reload creature_summon_groups	7	run	리로드 · NPC 소환 그룹	
-reload creature_template	7	input	리로드 · NPC 기본 정보	$entry
-reload creature_text	7	run	리로드 · NPC 대사	
-reload disables	7	run	리로드 · 비활성 항목	
-reload disenchant_loot_template	7	run	리로드 · 마력 추출 전리품	
-reload event_scripts	7	run	리로드 · 이벤트 스크립트	
-reload fishing_loot_template	7	run	리로드 · 낚시 전리품	
-reload gameobject_loot_template	7	run	리로드 · 오브젝트 전리품	
-reload gameobject_questender	7	run	리로드 · 오브젝트 퀘스트 종료	
-reload gameobject_queststarter	7	run	리로드 · 오브젝트 퀘스트 시작	
-reload game_graveyard_zone	7	run	리로드 · 무덤 지역	
-reload game_tele	7	run	리로드 · 순간이동 위치	
-reload gm_tickets	7	run	리로드 · GM 문의	
-reload gossip_menu	7	run	리로드 · 대화 메뉴	
-reload gossip_menu_option	7	run	리로드 · 대화 선택지	
-reload item_enchantment_template	7	run	리로드 · 아이템 마법부여	
-reload item_loot_template	7	run	리로드 · 아이템 전리품	
-reload lfg_dungeon_rewards	7	run	리로드 · 던전 찾기 보상	
-reload locales_creature	7	run	리로드 · NPC 번역	
-reload locales_creature_text	7	run	리로드 · NPC 대사 번역	
-reload locales_gameobject	7	run	리로드 · 오브젝트 번역	
-reload locales_gossip_menu_option	7	run	리로드 · 대화 선택지 번역	
-reload locales_item	7	run	리로드 · 아이템 번역	
-reload locales_npc_text	7	run	리로드 · NPC 문구 번역	
-reload locales_page_text	7	run	리로드 · 책 번역	
-reload locales_points_of_interest	7	run	리로드 · 관심 지점 번역	
-reload locales_quest	7	run	리로드 · 퀘스트 번역	
-reload mail_level_reward	7	run	리로드 · 레벨 보상 우편	
-reload mail_loot_template	7	run	리로드 · 우편 전리품	
-reload milling_loot_template	7	run	리로드 · 제분 전리품	
-reload npc_trainer	7	run	리로드 · 기술 전문가	
-reload npc_vendor	7	run	리로드 · 상인 목록	
-reload page_text	7	run	리로드 · 책 내용	
-reload pickpocketing_loot_template	7	run	리로드 · 훔치기 전리품	
-reload points_of_interest	7	run	리로드 · 관심 지점	
-reload prospecting_loot_template	7	run	리로드 · 보석 추출 전리품	
-reload quest_poi	7	run	리로드 · 퀘스트 지점	
-reload quest_template	7	run	리로드 · 퀘스트 기본 정보	
-reload reference_loot_template	7	run	리로드 · 참조 전리품	
-reload reputation_reward_rate	7	run	리로드 · 평판 배율	
-reload reputation_spillover_template	7	run	리로드 · 평판 분배	
-reload reserved_name	7	run	리로드 · 예약 이름	
-reload scenes	7	run	리로드 · 장면	
-reload skill_discovery_template	7	run	리로드 · 기술 발견	
-reload skill_extra_item_template	7	run	리로드 · 추가 제작	
-reload skill_fishing_base_level	7	run	리로드 · 낚시 숙련도	
-reload skinning_loot_template	7	run	리로드 · 무두질 전리품	
-reload smart_scripts	7	run	리로드 · 스마트 스크립트	
-reload spell_area	7	run	리로드 · 주문 지역	
-reload spell_bonus_data	7	run	리로드 · 주문 보너스	
-reload spell_group	7	run	리로드 · 주문 그룹	
-reload spell_group_stack_rules	7	run	리로드 · 주문 중첩 규칙	
-reload spell_learn_spell	7	run	리로드 · 주문 습득	
-reload spell_linked_spell	7	run	리로드 · 연결 주문	
-reload spell_loot_template	7	run	리로드 · 주문 전리품	
-reload spell_pet_auras	7	run	리로드 · 소환수 오라	
-reload spell_proc	7	run	리로드 · 주문 발동	
-reload spell_proc_event	7	run	리로드 · 주문 발동 조건	
-reload spell_required	7	run	리로드 · 주문 요구 조건	
-reload spell_scripts	7	run	리로드 · 주문 스크립트	
-reload spell_target_position	7	run	리로드 · 주문 대상 위치	
-reload spell_threats	7	run	리로드 · 주문 위협 수준	
-reload trinity_string	7	run	리로드 · 서버 문자열	
-reload vehicle_accessory	7	run	리로드 · 탈것 부속	
-reload vehicle_template_accessory	7	run	리로드 · 탈것 부속 정보	
-reload warden_action	7	run	리로드 · 워든 동작	
-reload waypoint_data	7	run	리로드 · 이동 경로	
-reload waypoint_scripts	7	run	리로드 · 경로 스크립트	
+reload	8	group	데이터 다시 불러오기	$subcommand
+reload access_requirement	8	run	리로드 · 입장 조건	
+reload achievement_criteria_data	8	run	리로드 · 업적 조건 데이터	
+reload achievement_reward	8	run	리로드 · 업적 보상	
+reload all	8	run!	리로드 · 전체	
+reload all achievement	8	run	리로드 · 업적 전체	
+reload all area	8	run	리로드 · 지역 전체	
+reload all gossips	8	run	리로드 · 대화 전체	
+reload all item	8	run	리로드 · 아이템 전체	
+reload all locales	8	run	리로드 · 번역 전체	
+reload all loot	8	run	리로드 · 전리품 전체	
+reload all npc	8	run	리로드 · NPC 전체	
+reload all quest	8	run	리로드 · 퀘스트 전체	
+reload all scripts	8	run	리로드 · 스크립트 전체	
+reload all spell	8	run	리로드 · 주문 전체	
+reload areatrigger_involvedrelation	8	run	리로드 · 지역 트리거 조건	
+reload areatrigger_tavern	8	run	리로드 · 여관 트리거	
+reload areatrigger_teleport	8	run	리로드 · 지역 이동 트리거	
+reload auctions	8	run	리로드 · 경매장	
+reload autobroadcast	8	run	리로드 · 자동 공지	
+reload command	8	run	리로드 · 명령어	
+reload conditions	8	run	리로드 · 조건	
+reload config	8	run	리로드 · 서버 설정	
+reload creature_linked_respawn	8	run	리로드 · NPC 연동 부활	
+reload creature_loot_template	8	run	리로드 · NPC 전리품	
+reload creature_onkill_reputation	8	run	리로드 · NPC 처치 평판	
+reload creature_questender	8	run	리로드 · NPC 퀘스트 종료	
+reload creature_queststarter	8	run	리로드 · NPC 퀘스트 시작	
+reload creature_summon_groups	8	run	리로드 · NPC 소환 그룹	
+reload creature_template	8	input	리로드 · NPC 기본 정보	$entry
+reload creature_text	8	run	리로드 · NPC 대사	
+reload disables	8	run	리로드 · 비활성 항목	
+reload disenchant_loot_template	8	run	리로드 · 마력 추출 전리품	
+reload event_scripts	8	run	리로드 · 이벤트 스크립트	
+reload fishing_loot_template	8	run	리로드 · 낚시 전리품	
+reload gameobject_loot_template	8	run	리로드 · 오브젝트 전리품	
+reload gameobject_questender	8	run	리로드 · 오브젝트 퀘스트 종료	
+reload gameobject_queststarter	8	run	리로드 · 오브젝트 퀘스트 시작	
+reload game_graveyard_zone	8	run	리로드 · 무덤 지역	
+reload game_tele	8	run	리로드 · 순간이동 위치	
+reload gm_tickets	8	run	리로드 · GM 문의	
+reload gossip_menu	8	run	리로드 · 대화 메뉴	
+reload gossip_menu_option	8	run	리로드 · 대화 선택지	
+reload item_enchantment_template	8	run	리로드 · 아이템 마법부여	
+reload item_loot_template	8	run	리로드 · 아이템 전리품	
+reload lfg_dungeon_rewards	8	run	리로드 · 던전 찾기 보상	
+reload locales_creature	8	run	리로드 · NPC 번역	
+reload locales_creature_text	8	run	리로드 · NPC 대사 번역	
+reload locales_gameobject	8	run	리로드 · 오브젝트 번역	
+reload locales_gossip_menu_option	8	run	리로드 · 대화 선택지 번역	
+reload locales_item	8	run	리로드 · 아이템 번역	
+reload locales_npc_text	8	run	리로드 · NPC 문구 번역	
+reload locales_page_text	8	run	리로드 · 책 번역	
+reload locales_points_of_interest	8	run	리로드 · 관심 지점 번역	
+reload locales_quest	8	run	리로드 · 퀘스트 번역	
+reload mail_level_reward	8	run	리로드 · 레벨 보상 우편	
+reload mail_loot_template	8	run	리로드 · 우편 전리품	
+reload milling_loot_template	8	run	리로드 · 제분 전리품	
+reload npc_trainer	8	run	리로드 · 기술 전문가	
+reload npc_vendor	8	run	리로드 · 상인 목록	
+reload page_text	8	run	리로드 · 책 내용	
+reload pickpocketing_loot_template	8	run	리로드 · 훔치기 전리품	
+reload points_of_interest	8	run	리로드 · 관심 지점	
+reload prospecting_loot_template	8	run	리로드 · 보석 추출 전리품	
+reload quest_poi	8	run	리로드 · 퀘스트 지점	
+reload quest_template	8	run	리로드 · 퀘스트 기본 정보	
+reload reference_loot_template	8	run	리로드 · 참조 전리품	
+reload reputation_reward_rate	8	run	리로드 · 평판 배율	
+reload reputation_spillover_template	8	run	리로드 · 평판 분배	
+reload reserved_name	8	run	리로드 · 예약 이름	
+reload scenes	8	run	리로드 · 장면	
+reload skill_discovery_template	8	run	리로드 · 기술 발견	
+reload skill_extra_item_template	8	run	리로드 · 추가 제작	
+reload skill_fishing_base_level	8	run	리로드 · 낚시 숙련도	
+reload skinning_loot_template	8	run	리로드 · 무두질 전리품	
+reload smart_scripts	8	run	리로드 · 스마트 스크립트	
+reload spell_area	8	run	리로드 · 주문 지역	
+reload spell_bonus_data	8	run	리로드 · 주문 보너스	
+reload spell_group	8	run	리로드 · 주문 그룹	
+reload spell_group_stack_rules	8	run	리로드 · 주문 중첩 규칙	
+reload spell_learn_spell	8	run	리로드 · 주문 습득	
+reload spell_linked_spell	8	run	리로드 · 연결 주문	
+reload spell_loot_template	8	run	리로드 · 주문 전리품	
+reload spell_pet_auras	8	run	리로드 · 소환수 오라	
+reload spell_proc	8	run	리로드 · 주문 발동	
+reload spell_proc_event	8	run	리로드 · 주문 발동 조건	
+reload spell_required	8	run	리로드 · 주문 요구 조건	
+reload spell_scripts	8	run	리로드 · 주문 스크립트	
+reload spell_target_position	8	run	리로드 · 주문 대상 위치	
+reload spell_threats	8	run	리로드 · 주문 위협 수준	
+reload trinity_string	8	run	리로드 · 서버 문자열	
+reload vehicle_accessory	8	run	리로드 · 탈것 부속	
+reload vehicle_template_accessory	8	run	리로드 · 탈것 부속 정보	
+reload warden_action	8	run	리로드 · 워든 동작	
+reload waypoint_data	8	run	리로드 · 이동 경로	
+reload waypoint_scripts	8	run	리로드 · 경로 스크립트	
 removeitem	6	input	아이템 제거	#itemid #itemcount
 repairitems	6	run	아이템 수리	
 replace skill	8	input	기술 교체	$name &oldSkill $newSkill $skillValue
@@ -965,22 +965,22 @@ send mail	5	input	우편 발송	#playername "#subject" "#text"
 send message	6	input	플레이어 메시지	$playername $message
 send money	5	input	골드 우편	#playername "#subject" "#text" #money
 server	0	group	서버 관리	$subcommand
-server corpses	6	run	시체 정리	
-server exit	6	run!	서버 즉시 종료	
-server idlerestart	6	input!	무접속 시 재시작	#delay [#exit_code] [reason]
-server idlerestart cancel	6	run	무접속 재시작 취소	
-server idleshutdown	6	input!	무접속 시 종료	#delay [#exit_code] [reason]
-server idleshutdown cancel	6	run	무접속 종료 취소	
+server corpses	8	run	시체 정리	
+server exit	8	run!	서버 즉시 종료	
+server idlerestart	8	input!	무접속 시 재시작	#delay [#exit_code] [reason]
+server idlerestart cancel	8	run	무접속 재시작 취소	
+server idleshutdown	8	input!	무접속 시 종료	#delay [#exit_code] [reason]
+server idleshutdown cancel	8	run	무접속 종료 취소	
 server info	0	run	서버 정보	
 server motd	5	run	접속 공지	
-server plimit	6	run	접속 인원 제한	[#num|-1|-2|-3|reset|player|moderator|gamemaster|administrator]
-server restart	6	input!	서버 재시작	#delay [#exit_code] [reason]
-server restart cancel	6	run	재시작 취소	
-server set closed	6	input!	서버 개방 설정	on/off
-server set loglevel	6	input	로그 등급 설정	$facility $name $loglevel
-server set motd	6	input	접속 공지 설정	$MOTD
-server shutdown	6	input!	서버 종료 예약	#delay [#exit_code] [reason]
-server shutdown cancel	6	run	서버 종료 취소	
+server plimit	8	run	접속 인원 제한	[#num|-1|-2|-3|reset|player|moderator|gamemaster|administrator]
+server restart	8	input!	서버 재시작	#delay [#exit_code] [reason]
+server restart cancel	8	run	재시작 취소	
+server set closed	8	input!	서버 개방 설정	on/off
+server set loglevel	8	input	로그 등급 설정	$facility $name $loglevel
+server set motd	8	input	접속 공지 설정	$MOTD
+server shutdown	8	input!	서버 종료 예약	#delay [#exit_code] [reason]
+server shutdown cancel	8	run	서버 종료 취소	
 server stats mapupdate	8	run	지도 갱신 통계	
 setskill	6	input	숙련도 지정	#skill #level [#max]
 showarea	6	input	지역 공개	#areaid
@@ -989,8 +989,8 @@ spectate restoreviewpoint	6	run	관전 시점 복원
 spectate setviewpoint	6	run	관전 시점 설정	
 summon	4	input	대상 소환	$charactername
 tele	4	input	지정 장소 이동	#location
-tele add	6	input	이동 장소 추가	$name
-tele del	6	input	이동 장소 삭제	$name
+tele add	8	input	이동 장소 추가	$name
+tele del	8	input	이동 장소 삭제	$name
 tele group	4	input	파티 장소 이동	#location
 tele name	4	input	플레이어 장소 이동	[#playername] #location
 ticket	6	group	문의 관리	$subcommand
@@ -998,10 +998,10 @@ ticket assign	6	input	문의 배정	$ticketid $gmname
 ticket close	6	input	문의 닫기	$ticketid
 ticket closedlist	6	run	종료된 문의	
 ticket comment	6	input	문의 메모	$ticketid $comment
-ticket delete	6	input!	문의 삭제	$ticketid
+ticket delete	8	input!	문의 삭제	$ticketid
 ticket list	6	run	문의 목록	
 ticket onlinelist	6	run	접속자 문의	
-ticket reset	6	run!	문의 초기화	
+ticket reset	8	run!	문의 초기화	
 ticket unassign	6	input	문의 배정 해제	$ticketid
 ticket viewid	6	input	번호로 문의 조회	$ticketid
 ticket viewname	6	input	이름으로 문의 조회	$creatorname
@@ -1010,34 +1010,34 @@ titles current	6	input	현재 칭호 변경	#title
 titles remove	6	input	칭호 제거	#title
 titles set mask	6	input	칭호 마스크 설정	#mask
 unaura	6	input	오라 제거	#spellid
-unban	6	group	접속 차단 해제	$subcommand
-unban account	6	input	계정 차단 해제	$Name
-unban character	6	input	캐릭터 차단 해제	$Name
-unban ip	6	input	IP 차단 해제	$Ip
+unban	8	group	접속 차단 해제	$subcommand
+unban account	8	input	계정 차단 해제	$Name
+unban character	8	input	캐릭터 차단 해제	$Name
+unban ip	8	input	IP 차단 해제	$Ip
 unbindsight	6	run	시야 공유 해제	
-unfreeze	4	run	동결 해제	[$player]
+unfreeze	8	run	동결 해제	[$player]
 unlearn	7	input	주문 삭제	#spell [all]
 unmute	3	run	채팅 금지 해제	[$playerName]
 unpossess	6	run	대상 조종 해제	
 unstuck	4	run	캐릭터 탈출	$playername [inn/graveyard/startzone]
-warden	5	group	워든 관리	$subcommand
-warden check	5	input	워든 검사	#id
-warden direct	7	input	워든 직접 명령	#type "$data" "$str" #address #length "$result"
-warden disable	5	run!	워든 중지	
-warden enable	5	run	워든 시작	
-warden group	5	input	워든 그룹	$group
-warden info endscene	5	run	워든 상태	[$name]
-warden list	5	run	워든 목록	
-warden reload	7	run	워든 새로고침	
-warden toggle	5	run!	워든 전환	
+warden	8	group	워든 관리	$subcommand
+warden check	8	input	워든 검사	#id
+warden direct	8	input	워든 직접 명령	#type "$data" "$str" #address #length "$result"
+warden disable	8	run!	워든 중지	
+warden enable	8	run	워든 시작	
+warden group	8	input	워든 그룹	$group
+warden info endscene	8	run	워든 상태	[$name]
+warden list	8	run	워든 목록	
+warden reload	8	run	워든 새로고침	
+warden toggle	8	run!	워든 전환	
 wchange	6	input	날씨 변경	#weathertype #status
 whispers	4	toggle	귓속말 설정	on|off
-wp add	7	run	경로 지점 추가	
+wp add	8	run	경로 지점 추가	
 wp event	6	input	경로 이벤트	$subcommand
-wp load	6	input	경로 불러오기	$pathid
-wp reload	7	input	경로 다시 불러오기	$pathid
+wp load	8	input	경로 불러오기	$pathid
+wp reload	8	input	경로 다시 불러오기	$pathid
 wp show	8	input	경로 표시	$option
-wp unload	6	run	경로 해제	
+wp unload	8	run	경로 해제	
 wpgps	7	run	경로 좌표 기록	
 ]=]
 -- Only parse the catalog when the command window is first opened.

@@ -250,7 +250,7 @@ sealed class AccountDialog : Studio {
     if((before.Exists||gm)&&!Confirm(before.Name+" 계정"+action+
       (before.Exists?"\n비밀번호와 캐릭터는 유지됩니다. 다음 로그인부터 적용됩니다.":"")+
       (limit?"\n현재 권한을 백업합니다. 전 월드 권한이 있으면 이 월드 권한으로 바꿉니다.":"")+
-      (gm?"\n\n7등급은 아이템 지급·NPC 삭제·서버 종료 등 관리 권한도 있습니다.\n다음 월드 시작부터 서버 공통 gm, gm visible, wp show 명령은 8등급 이상만 사용합니다.\n7등급은 일반 시야로 시작하며, GM 모드를 이용한 던전 입장 우회는 제한됩니다.":"")))return;
+      (gm?"\n\n7등급은 아이템 지급·레벨 변경이 가능합니다. 신뢰하는 계정에만 부여하세요.\n다음 월드 시작부터 NPC 삭제·서버 종료 등 관리 명령은 8등급 이상만 사용합니다.\n7등급은 일반 시야로 시작하며 GM 모드를 이용한 던전 입장 우회는 제한됩니다.":"")))return;
     string secret=before.Exists?null:pass.Text;
     Busy=true;delay.Stop();revision++;save.Working=true;
     who.Enabled=credentials.Enabled=role.Enabled=save.Enabled=CloseButton.Enabled=false;

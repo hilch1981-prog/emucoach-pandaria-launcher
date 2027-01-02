@@ -307,7 +307,7 @@ static class LauncherTests {
       Test(!a.GetManifestResourceNames().Any(n=>n.EndsWith(".ttf",StringComparison.OrdinalIgnoreCase)),"game font not bundled");
       CheckDbRepair();
       CheckChannelLog();
-      Test(a.GetName().Version.ToString()=="3.9.13.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.9.14.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');
@@ -315,10 +315,10 @@ static class LauncherTests {
       foreach(var folder in new[]{"MoP_BotControl_KR","BotChatKR","GMminibar-LoA"}){
         var files=entries.Where(x=>x.StartsWith("A/"+folder+"/")).Select(x=>x.Substring(2).Split('|')).ToDictionary(x=>x[0],x=>Embedded(a,x[1]));
         var toc=Encoding.UTF8.GetString(files[folder+"/"+folder+".toc"]);
-        Test(toc.Contains("## Version: "+(folder=="BotChatKR"?"5.5.0":folder=="GMminibar-LoA"?"1.2.8":"1.6.0")),"bundled addon version "+folder);
+        Test(toc.Contains("## Version: "+(folder=="BotChatKR"?"5.5.0":folder=="GMminibar-LoA"?"1.2.9":"1.6.0")),"bundled addon version "+folder);
         var refs=toc.Split('\n').Select(x=>x.Trim().Replace('\\','/')).Where(x=>x.EndsWith(".lua")).ToArray();
         Test(refs.Length==files.Count-1&&refs.Distinct().Count()==refs.Length&&refs.All(x=>files.ContainsKey(folder+"/"+x)),"all referenced scripts "+folder);
-        foreach(var pair in files)Test(File.ReadAllBytes(Path.Combine("addons",pair.Key)).SequenceEqual(pair.Value),"bundle matches source "+pair.Key);
+        foreach(var pair in files)Test(File.ReadAllBytes(Path.Combine("addons",pair.Key.Replace("GMminibar-LoA","GMminibar-EmuCoach"))).SequenceEqual(pair.Value),"bundle matches source "+pair.Key);
       }
       Test(entries.All(x=>!x.StartsWith("R/")),"no secondary legacy launcher");
       Test(new[]{"Shutdown81.r1","koKR.list","Client18414.list"}.All(name=>a.GetManifestResourceNames().Contains(name)),"patch and both Korean client verification lists available");
@@ -346,7 +346,7 @@ static class LauncherTests {
         var state=Activator.CreateInstance(statusType,true);
         var meta=Activator.CreateInstance(infoType,true);
         var oldBot=new Version(botId=="gm"?"1.2.1":botId=="control"?"1.1.1":"5.1.4");
-        var newBot=new Version(botId=="gm"?"1.2.8":botId=="control"?"1.6.0":"5.5.0");
+        var newBot=new Version(botId=="gm"?"1.2.9":botId=="control"?"1.6.0":"5.5.0");
         meta.GetType().GetField("Version",inst).SetValue(meta,oldBot);
         statusType.GetField("Channel",inst).SetValue(state,chan);
         statusType.GetField("Info",inst).SetValue(state,meta);

@@ -69,7 +69,14 @@ static class Build {
       var list = new List<string>(); int k = 0;
       foreach (var f in Directory.GetFiles("addons", "*", SearchOption.AllDirectories).OrderBy(x => x, StringComparer.Ordinal)) {
         var e = Path.GetExtension(f).ToLower(); if (e == ".lua" || e == ".toc" || e == ".xml") Text(f, true);
-        var rel = f.Substring("addons".Length + 1).Replace('\\', '/'); list.Add("A/" + rel + "|f" + k); Gz("f" + k++, File.ReadAllBytes(f));
+        var rel = f.Substring("addons".Length + 1).Replace('\\', '/');
+        // Preserve installed addon identity, saved variables and the signed 8.1 update channel.
+        const string source="GMminibar-EmuCoach/";
+        if(rel.StartsWith(source,StringComparison.Ordinal)){
+          rel="GMminibar-LoA/"+rel.Substring(source.Length);
+          if(rel=="GMminibar-LoA/GMminibar-EmuCoach.toc")rel="GMminibar-LoA/GMminibar-LoA.toc";
+        }
+        list.Add("A/" + rel + "|f" + k); Gz("f" + k++, File.ReadAllBytes(f));
       }
       Gz("list", new UTF8Encoding(false).GetBytes(string.Join("\n", list.ToArray())));
 

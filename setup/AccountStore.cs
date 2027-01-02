@@ -125,7 +125,7 @@ static class AccountStore {
       }
       int realm=current.Realm;
       if(gm&&(limit||current.Level<MiniBar)){
-        string problem=MiniBarView.SchemaProblem(rt,db,realm,current.Id);
+        string problem=MiniBarView.GrantProblem(rt,db,realm,current.Id);
         if(problem!=null)throw new IOException(problem);
       }
       if(limit){
