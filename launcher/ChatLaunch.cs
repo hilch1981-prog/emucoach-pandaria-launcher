@@ -17,7 +17,7 @@ partial class Main {
     void ShowCount(string value,string hint){
         if(bCommunity==null||bCommunity.IsDisposed)return;
         countBadge=value;
-        bCommunity.AccessibleName="통합 채팅  "+hint;
+        bCommunity.AccessibleName=hint.StartsWith("통합 채팅",StringComparison.Ordinal)?hint:"통합 채팅  "+hint;
         tips.SetToolTip(bCommunity,hint+"  ·  통합 채팅 설정  Ctrl+J");
         bCommunity.Invalidate();
     }

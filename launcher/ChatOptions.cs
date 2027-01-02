@@ -42,85 +42,156 @@ namespace ChatOverlay {
         }
     }
     internal sealed class ChatSettings : Form {
-        readonly Color bg=Color.FromArgb(18,28,42),light=Color.FromArgb(163,187,209),accent=Color.FromArgb(103,235,197);
         readonly TextBox nick=new TextBox(),muted=new TextBox();
-        readonly CheckBox yes=new CheckBox(),count=new CheckBox();
+        readonly GoldCheck yes=new GoldCheck(),count=new GoldCheck();
         readonly Label error=new Label();
-        readonly Button open;
+        readonly Panel fields=new Panel(),privacy=new Panel();
+        readonly Btn cancel,save,open,back;
+        readonly LinkLabel details;
+        readonly bool forGame;
         internal bool OpenNow;
-        T Put<T>(T c,int x,int y,int w,int h) where T:Control {
-            c.SetBounds(x,y,w,h);Controls.Add(c);return c;
+
+        T Put<T>(Control parent,T c,int x,int y,int w,int h) where T:Control {
+            c.SetBounds(x,y,w,h);
+            parent.Controls.Add(c);
+            return c;
         }
-        void LabelText(string text,int x,int y,int w,int h,Color color,float size,bool bold=false){
-            Put(new Label{Text=text,ForeColor=color,Font=new Font("Malgun Gothic",size,bold?FontStyle.Bold:FontStyle.Regular)},x,y,w,h);
+        Label Line(Control parent,string text,int x,int y,int w,int h,Color color,int size=14,bool bold=false,bool right=false){
+            return Put(parent,new Label{Text=text,UseMnemonic=false,ForeColor=color,Font=Ui.F(size,bold),
+                TextAlign=right?ContentAlignment.MiddleRight:ContentAlignment.MiddleLeft},x,y,w,h);
         }
-        Button Command(string text,int x,int w,Color fill,Color ink){
-            var b=Put(new Button{Text=text,FlatStyle=FlatStyle.Flat,BackColor=fill,ForeColor=ink,Cursor=Cursors.Hand},x,433,w,39);
-            b.FlatAppearance.BorderSize=0;return b;
+        Btn Command(Control parent,string text,string glyph,int x,int w,int kind,Action action){
+            var b=new Btn(text,glyph,kind,new Rectangle(x,346,w,44),15,(s,e)=>action());
+            b.BackColor=Design.Canvas;b.AccessibleName=text;parent.Controls.Add(b);return b;
         }
-        void Link(string label,string path,int x,int w) {
-            var l=Put(new LinkLabel{Text=label,LinkColor=accent,VisitedLinkColor=accent},x,304,w,26);
-            l.LinkClicked+=delegate{try{Process.Start(new ProcessStartInfo("https://firebase.google.com/"+path){UseShellExecute=true});}catch{error.Text="브라우저를 열 수 없습니다.";}};
+        LinkLabel Link(Control parent,string text,int x,int y,int w,Action action){
+            var l=new LinkLabel{Text=text,AccessibleName=text,TextAlign=ContentAlignment.MiddleLeft,Font=Ui.F(14),
+                LinkColor=Ui.Gold,VisitedLinkColor=Ui.Gold,ActiveLinkColor=Ui.White,LinkBehavior=LinkBehavior.HoverUnderline};
+            l.LinkClicked+=delegate{action();};
+            return Put(parent,l,x,y,w,26);
+        }
+        void Policy(string path){
+            try{Process.Start(new ProcessStartInfo("https://firebase.google.com/"+path){UseShellExecute=true});}
+            catch{MessageBox.Show(this,"브라우저를 열 수 없습니다.","통합 채팅",MessageBoxButtons.OK,MessageBoxIcon.Information);}
+        }
+        void Field(TextBox box,string label,string hint,string text,int limit,int y){
+            Line(fields,label,0,y,150,24,Ui.White,15,true);
+            Line(fields,hint,152,y,368,24,Ui.Quiet,13,false,true);
+            var frame=Put(fields,new Panel{BackColor=Design.Canvas},0,y+30,520,42);
+            box.AccessibleName=label;box.AccessibleDescription=hint;
+            box.Font=Ui.F(16);box.ForeColor=Ui.White;box.BackColor=Design.Bar;
+            box.BorderStyle=BorderStyle.None;box.MaxLength=limit;box.Text=text;
+            Put(frame,box,14,(frame.Height-box.PreferredHeight)/2,492,box.PreferredHeight);
+            frame.Paint+=(s,e)=>{
+                var g=e.Graphics;
+                g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                using(var path=Pal.Round(new RectangleF(1,1,517,39),8))
+                using(var brush=new SolidBrush(Design.Bar))
+                using(var pen=new Pen(box.Focused?Ui.Gold:Design.Line,1)){
+                    g.FillPath(brush,path);g.DrawPath(pen,path);
+                }
+            };
+            frame.Click+=delegate{box.Focus();};
+            box.GotFocus+=delegate{frame.Invalidate();};
+            box.LostFocus+=delegate{frame.Invalidate();};
+            box.TextChanged+=delegate{error.Text="";};
+        }
+        void Option(GoldCheck box,string text,bool value,int y){
+            box.Text=box.AccessibleName=text;box.Font=Ui.F(15);box.ForeColor=Ui.White;
+            box.Checked=value;Put(fields,box,0,y,520,31);
         }
         internal ChatSettings(bool forGame=false,bool hasGame=false){
+            this.forGame=forGame;
             var config=ChatOptions.Load();
-            Text="통합 채팅 설정";BackColor=bg;ForeColor=Color.White;
-            StartPosition=forGame?FormStartPosition.CenterParent:FormStartPosition.CenterScreen;
-            FormBorderStyle=FormBorderStyle.FixedDialog;MinimizeBox=MaximizeBox=false;
-            Font=new Font("Malgun Gothic",10);AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(564,496);
-            LabelText("통합 채팅",24,18,208,40,ForeColor,17,true);
-            LabelText(ChatOptions.Service+"    "+ChatOptions.Channel,253,28,300,25,accent,10,true);
-            LabelText("채팅 닉네임",26,76,126,30,ForeColor,10,true);
-            nick.Text=config.Nick;nick.MaxLength=12;Put(nick,157,72,198,30);
-            LabelText("한글·영문으로 시작 · 1~12자",367,77,192,24,light,9);
-            LabelText("숨길 닉네임",26,124,126,30,ForeColor,10,true);
-            muted.Text=string.Join(", ",config.Muted);muted.MaxLength=895;Put(muted,157,120,380,30);
-            LabelText("쉼표로 구분하세요. 숨긴 사용자는 접속 인원에 포함됩니다.",157,151,396,26,light,9);
-            Put(new Panel{BackColor=Color.FromArgb(53,73,91)},26,186,511,1);
-            string info="공용 채팅입니다. Google Firebase에 IP와 익명 ID가 전달됩니다.\n참여자도 닉네임과 메시지를 보거나 저장할 수 있습니다.\n종료 실패 시 마지막 글이 남을 수 있습니다. 개인정보를 입력하지 마세요.";
-            LabelText(info,26,207,520,96,ForeColor,10);
-            Link("이용약관","terms",26,86); Link("개인정보 안내","support/privacy",119,140);
-            if(!Cloud.Ready){
-                error.Text="이 빌드에는 채팅 설정이 없습니다. 정식 런처로 업데이트하세요.";
-                yes.Visible=false;
-            }
-            yes.Text="안내와 약관에 동의하고 게임 시작 시 채팅에 자동 접속";yes.Checked=Cloud.Ready&&config.Enabled;
-            Put(yes,26,333,517,27);
-            count.Text="런처에 통합 채팅 접속 인원 표시 (Firebase 공용 방 조회)";
-            count.Visible=Cloud.Ready;count.Enabled=yes.Checked;
-            count.Checked=config.LauncherCount||!config.Enabled;
-            yes.CheckedChanged+=delegate{count.Enabled=yes.Checked;};
-            Put(count,26,360,517,27);
-            error.ForeColor=Color.FromArgb(255,184,128);Put(error,26,390,526,39);
-            nick.TextChanged+=delegate{error.Text="";};
-            muted.TextChanged+=delegate{error.Text="";};
-            var cancel=Command("취소",26,88,Color.FromArgb(41,55,73),ForeColor);
-            cancel.DialogResult=DialogResult.Cancel;CancelButton=cancel;
-            if(!forGame && !hasGame){
-                var onlySave=Command("설정 저장",372,165,accent,bg);
-                onlySave.Click+=delegate{Apply(false);};
-                AcceptButton=onlySave;
-                if(Cloud.Ready)LabelText("채팅창은 게임 화면에서만 표시됩니다.",26,387,500,21,light,9);
-                error.SetBounds(26,408,526,23);
-                return;
-            }
-            if(forGame){
-                var skip=Command("채팅 없이 시작",215,145,Color.FromArgb(41,55,73),ForeColor);
-                skip.DialogResult=DialogResult.No;
-                Shown+=delegate{nick.Focus();nick.SelectAll();};
-            }else{
-                var save=Command("설정 저장",234,128,Color.FromArgb(41,55,73),ForeColor);
-                save.Click+=delegate{Apply(false);};
-            }
-            open=Command(forGame?"저장 후 게임 시작":"게임에서 채팅 열기",372,165,accent,bg);
-            Action refresh=delegate{
-                open.Enabled=Cloud.Ready&&yes.Checked;
-                if(forGame)AcceptButton=open.Enabled?open:null;
-                open.BackColor=open.Enabled?accent:Color.FromArgb(94,112,129);
+            Text="통합 채팅 설정";BackColor=Design.Canvas;ForeColor=Ui.White;
+            StartPosition=FormStartPosition.CenterParent;
+            FormBorderStyle=FormBorderStyle.None;MinimizeBox=MaximizeBox=ShowInTaskbar=false;
+            DoubleBuffered=true;AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(576,484);
+            Font=Ui.F(14);
+            Put(this,fields,28,70,520,393);
+            Put(this,privacy,28,70,520,393);privacy.Visible=false;
+            var close=Put(this,new Button{Text="×",AccessibleName="닫기",Font=Ui.F(25),BackColor=Design.Bar,
+                ForeColor=Ui.Quiet,FlatStyle=FlatStyle.Flat,Cursor=Cursors.Hand},512,11,40,38);
+            close.FlatAppearance.BorderSize=0;close.FlatAppearance.MouseOverBackColor=Design.Shade;
+            close.Click+=delegate{if(privacy.Visible)ShowDetails(false);else DialogResult=DialogResult.Cancel;};
+            Field(nick,"채팅 닉네임","한글 또는 영문으로 시작 · 1~12자",config.Nick,12,5);
+            Field(muted,"숨길 닉네임","여러 명은 쉼표로 구분 · 접속 인원에는 포함",string.Join(", ",config.Muted),895,94);
+            Option(yes,"안내와 약관에 동의하고 게임 시작 시 통합 채팅에 접속",Cloud.Ready&&config.Enabled,184);
+            Option(count,"런처에 통합 채팅 접속 인원 표시",config.LauncherCount,217);
+            bool preference=config.LauncherCount||!config.Enabled;
+            count.CheckedChanged+=delegate{if(count.Enabled)preference=count.Checked;};
+            yes.Enabled=Cloud.Ready;
+            Link(fields,"이용약관",0,257,69,()=>Policy("terms"));
+            details=Link(fields,"개인정보 안내",79,257,105,()=>ShowDetails(true));
+            Line(fields,"채팅창은 게임 화면에서만 표시됩니다.",187,257,333,26,Ui.Quiet,13,false,true);
+            error.ForeColor=Ui.Red;error.TextAlign=ContentAlignment.MiddleLeft;
+            Put(fields,error,0,287,520,36);
+            fields.Paint+=(s,e)=>{
+                Ui.Rule(e.Graphics,0,332,519,332,Design.Line);
+                Ui.Rule(e.Graphics,67,265,67,276,Design.Line);
             };
-            refresh();yes.CheckedChanged+=delegate{refresh();};
-            open.Click+=delegate{Apply(true);};
+            cancel=Command(fields,"취소","back",0,103,2,()=>{DialogResult=DialogResult.Cancel;});
+            cancel.DialogResult=DialogResult.Cancel;
+            CancelButton=cancel;
+            if(!forGame){
+                save=Command(fields,"설정 저장","ok",hasGame?187:372,hasGame?136:148,hasGame?1:0,()=>Apply(false));
+                save.Enabled=Cloud.Ready;
+            }else{
+                var skip=Command(fields,"채팅 없이 시작","play",157,159,1,()=>{DialogResult=DialogResult.No;});
+                skip.DialogResult=DialogResult.No;
+            }
+            if(forGame||hasGame)open=Command(fields,forGame?"저장 후 게임 시작":"게임에서 채팅 열기",forGame?"play":"chat",forGame?325:332,forGame?195:188,0,()=>Apply(true));
+            Action refresh=delegate{
+                count.Enabled=yes.Checked&&Cloud.Ready;
+                count.Checked=count.Enabled&&preference;
+                if(open!=null)open.Enabled=Cloud.Ready&&yes.Checked;
+                AcceptButton=forGame?(yes.Checked?open:null):save;
+            };
+            yes.CheckedChanged+=delegate{refresh();};
+            refresh();
+            if(!Cloud.Ready)error.Text="이 빌드에서는 통합 채팅을 사용할 수 없습니다.";
+            Line(privacy,"공용 채팅",0,7,520,30,Ui.Gold,17,true);
+            Line(privacy,"참여자는 닉네임과 메시지를 보거나 저장할 수 있습니다.\n개인정보는 채팅에 입력하지 마세요.",0,41,520,55,Ui.White,15);
+            Line(privacy,"연결 정보",0,113,520,30,Ui.Gold,17,true);
+            Line(privacy,"채팅에 접속하거나 런처에서 인원을 조회할 때 Google Firebase에\nIP 주소와 익명 ID가 전달됩니다.",0,146,520,55,Ui.White,15);
+            Line(privacy,"메시지와 접속 인원",0,217,520,30,Ui.Gold,17,true);
+            Line(privacy,"연결이 갑자기 끊기면 마지막 글이 남을 수 있습니다.\n닉네임을 숨겨도 해당 사용자는 접속 인원에 포함됩니다.",0,250,520,52,Ui.White,15);
+            Link(privacy,"Firebase 개인정보 보호 정책 열기",0,309,280,()=>Policy("support/privacy"));
+            back=Command(privacy,"설정으로 돌아가기","back",324,196,0,()=>ShowDetails(false));
+            Shown+=delegate{nick.Focus();nick.SelectAll();};
         }
+        void ShowDetails(bool show){
+            fields.Visible=!show;privacy.Visible=show;
+            Text=show?"통합 채팅 · 개인정보 안내":"통합 채팅 설정";
+            CancelButton=show?back:cancel;
+            if(show)back.DialogResult=DialogResult.None;
+            AcceptButton=show?back:forGame?(yes.Checked?open:null):save;
+            if(show)back.Focus();else details.Focus();
+            Invalidate();
+        }
+        protected override bool ProcessDialogKey(Keys keyData){
+            if(privacy.Visible&&keyData==Keys.Escape){ShowDetails(false);return true;}
+            return base.ProcessDialogKey(keyData);
+        }
+        protected override void WndProc(ref Message m){
+            base.WndProc(ref m);
+            if(m.Msg==0x84&&m.Result==(IntPtr)1){
+                var pt=PointToClient(new Point(unchecked((int)m.LParam.ToInt64())));
+                if(pt.Y<60&&pt.X<508)m.Result=(IntPtr)2;
+            }
+        }
+        protected override void OnPaint(PaintEventArgs e){
+            base.OnPaint(e);
+            var g=e.Graphics;
+            using(var brush=new SolidBrush(Design.Bar))g.FillRectangle(brush,0,0,Width,60);
+            using(var border=new Pen(Design.Line))g.DrawRectangle(border,0,0,Width-1,Height-1);
+            Ui.Rule(g,1,60,Width-2,60,Design.Line);
+            Ui.Glyph(g,"chat",27,17,26,Ui.Gold);
+            Ui.T(g,"통합 채팅",65,0,118,60,23,Ui.Gold,true);
+            Ui.Rule(g,180,21,180,39,Design.Line);
+            Ui.T(g,privacy!=null&&privacy.Visible?"개인정보 안내":ChatOptions.Channel,199,0,285,60,15,Ui.Quiet);
+        }
+
         void Apply(bool connect){
             string n=nick.Text.Trim();
             if(!ChatOptions.Valid(n)){error.Text="한글·영문으로 시작하고 한글, 영문, 숫자, 밑줄만 입력하세요.";return;}
