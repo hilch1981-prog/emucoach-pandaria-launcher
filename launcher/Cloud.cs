@@ -439,7 +439,9 @@ namespace ChatOverlay {
                 if(legacy)LegacyCleanup();
                 using(var tick=legacy?new Timer(delegate{lock(members)LegacyCount(count);},null,1000,1000):null)
                 using(var heartbeat=new Timer(Heartbeat,null,PulseMs,500))
-                using(var renew=new Timer(Renew,null,1000,1000)){
+                using(var renew=new Timer(Renew,null,1000,1000))
+                using(var post=new Timer(PollWhispers,null,1000,500)){
+                    ThreadPool.QueueUserWorkItem(delegate{StartWhisper();});
                     while(!closing && !disconnected){
                         try{
                             bool patch;

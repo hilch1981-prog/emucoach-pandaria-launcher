@@ -50,6 +50,7 @@ namespace ChatOverlay {
             send.Click+=delegate {Submit();};
             entry.KeyDown+=delegate(object s,KeyEventArgs e) {
                 if(e.KeyCode==Keys.Enter) {e.SuppressKeyPress=true;Submit();}
+                if(e.KeyCode==Keys.Escape && whisperId!=null) {e.SuppressKeyPress=true;SetWhisper(null,null);return;}
                 if(e.KeyCode==Keys.Escape && game!=null) {e.SuppressKeyPress=true;ReturnFocus();}
             };
             if(game!=null){
@@ -58,6 +59,7 @@ namespace ChatOverlay {
                 follow.Interval=80;
                 follow.Tick+=delegate {FollowGame();};
             }
+            if(Docked)Collapse(true);
             State(false,"연결 중");
             monitor.Interval=750;
             monitor.Tick+=delegate {
@@ -137,6 +139,7 @@ namespace ChatOverlay {
             count.ForeColor=ready?mint:muted;
             entry.Enabled=ready;send.Enabled=ready&&!writing;
             if(!ready)ClearPresence();
+            SelectPerson();
         }
         void Post(Action action) {
             if(!ended)try {BeginInvoke(action);} catch(InvalidOperationException){}
@@ -152,6 +155,8 @@ namespace ChatOverlay {
                 try {
                     bool first=true;
                     chat.Presence=(id,name,up)=>Post(delegate{if(session==chat)ChangePresence(id,name,up);});
+                    chat.Whispered=(id,name,text)=>Post(delegate{if(session==chat)ReceiveWhisper(id,name,text);});
+                    chat.WhisperReady=()=>Post(delegate{if(session==chat)WhisperChanged(chat);});
                     chat.Listen(n=>{
                         delay=1;
                         Post(delegate {
@@ -180,7 +185,9 @@ namespace ChatOverlay {
             var p=session;
             string text=entry.Text.Trim();
             if(writing||!online||p==null||!Cloud.ValidText(text))return;
-            int wait=outgoing.Check("",text,true,false);
+            if(WhisperCommand(p,ref text))return;
+            string to=whisperId,toName=whisperName,slot=to==null?"":"dm "+to;
+            int wait=outgoing.Check(slot,text,true,false);
             if(wait!=0){
                 if(notices.ElapsedMilliseconds-lastNotice>=1500){
                     lastNotice=notices.ElapsedMilliseconds;
@@ -191,15 +198,18 @@ namespace ChatOverlay {
             writing=true;send.Enabled=false;
             ThreadPool.QueueUserWorkItem(delegate {
                 bool ok=false;
-                try { ok=p.Say(text); }
+                var result=WhisperResult.Failed;
+                try { if(to==null)ok=p.Say(text);else ok=(result=p.Whisper(to,text))==WhisperResult.Sent; }
                 catch(IOException){} catch(InvalidOperationException){}
                 Post(delegate {
                     writing=false;send.Enabled=online;
                     if(ok){
-                        outgoing.Check("",text,true,true);
+                        outgoing.Check(slot,text,true,true);
+                        if(to!=null)WriteLine(Appearance.Key(to),toName,text,6);
                         if(entry.Text.Trim()==text)entry.Clear();
                     }
-                    if(!ok)Add("","전송 실패 · 1초 뒤 다시 시도해 주세요.");
+                    if(!ok)Add("",result==WhisperResult.Refused?toName+"님에게 보낼 수 없습니다. 퇴장했거나 귓속말을 받지 않습니다.":
+                        to!=null&&!p.CanWhisper?WhisperOff:"전송 실패 · 1초 뒤 다시 시도해 주세요.");
                     if(game!=null)ReturnFocus();else entry.Focus();
                 });
             });

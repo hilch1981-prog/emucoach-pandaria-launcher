@@ -150,10 +150,10 @@ namespace ChatOverlay {
             yes.CheckedChanged+=delegate{refresh();};
             refresh();
             if(!Cloud.Ready)error.Text="이 빌드에서는 통합 채팅을 사용할 수 없습니다.";
-            Line(privacy,"공용 채팅",0,7,520,30,Ui.Gold,17,true);
-            Line(privacy,"참여자는 닉네임과 메시지를 보거나 저장할 수 있습니다.\n개인정보는 채팅에 입력하지 마세요.",0,41,520,55,Ui.White,15);
+            Line(privacy,"공용 채팅과 귓속말",0,0,520,30,Ui.Gold,17,true);
+            Line(privacy,"참여자는 닉네임과 메시지를 보거나 저장할 수 있습니다.\n귓속말 내용은 암호화하며 상대의 PC에서만 풀 수 있습니다.\n개인정보는 채팅에 입력하지 마세요.",0,31,520,74,Ui.White,15);
             Line(privacy,"연결 정보",0,113,520,30,Ui.Gold,17,true);
-            Line(privacy,"채팅에 접속하거나 런처에서 인원을 조회할 때 Google Firebase에\nIP 주소와 익명 ID가 전달됩니다.",0,146,520,55,Ui.White,15);
+            Line(privacy,"채팅에 접속하거나 런처에서 인원을 조회할 때 Google Firebase에\nIP 주소와 익명 ID가 전달됩니다. 귓속말은 시각과 상대 ID도 전달됩니다.",0,146,520,55,Ui.White,15);
             Line(privacy,"메시지와 접속 인원",0,217,520,30,Ui.Gold,17,true);
             Line(privacy,"연결이 갑자기 끊기면 마지막 글이 남을 수 있습니다.\n닉네임을 숨겨도 해당 사용자는 접속 인원에 포함됩니다.",0,250,520,52,Ui.White,15);
             Link(privacy,"Firebase 개인정보 보호 정책 열기",0,309,280,()=>Policy("support/privacy"));

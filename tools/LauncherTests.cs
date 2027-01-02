@@ -45,6 +45,29 @@ static class LauncherTests {
     Test(!Core.MatchesData(hex(folder+"2"),folder)&&!Core.MatchesData(hex(@"\게임\서버\mysql\data"),folder)&&
       !Core.MatchesData("zz",folder),"other and invalid datadirs rejected");
   }
+  static void CheckWhisper(){
+    using(var a=ChatOverlay.WhisperBox.Create())using(var b=ChatOverlay.WhisperBox.Create())using(var c=ChatOverlay.WhisperBox.Create()){
+      string id=new string('a',32),slot=new string('b',32);
+      foreach(var text in new[]{"가","안녕 !?",new string('a',63),new string('a',64),new string('가',200)}){
+        var box=a.Seal(b.Public,"one","two",id,text);
+        Test(box.Length<=1432&&b.Open(a.Public,"one","two",id,box)==text,"whisper round trip "+text.Length);
+      }
+      var wire=a.Seal(b.Public,"one","two",id,"비밀");
+      Test(wire!=a.Seal(b.Public,"one","two",id,"비밀"),"whisper boxes never repeat");
+      Test(c.Open(a.Public,"one","two",id,wire)==null,"third key cannot open a whisper");
+      Test(b.Open(a.Public,"one","two",slot,wire)==null&&b.Open(a.Public,"six","two",id,wire)==null,"whisper bound to sender and slot");
+      var raw=Convert.FromBase64String(wire);raw[20]^=1;
+      Test(b.Open(a.Public,"one","two",id,Convert.ToBase64String(raw))==null&&b.Open(a.Public,"one","two",id,"?")==null,"altered whisper rejected");
+    }
+    bool reply,several;string name,body;
+    Test(ChatOverlay.Overlay.ParseWhisper("/귓 달빛 안녕 하세요",out reply,out name,out body)&&!reply&&name=="달빛"&&body=="안녕 하세요","whisper command");
+    Test(ChatOverlay.Overlay.ParseWhisper("/R 네",out reply,out name,out body)&&reply&&body=="네","reply command");
+    Test(ChatOverlay.Overlay.ParseWhisper("/귓",out reply,out name,out body)&&name=="","incomplete whisper is never public");
+    Test(!ChatOverlay.Overlay.ParseWhisper("/wave 달빛",out reply,out name,out body)&&!ChatOverlay.Overlay.ParseWhisper("귓 달빛",out reply,out name,out body),"ordinary text stays ordinary");
+    var people=new Dictionary<string,string>{{"","나"},{"abc1","달빛"},{"xyz2","달빛"},{"q","Star"}};
+    Test(ChatOverlay.Overlay.FindPerson(people,"star",out several)=="q"&&ChatOverlay.Overlay.FindPerson(people,"달빛",out several)==null&&several,"same nickname needs a choice");
+    Test(ChatOverlay.Overlay.FindPerson(people,"달빛#xyz",out several)=="xyz2"&&ChatOverlay.Overlay.FindPerson(people,"나",out several)==null,"whisper name with ID");
+  }
   static void CheckChannelLog() {
     using(var font=new Font("Malgun Gothic",13,FontStyle.Bold,GraphicsUnit.Pixel))
     using(var log=new ChatOverlay.ChannelLog{Width=240,Height=64,BackColor=Color.Black}) {
@@ -301,13 +324,23 @@ static class LauncherTests {
       profile.Game.Locked=true;profile.FontSize=24;
       profile=jsonView.Deserialize<ChatOverlay.Appearance>(jsonView.Serialize(profile));
       Test(profile.FontSize==24&&profile.Game.Locked&&!profile.Desktop.Locked,"separate game lock and shared font size");
+      Test(!profile.Dock&&profile.Docked.X<0&&profile.Docked.Valid(),"docked chat is opt in and keeps its own bounds");
+      var frame=ChatOverlay.Overlay.DockFrame(new Size(1152,768));
+      Test(frame.X<=5&&frame.Right>=467&&frame.Top<=492&&frame.Bottom>=667&&frame.Bottom<680,"docked view covers the default chat frame");
+      foreach(var size in new[]{new Size(800,600),new Size(1920,1080),new Size(3840,2160)}){
+        frame=ChatOverlay.Overlay.DockFrame(size);
+        Test(new Rectangle(Point.Empty,size).Contains(frame)&&frame.Width>=380&&frame.Height>=250,"docked view fits "+size.Width);
+      }
+      frame=ChatOverlay.Overlay.DockFrame(new Size(1920,1009));
+      Test(frame.X<=7&&frame.Right>=780&&frame.Right<800&&frame.Top<=650&&frame.Bottom>=877&&frame.Bottom<890,"docked view covers the wide screen chat frame");
+      CheckWhisper();
       using(var face=ChatOverlay.GameChatFont.Load(null))
       using(var font=face.Create(13))
         Test(!face.Loaded && font.Size==13 && font.Bold,"game font unavailable keeps existing fallback");
       Test(!a.GetManifestResourceNames().Any(n=>n.EndsWith(".ttf",StringComparison.OrdinalIgnoreCase)),"game font not bundled");
       CheckDbRepair();
       CheckChannelLog();
-      Test(a.GetName().Version.ToString()=="3.9.15.0","integrated launcher version");
+      Test(a.GetName().Version.ToString()=="3.9.16.0","integrated launcher version");
       foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');

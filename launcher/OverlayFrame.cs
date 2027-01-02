@@ -78,10 +78,10 @@ namespace ChatOverlay {
             if(game!=null)try{exe=game.MainModule.FileName;}catch(System.ComponentModel.Win32Exception){}
             chatFace=GameChatFont.Load(exe);
             view=Appearance.Load(nick);
-            box=game==null?view.Desktop:view.Game;
+            PickBox();
             saveLater.Tick+=delegate{SaveView();};
             if(game!=null)TransparencyKey=clearKey;
-            BackColor=game==null?ink:clearKey;ForeColor=Color.FromArgb(248,232,197);
+            BackColor=Surface;ForeColor=Color.FromArgb(248,232,197);
             Opacity=view.Opacity/100.0;
             title.Text="통합 채팅";title.ForeColor=gold;
             title.BackColor=selfName.BackColor=count.BackColor=Color.Transparent;
@@ -96,7 +96,10 @@ namespace ChatOverlay {
                 SyncLock();SyncOptions();Changed();SaveView();
             };
             Tool(options,"채팅창 설정");Tool(fold,"접기 / 펼치기");Tool(close,"아이콘으로 줄이기");
-            title.Click+=delegate{if(page!=0)ShowPage(0);};
+            title.Click+=delegate{
+                if(dragged)return;
+                if(page!=0)ShowPage(0);else if(Docked)Collapse(!collapsed);
+            };
             count.Click+=delegate{ShowPage(page==1?0:1);};
             options.Click+=delegate{ShowPage(page==2?0:2);};
             fold.Click+=delegate{Collapse(!collapsed);};
@@ -113,7 +116,7 @@ namespace ChatOverlay {
             field.BackColor=Color.Black;
             prefix.Text="[통합 채팅]:";prefix.TextAlign=ContentAlignment.MiddleLeft;
             prefix.ForeColor=ChannelLog.Channel;prefix.Cursor=Cursors.IBeam;
-            prefix.Click+=delegate{entry.Focus();};
+            prefix.Click+=delegate{if(whisperId!=null)SetWhisper(null,null);entry.Focus();};
             Put(field,prefix,0,0,91,24);
             entry.BorderStyle=BorderStyle.None;entry.BackColor=field.BackColor;entry.ForeColor=ChannelLog.Channel;
             entry.MaxLength=200;entry.ImeMode=ImeMode.NoControl;
@@ -142,7 +145,7 @@ namespace ChatOverlay {
             title.Cursor=locked?Cursors.Hand:Cursors.SizeAll;
             grip.Visible=!locked&&!collapsed&&!iconOnly;
             hint.Text=locked?"고정 해제 후 이동·크기 조절":"제목줄 이동 · 모서리 크기 조절";
-            foreach(var b in sizes)b.Enabled=!locked;
+            foreach(var b in sizes)b.Enabled=!locked&&!Docked;
             positionLock.Invalidate();
         }
         void ChangeFontSize(int size){
@@ -151,11 +154,11 @@ namespace ChatOverlay {
             Arrange();Changed();
         }
         void BuildOptions(){
-            Cap(settings,"창 크기",0);Cap(settings,"글자 크기",36);Cap(settings,"불투명도",72);Cap(settings,"접속 알림",108);
+            Cap(settings,"창 크기",0);Cap(settings,"글자 크기",30);Cap(settings,"불투명도",60);Cap(settings,"접속 알림",90);Cap(settings,"표시 방식",120);
             for(int i=0;i<sizes.Length;i++){
                 int k=i;var b=sizes[k];b.Font=smallText;
                 b.Click+=delegate{box.Width=presets[k].Width;box.Height=presets[k].Height;Position();Changed();};
-                Put(settings,b,0,0,68,31);
+                Put(settings,b,0,0,68,28);
             }
             fontScale.BackColor=ink; fontScale.Changed=ChangeFontSize;
             smaller.Font=larger.Font=fontValue.Font=bold;
@@ -165,36 +168,41 @@ namespace ChatOverlay {
             smaller.Click+=delegate{ChangeFontSize(view.FontSize-1);};
             larger.Click+=delegate{ChangeFontSize(view.FontSize+1);};
             defaultFont.Click+=delegate{ChangeFontSize(Appearance.DefaultSize);};
-            Put(settings,smaller,91,36,29,31,"글자 작게");
-            Put(settings,fontScale,125,36,90,31,"10~24 · 좌우 방향키로도 조절");
-            Put(settings,larger,0,36,29,31,"글자 크게");
-            Put(settings,fontValue,0,36,36,31,chatFace.Loaded?"게임 기본 글꼴 · 2002L":"게임 기본 글꼴을 확인할 수 없어 맑은 고딕 사용 중");
-            Put(settings,defaultFont,0,36,62,31,"게임 기본 채팅 크기로 복원");
+            Put(settings,smaller,91,30,29,28,"글자 작게");
+            Put(settings,fontScale,125,30,90,28,"10~24 · 좌우 방향키로도 조절");
+            Put(settings,larger,0,30,29,28,"글자 크게");
+            Put(settings,fontValue,0,30,36,28,chatFace.Loaded?"게임 기본 글꼴 · 2002L":"게임 기본 글꼴을 확인할 수 없어 맑은 고딕 사용 중");
+            Put(settings,defaultFont,0,30,62,28,"게임 기본 채팅 크기로 복원");
             scale.BackColor=ink;
             scale.Changed=delegate(int v){
                 view.Opacity=Clamp(v,55,100);Opacity=view.Opacity/100.0;Changed();SyncOptions();
             };
-            Put(settings,scale,91,72,120,32,"55~100% · 좌우 방향키로도 조절");
+            Put(settings,scale,91,60,120,28,"55~100% · 좌우 방향키로도 조절");
             alphaLabel.TextAlign=ContentAlignment.MiddleCenter;alphaLabel.ForeColor=mint;alphaLabel.Font=bold;
-            Put(settings,alphaLabel,0,72,64,32);
+            Put(settings,alphaLabel,0,60,64,28);
             alerts.Font=smallText;
             alerts.Click+=delegate{view.Notices=!view.Notices;pendingLeaves.Clear();SyncOptions();Changed();};
-            Put(settings,alerts,91,108,200,32,"차단한 사용자의 알림은 표시하지 않습니다.");
+            Put(settings,alerts,91,90,200,28,"차단한 사용자의 알림은 표시하지 않습니다.");
+            dock.Font=smallText;
+            dock.Click+=delegate{SetDock(!view.Dock);};
+            Put(settings,dock,91,120,200,28,"게임 기본 채팅창 위에 겹쳐 탭처럼 열고 접습니다.");
+            dock.Enabled=game!=null;
             reset.Font=smallText;
             reset.Click+=delegate{
+                if(view.Dock){view.Docked=new LayoutBox();SetDock(false);}
                 box.Width=presets[1].Width;box.Height=presets[1].Height;box.X=box.Y=-1;
                 box.Locked=false;view.FontSize=Appearance.DefaultSize;SyncLock();placed=false;
                 view.Opacity=100;Opacity=1;view.Notices=true;pendingLeaves.Clear();Position();SyncOptions();Changed();
             };
-            Put(settings,reset,0,0,106,31,"위치, 잠금, 크기, 글자, 불투명도와 알림 초기화 · 차단 목록 유지");
+            Put(settings,reset,0,0,106,28,"위치, 잠금, 크기, 글자, 불투명도와 알림 초기화 · 차단 목록 유지");
             hint.Font=smallText;hint.ForeColor=muted;hint.TextAlign=ContentAlignment.MiddleLeft;
-            Put(settings,hint,0,146,216,31);
+            Put(settings,hint,0,151,216,28);
         }
         void SyncOptions(){
             int w=settings.Width;
             int bw=(w-105)/3;
             for(int i=0;i<sizes.Length;i++){
-                sizes[i].SetBounds(91+(bw+6)*i,0,bw,32);
+                sizes[i].SetBounds(91+(bw+6)*i,0,bw,28);
                 sizes[i].Active=box.Width==presets[i].Width&&box.Height==presets[i].Height;
                 sizes[i].Invalidate();
             }
@@ -206,7 +214,9 @@ namespace ChatOverlay {
             alphaLabel.Left=w-64;alphaLabel.Text=view.Opacity+"%";
             alerts.Width=w-93;alerts.Text=view.Notices?"접속 · 퇴장 알림 켜짐":"접속 · 퇴장 알림 꺼짐";
             alerts.Active=view.Notices;alerts.Invalidate();
-            reset.Left=w-108;reset.Top=146;
+            dock.Width=w-93;dock.Text=view.Dock?"기본 채팅창에 합침":"따로 띄우기";
+            dock.Active=view.Dock;dock.Invalidate();
+            reset.Left=w-108;reset.Top=151;
         }
         void ShowPage(int value){
             if(collapsed&&value!=0){collapsed=false;fold.Text="−";Position();}
@@ -262,10 +272,13 @@ namespace ChatOverlay {
             if(game!=null&&!TargetExists()){Close();return;}
             if(dragging)return;
             var area=Viewport();if(area.IsEmpty)return;
-            int w=Math.Min(box.Width,area.Width),h=Math.Min(box.Height,area.Height);
+            bool auto=Docked&&box.X<0;
+            var frame=auto?DockBounds(area):Rectangle.Empty;
+            int w=auto?frame.Width:Math.Min(box.Width,area.Width),h=auto?frame.Height:Math.Min(box.Height,area.Height);
             int dx=area.Width-w,dy=area.Height-h;
             int x=box.X<0?Math.Max(0,dx-20):(int)Math.Round(dx*box.X/10000.0);
             int y=box.Y<0?(game==null?Math.Max(0,dy-24):dy/2):(int)Math.Round(dy*box.Y/10000.0);
+            if(auto){x=frame.X;y=frame.Y;}
             var bounds=new Rectangle(area.X+x,area.Y+y,w,collapsed?Header:h);
             if(iconOnly){
                 // Anchor at the former close button without changing the saved expanded bounds.
@@ -282,6 +295,7 @@ namespace ChatOverlay {
             Point start=Point.Empty;
             Rectangle initial=Rectangle.Empty;
             c.MouseDown+=delegate(object sender,MouseEventArgs e){
+                dragged=false;
                 if(box.Locked||iconOnly||e.Button!=MouseButtons.Left||dragging||(!resize&&c==this&&e.Y>Header))return;
                 start=c.PointToScreen(e.Location);initial=Bounds;dragging=true;c.Capture=true;
             };
@@ -289,9 +303,16 @@ namespace ChatOverlay {
                 if(box.Locked||!c.Capture||!dragging)return;
                 var area=Viewport();if(area.IsEmpty)return;
                 Point p=c.PointToScreen(e.Location);int dx=p.X-start.X,dy=p.Y-start.Y;
+                if(!dragged&&Math.Abs(dx)+Math.Abs(dy)<4)return;
+                if(!dragged&&Docked&&box.X<0){
+                    // Take over from the measured chat frame only when the user really moves it.
+                    var frame=DockBounds(area);
+                    box.Width=Clamp(frame.Width,380,LayoutBox.MaxWidth);box.Height=Clamp(frame.Height,250,LayoutBox.MaxHeight);
+                }
+                dragged=true;
                 if(resize){
-                    box.Width=Clamp(initial.Width+dx,380,Math.Min(760,area.Right-initial.Left));
-                    box.Height=Clamp(initial.Height+dy,250,Math.Min(580,area.Bottom-initial.Top));
+                    box.Width=Clamp(initial.Width+dx,380,Math.Min(LayoutBox.MaxWidth,area.Right-initial.Left));
+                    box.Height=Clamp(initial.Height+dy,250,Math.Min(LayoutBox.MaxHeight,area.Bottom-initial.Top));
                     Size=new Size(Math.Min(box.Width,area.Width),Math.Min(box.Height,area.Height));ScaleChat(area.Height);Arrange();
                 }else{
                     Location=new Point(Clamp(initial.X+dx,area.Left,area.Right-Width),

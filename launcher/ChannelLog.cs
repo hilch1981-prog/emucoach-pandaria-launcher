@@ -12,6 +12,7 @@ namespace ChatOverlay {
     // Draw from the bottom so a single line and a full history share the same baseline.
     internal sealed class ChannelLog : Control {
         internal static readonly Color Channel=Color.FromArgb(255,192,192);
+        internal static readonly Color Whisper=Color.FromArgb(255,128,255);
         internal static readonly Color Presence=Color.FromArgb(192,128,128);
         sealed class Row {
             internal string Value;

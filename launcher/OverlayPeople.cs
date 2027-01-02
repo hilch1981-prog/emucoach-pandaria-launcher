@@ -7,7 +7,7 @@ using System.Windows.Forms;
 namespace ChatOverlay {
     sealed partial class Overlay {
         sealed class Person {
-            internal string Id,Label,Nick;
+            internal string Id,Label,Nick,Raw;
             internal bool Here,Blocked;
             public override string ToString(){return Label;}
         }
@@ -24,7 +24,7 @@ namespace ChatOverlay {
         readonly System.Windows.Forms.Timer presenceTimer=new System.Windows.Forms.Timer{Interval=250};
         readonly ListBox roster=new ListBox();
         readonly Label rosterTitle=new Label(),rosterHint=new Label();
-        readonly JadeButton action=new JadeButton("차단");
+        readonly JadeButton action=new JadeButton("차단"),talk=new JadeButton("귓속말");
         Dictionary<string,string> lastMembers;
         int historySize;
         string LabelFor(string id,string name){
@@ -42,7 +42,10 @@ namespace ChatOverlay {
             rosterHint.ForeColor=muted;rosterHint.Font=smallText;rosterHint.TextAlign=ContentAlignment.MiddleLeft;
             Put(people,rosterHint,0,0,240,32);
             action.Click+=delegate{ToggleBlock();};
-            Put(people,action,0,0,88,32);
+            Put(people,action,0,0,78,32);
+            talk.Click+=delegate{WhisperSelected();};
+            roster.DoubleClick+=delegate{WhisperSelected();};
+            Put(people,talk,0,0,78,32,"선택한 사람에게만 보내기");
             presenceTimer.Tick+=delegate{
                 long now=notices.ElapsedMilliseconds;
                 foreach(var x in pendingLeaves.Where(pair=>pair.Value.Due<=now).ToArray()){
@@ -56,7 +59,7 @@ namespace ChatOverlay {
         void LayoutPeople(){
             int w=people.Width,h=people.Height;
             roster.Width=w;roster.Height=Math.Max(40,h-65);
-            rosterHint.SetBounds(1,h-33,w-99,32);action.SetBounds(w-90,h-33,89,32);
+            rosterHint.SetBounds(1,h-33,w-170,32);talk.SetBounds(w-164,h-33,79,32);action.SetBounds(w-80,h-33,79,32);
         }
         void DrawPerson(object sender,DrawItemEventArgs e){
             if(e.Index<0 || e.Index>=roster.Items.Count)return;
@@ -76,7 +79,10 @@ namespace ChatOverlay {
             action.Enabled=selected!=null && selected.Id!="";
             action.Text=selected!=null && selected.Blocked?"차단 해제":"차단";
             action.Active=selected!=null&&selected.Blocked;action.Invalidate();
-            rosterHint.Text=action.Enabled?"차단하면 글과 접속 알림을 숨깁니다.":"다른 참여자를 선택하세요.";
+            var chat=session;
+            talk.Enabled=online && chat!=null && chat.CanWhisper && selected!=null && selected.Raw!=null && selected.Here && !selected.Blocked;
+            talk.Invalidate();
+            rosterHint.Text=action.Enabled?"차단하면 글과 알림을 숨깁니다.":"다른 참여자를 선택하세요.";
         }
         void RefreshPeople(){
             var old=roster.SelectedItem as Person;
@@ -84,7 +90,7 @@ namespace ChatOverlay {
             var present=new HashSet<string>();
             if(lastMembers!=null)foreach(var row in lastMembers){
                 string key=row.Key==""?"":Appearance.Key(row.Key);
-                entries.Add(new Person{Id=key,Nick=row.Value,Label=LabelFor(row.Key,row.Value),
+                entries.Add(new Person{Id=key,Raw=row.Key==""?null:row.Key,Nick=row.Value,Label=LabelFor(row.Key,row.Value),
                     Blocked=view.Blocked.ContainsKey(key),Here=true});
                 present.Add(key);
             }
@@ -112,7 +118,8 @@ namespace ChatOverlay {
                 log.Clear();foreach(var line in history)Render(line);
                 foreach(var id in pendingLeaves.Keys.Where(id=>Appearance.Key(id)==row.Id).ToArray())pendingLeaves.Remove(id);
             }
-            Changed();SaveView();RefreshPeople();
+            Changed();SaveView();RefreshPeople();SyncGuards();
+            if(!row.Blocked && whisperId!=null && Appearance.Key(whisperId)==row.Id)SetWhisper(null,null);
             if(dirty)rosterHint.Text="저장 실패 · 이번 실행에만 적용됩니다.";
             else rosterHint.Text=row.Blocked?"차단을 해제했습니다.":"이 사용자를 차단했습니다.";
         }
@@ -167,7 +174,7 @@ namespace ChatOverlay {
                 historySize=history.Sum(x=>x.Body.Length+x.Sender.Length+12);
                 log.Clear();foreach(var item in history)Render(item);
             }else Render(row);
-            if((collapsed||page!=0)&&kind==4){
+            if((collapsed||page!=0)&&(kind==4||kind==5)){
                 unread=Math.Min(unread+1,100);fold.Text=unread==100?"99+":unread.ToString();
                 if(iconOnly)chatIcon.UpdateBadge(unread,online);
             }
@@ -175,6 +182,8 @@ namespace ChatOverlay {
         void Render(Line line){
             if(line.Kind==1||line.Kind==4)
                 log.Append("[통합 채팅] ["+line.Sender+"]: "+line.Body,ChannelLog.Channel);
+            else if(line.Kind==5)log.Append("["+line.Sender+"]님의 귓속말: "+line.Body,ChannelLog.Whisper);
+            else if(line.Kind==6)log.Append("["+line.Sender+"]님에게 귓속말: "+line.Body,ChannelLog.Whisper);
             else log.Append(line.Body,line.Kind==0?Color.Yellow:ChannelLog.Presence);
         }
     }
