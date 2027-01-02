@@ -103,6 +103,8 @@ partial class Core {
       Check =
           "SELECT (SELECT COUNT(*) FROM characters.characters WHERE guid=43566 AND account=3)=1 AND (SELECT MIN(minitems) FROM characters.auctionhousebot WHERE auctionhouse IN (2,6,7))>=600 AND (SELECT COUNT(*) FROM world.creature WHERE (guid=79707 AND id=8670) OR (guid=4656 AND id=44866) OR (guid=23442 AND id=8661))=3"
     },
+    new Step { Part = "island", Id = "island", Name = "GM의 섬 꾸미기", Server = true, Files = new[] { "world:gm_island" } },
+    new Step { Part = "island_off", Id = "island_off", Name = "GM의 섬 원래대로", Server = true, Files = new[] { "world:gm_island_off" } },
     new Step { Part = "ko", Id = "conf", Name = "설정 파일", Server = true },
     new Step { Part = "gm", Id = "gm", Name = "GM 미니바" },
     new Step { Part = "chat", Id = "chat", Name = "봇 대화" },
@@ -315,6 +317,8 @@ partial class Core {
     case "updates": return MoreKo(false).Count==0;
     case "my":
       return MyEmpty() || (File.Exists(Org("my.sha")) && File.ReadAllText(Org("my.sha")).Trim() == MySha());
+    case IslandOn: return IslandDone(true);
+    case IslandOff: return IslandDone(false);
     case "gm":
     case "chat":
     case "control":

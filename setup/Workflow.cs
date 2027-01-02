@@ -69,7 +69,7 @@ partial class Core {
   int sqlId;
   DateTime sqlStart;
   bool sqlStarted,InspectionFinished,saveGamePath;
-  internal bool ServerSelected {get{return On.Overlaps(new[]{"world","ko","names","guild","botfix","zones","ah","ai"})||Options.Count>0;}}
+  internal bool ServerSelected {get{return On.Overlaps(new[]{"world","ko","names","guild","botfix","zones","ah","ai",IslandOn,IslandOff})||Options.Count>0;}}
   internal bool ClientSelected {get{return On.Overlaps(new[]{"local","locale","remember"})||On.Overlaps(E81Channel.AddonIds);}}
   internal bool Includes(Step s) {
     if(s.Id=="updates")return On.Contains("ko")&&Releases.ContainsKey("ko")&&Releases["ko"].Migrations.Any();
@@ -305,7 +305,7 @@ partial class Core {
       foreach(var path in SafeFiles.Walk(Path.Combine(Rt.Db,@"mysql\data"))){
         var f=new FileInfo(path); if(f.Exists)estimate+=f.Length;
       }
-      bool protect=Includes(Steps.First(x=>x.Id=="updates"))&&Releases["ko"].FixCount>0;
+      bool protect=IslandWork||Includes(Steps.First(x=>x.Id=="updates"))&&Releases["ko"].FixCount>0;
       SafeFiles.Space(Root,protect?checked(estimate*2):estimate);
     }
   }
@@ -353,7 +353,8 @@ partial class Core {
         var pendingSteps=Steps.Where(s=>s.Files!=null&&Includes(s)&&Pending(s)).ToList();
         if(pendingSteps.Count>0){
           EndDb();
-          bool fixes=pendingSteps.Any(x=>x.Id=="updates")&&Releases["ko"].FixCount>0;
+          bool update=pendingSteps.Any(x=>x.Id=="updates")&&Releases["ko"].FixCount>0;
+          bool fixes=update||IslandWork;
           Backup.Cold(Rt,Work,fixes);
           HasFullBackup=true;
           StartDb();
@@ -374,7 +375,7 @@ partial class Core {
             try{
               VerifySql();EndDb();EnsureOffline(true);
               Backup.RestoreBeforeFix(Rt,Work);
-              SafeFiles.Atomic(E81Feed.Local(Root,"ko.deferred"),Encoding.ASCII.GetBytes(Releases["ko"].Info.Hash));
+              if(update)SafeFiles.Atomic(E81Feed.Local(Root,"ko.deferred"),Encoding.ASCII.GetBytes(Releases["ko"].Info.Hash));
             }catch(Exception restore){
               throw new IOException("DB 자동 복구를 확인하지 못했습니다. 백업 폴더를 확인하세요. "+Backup.Where+"\n"+restore.Message+"\n"+failure.Message,restore);
             }
