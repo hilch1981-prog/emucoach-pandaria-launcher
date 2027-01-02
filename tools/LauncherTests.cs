@@ -143,6 +143,27 @@ static class LauncherTests {
     }
     return true;
   }
+  static void CheckIsland(Assembly a,Type core){
+    BindingFlags flags=BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic,inst=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+    // The optional island set: counts in the header must describe the embedded rows,
+    // and only an untouched or installed server may be changed.
+    string island=Encoding.UTF8.GetString(Embedded(a,"gm_island")),islandOff=Encoding.UTF8.GetString(Embedded(a,"gm_island_off"));
+    var islandInfo=(string[])core.GetMethod("IslandHeader",flags).Invoke(null,new object[]{island});
+    Func<string,string,string> judge=(v,n)=>core.GetMethod("JudgeIsland",flags).Invoke(null,new object[]{v,n,islandInfo}).ToString();
+    string islandNone=string.Join(",",islandInfo[1].Split(',').Select(x=>"0"));
+    Test(islandInfo[1].Split(',').Select(int.Parse).Sum()==System.Text.RegularExpressions.Regex.Matches(island,@"(?m)^\(").Count,"island row counts match the embedded data");
+    Test(judge("0",islandNone)=="None"&&judge(islandInfo[0],islandInfo[1])=="Installed"&&judge("0","1"+islandNone.Substring(1))=="Conflict"&&
+      judge(islandInfo[0],islandNone)=="Changed"&&judge("99",islandInfo[1])=="Changed","island states protect rows without an install record");
+    bool unread=false;
+    try{judge("",islandNone);}catch(TargetInvocationException x){unread=x.InnerException is IOException;}
+    Test(unread,"unreadable island state never counts as absent");
+    var islandTables=System.Text.RegularExpressions.Regex.Matches(island,@"(?m)^INSERT INTO `(\w+)`").Cast<System.Text.RegularExpressions.Match>().Select(m=>m.Groups[1].Value).Distinct().ToArray();
+    Test(islandTables.Length==islandInfo[1].Split(',').Length&&islandTables.All(t=>islandOff.Contains("DELETE FROM `"+t+"` WHERE ")),"island removal covers every table it fills");
+    Test(!(island+islandOff).Contains("locales_item")&&!System.Text.RegularExpressions.Regex.IsMatch(island+islandOff,@"(?m)^(TRUNCATE|DELETE FROM `\w+`;)"),"island never clears a whole table or Korean item names");
+    Func<string,HashSet<string>> selected=id=>{var j=Activator.CreateInstance(core,true);var set=(HashSet<string>)core.GetField("On",inst).GetValue(j);set.Add(id);
+      return new HashSet<string>(((Array)core.GetField("Steps",flags).GetValue(null)).Cast<object>().Where(s=>(bool)core.GetMethod("Includes",inst).Invoke(j,new[]{s})).Select(s=>(string)s.GetType().GetField("Id").GetValue(s)));};
+    Test(selected("island").SetEquals(new[]{"island"})&&selected("island_off").SetEquals(new[]{"island_off"})&&!selected("ko").Overlaps(new[]{"island","island_off"}),"island is installed only when chosen");
+  }
   [STAThread]
   static int Main(string[] arg) {
     if (arg.Length == 1 && arg[0] == "--exit-probe") {
@@ -340,8 +361,8 @@ static class LauncherTests {
       Test(!a.GetManifestResourceNames().Any(n=>n.EndsWith(".ttf",StringComparison.OrdinalIgnoreCase)),"game font not bundled");
       CheckDbRepair();
       CheckChannelLog();
-      Test(a.GetName().Version.ToString()=="3.9.16.0","integrated launcher version");
-      foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","worldserver","authserver","my","list"})
+      Test(a.GetName().Version.ToString()=="3.9.17.0","integrated launcher version");
+      foreach(var f in new[]{"area","family","ko_patch_81","ko_patch_81_reward_text","ko_more","ko_full","system_ko","pets_ko","rest_ko","ko_bot_names","botfix","bot_zones","bot_guilds","bot_guilds2","auction","auction_world","gm_island","gm_island_off","gm_island_check","worldserver","authserver","my","list"})
         Test(Embedded(a,f).Length>0,"embedded "+f);
       var entries=Encoding.UTF8.GetString(Embedded(a,"list")).Split('\n');
       Test(entries.Any(x=>x.Contains("/BotChatKR.toc|")) && entries.Any(x=>x.Contains("/GMminibar-LoA.toc|")) && entries.Any(x=>x.Contains("/MoP_BotControl_KR.toc|")),"three addon descriptors embedded");
@@ -396,6 +417,7 @@ static class LauncherTests {
         statusType.GetField("Installed",inst).SetValue(state,new Version(90,0,0));
         Test(!readBool("Available"),"preserve future client "+botId);
       }
+      CheckIsland(a,core);
       var typeHub=a.GetType("Hub",true);
       var typeMain=a.GetType("Main",true);
       var accountType=a.GetType("AccountStore",true);
